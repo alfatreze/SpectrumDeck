@@ -1,0 +1,32 @@
+{
+  "backend": "Verilator",
+  "clockDelayNs": 3,
+  "parentPeriodNs": 10,
+  "firmwareHexSHA256": "7422e6a824230b6ea3ca9047f8c28d59ca653a76ebe4308256d6a482c92f7282",
+  "sourceSHA256": {
+    "src/firmware/start.S": "b46b13419ed0c5f58a5a5ccf49971dfe3afcbdcb55383f6c9508971ba91ff50d",
+    "src/firmware/system.ld": "b1868a8dfc852249a36808af3ed272299c51ced8ffb858cc33c282b8d18e1253",
+    "src/fpga/core/core_top.sv": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
+    "src/fpga/core/supervisor_mmio.sv": "d182e75b8a185b6e303fa0cc7e073e82bead4cdf902af0e64a2d970cb25569d0",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "tests/tb_supervisor_mmio.sv": "7d79f4963203bf15b5f7ed2509a330f0498da563766130e72dd1084f1a0d85f4",
+    "tests/tb_supervisor_mmio_cpu.sv": "f2dbf2564bd50b1474ff5f949b8b15256ce0556201c1f0a8e7ae8e27d73b7c5f",
+    "tools/test_supervisor_mmio.py": "f5048975ad88ef68b0c99a33cbae6e8ac84c35ae028315b16c7897f4969bce00"
+  },
+  "tests": [
+    {
+      "test": "tb_supervisor_mmio-phase3",
+      "result": "PASS supervisor MMIO: 202 accepted reads, 207 coherent reference samples; hold, cancellation, repeated-address, stopped-clock reset\n- tb_supervisor_mmio.sv:74: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 181us; walltime 0.014 s; speed 13.087 ms/s\n- Verilator: cpu 0.014 s on 1 threads; allocated 2 MB"
+    },
+    {
+      "test": "tb_supervisor_mmio_cpu-phase3",
+      "result": "PASS actual PicoRV32: 1900 changing MMIO reads, 1900 writes, ROM fetch and byte-banked RAM readback\n- tb_supervisor_mmio_cpu.sv:54: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 18ms; walltime 0.580 s; speed 30.516 ms/s\n- Verilator: cpu 0.580 s on 1 threads; allocated 2 MB"
+    }
+  ],
+  "limits": [
+    "Functional fixture; no analog/timing claim",
+    "Actual CPU and production MMIO map; peripheral values injected",
+    "Clock-delay sweep uses ideal delayed events, not fitted propagation/metastability",
+    "Firmware startup only, no full disk/SD emulation"
+  ]
+}

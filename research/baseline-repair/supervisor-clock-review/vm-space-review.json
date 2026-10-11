@@ -1,0 +1,15 @@
+{
+  "dateUTC": "2026-10-11T14:15:14Z",
+  "freeMiB": 955,
+  "launchGuardMiB": 1024,
+  "activeQuartusJobs": false,
+  "state": "no-cleanup-no-guard-bypass",
+  "largestOwnedRootsMiB": {
+    "/tmp/spectrumdeck-memory32k-20261011.sfj5h898": 314,
+    "/tmp/spectrumdeck-mmio-response-20261011.owmmw6g6": 232,
+    "/tmp/spectrumdeck-20261010.iHTlA8": 173,
+    "/tmp/spectrumdeck-bridge-repair-20261010.aBAr0R": 152,
+    "/tmp/spectrumdeck-pause-repair-20261010.OKGdfu": 141
+  },
+  "nextSafeOption": "Consider complete host archival with file-by-file content verification of older completed project-owned candidates before any space recovery; keep current fitted database available. No archive/removal performed."
+}

@@ -53,12 +53,12 @@ module tb_ioctl_guest_port;
     reg snapshot_ram_ready=1;
     integer snapshot_busy=0,old_snapshot_writes=0,new_snapshot_writes=0;
     reg [32:0] expected_snapshot[0:2047];
-    snap_loader #(1,2,3,4) old_snapshot(.clk_sys(fast_clk),
+    snap_loader #(1,2,3,4) old_snapshot(.clk_sys(fast_clk),.cpu_reset_ready(1'b1),
         .ioctl_download(download && route_index[4:0]==4),.ioctl_addr(address[24:0]),
         .ioctl_data(byte_value),.ioctl_wr(old_pulse),.ioctl_wait(old_snap_wait),
         .snap_sna(route_index[6]),.ram_ready(snapshot_ram_ready),.REG(old_regs),
         .addr(old_snap_addr),.dout(old_snap_data),.wr(old_snap_wr),.hw(old_hw),.hw_ack(old_hw));
-    snap_loader #(1,2,3,4) new_snapshot(.clk_sys(fast_clk),
+    snap_loader #(1,2,3,4) new_snapshot(.clk_sys(fast_clk),.cpu_reset_ready(1'b1),
         .ioctl_download(gd && gi[4:0]==4),.ioctl_addr(ga[24:0]),
         .ioctl_data(gb),.ioctl_wr(gp),.ioctl_wait(new_snap_wait),
         .snap_sna(gi[6]),.ram_ready(snapshot_ram_ready),.REG(new_regs),

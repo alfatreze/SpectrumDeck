@@ -102,6 +102,22 @@ foreach {label pattern} {disk765 {ic|u765|sd_lba*} disk1793 {ic|wd1793|scan_addr
         report_timing -$check -from $source -to $mmio_bank -npaths 10 -detail full_path -file $report_dir/mmio-$label-bank-$check.rpt
     }
 }
+# Functional CPU reset is separate from the APF-only guest release. Audit
+# both its asynchronous inputs and its normally timed final-stage consumers.
+set cpu_release_nodes [get_registers {ic|cpu_functional_release|release_pipe*}]
+set cpu_release_final [get_registers "ic|cpu_functional_release|release_pipe\[2\]"]
+set guest_cpu_nodes [get_registers {ic|cpu|*}]
+if {[get_collection_size $cpu_release_nodes] != 3 || [get_collection_size $cpu_release_final] != 1 || [get_collection_size $guest_cpu_nodes] == 0} {
+    error "Missing preserved functional CPU reset chain/consumers"
+}
+foreach_in_collection pin [get_pins {ic|cpu_functional_release|release_pipe*|*}] {
+    puts "SPECTRUMDECK_CPU_RESET_PIN [get_pin_info -name $pin]"
+}
+foreach check {setup hold recovery removal} {
+    report_timing -$check -to $cpu_release_nodes -npaths 20 -detail full_path -file $report_dir/cpu-reset-input-$check.rpt
+    report_timing -$check -from $cpu_release_final -to $guest_cpu_nodes -npaths 20 -detail full_path -file $report_dir/cpu-reset-consumers-$check.rpt
+}
+
 check_timing -file $report_dir/coverage.rpt
 delete_timing_netlist
 project_close

@@ -7,7 +7,7 @@ module tb_snapshot_header;
     snap_loader_original #(1,2,3,4) original(.clk_sys(clk),.ioctl_download(download),
         .ioctl_addr(addr),.ioctl_data(data),.ioctl_wr(wr),.snap_sna(sna),
         .ram_ready(ready),.hw_ack(original.hw));
-    snap_loader #(1,2,3,4) revised(.clk_sys(clk),.ioctl_download(download),
+    snap_loader #(1,2,3,4) revised(.clk_sys(clk),.cpu_reset_ready(1'b1),.ioctl_download(download),
         .ioctl_addr(addr),.ioctl_data(data),.ioctl_wr(wr),.snap_sna(sna),
         .ram_ready(ready),.hw_ack(revised.hw));
     integer edges=0,bytes=0,alias12=0,alias30=0,memory_writes=0;
@@ -20,13 +20,17 @@ module tb_snapshot_header;
         if(download && wr && !sna && addr==140 && original.snap_hdrlen>140 && !original.snap_REG[79:64]) alias12=alias12+1;
         if(download && wr && !sna && addr==158 && original.snap_hdrlen>158) alias30=alias30+1;
         #1;
-        if({original.REG,original.REGSet,original.addr,original.dout,original.wr,
+        if({original.REG,original.addr,original.dout,original.wr,
             original.reset,original.hwset,original.hw,original.border,original.reg_1ffd,
             original.reg_7ffd,original.ioctl_wait,original.snap_hdrlen,original.hdrv1} !==
-           {revised.REG,revised.REGSet,revised.addr,revised.dout,revised.wr,
+           {revised.REG,revised.addr,revised.dout,revised.wr,
             revised.reset,revised.hwset,revised.hw,revised.border,revised.reg_1ffd,
             revised.reg_7ffd,revised.ioctl_wait,revised.snap_hdrlen,revised.hdrv1})
             $fatal(1,"Snapshot mismatch at edge %0d address %h header %d/%d",edges,addr,original.snap_hdrlen,revised.snap_hdrlen);
+        // New-file cancellation intentionally clears stale/unknown REGSet.
+        // The ready CPU retains the predecessor's completed-file window.
+        if(!download && original.REGSet!==1'bx && original.REGSet!==revised.REGSet)
+            $fatal(1,"Ready-CPU snapshot restore window changed");
         if(revised.wr===1'b1) memory_writes=memory_writes+1;
         edges=edges+1;
     end

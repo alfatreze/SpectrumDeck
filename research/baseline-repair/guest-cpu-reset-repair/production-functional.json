@@ -1,0 +1,15 @@
+{
+  "state": "passed",
+  "result": "PASS actual functional reset/loader: full 48K Z80, delayed model ack, overlapping resets, four accepting restore edges, nine stopped-clock producers, partial-release reassertion, mode exclusions, stale restore cancellation; vectors=241\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_guest_cpu_reset.sv:78: $finish called at 986436000 (1ps)",
+  "sourceSHA256": {
+    "src/fpga/core/core_top.sv": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "src/fpga/core/snap_loader.sv": "6cc1c40ff9d28ab57d9e85da88aecf66c0a5cb7202ea558d83b0f1053f53c5c9",
+    "tests/tb_guest_cpu_reset.sv": "c25117af74f67afb70e64d6267714fe83e1c49ce7bfabcc299414b11429ae1f8"
+  },
+  "limits": [
+    "Actual reset wiring and loader, not placed timing",
+    "CPU behavior requires replay of emitted vectors through actual T80 VHDL",
+    "No hardware/APF end-to-end qualification"
+  ]
+}

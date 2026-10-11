@@ -461,13 +461,20 @@ wire        nRFSH;
 wire        nBUSACK;
 wire        nINT;
 wire        nBUSRQ = ~ioctl_download_sys;
-wire        reset  = status[0] | cold_reset | warm_reset | shdw_reset | Fn[10] | mmc_reset;
-//wire        reset  = status[0] | cold_reset | warm_reset | shdw_reset | Fn[10];// | ~rom_loaded;
-
 wire        cold_reset =((mod[2:1] == 1) & Fn[11]) | init_reset | arch_reset | snap_reset | mmc_reset;
 //wire        cold_reset =((mod[2:1] == 1) & Fn[11]) | init_reset | arch_reset | snap_reset ;// | ~rom_loaded;
 wire        warm_reset = (mod[2:1] == 2) & Fn[11];
 wire        shdw_reset = (mod[2:1] == 3) & Fn[11] & ~plus3;
+
+wire        reset  = status[0] | cold_reset | warm_reset | shdw_reset | Fn[10] | mmc_reset;
+//wire        reset  = status[0] | cold_reset | warm_reset | shdw_reset | Fn[10];// | ~rom_loaded;
+
+// Functional resets assert immediately; release into the actual CPU domain.
+wire cpu_functional_reset_n;
+reset_release cpu_functional_release(
+    .clk(clk_sys), .async_reset_n(guest_reset_n && !reset),
+    .reset_n(cpu_functional_reset_n)
+);
 
 wire        io_wr = ~nIORQ & ~nWR & nM1;
 wire        io_rd = ~nIORQ & ~nRD & nM1;
@@ -492,7 +499,7 @@ end
 
 T80pa cpu
 (
-	.RESET_n(~reset),
+	.RESET_n(cpu_functional_reset_n),
 	.CLK(clk_sys),
 	.CEN_p(ce_cpu_p | pause_z80),
 	.CEN_n(ce_cpu_n & ~pause_z80),
@@ -2490,6 +2497,7 @@ wire   [7:0] snap_7ffd;
 snap_loader #(ARCH_ZX48, ARCH_ZX128, ARCH_ZX3, ARCH_P128) snap_loader
 (
 	.clk_sys(clk_sys),
+    .cpu_reset_ready(cpu_functional_reset_n),
 
 	.ioctl_download(ioctl_download_sys && ioctl_index_sys[4:0] == 4),
 	.ioctl_addr(ioctl_addr_sys),

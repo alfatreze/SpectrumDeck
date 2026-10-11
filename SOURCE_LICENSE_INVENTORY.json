@@ -494,7 +494,7 @@
     },
     {
       "path": "src/fpga/core/core_top.sv",
-      "sha256": "c2195ebabfed0c1bf3fad6db0145c394521821d63cb07ccf3deebc2155870aaf",
+      "sha256": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
       "inheritedAtPinnedCommit": true,
       "classification": "LicenseRef-Upstream-Unspecified",
       "headerEvidence": []
@@ -1449,7 +1449,7 @@
     },
     {
       "path": "src/fpga/core/snap_loader.sv",
-      "sha256": "b50e3af1e7fc099c739aa131e84dad8ee6afed2db8eefd7d7fa8828b2ac2b0db",
+      "sha256": "6cc1c40ff9d28ab57d9e85da88aecf66c0a5cb7202ea558d83b0f1053f53c5c9",
       "inheritedAtPinnedCommit": true,
       "classification": "GPL-2.0-or-later",
       "headerEvidence": [

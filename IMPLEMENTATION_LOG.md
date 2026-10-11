@@ -1,5 +1,13 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: functional CPU release and qualified snapshot restoration
+
+Implemented a separate preserved three-stage CPU release chain from combined guest/APF and functional reset requests on clk_sys. T80pa now uses its final output. Snapshot loader holds restoration until this actual release, provides four accepting edges, and cancels a previous pending restore on a new download. Peripheral reset meanings and timing constraints remain intact.
+
+Production-wiring/actual-loader fixture passes a complete 48K Z80, delayed hardware model ack, overlapping reset producers, nine stopped-clock producer cases, partial release reassertion, mode exclusions and stale cancellation. Its final 241 signal vectors replay through actual VHDL T80/T80pa and four restores are accepted. Source and vector hashes verified locally. Fourteen existing bridge fixture executions pass; decoder equivalence deliberately allows the changed new-file REGSet cancellation while retaining known completed-file window and decoder/memory comparisons.
+
+Map-only immutable candidate `/tmp/spectrumdeck-cpu-release-20261011.eK5ua6rG`, worker 787275, verifies 197 inputs. Estimated map/audit 15–25 minutes, no fit queued. New audits require the three CPU-release registers and inspect input/consumer setup/hold/recovery/removal and pin identities. No new false path or multicycle added. Next gate: actual mapped pins/reset fan-in and normally timed final-stage recovery, plus remaining CPU/tape/u765/I/O proofs. Evidence `research/baseline-repair/guest-cpu-reset-repair/`.
+
 ## 11 October 2026: memory-clock map reviewed and actual T80 test enabled
 
 Memory-clock candidate completed map and post-map clock gate at 03:47:15 UTC in 16m33s. Selective reports retrieved and hashes verified; 196/197 source inputs unchanged, QSF only metadata/line endings recorded explicitly. Registers/memory/DSP/PLL resources unchanged; ALMs unavailable pre-fit. Broad supervisor estimated setup +1.297 ns; estimated MMIO hold −4.478 ns remains unplaced, contrasting the predecessor's positive fitted MMIO evidence. Global and sector estimates remain open, not fitted qualification. No new fit.

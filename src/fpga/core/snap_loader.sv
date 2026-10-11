@@ -20,6 +20,7 @@
 module snap_loader #(parameter ARCH_ZX48, ARCH_ZX128, ARCH_ZX3, ARCH_P128)
 (
 	input          clk_sys,
+    input          cpu_reset_ready, // Local CPU reset has actually released.
 
 	input          ioctl_download,
 	input   [24:0] ioctl_addr,
@@ -238,6 +239,8 @@ always_ff @(posedge clk_sys) begin
 		snap_hdrlen <= snap_sna ? 8'd27 : 8'd30;
 		snap_reset <= 1;
 		snap_hw <= 0;
+        snap_REGSet <= 0; // A new file cancels any pending previous restore.
+        hold <= 0;
 	end
 
 	//finish download
@@ -256,8 +259,9 @@ always_ff @(posedge clk_sys) begin
 		snap_reset <= 0;
 	end
 
-	//hold snap_REGSet for several clocks after reset
-	if(~snap_reset) begin
+	// Retain restore while any combined CPU reset remains active. Start the
+    // existing four-edge restore window only after local CPU release.
+	if(~snap_reset && cpu_reset_ready && !ioctl_download) begin
 		if(hold) hold <= hold - 1'd1;
 		else snap_REGSet <= 0;
 	end

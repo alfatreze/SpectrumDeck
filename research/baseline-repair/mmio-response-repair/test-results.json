@@ -1,0 +1,21 @@
+{
+  "tests": [
+    {
+      "test": "tb_supervisor_mmio",
+      "result": "PASS supervisor MMIO: 202 accepted reads, 207 coherent reference samples; hold, cancellation, repeated-address, stopped-clock reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_supervisor_mmio.sv:62: $finish called at 181455000 (1ps)"
+    },
+    {
+      "test": "tb_supervisor_mmio_cpu",
+      "result": "WARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/fpga/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nPASS actual PicoRV32: 1900 changing MMIO reads, 1900 writes, ROM fetch and byte-banked RAM readback\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_supervisor_mmio_cpu.sv:47: $finish called at 17397125000 (1ps)"
+    },
+    {
+      "test": "tb_supervisor_mmio_cpu-firmware",
+      "result": "WARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/fpga/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nPASS actual firmware startup with MMIO pipeline: 0 reads, 1466 writes\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_supervisor_mmio_cpu.sv:43: $finish called at 8190085000 (1ps)"
+    }
+  ],
+  "limits": [
+    "Functional fixture; no analog/timing claim",
+    "Actual CPU and production MMIO map; peripheral values injected",
+    "Firmware startup only, no full disk/SD emulation"
+  ]
+}

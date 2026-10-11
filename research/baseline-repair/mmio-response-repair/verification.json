@@ -1,0 +1,18 @@
+{
+  "recordedAtUTC": "2026-10-10T23:43:06.517395+00:00",
+  "sourceSHA256": {
+    "src/fpga/core/supervisor_mmio.sv": "a522a603d7a2ca1b5ae49e8ec95340f72b5a0b7bde3654785080356770431fd2",
+    "src/fpga/core/core_top.sv": "e8662e37157467411ea136e700babda7ba73c14de88ebf139e78b6aefc24326b",
+    "src/fpga/core/core_constraints.sdc": "bb5f529aeb42addb70e1c5bf2d95942700b6e069ece142cb1945ee848c0fbe37",
+    "src/fpga/ap_core.qsf": "15bdd0e0d60fdb541f902d147f2e4802614d2f9151e0e374e2da868caaafeb34",
+    "tools/audit_timing.tcl": "bdf067c5a9faed3c6687025b8cdd23b716f90db83c31d998ff583749382b55f7",
+    "tools/test_supervisor_mmio.py": "0b0626d8c4f77021fcb120f65c1117a347fd178c34aa08ae15392a4e2f9b0795",
+    "tests/tb_supervisor_mmio.sv": "89b5b599a3633360dde9eb246fce816666eab9c6a1a5959eb6edf97c998e118e",
+    "tests/tb_supervisor_mmio_cpu.sv": "ee73b7ac23bfa6d6ccab232d28a01be282433ed7c99e50c1192dae7a44d6436f",
+    "tests/firmware_mmio_probe.S": "3f0b36b2ffc6f941b9d74e5b799f5db673c14e4381d716eeccb3df2d13749bc1",
+    "tests/reference/supervisor_mmio_mux_original.svh": "976fbdabca6b271f34b0e376da0c6bae886d8ecb8ef6096ba72ecf62d4a56fa1"
+  },
+  "functionalChecks": "202 protocol reads; 1900 actual CPU reads; firmware startup 1466 writes and zero MMIO reads; previous RTL 14 executions",
+  "qualification": "Functional checks pass; map-only VM gate queued; fit and Pocket unqualified",
+  "legacyMapCoreSHA256": "e5e70e8cf7236c883a7434373ed4f1f396980a28702eacf8b18895367798b681"
+}

@@ -1,0 +1,1619 @@
+{
+  "upstreamCommit": "e1c5b61163b1cc8e4bc75421dc0a64921548ec5b",
+  "auditDate": "2026-10-11",
+  "scope": "source tree header evidence; absent upstream notices unresolved; not a combined-artifact license opinion",
+  "files": [
+    {
+      "path": "src/companion/catalog_reader.c",
+      "sha256": "d4da60ae563fe48b5f8bcc0405a36d4629f63ce0a9c6698c3ada3b9dfccee447",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/companion/catalog_reader.h",
+      "sha256": "e29485965c49b5bc30a5254ec0d2e3bac05e5c7f548477cecee300ad6410a8ad",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/companion/controls_launch.c",
+      "sha256": "323ee5c9aad631621aeca5134fb7be6865b6d4ed05fea66b91a926b780b277f7",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/companion/controls_launch.h",
+      "sha256": "919e32ca3525e3f84339f8dc6d137f5789a30f51ec2be6d83600f1c306d80cee",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/firmware/charfontb.h",
+      "sha256": "fa8f36df681d317dce8a315d01d268186fb9879c73d99e364090285d1d36ac3a",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/firmware/host.h",
+      "sha256": "0c6e99c4c28ebcab29c905dd29e39c5337467c1a28b4df0136e94beacb03f518",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/firmware/main.c",
+      "sha256": "f656ab0766f68821079f262f779da257d606e33033c41de5c475813bc8d8e85a",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/firmware/main.h",
+      "sha256": "15975d7221381256eaa8227d1e014fa1f430c3cfbb80ed0ee2e69259459b4495",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/firmware/start.S",
+      "sha256": "e2bf1c5d70ac585297676dface759b3dac5e450263ee6fc828d6c5d7d48a7210",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/firmware/system.ld",
+      "sha256": "9498df038ffe6bfcb8e1093ec8bb19c29b54b8fda3cf584d9ec8285c20ff0e58",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/ap_core.qpf",
+      "sha256": "a911d8909682cd12e9d963a88f106b816f5f737f7008d7ac8f6304de138825c9",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "# Copyright (C) 2019  Intel Corporation. All rights reserved.",
+        "# to the terms and conditions of the Intel Program License",
+        "# Subscription Agreement, the Intel Quartus Prime License Agreement,",
+        "# the Intel FPGA IP License Agreement, or other applicable license"
+      ]
+    },
+    {
+      "path": "src/fpga/ap_core.qsf",
+      "sha256": "f525c02e1c39790e415e20fdb61331aa5b074c2744c88ea82396050df1afd97b",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "# Copyright (C) 2019  Intel Corporation. All rights reserved.",
+        "# to the terms and conditions of the Intel Program License",
+        "# Subscription Agreement, the Intel Quartus Prime License Agreement,",
+        "# the Intel FPGA IP License Agreement, or other applicable license"
+      ]
+    },
+    {
+      "path": "src/fpga/ap_core_assignment_defaults.qdf",
+      "sha256": "6b9a31a658758723d6e6ff8eb2e732ffb7fbcef184b2a9de28f1e7564f9a065d",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "# Copyright (C) 2018  Intel Corporation. All rights reserved.",
+        "# to the terms and conditions of the Intel Program License",
+        "# Subscription Agreement, the Intel Quartus Prime License Agreement,",
+        "# the Intel FPGA IP License Agreement, or other applicable license"
+      ]
+    },
+    {
+      "path": "src/fpga/apf/apf.qip",
+      "sha256": "94af53185dde4d51ef30e75bb1ec8df672126742af36399bd62f4efb3a84b26a",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/apf/apf_constraints.sdc",
+      "sha256": "18b72957181178b046c2f27711190cb426482edcd7b58fcda9cfea27e855dd2e",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/apf/apf_top.v",
+      "sha256": "6c24aa45a3dab52d8b86944cdd90330aa74cfdcd62e2d43e39d33d4791d173c7",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Analogue-APF",
+      "headerEvidence": [
+        "// Software License Agreement",
+        "// the Analogue Pocket Framework (\u201cAPF\u201d), is provided and licensed to you, the",
+        "// laws, including, but not limited to, U.S. copyright law. All rights are",
+        "// License Agreement (\u201cEULA\u201d) located at [https://www.analogue.link/pocket-eula]",
+        "// application of the MIT License or the GNU General Public License and terms of",
+        "// this APF Software License Agreement and EULA are inconsistent with such license,",
+        "// the applicable terms of the MIT License or the GNU General Public License, as"
+      ]
+    },
+    {
+      "path": "src/fpga/apf/build_id.mif",
+      "sha256": "83177b0b71e88ebecef041c257f9b833e8de9301559218521114fc0156fe06e3",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/apf/build_id_gen.tcl",
+      "sha256": "6279533fec80081e3c91884e1cc5df853b2a716df0b573636147f3420aace996",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "# rights, copyrights and other intellectual property laws.",
+        "# by the terms and conditions of the applicable Altera Reference Design License"
+      ]
+    },
+    {
+      "path": "src/fpga/apf/common.v",
+      "sha256": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Analogue-APF",
+      "headerEvidence": [
+        "// Software License Agreement",
+        "// the Analogue Pocket Framework (\u201cAPF\u201d), is provided and licensed to you, the",
+        "// laws, including, but not limited to, U.S. copyright law. All rights are",
+        "// License Agreement (\u201cEULA\u201d) located at [https://www.analogue.link/pocket-eula]",
+        "// application of the MIT License or the GNU General Public License and terms of",
+        "// this APF Software License Agreement and EULA are inconsistent with such license,",
+        "// the applicable terms of the MIT License or the GNU General Public License, as"
+      ]
+    },
+    {
+      "path": "src/fpga/apf/io_bridge_peripheral.v",
+      "sha256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Analogue-APF",
+      "headerEvidence": [
+        "// Software License Agreement",
+        "// the Analogue Pocket Framework (\u201cAPF\u201d), is provided and licensed to you, the",
+        "// laws, including, but not limited to, U.S. copyright law. All rights are",
+        "// License Agreement (\u201cEULA\u201d) located at [https://www.analogue.link/pocket-eula]",
+        "// application of the MIT License or the GNU General Public License and terms of",
+        "// this APF Software License Agreement and EULA are inconsistent with such license,",
+        "// the applicable terms of the MIT License or the GNU General Public License, as"
+      ]
+    },
+    {
+      "path": "src/fpga/apf/io_pad_controller.v",
+      "sha256": "70cda74af63d3baa53f87473e1d9e2d524ea305b299a3f832d6c1292771a305e",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Analogue-APF",
+      "headerEvidence": [
+        "// Software License Agreement",
+        "// the Analogue Pocket Framework (\u201cAPF\u201d), is provided and licensed to you, the",
+        "// laws, including, but not limited to, U.S. copyright law. All rights are",
+        "// License Agreement (\u201cEULA\u201d) located at [https://www.analogue.link/pocket-eula]",
+        "// application of the MIT License or the GNU General Public License and terms of",
+        "// this APF Software License Agreement and EULA are inconsistent with such license,",
+        "// the applicable terms of the MIT License or the GNU General Public License, as"
+      ]
+    },
+    {
+      "path": "src/fpga/apf/mf_datatable.qip",
+      "sha256": "8d4fac9c708f86c426e5241055d8000063e16dbe9b5c414f320a8b24c44a0632",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/apf/mf_datatable.v",
+      "sha256": "e2cc2e33ccc22b9a8be3c426141848e0ea7800abb45ce55530eebe17dd23ffd7",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "//Copyright (C) 2019  Intel Corporation. All rights reserved.",
+        "//to the terms and conditions of the Intel Program License",
+        "//Subscription Agreement, the Intel Quartus Prime License Agreement,",
+        "//the Intel FPGA IP License Agreement, or other applicable license"
+      ]
+    },
+    {
+      "path": "src/fpga/apf/mf_ddio_bidir_12.qip",
+      "sha256": "f0ed4e73a07d734115bbde6501b43fe5878a7409f9b3b68bb4c7e0424b31b42e",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/apf/mf_ddio_bidir_12.v",
+      "sha256": "31c8b62114d7bc916104a6199d919d9e2235a164aba518360b339867a08426aa",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "//Copyright (C) 2019  Intel Corporation. All rights reserved.",
+        "//to the terms and conditions of the Intel Program License",
+        "//Subscription Agreement, the Intel Quartus Prime License Agreement,",
+        "//the Intel FPGA IP License Agreement, or other applicable license"
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/GBse.vhd",
+      "sha256": "0beab4907254270b6b8093f5e54165c5e9ba3fd90cfd35aaf6cf8bc0f29ed309",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80.qip",
+      "sha256": "b0ec667b617f4c4b5c07320b8cfe999616218facba8a6cbe30c6100790ad4792",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/T80/T80.vhd",
+      "sha256": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2018 Sorgelig",
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T8080se.vhd",
+      "sha256": "9b950c6daa0f3ec5eeac1359893984f6e01c59ffdc5b5aee92298b07dc94f904",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80_ALU.vhd",
+      "sha256": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2018 Sorgelig",
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80_MCode.vhd",
+      "sha256": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2018 Sorgelig",
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80_Pack.vhd",
+      "sha256": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80_Reg.vhd",
+      "sha256": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2018 Sorgelig",
+        "-- Copyright (c) 2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80a.vhd",
+      "sha256": "e70e7bde8888fbca1ac06a23c9e7e21359da7af97664194afbcc3b487501040b",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80as.vhd",
+      "sha256": "3667b90adfa35727eb42f9777816e3201ddd0f84cf1d485ba879c4f01eee4ab3",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80pa.vhd",
+      "sha256": "e67354e5fed26f92730cfd2f6842bcb795aa384db8f796f28610e2bd7251098b",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80s.vhd",
+      "sha256": "4c1f72fcf5133d0638da9bcc740ca609b5b7bf7daad69eb2450cd9957084433d",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80se.vhd",
+      "sha256": "d528be5e4a75a8e45d1965740bcd6c77180bd54e1862b8e177bea8a432e58588",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/T80/T80sed.vhd",
+      "sha256": "0b8d8b357ec6fbd21f8ad27b5eccb8626d6c7e2e6be3249fc8c6c9d43505b693",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "-- Copyright (c) 2001-2002 Daniel Wallner (jesus@opencores.org)",
+        "-- Redistribution and use in source and synthezised forms, with or without",
+        "-- Redistributions of source code must retain the above copyright notice,",
+        "-- Redistributions in synthesized form must reproduce the above copyright",
+        "-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/audio.qip",
+      "sha256": "d7d37dc0899c3787209bf3580fe82d5de884f061b62bf3c89536aab76ec28e1b",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/audio_mixer.sv",
+      "sha256": "cb52b2ab373dfe83aea447b9f566ae94e08f06b888a9bfd30b314058459544dd",
+      "inheritedAtPinnedCommit": true,
+      "classification": "MIT",
+      "headerEvidence": [
+        "// SPDX-License-Identifier: MIT",
+        "// SPDX-FileCopyrightText: (c) 2023, OpenGateware authors and contributors",
+        "// Copyright (c) 2023, Marcus Andrade <marcus@opengateware.org>",
+        "// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+        "// The above copyright notice and this permission notice shall be included in",
+        "// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+      ]
+    },
+    {
+      "path": "src/fpga/core/bridge_mailboxes.sv",
+      "sha256": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/cdc_mailbox.sv",
+      "sha256": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/controller_snapshot.sv",
+      "sha256": "3136dea39ad33aaf7213b21a3c272d81a273d46f19ee4bd5ac85b7af79ceca47",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/core_bridge_cmd.v",
+      "sha256": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/core_constraints.sdc",
+      "sha256": "6e5695496d098abd20474cabb0509194173dc8319ae468fd9cbb1df1952d36ec",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/core_top.sv",
+      "sha256": "457a8783e2b3efb906212b00ba9980e629c33bf9d98fa8fb180d80fc5f23c63c",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/ddram.sv",
+      "sha256": "9d9f17f8b73fe1beb26dc7036485bfa881241824aede1f7a6161bddaa7f60e57",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "// Copyright (c) 2017 Sorgelig",
+        "// it under the terms of the GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// GNU General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/divmmc.v",
+      "sha256": "c5d6a2df061eab3251f12fc18bd30099bc3accc1edabba843da2cd87b8304a44",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/dpram.v",
+      "sha256": "b42efa69786f4ab702dd3788f4ed2e63382d85e8ee2bcd6a44a48cdeff9ad4d7",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/filters/audio_filters.sv",
+      "sha256": "e98d6d9517fbb96103a70f233dc08e20a78c3860f52ab54780c0e0ffb3a72e70",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "// SPDX-License-Identifier: GPL-3.0-or-later",
+        "// SPDX-FileCopyrightText: (c) 2023, OpenGateware authors and contributors",
+        "// Copyright (c) 2023, Marcus Andrade <marcus@opengateware.org>",
+        "// Copyright (c) 2020, Alexey Melnikov <pour.garbage@gmail.com>",
+        "// it under the terms of the GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program. If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/filters/audio_mix.sv",
+      "sha256": "54cd70a4f6ce56721a84cd8b529554f3f1c0c97114fe79efba588e2b2e9c7d11",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "// SPDX-License-Identifier: GPL-3.0-or-later",
+        "// SPDX-FileCopyrightText: (c) 2023, OpenGateware authors and contributors",
+        "// Copyright (c) 2023, Marcus Andrade <marcus@opengateware.org>",
+        "// Copyright (c) 2020, Alexey Melnikov <pour.garbage@gmail.com>",
+        "// it under the terms of the GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program. If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/filters/dc_blocker.sv",
+      "sha256": "636dbda82fc0679320cb8b77d8df8bf5dac48b117eacea3be73d00f4a9d1411c",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "// SPDX-License-Identifier: GPL-3.0-or-later",
+        "// SPDX-FileCopyrightText: (c) 2023, OpenGateware authors and contributors",
+        "// Copyright (c) 2023, Marcus Andrade <marcus@opengateware.org>",
+        "// Copyright (c) 2020, Alexey Melnikov <pour.garbage@gmail.com>",
+        "// it under the terms of the GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program. If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/filters/filter_loader.sv",
+      "sha256": "108d56f37ea33d9e791667c963735f559ef4b22cb707ddd7e85721222bc91963",
+      "inheritedAtPinnedCommit": true,
+      "classification": "MIT",
+      "headerEvidence": [
+        "// SPDX-License-Identifier: MIT",
+        "// SPDX-FileCopyrightText: (c) 2023, OpenGateware authors and contributors",
+        "// Copyright (c) 2023, Marcus Andrade <marcus@opengateware.org>",
+        "// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+        "// The above copyright notice and this permission notice shall be included in",
+        "// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+      ]
+    },
+    {
+      "path": "src/fpga/core/filters/filters_rom.sv",
+      "sha256": "c81233042f9b05ccf82e447e7d1d2afe13684cc9fc7fc4eddc22b909ab5e1af5",
+      "inheritedAtPinnedCommit": true,
+      "classification": "MIT",
+      "headerEvidence": [
+        "// SPDX-License-Identifier: MIT",
+        "// SPDX-FileCopyrightText: (c) 2023, OpenGateware authors and contributors",
+        "// Copyright (c) 2023, Marcus Andrade <marcus@opengateware.org>",
+        "// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+        "// The above copyright notice and this permission notice shall be included in",
+        "// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+      ]
+    },
+    {
+      "path": "src/fpga/core/filters/iir_filter.sv",
+      "sha256": "384a7698bdf72529a039467c91004f51c1d9d94c8e760f706a9c531d06a35624",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "// SPDX-License-Identifier: GPL-3.0-or-later",
+        "// SPDX-FileCopyrightText: (c) 2023, OpenGateware authors and contributors",
+        "// Copyright (c) 2023, Marcus Andrade <marcus@opengateware.org>",
+        "// Copyright (c) 2020, Alexey Melnikov <pour.garbage@gmail.com>",
+        "// it under the terms of the GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program. If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/filters/iir_filter_tap.sv",
+      "sha256": "69a6aaf626eeebe78e4612046ae116ea1a6b39243e96116bb12b30a396cf805e",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "// SPDX-License-Identifier: GPL-3.0-or-later",
+        "// SPDX-FileCopyrightText: (c) 2023, OpenGateware authors and contributors",
+        "// Copyright (c) 2023, Marcus Andrade <marcus@opengateware.org>",
+        "// Copyright (c) 2020, Alexey Melnikov <pour.garbage@gmail.com>",
+        "// it under the terms of the GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program. If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/gs.v",
+      "sha256": "3f448b76bd0cd0b1abe2c4b60eed4050a28e2d238092590dfd6c4f0e81608c73",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/gs105b.mif",
+      "sha256": "f4abfa677bf441d8b4ff44af0f7a99071a29dbf6490c41aaff30af4374eac247",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/ioctl_guest_port.sv",
+      "sha256": "0b0e234c81454de3964491257ef1def33e9701569e019dd6e39920af3d3bec2a",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/jt12/jt03.qip",
+      "sha256": "853c1a738e1a6fc3e9bc23080e2ff44d0b1cc1c8a075d8f87044710e9c1ef51c",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/jt12/jt03.v",
+      "sha256": "b1ccc265b9be7f872998eaa04f325b1e8cc886680a0c83c87f3df7565b8c08a4",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt03_acc.v",
+      "sha256": "600fe9f04436b2b448f3323b56e8291fd56b76a4f6b4b8693e3292f54b5232f8",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12.v",
+      "sha256": "31344a2ac800bdca1484e38e148b36e11a08be71e356541d31c1979aee960df2",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12.vhd",
+      "sha256": "483bdcc757f5f7ce22ffe0c9bd373a71e24d4ba92653d1d8a34078e11dd8e9f9",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_acc.v",
+      "sha256": "62573aa53e86aa040819e88626f2ce1b0e88148ca30f9eb8ede26450f4400060",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_csr.v",
+      "sha256": "13b6610207d459e491fbfadd9df408b8fcf395433cbdbe65dbd1e0af06e89cc0",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_div.v",
+      "sha256": "fa7fbd2bcd902435e5c600a285fdeed064e2c569bbb13ee6322d547d2464b7f7",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_eg.v",
+      "sha256": "796eb97be63aa872a97a2493f72695f3d928e5da93a57344216d8cb8f368044c",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_eg_cnt.v",
+      "sha256": "b2497772f74f1aaead043bbf7b172f29ae737867d4e07dad4973be8258df8a86",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_eg_comb.v",
+      "sha256": "1ca6e221ef0e222d2ea4d6aecff5426901d17b7863bcfa147a9630847b85a76f",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_eg_ctrl.v",
+      "sha256": "c1852331bb0bacc6a659bec6434820f6768d14e4c7fb9ab5c490bc700d207e39",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_eg_final.v",
+      "sha256": "100cd049e409adfb47e4fd4f648c16e63d5222f5c8d7baec1e894a22e076f151",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_eg_pure.v",
+      "sha256": "23a12e8fcc946ae8d967f52566e60c1da1b5d68245d9a80ecae548c9de461cef",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_eg_step.v",
+      "sha256": "77af630259cee627739e5bfd2f31fb37d421cf2342323baf109a4d0f8f546569",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_exprom.v",
+      "sha256": "f6b85707238960c27813cd014c99fa07d93df6b2f82c8f4175c29837d460174b",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_kon.v",
+      "sha256": "44a48c8a3a60567915aa17d6ab9401e6de67a098bfcdf2f9d54b5c03bbdf9a96",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_lfo.v",
+      "sha256": "10c0ca1b6a86fe05035fbb46cf78199e39d37219162b78693b4aafee1e245707",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with jt12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_limitamp.v",
+      "sha256": "a5e080cf6d46f4da0c308eeb251272876d80798d461a6bfbe0b70617f8e8c021",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_logsin.v",
+      "sha256": "372d99205ac743b16bbafe937a8c3b5b4dbed104c336f44f74a45800e52c74e0",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_mmr.v",
+      "sha256": "795619133c507de4e1764c3401dd67dfec7589874023e54a3f0a81b4b038cdde",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_mod.v",
+      "sha256": "501b0a432811c80dde05eff77c05f8f1924c3ce6567372212712392c883358a4",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_op.v",
+      "sha256": "49b5cec3a2205fc273a7092cbcfbc2cb454553d79d64c030c24958a7740a0460",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_pcm.v",
+      "sha256": "4d4eb65cc970d9fa2e85280ce90f1dc0cdb45e20be2cb278e64e908e5c804801",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_pg.v",
+      "sha256": "5d37fab9ba7b7f7c4e039cb7da9c95a8af4b2a8422bcb70d5a7a31fdc0f05e98",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_pg_comb.v",
+      "sha256": "5aac7ff07533fd1764c6f23efeea653c4c2a0019b177aa6f7fca5676f12000bd",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_pg_dt.v",
+      "sha256": "ea54be76a10628d35263a75140e4f028cbaf54abb9d0721f2d3f18bece90f6e3",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_pg_inc.v",
+      "sha256": "5c766037c4138062ce2e2b5a6c9442d6fc9b4c9338739ac9e8ae2ee8be0ded9c",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_pg_sum.v",
+      "sha256": "2a3380d612622749d2e0b12c1a57b2842b2a9d16b456842d4db4ac50049fe8d5",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_pm.v",
+      "sha256": "c12d7ab83c02c71fa0f0cf59e5a5c69bfe9e9483f482f1c7b71de9e3af0756e6",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with jt12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_reg.v",
+      "sha256": "91ca04b125ba25ef303ba5025e3a7543c1b044f0cfbdc3dbc8bbcfc5db053cbe",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_sh.v",
+      "sha256": "d5e66f58f0b364a079874c38f9251917dc17031e300ad433b19921fedf93f057",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_sh24.v",
+      "sha256": "8d5be6c6b674bd5cb20a04b0ebdfb66c32e2d84a622f37d9a3bcee416c762123",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_sh_rst.v",
+      "sha256": "fc385eb6e89d759d1f8a364b05c926425cd9f78a25f1d73d383e09c648c4e0aa",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_single_acc.v",
+      "sha256": "9ece634845fb1f3b926164ff8a48b63b646029ff39cd6d537f10856e5f42f405",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_sumch.v",
+      "sha256": "d05f5bbf348031c9fb414363dc0e105adbc8453828dbef49939a15be4de793b8",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_timers.v",
+      "sha256": "2e067d3781d4256e8f04d77df85fa19e4a8293ac427f8a410fbf9de2bacbcda5",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/jt12/jt12_top.v",
+      "sha256": "028340c897daf960070e27a163a47371063fe7b36cc0b0f1c7a675e92d61b11a",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "it under the terms of the GNU General Public License as published by",
+        "the Free Software Foundation, either version 3 of the License, or",
+        "GNU General Public License for more details.",
+        "You should have received a copy of the GNU General Public License",
+        "along with JT12.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/keyboard.sv",
+      "sha256": "3f1faefc58dbc8a808b16cf2a43a6e8cec2babfb8828be800af5cb7396fa10cd",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Noncommercial-Keyboard",
+      "headerEvidence": [
+        "// Copyright (c) 2009-2011 Mike Stirling",
+        "// Copyright (c) 2015-2017 Sorgelig",
+        "// Redistribution and use in source and synthezised forms, with or without",
+        "// * Redistributions of source code must retain the above copyright notice,",
+        "// * Redistributions in synthesized form must reproduce the above copyright",
+        "// * License is granted for non-commercial use only.  A fee may not be charged",
+        "//   for redistributions as source code or in synthesized/hardware form without",
+        "// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/core/mf_audio_pll/mf_audio_pll_0002.qip",
+      "sha256": "f6263e915fc211ef46db3ec31ce273de547b1ec7d8821679e55aa6b48eae7130",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/mf_audio_pll/mf_audio_pll_0002.v",
+      "sha256": "cbec149442a126d83f3396864415f57f8306a76f86f8fb89280e7d0f5a78edaa",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/mf_audio_pll.qip",
+      "sha256": "299617459a019ff62ae941048b80b643be622766bd29f7a4ee1c4241e7551018",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/mf_audio_pll.v",
+      "sha256": "b6354ce454a1d2df43763616d078be6fbe709177c10653c1fc1a2cbde2591864",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "//\tCopyright (C) 1991-2024 Altera Corporation",
+        "//\tany other silicon devices, unless such use is explicitly licensed under",
+        "//\tthe intellectual property, including patents, copyrights, trademarks,",
+        "//\ttheir respective licensors.  No other licenses, including any licenses"
+      ]
+    },
+    {
+      "path": "src/fpga/core/mf_audio_pll_sim/aldec/rivierapro_setup.tcl",
+      "sha256": "58afdc5014e65937bc929848f9a1610a5e03342b6b678c57afe040dc65b0cacf",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Altera-IP",
+      "headerEvidence": [
+        "# Program License Subscription Agreement, Altera MegaCore Function",
+        "# License Agreement, or other applicable license agreement, including,"
+      ]
+    },
+    {
+      "path": "src/fpga/core/mf_audio_pll_sim/mentor/msim_setup.tcl",
+      "sha256": "d9e0803398f2b2a38b737b5dc5a253150deb80252f0c871e62d865d2adf6582d",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Altera-IP",
+      "headerEvidence": [
+        "# Program License Subscription Agreement, Altera MegaCore Function",
+        "# License Agreement, or other applicable license agreement, including,"
+      ]
+    },
+    {
+      "path": "src/fpga/core/mf_pllbase/mf_pllbase_0002.qip",
+      "sha256": "eb47247cb283d3bd21d865ef0152993978eeaaec4b72c66a39746c0375f25815",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/mf_pllbase/mf_pllbase_0002.v",
+      "sha256": "a8e8f72bc28fce2d1d3db32ee04cccdfe726980f819e77d5f773d61da6a05778",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/mf_pllbase.qip",
+      "sha256": "5d63f8abd890f83fa45f4fb5fe6ba1276b817314d6246e895c10a914f2d8e050",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/mf_pllbase.v",
+      "sha256": "173f8d1ffecd71ece11edc12c4b883b54c474d91c5790954662277ef900656cd",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "//\tCopyright (C) 1991-2024 Altera Corporation",
+        "//\tany other silicon devices, unless such use is explicitly licensed under",
+        "//\tthe intellectual property, including patents, copyrights, trademarks,",
+        "//\ttheir respective licensors.  No other licenses, including any licenses"
+      ]
+    },
+    {
+      "path": "src/fpga/core/mf_pllbase_sim/aldec/rivierapro_setup.tcl",
+      "sha256": "6a426693c47808c55ff20884c4b50b4610591f0668eb76693ca16f7a564f4a4c",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Altera-IP",
+      "headerEvidence": [
+        "# Program License Subscription Agreement, Altera MegaCore Function",
+        "# License Agreement, or other applicable license agreement, including,"
+      ]
+    },
+    {
+      "path": "src/fpga/core/mf_pllbase_sim/mentor/msim_setup.tcl",
+      "sha256": "1d7b661c843008ec9d0232810af67cb1e186fdbf44eeae1de6000f8e59b101d6",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Altera-IP",
+      "headerEvidence": [
+        "# Program License Subscription Agreement, Altera MegaCore Function",
+        "# License Agreement, or other applicable license agreement, including,"
+      ]
+    },
+    {
+      "path": "src/fpga/core/mouse.v",
+      "sha256": "dea40e665c2a19b9a36c651b3b386de9e73c1fe44f452b571dfcf881a8a8e249",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-2.0-or-later",
+      "headerEvidence": [
+        "//  under the terms of the GNU General Public License as published by the Free",
+        "//  Software Foundation; either version 2 of the License, or (at your option)",
+        "//  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for",
+        "//  You should have received a copy of the GNU General Public License along"
+      ]
+    },
+    {
+      "path": "src/fpga/core/osdram.qip",
+      "sha256": "87c2e7f493964cf353468a0f15edafd600134b22528cd28e833e3e92e543e7ac",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/osdram.v",
+      "sha256": "3c9a92779f0923169eabdc9955737eddd14e955d60cd0d0f402bfda64f639198",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "//Copyright (C) 2018  Intel Corporation. All rights reserved.",
+        "//to the terms and conditions of the Intel Program License",
+        "//Subscription Agreement, the Intel Quartus Prime License Agreement,",
+        "//the Intel FPGA IP License Agreement, or other applicable license"
+      ]
+    },
+    {
+      "path": "src/fpga/core/osdram_bb.v",
+      "sha256": "daef3640c8191ccce5ff12c919425673ad9abbe3de673f84b41fa19c9325f661",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "//Copyright (C) 2018  Intel Corporation. All rights reserved.",
+        "//to the terms and conditions of the Intel Program License",
+        "//Subscription Agreement, the Intel Quartus Prime License Agreement,",
+        "//the Intel FPGA IP License Agreement, or other applicable license"
+      ]
+    },
+    {
+      "path": "src/fpga/core/picovr32/picorv32.v",
+      "sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+      "inheritedAtPinnedCommit": true,
+      "classification": "ISC",
+      "headerEvidence": [
+        "*  Copyright (C) 2015  Claire Xenia Wolf <claire@yosyshq.com>",
+        "*  copyright notice and this permission notice appear in all copies."
+      ]
+    },
+    {
+      "path": "src/fpga/core/pin_ddio_clk.qip",
+      "sha256": "856b5ad820a3b4b3afa1b2508757b0e85b94e6c2158c294c379e7643623bfbee",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/pin_ddio_clk.v",
+      "sha256": "52fe791e70e99ed74592e50f58460293de63f16af6272d491e896bb78a1c3025",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Intel-IP",
+      "headerEvidence": [
+        "//Copyright (C) 2019  Intel Corporation. All rights reserved.",
+        "//to the terms and conditions of the Intel Program License",
+        "//Subscription Agreement, the Intel Quartus Prime License Agreement,",
+        "//the Intel FPGA IP License Agreement, or other applicable license"
+      ]
+    },
+    {
+      "path": "src/fpga/core/pll/pll_0002.qip",
+      "sha256": "98c91540a36e672f25f071bfaae965b8c9f60c679db4fbe226578c8c78c5052a",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/pll/pll_0002.v",
+      "sha256": "0f2b43b7f488b322e0cbba5681052f3b92f0aad86c20d9c7a3a4d336e85650fe",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/pll/pll_0002_q13.qip",
+      "sha256": "58d1281c86501f8926b2b156edeada9bc7c27c4156f456eb3568a5ba40baea0f",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/pll.qip",
+      "sha256": "45729ce1095125e35dbfc7ce25a87075582c75709aa4bda491626b9ee7ee6ee1",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/pll.v",
+      "sha256": "5576d6d0c03be2f15354fe9ca7d9f796b521c8c257a09dd11e631eb3e189c15a",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Altera-IP",
+      "headerEvidence": [
+        "//\tCopyright (C) 1991-2019 Altera Corporation",
+        "//\tany other silicon devices, unless such use is explicitly licensed under",
+        "//\tthe intellectual property, including patents, copyrights, trademarks,",
+        "//\ttheir respective licensors.  No other licenses, including any licenses"
+      ]
+    },
+    {
+      "path": "src/fpga/core/psram.sv",
+      "sha256": "199f9f329321eb04d6d73bb9c88b716261bcf4a40181e4a9f66ed0ebcf2a0402",
+      "inheritedAtPinnedCommit": true,
+      "classification": "MIT",
+      "headerEvidence": [
+        "// MIT License",
+        "// Copyright (c) 2022 Adam Gastineau",
+        "// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+        "// The above copyright notice and this permission notice shall be included in all",
+        "// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+      ]
+    },
+    {
+      "path": "src/fpga/core/reset_release.sv",
+      "sha256": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/saa1099.sv",
+      "sha256": "9ffa5c62c75cfddaeb0af7453566a863758a68000498e43b66d1ff63ea9d7cd8",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-2.0-or-later",
+      "headerEvidence": [
+        "//  Copyright (C) 2016 Sorgelig",
+        "//  under the terms of the GNU General Public License as published by the Free",
+        "//  Software Foundation; either version 2 of the License, or (at your option)",
+        "//  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for",
+        "//  You should have received a copy of the GNU General Public License along"
+      ]
+    },
+    {
+      "path": "src/fpga/core/saa_bus_port.sv",
+      "sha256": "43370053009c2c356b29e2940cdc250d2a869c0c6d3f2f88be6b4d79c5dd17e2",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/sd_card.sv",
+      "sha256": "af3513f5d303f327532977fc185ed090f59d9eadeb590d7b292557e1ae1eae2e",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LGPL-3.0-or-later",
+      "headerEvidence": [
+        "// Copyright (c) 2014 Till Harbaum <till@harbaum.org>",
+        "// Copyright (c) 2015-2018 Sorgelig",
+        "// it under the terms of the Lesser GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// GNU General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/sdram.sv",
+      "sha256": "74181bcb5ecd128d23debf58b402943cf7ab50b8d528e712b8afd55031dd748c",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "// Copyright (c) 2015-2019 Sorgelig",
+        "// it under the terms of the GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// GNU General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/sector_request_port.sv",
+      "sha256": "4c7b1c9cf8884ac61768d719886a4dfd27375ae25309d713beb0d148bda36810",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/snap_loader.sv",
+      "sha256": "b50e3af1e7fc099c739aa131e84dad8ee6afed2db8eefd7d7fa8828b2ac2b0db",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-2.0-or-later",
+      "headerEvidence": [
+        "//  Copyright (C) 2018 Sorgelig",
+        "//  under the terms of the GNU General Public License as published by the Free",
+        "//  Software Foundation; either version 2 of the License, or (at your option)",
+        "//  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for",
+        "//  You should have received a copy of the GNU General Public License along"
+      ]
+    },
+    {
+      "path": "src/fpga/core/sound_i2s.sv",
+      "sha256": "2d619fc60374b25243b0f3fec7ced9b497260238567257afed21fe320c7761ec",
+      "inheritedAtPinnedCommit": true,
+      "classification": "MIT",
+      "headerEvidence": [
+        "// MIT License",
+        "// Copyright (c) 2022 Adam Gastineau",
+        "// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+        "// The above copyright notice and this permission notice shall be included in all",
+        "// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+      ]
+    },
+    {
+      "path": "src/fpga/core/spram.v",
+      "sha256": "3cb9c745e7555a9df57c7741af7947c1d680257ee6dcd3f25a3544d144763025",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "* Copyright (C) 2018-2020 Markus Lavin (https://www.zzzconsulting.se/)",
+        "* it under the terms of the GNU General Public License as published by",
+        "* the Free Software Foundation, either version 3 of the License, or",
+        "* GNU General Public License for more details.",
+        "* You should have received a copy of the GNU General Public License",
+        "* along with this program.  If not, see <https://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/sprom.v",
+      "sha256": "79121d178cba7eabb9b80c7cac9299d6d11915c627d06b2614a011c5a72c5e2d",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "* Copyright (C) 2018-2020 Markus Lavin (https://www.zzzconsulting.se/)",
+        "* it under the terms of the GNU General Public License as published by",
+        "* the Free Software Foundation, either version 3 of the License, or",
+        "* GNU General Public License for more details.",
+        "* You should have received a copy of the GNU General Public License",
+        "* along with this program.  If not, see <https://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/supervisor_mmio.sv",
+      "sha256": "a522a603d7a2ca1b5ae49e8ec95340f72b5a0b7bde3654785080356770431fd2",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/sync_fifo.sv",
+      "sha256": "c5b46682f8c50bac18ca4a8ceb5f91aa3fc08d5d54c0cff2057220b750fd24d0",
+      "inheritedAtPinnedCommit": true,
+      "classification": "MIT",
+      "headerEvidence": [
+        "// MIT License",
+        "// Copyright (c) 2022 Adam Gastineau",
+        "// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+        "// The above copyright notice and this permission notice shall be included in all",
+        "// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER"
+      ]
+    },
+    {
+      "path": "src/fpga/core/tape.sv",
+      "sha256": "1f56a0f81be7109e868932c534357bbd9347c09ce7c72e1319e99f5dcf83ff98",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "// Copyright (c) 2014 Till Harbaum <till@harbaum.org>",
+        "// it under the terms of the GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// GNU General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program.  If not, see <http://www.gnu.org/licenses/>.",
+        "// TAP format addition and turbo loading. Copyright (c) 2016 Sorgelig."
+      ]
+    },
+    {
+      "path": "src/fpga/core/track_time_rom.sv",
+      "sha256": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/turbosound.sv",
+      "sha256": "3ea41ac048efc1a8f6c527256d928a6f556408b67419062f2a7605ef8ab039be",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-2.0-or-later",
+      "headerEvidence": [
+        "//  Copyright (C) 2018 Ilia Sharin",
+        "//  Copyright (C) 2018 Sorgelig",
+        "//  under the terms of the GNU General Public License as published by the Free",
+        "//  Software Foundation; either version 2 of the License, or (at your option)",
+        "//  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for",
+        "//  You should have received a copy of the GNU General Public License along"
+      ]
+    },
+    {
+      "path": "src/fpga/core/tzxplayer.vhd",
+      "sha256": "287e299ab116bcc0868230efbe08c564e7f6e75df018eaf51645ea607a08f101",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Upstream-Unspecified",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/u765.sv",
+      "sha256": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-2.0-or-later",
+      "headerEvidence": [
+        "//  Copyright (C) 2017 Gyorgy Szombathelyi <gyurco@freemail.hu>",
+        "//  under the terms of the GNU General Public License as published by the Free",
+        "//  Software Foundation; either version 2 of the License, or (at your option)",
+        "//  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for",
+        "//  You should have received a copy of the GNU General Public License along"
+      ]
+    },
+    {
+      "path": "src/fpga/core/ula.sv",
+      "sha256": "5022c65e24477d049a66d8771d739bb67954df2919d7dca24fae1ae59143dd9e",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-3.0-or-later",
+      "headerEvidence": [
+        "// Copyright (c) 2016 Sorgelig",
+        "// it under the terms of the GNU General Public License as published",
+        "// by the Free Software Foundation, either version 3 of the License, or",
+        "// GNU General Public License for more details.",
+        "// You should have received a copy of the GNU General Public License",
+        "// along with this program.  If not, see <http://www.gnu.org/licenses/>."
+      ]
+    },
+    {
+      "path": "src/fpga/core/video_handoff.sv",
+      "sha256": "b38ac6b1e2b39e5ea821e86182d64935297897ac63de75c1e778081365a802ef",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/wd1793.sv",
+      "sha256": "46158e63160dc6ab9f95e214535a90f8b95a2cc5de93bdaff783d0b203a9bfe5",
+      "inheritedAtPinnedCommit": true,
+      "classification": "GPL-2.0-or-later",
+      "headerEvidence": [
+        "//  Copyright (C) 2007,2008 Viacheslav Slavinsky",
+        "//  Copyright (C) 2016 Sorgelig",
+        "//  under the terms of the GNU General Public License as published by the Free",
+        "//  Software Foundation; either version 2 of the License, or (at your option)",
+        "//  FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for",
+        "//  You should have received a copy of the GNU General Public License along"
+      ]
+    },
+    {
+      "path": "src/fpga/core/ym2149.sv",
+      "sha256": "ad7efd513ad5494d0ebf528320c0cfa8e04ebd4b83cc3857ee656c2b6660b916",
+      "inheritedAtPinnedCommit": true,
+      "classification": "LicenseRef-Permissive-InFile",
+      "headerEvidence": [
+        "// Copyright (c) MikeJ - Jan 2005",
+        "// Copyright (c) 2016-2019 Sorgelig",
+        "// Redistribution and use in source and synthezised forms, with or without",
+        "// Redistributions of source code must retain the above copyright notice,",
+        "// Redistributions in synthesized form must reproduce the above copyright",
+        "// THIS CODE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\""
+      ]
+    },
+    {
+      "path": "src/fpga/keyboard.mif",
+      "sha256": "b71dcd227e5844dc894007ecc3991f29268bd376a373732bbe7497b8a04e1344",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT-original-SpectrumDeck",
+      "headerEvidence": []
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "root": "/tmp/spectrumdeck-saa-repair-20261010.xLiVNG",
+  "driverPID": 769068,
+  "queuedAtUTC": "2026-10-10T20:12:39.043165+00:00",
+  "verifiedInputs": 189,
+  "scope": "map/post-map clock, SAA capture/receiver and preceding repaired endpoints only",
+  "dependency": "hold repair map/post-map must complete first"
+}

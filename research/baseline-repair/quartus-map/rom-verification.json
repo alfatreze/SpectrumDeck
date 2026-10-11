@@ -1,0 +1,12 @@
+{
+  "words": 4096,
+  "allWordsMatchVerifiedFirmware": true,
+  "firmwareHexSHA256": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7",
+  "romCombinationalALUTs": 0,
+  "romBlockMemoryBits": 131072,
+  "estimatedALMsNeeded": 14353,
+  "limits": [
+    "Synthesis allocation only; fitted placement pending",
+    "Earlier diagnostic has different firmware layout; not an isolated ROM control"
+  ]
+}

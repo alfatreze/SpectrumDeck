@@ -1,0 +1,9 @@
+{
+  "root": "/tmp/spectrumdeck-sector-ownership-20261011.04gd1c4f",
+  "PID": 778314,
+  "verifiedInputs": 193,
+  "archiveSHA256": "4752ae5d52c5c026a7f27d9e606d4026178141de15870ce92614d16b00398bb3",
+  "scope": "wait for baseline fit/audits to exit, then sector ownership map and post-map audits; no fit/assembly",
+  "initialWorkerError": "Nested string escaping produced invalid worker syntax; corrected before any synthesis began",
+  "workerSyntaxValidated": true
+}

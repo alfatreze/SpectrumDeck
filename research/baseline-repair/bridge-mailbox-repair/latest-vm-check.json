@@ -1,0 +1,28 @@
+{
+  "checkedAtUTC": "2026-10-10T19:55:59.612945+00:00",
+  "strict": {
+    "state": "completed",
+    "updatedAtUTC": "2026-10-10T19:02:45.790065+00:00"
+  },
+  "corners": {
+    "state": "completed",
+    "updatedAtUTC": "2026-10-10T19:12:54.626675+00:00"
+  },
+  "inputRepair": {
+    "state": "completed",
+    "activeStage": null,
+    "completedStages": [
+      "map",
+      "post-map-clock-audit",
+      "clock-coverage-gate"
+    ],
+    "scope": "map-only",
+    "updatedAtUTC": "2026-10-10T19:29:09.812009+00:00"
+  },
+  "downloadRepair": {
+    "state": "running",
+    "activeStage": "map",
+    "completedStages": [],
+    "scope": "map-only"
+  }
+}

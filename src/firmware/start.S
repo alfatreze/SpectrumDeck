@@ -1,6 +1,6 @@
 //#include "custom_ops.S"
 
-.section .text
+.section .text.start,"ax",@progbits
 .globl _start
 _start:
     la    sp, __stacktop

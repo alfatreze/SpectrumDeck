@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "sample format guard",
+    "explicit format selection",
+    "stale recovery",
+    "skip choice",
+    "simulated publication/report",
+    "unsafe archive recovery",
+    "real preview JSON",
+    "choice export preserves immutable fields",
+    "390px reflow",
+    "invalid JSON recovery",
+    "keyboard focus"
+  ],
+  "pageErrors": [],
+  "limitations": [
+    "No SD writes or Python bridge",
+    "No Figma sync in this task",
+    "No screen-reader or Pocket hardware validation"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "qualification": "host golden fixture; no FPGA scanout or Pocket validation",
+  "dimensions": [
+    320,
+    240
+  ],
+  "frontSHA256": "3dae73c62b2f62383b112b842450856c0b7d087c02996352f0a5ca5a545d3d6a",
+  "frameBuffersBytes": 172800,
+  "paletteBytes": 1536,
+  "fontSelection": "Tamzen + Departure Mono",
+  "queueLimit": 32
+}

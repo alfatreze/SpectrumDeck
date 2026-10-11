@@ -1,0 +1,19 @@
+{
+  "date": "2026-10-11",
+  "skillCommit": "1ed3a710affeaf19c8ba086aaf932f2acf2d91a8",
+  "decision": "retain current diagnostic fit",
+  "reason": [
+    "Related PLL/divider clocks remain normally timed; no per-bit bus synchronizers or broad false paths added",
+    "Post-map failure includes estimated 5.940 ns skew with unassigned placement; routed timing remains useful evidence",
+    "Real PicoRV32 probe already checks production ready/data wiring; no new functional invalidation found"
+  ],
+  "corrections": [
+    "Separate hardware/APF readiness from firmware catalog readiness to avoid reset/boot circular dependency",
+    "Retain a separate launcher guest-hold condition after APF Reset Exit",
+    "Do not wait for cold-boot 008F on runtime deferred-slot reloads that deliver only 008A",
+    "Require actual firmware configuration-load and guest-hold acceptance tests"
+  ],
+  "futureDecision": "Use fitted endpoint/routing evidence to decide whether a dedicated supervisor PLL clock is required; do not change guest timing enables indiscriminately",
+  "changedRTL": false,
+  "assemblyQueued": false
+}

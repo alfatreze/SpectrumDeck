@@ -1,0 +1,56 @@
+# Local compilation and simulation products.
+/build/
+/src/fpga/db/
+/src/fpga/incremental_db/
+/src/fpga/output_files/
+/src/fpga/simulation/
+/src/fpga/*.qws
+/src/fpga/*.rpt
+/src/fpga/*.summary
+/src/fpga/*.smsg
+/src/fpga/*.qdf
+/src/fpga/*.qsf.bak
+/src/firmware/*.o
+/src/firmware/firmware.elf
+/src/firmware/firmware.bin
+/src/firmware/firmware.hex
+/src/firmware/firmware.map
+
+# Preserved research remains local; large binaries/scans are not release assets.
+/research/upstream-source/
+/research/spectrumdeck-firmware.*
+/research/firmware.hex
+/research/quartus-baseline/*.rbf
+/research/quartus-baseline/*.sof
+/research/quartus-baseline/simulation/
+/moodboard/*.pdf
+/design/reference/*.pdf
+/design/reference/*.png
+/design/reference/manual-text.txt
+/design/previews/
+__pycache__/
+.DS_Store
+
+# Local-only commercial Spectrum media must never be published with the catalog.
+/games/local-media/
+/games/commercial/
+
+# Pocket Sync local Rust builds.
+/integrations/pocketsync/target/
+
+# Local reference collections, raw VM reports and historic packaged binaries.
+/moodboard/geist-font/
+/design/reference/
+/research/baseline-repair/**/completed-audit-*/
+/research/quartus-baseline/
+/research/**/*.rpt
+/research/**/*.log
+/research/**/*.tar.gz
+/research/**/*.zip
+/research/**/*.vvp
+/research/**/*.vo
+/research/**/*.vho
+/dist/**/*.rbf_r
+/dist/*.zip
+
+/research/**/*.mif

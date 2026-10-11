@@ -1,0 +1,29 @@
+{
+  "recordedAtUTC": "2026-10-10T20:13:10.918633+00:00",
+  "sourceSHA256": {
+    "src/fpga/core/saa_bus_port.sv": "43370053009c2c356b29e2940cdc250d2a869c0c6d3f2f88be6b4d79c5dd17e2",
+    "src/fpga/core/core_top.sv": "ce9e43963e8cdf77debb1516a55927eb3e0c77ba4164f62bd7496ddc92cd6dfd",
+    "src/fpga/core/saa1099.sv": "9ffa5c62c75cfddaeb0af7453566a863758a68000498e43b66d1ff63ea9d7cd8",
+    "src/fpga/core/core_constraints.sdc": "700d47364c6d2ddb9384db6ace0ccd910c572dd46c336b37a7f073d8dc129dc2",
+    "src/fpga/ap_core.qsf": "111e5aca675698feb4af3e5ebb1f9b1d7a68d1e3b5cc085ddc8e147b26b0a882",
+    "tests/tb_saa_bus_port.sv": "999b51971bf983e0719cb5f0c79ce4c39ab5f8309715d7984f8c65c119c0a34a",
+    "tools/test_bridge_mailboxes.py": "33b310fe14d1b4ec29a16cf0547b5c72aec7931fd9aee93a2d99c6527f099786",
+    "tools/audit_timing.tcl": "32beee4d593a3022afb89162bb8622f621b27b234281f23c9bd3864eec116523"
+  },
+  "qualification": "Register bus simulation passes; synthesis queued; fitted timing and Pocket audio unqualified",
+  "testExecutions": 12,
+  "saaPhasesNS": [
+    3,
+    5,
+    9
+  ],
+  "selectedWritesPerPhase": 321,
+  "audioEdgeComparisonsPerPhase": 2192,
+  "remainingMulticycleLines": 36,
+  "limits": [
+    "Actual register write block only; full audio generators excluded",
+    "One audio edge transaction/reset latency",
+    "Related-clock capture requires physical setup/hold closure",
+    "No Pocket or full media compatibility qualification"
+  ]
+}

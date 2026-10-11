@@ -1,0 +1,490 @@
+{
+  "version": 1,
+  "selection": "Tamzen small UI; Departure Mono SpectrumDeck wordmark",
+  "qualification": "Accepted font choice; physical Pocket readability still requires validation",
+  "bitOrder": "LSB first; bit 0 is leftmost",
+  "files": {
+    "tamzen-9-regular": {
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen5x9r.bdf",
+      "sourceSHA256": "da50ec4e659725fc1897572549ecbc98707fc473ba9b1196af621c991b6f636c",
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 5x9",
+        "style": "Regular"
+      },
+      "editableFile": "design/typography/editable-fonts/SpectrumDeck-Tamzen-5x9-Regular.ttf",
+      "missingSourceCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ],
+      "missingCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        65533
+      ],
+      "addedUIIcons": [
+        8592,
+        8593,
+        8594,
+        8595
+      ],
+      "rasterizer": "Original BDF pixels; no outline hinting",
+      "file": "tamzen-9-regular.bin",
+      "bytes": 6500,
+      "sha256": "1d221f0483d9c7c9364a2bd8d57d2f1e7f581e42da5a4d53775561b1ebc8408a",
+      "size": 9,
+      "nativeLineHeight": 9
+    },
+    "tamzen-12-regular": {
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen6x12r.bdf",
+      "sourceSHA256": "f8a41291927783ae9d2c10efc242e53d620ba5ea689daecd943e91f84d5f9203",
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 6x12",
+        "style": "Regular"
+      },
+      "editableFile": "design/typography/editable-fonts/SpectrumDeck-Tamzen-6x12-Regular.ttf",
+      "missingSourceCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ],
+      "missingCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        65533
+      ],
+      "addedUIIcons": [
+        8592,
+        8593,
+        8594,
+        8595
+      ],
+      "rasterizer": "Original BDF pixels; no outline hinting",
+      "file": "tamzen-12-regular.bin",
+      "bytes": 7076,
+      "sha256": "e04240c0ed2373d9f21dc1f84f33715e21ac9f7a73c298c225c1769ab7c1ad7f",
+      "size": 12,
+      "nativeLineHeight": 12
+    },
+    "tamzen-12-bold": {
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen6x12b.bdf",
+      "sourceSHA256": "17a4146cbd423562dc2fbefde6d515df41e1ed115cba1c207aed61fabeaa4bf8",
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 6x12",
+        "style": "Bold"
+      },
+      "editableFile": "design/typography/editable-fonts/SpectrumDeck-Tamzen-6x12-Bold.ttf",
+      "missingSourceCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ],
+      "missingCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        65533
+      ],
+      "addedUIIcons": [
+        8592,
+        8593,
+        8594,
+        8595
+      ],
+      "rasterizer": "Original BDF pixels; no outline hinting",
+      "file": "tamzen-12-bold.bin",
+      "bytes": 7076,
+      "sha256": "99be123c11c0fbc7758b684deac7ebc15c5c66aca374bcc618599e96db50db71",
+      "size": 12,
+      "nativeLineHeight": 12
+    },
+    "tamzen-14-regular": {
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen7x14r.bdf",
+      "sourceSHA256": "25f108d130222970f1f7e555b56c7e2b0afa1ee7fa87d94466e4331bb1ab6dd6",
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 7x14",
+        "style": "Regular"
+      },
+      "editableFile": "design/typography/editable-fonts/SpectrumDeck-Tamzen-7x14-Regular.ttf",
+      "missingSourceCodepoints": [
+        167,
+        168,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ],
+      "missingCodepoints": [
+        167,
+        168,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        65533
+      ],
+      "addedUIIcons": [
+        8592,
+        8593,
+        8594,
+        8595
+      ],
+      "rasterizer": "Original BDF pixels; no outline hinting",
+      "file": "tamzen-14-regular.bin",
+      "bytes": 7460,
+      "sha256": "144b5785e85d733cc9b28eebda87d5773a5c61e301d1bd57779902b8cbf86c20",
+      "size": 14,
+      "nativeLineHeight": 14
+    },
+    "tamzen-14-bold": {
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen7x14b.bdf",
+      "sourceSHA256": "569a61f7e33dbde1e7abbae640cb6fcef44f4353204e379f681e2a5b6fbc3e43",
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 7x14",
+        "style": "Bold"
+      },
+      "editableFile": "design/typography/editable-fonts/SpectrumDeck-Tamzen-7x14-Bold.ttf",
+      "missingSourceCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ],
+      "missingCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        65533
+      ],
+      "addedUIIcons": [
+        8592,
+        8593,
+        8594,
+        8595
+      ],
+      "rasterizer": "Original BDF pixels; no outline hinting",
+      "file": "tamzen-14-bold.bin",
+      "bytes": 7460,
+      "sha256": "fdf597f31ad3ab9ed3cb57f33a0e3bf289f4a8bbfbcfbc2d5b44bf2d7ce37b09",
+      "size": 14,
+      "nativeLineHeight": 14
+    },
+    "tamzen-20-bold": {
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen10x20b.bdf",
+      "sourceSHA256": "aefee2aeac3941400b6ad55ba34c14b196d27c444e1ef930c8e233d8f23af8bf",
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 10x20",
+        "style": "Bold"
+      },
+      "editableFile": "design/typography/editable-fonts/SpectrumDeck-Tamzen-10x20-Bold.ttf",
+      "missingSourceCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ],
+      "missingCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        65533
+      ],
+      "addedUIIcons": [
+        8592,
+        8593,
+        8594,
+        8595
+      ],
+      "rasterizer": "Original BDF pixels; no outline hinting",
+      "file": "tamzen-20-bold.bin",
+      "bytes": 12512,
+      "sha256": "e512ab02b859b1a9f2d97625f3a08edb9b05e40e51992cbbddcd98919e05a458",
+      "size": 20,
+      "nativeLineHeight": 20
+    },
+    "departure-22": {
+      "source": "moodboard/font-candidates/departure-mono-1.500/DepartureMono-Regular.otf",
+      "sourceSHA256": "4d53f663155cf8bf7ffc8e688776e719625f7bbb80a8d90073438b249261a2e0",
+      "fontName": {
+        "family": "Departure Mono",
+        "style": "Regular"
+      },
+      "editableFile": "design/typography/editable-fonts/DepartureMono-Regular.otf",
+      "missingCodepoints": [
+        65533
+      ],
+      "rasterizer": "Exact 50-unit outline cells at 11 px; offline exact 2x",
+      "file": "departure-22.bin",
+      "bytes": 10556,
+      "sha256": "f80f7c5c76c678ea70d4eabf95c1d2af5c09d04da220e1f7a84596f49526000a",
+      "size": 22,
+      "nativeLineHeight": 28
+    }
+  },
+  "roles": {
+    "wordmark": {
+      "asset": "departure-22.bin",
+      "size": 22,
+      "lineHeight": 28,
+      "fontName": {
+        "family": "Departure Mono",
+        "style": "Regular"
+      }
+    },
+    "heading": {
+      "asset": "tamzen-20-bold.bin",
+      "size": 20,
+      "lineHeight": 24,
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 10x20",
+        "style": "Bold"
+      }
+    },
+    "title": {
+      "asset": "tamzen-14-bold.bin",
+      "size": 14,
+      "lineHeight": 18,
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 7x14",
+        "style": "Bold"
+      }
+    },
+    "body": {
+      "asset": "tamzen-12-regular.bin",
+      "size": 12,
+      "lineHeight": 16,
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 6x12",
+        "style": "Regular"
+      }
+    },
+    "body-bold": {
+      "asset": "tamzen-12-bold.bin",
+      "size": 12,
+      "lineHeight": 16,
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 6x12",
+        "style": "Bold"
+      }
+    },
+    "hint": {
+      "asset": "tamzen-12-regular.bin",
+      "size": 12,
+      "lineHeight": 14,
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 6x12",
+        "style": "Regular"
+      }
+    },
+    "micro": {
+      "asset": "tamzen-9-regular.bin",
+      "size": 9,
+      "lineHeight": 12,
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 5x9",
+        "style": "Regular"
+      }
+    },
+    "native": {
+      "asset": "tamzen-12-regular.bin",
+      "size": 12,
+      "lineHeight": 14,
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 6x12",
+        "style": "Regular"
+      }
+    },
+    "body-large": {
+      "asset": "tamzen-14-regular.bin",
+      "size": 14,
+      "lineHeight": 18,
+      "fontName": {
+        "family": "SpectrumDeck Tamzen 7x14",
+        "style": "Regular"
+      }
+    }
+  },
+  "unsupportedSymbols": "Four original UI arrow glyphs supplement Tamzen; other unsupported text uses visible fallback"
+}

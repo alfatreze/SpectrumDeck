@@ -1,0 +1,1045 @@
+{
+  "stage": "completed standard STA",
+  "qualification": "fails required internal slack; exceptions and active I/O also remain unqualified",
+  "allReportedSlackNonnegative": false,
+  "cornerMinimaNs": {
+    "Slow 1100mV 85C": {
+      "Setup": -3.766,
+      "Hold": 0.143,
+      "Recovery": 2.856,
+      "Removal": 0.849,
+      "Minimum Pulse Width": 0.744
+    },
+    "Slow 1100mV 0C": {
+      "Setup": -4.066,
+      "Hold": 0.206,
+      "Recovery": 3.114,
+      "Removal": 0.798,
+      "Minimum Pulse Width": 0.744
+    },
+    "Fast 1100mV 85C": {
+      "Setup": -3.29,
+      "Hold": -0.016,
+      "Recovery": 5.569,
+      "Removal": 0.309,
+      "Minimum Pulse Width": 0.744
+    },
+    "Fast 1100mV 0C": {
+      "Setup": -3.386,
+      "Hold": -0.045,
+      "Recovery": 5.977,
+      "Removal": 0.278,
+      "Minimum Pulse Width": 0.744
+    }
+  },
+  "entries": [
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Setup",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": -3.766,
+      "tnsNs": -872.617
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Setup",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": -3.713,
+      "tnsNs": -310.983
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Setup",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.59,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Setup",
+      "clock": "clk_74a",
+      "slackNs": 5.006,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Setup",
+      "clock": "bridge_spiclk",
+      "slackNs": 10.442,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Setup",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 51.858,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Setup",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 77.556,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Setup",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 138.051,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Hold",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 0.143,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Hold",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.293,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Hold",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.301,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Hold",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.338,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Hold",
+      "clock": "clk_74a",
+      "slackNs": 0.37,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Hold",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.386,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Hold",
+      "clock": "bridge_spiclk",
+      "slackNs": 0.391,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Hold",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 0.8,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Recovery",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 2.856,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Recovery",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 8.594,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Recovery",
+      "clock": "clk_74a",
+      "slackNs": 10.783,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Recovery",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 138.064,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Removal",
+      "clock": "clk_74a",
+      "slackNs": 0.849,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Removal",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 1.141,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Removal",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 2.06,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Removal",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 4.953,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "slackNs": 0.744,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "slackNs": 0.83,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 2.849,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "clk_74a",
+      "slackNs": 5.396,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "bridge_spiclk",
+      "slackNs": 5.9,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "clk_74b",
+      "slackNs": 6.476,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 7.356,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 7.755,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 39.112,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 69.652,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|pix_clk_90",
+      "slackNs": 70.598,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 161.988,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Setup",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": -4.066,
+      "tnsNs": -345.843
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Setup",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": -3.885,
+      "tnsNs": -506.542
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Setup",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.452,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Setup",
+      "clock": "clk_74a",
+      "slackNs": 5.21,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Setup",
+      "clock": "bridge_spiclk",
+      "slackNs": 10.627,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Setup",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 50.963,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Setup",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 77.67,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Setup",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 138.101,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Hold",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 0.206,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Hold",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.282,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Hold",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.289,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Hold",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.329,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Hold",
+      "clock": "clk_74a",
+      "slackNs": 0.357,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Hold",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.376,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Hold",
+      "clock": "bridge_spiclk",
+      "slackNs": 0.383,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Hold",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 0.639,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Recovery",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 3.114,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Recovery",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 8.932,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Recovery",
+      "clock": "clk_74a",
+      "slackNs": 10.937,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Recovery",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 138.267,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Removal",
+      "clock": "clk_74a",
+      "slackNs": 0.798,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Removal",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 1.042,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Removal",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 1.878,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Removal",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 4.642,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "slackNs": 0.744,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "slackNs": 0.83,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 2.789,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "clk_74a",
+      "slackNs": 5.294,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "bridge_spiclk",
+      "slackNs": 5.862,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "clk_74b",
+      "slackNs": 6.465,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 7.272,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 7.726,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 39.031,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 69.685,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|pix_clk_90",
+      "slackNs": 70.572,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Slow 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 161.838,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Setup",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": -3.29,
+      "tnsNs": -50.092
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Setup",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": -2.069,
+      "tnsNs": -2.069
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Setup",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 5.113,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Setup",
+      "clock": "clk_74a",
+      "slackNs": 9.448,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Setup",
+      "clock": "bridge_spiclk",
+      "slackNs": 12.086,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Setup",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 68.582,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Setup",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 79.498,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Setup",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 140.319,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Hold",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": -0.016,
+      "tnsNs": -0.016
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Hold",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 0.038,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Hold",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.127,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Hold",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.148,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Hold",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.157,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Hold",
+      "clock": "clk_74a",
+      "slackNs": 0.167,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Hold",
+      "clock": "bridge_spiclk",
+      "slackNs": 0.173,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Hold",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.179,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Recovery",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 5.569,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Recovery",
+      "clock": "clk_74a",
+      "slackNs": 12.255,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Recovery",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 13.238,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Recovery",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 139.968,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Removal",
+      "clock": "clk_74a",
+      "slackNs": 0.309,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Removal",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 0.354,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Removal",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.853,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Removal",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 1.897,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "slackNs": 0.744,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "slackNs": 0.83,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 3.351,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "clk_74a",
+      "slackNs": 5.206,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "bridge_spiclk",
+      "slackNs": 6.346,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "clk_74b",
+      "slackNs": 6.656,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 7.816,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 8.112,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 39.568,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 70.059,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|pix_clk_90",
+      "slackNs": 70.942,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 85C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 162.274,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Setup",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": -3.386,
+      "tnsNs": -51.718
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Setup",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": -2.037,
+      "tnsNs": -2.037
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Setup",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 5.415,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Setup",
+      "clock": "clk_74a",
+      "slackNs": 9.912,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Setup",
+      "clock": "bridge_spiclk",
+      "slackNs": 12.238,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Setup",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 69.507,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Setup",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 79.665,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Setup",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 140.584,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Hold",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": -0.045,
+      "tnsNs": -0.102
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Hold",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": -0.029,
+      "tnsNs": -0.029
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Hold",
+      "clock": "clk_74a",
+      "slackNs": 0.092,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Hold",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.117,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Hold",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.118,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Hold",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.144,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Hold",
+      "clock": "bridge_spiclk",
+      "slackNs": 0.158,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Hold",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.162,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Recovery",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 5.977,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Recovery",
+      "clock": "clk_74a",
+      "slackNs": 12.385,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Recovery",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 13.745,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Recovery",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 140.275,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Removal",
+      "clock": "clk_74a",
+      "slackNs": 0.278,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Removal",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 0.32,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Removal",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 0.764,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Removal",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 1.633,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "slackNs": 0.744,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "slackNs": 0.83,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 3.353,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "clk_74a",
+      "slackNs": 5.16,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "bridge_spiclk",
+      "slackNs": 6.359,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "clk_74b",
+      "slackNs": 6.665,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 7.819,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|ce_7mp",
+      "slackNs": 8.069,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 39.568,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|pix_clk",
+      "slackNs": 70.138,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "core_top:ic|pix_clk_90",
+      "slackNs": 70.962,
+      "tnsNs": 0.0
+    },
+    {
+      "corner": "Fast 1100mV 0C",
+      "check": "Minimum Pulse Width",
+      "clock": "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "slackNs": 162.266,
+      "tnsNs": 0.0
+    }
+  ]
+}

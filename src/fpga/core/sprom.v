@@ -40,21 +40,14 @@ module sprom(clk, rst, ce, oe, addr, dout);
 	// Module body
 	//
 
-	reg [dw-1:0] mem [(1<<aw) -1:0];
-	reg [aw-1:0] ra;
-	reg oe_r;
+	// Registered data enables synchronous Cyclone V embedded-ROM inference.
+	// Preserve upstream behavior: one enabled-edge read, output held when ce=0,
+	// and rst/oe do not gate or clear the output. No extra address pipeline.
+	(* ramstyle = "M10K" *) reg [dw-1:0] mem [(1<<aw) -1:0];
 
-	always @(posedge clk)
-		oe_r <= oe;
-
-	always @*
-//		if (oe_r)
-			dout = mem[ra];
-
-	// read operation
 	always @(posedge clk)
 	  if (ce)
-	    ra <= addr;     // read address needs to be registered to read clock
+	    dout <= mem[addr];
 
 	initial begin
 		/* verilator lint_off WIDTH */

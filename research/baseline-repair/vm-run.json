@@ -1,0 +1,7 @@
+{
+  "vmBuildDirectory": "/tmp/spectrumdeck-m0m1-20261010.dhBW0k",
+  "stage": "map",
+  "state": "started; check remote status for live result",
+  "branch": "spectrumdeck/baseline-repair",
+  "upstreamCommit": "e1c5b61163b1cc8e4bc75421dc0a64921548ec5b"
+}

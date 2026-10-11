@@ -1,0 +1,10 @@
+-- SpectrumDeck baseline: explicit blank initialization for the legacy OSD.
+-- Upstream references this absent file; Quartus previously substituted zeroes.
+-- Firmware clears and draws the OSD. This is not a recovered keyboard bitmap.
+WIDTH = 8;
+DEPTH = 4096;
+ADDRESS_RADIX = HEX;
+DATA_RADIX = HEX;
+CONTENT BEGIN
+    [000..FFF] : 00;
+END;

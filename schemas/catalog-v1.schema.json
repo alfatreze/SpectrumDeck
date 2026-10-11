@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:spectrumdeck:catalog:1",
+  "title": "SpectrumDeck catalog authoring v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "generation", "games"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "generation": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "games": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/game"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "maxLength": 4096, "pattern": "^[^\\u0000]*$"},
+    "release": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "format", "model", "label", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1, "maxLength": 255},
+        "format": {"enum": ["fixture", "tap", "tzx", "z80", "sna", "dsk", "trd", "vhd", "szx"]},
+        "model": {"enum": ["48k", "128k", "pentagon"]},
+        "label": {"$ref": "#/$defs/text"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "game": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "details", "releases"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 255},
+        "details": {"$ref": "#/$defs/text"},
+        "releases": {"type": "array", "minItems": 1, "maxItems": 65535, "items": {"$ref": "#/$defs/release"}},
+        "defaultRelease": {"type": "integer", "minimum": 0, "maximum": 65534},
+        "collectionMask": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "coverTile": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "sourceSHA256": {
+    "src/fpga/core/ioctl_guest_port.sv": "8ec182907a565fb2eb71ab0e33bb42d76ffea93036903b63fa021d53751218c2",
+    "src/fpga/core/core_top.sv": "9dd8beaa9e361568937eb325668387e97c5e2bad9aa839cf87da4a2759e9c96e",
+    "src/fpga/core/sdram.sv": "74181bcb5ecd128d23debf58b402943cf7ab50b8d528e712b8afd55031dd748c",
+    "src/fpga/core/snap_loader.sv": "6fca878eff664b433a354a506ec92ea1f6c19b4c64ed40e437285d05e487b801",
+    "tests/tb_ioctl_guest_port.sv": "5a1a3dfa9124c860339f0411b8123b8fe9895ba80c0e4b15469bfd3b8fefef0b",
+    "tools/test_bridge_mailboxes.py": "d7c9e90111694f403f092aeffd0685e9de23786f07fa995651a26045855a63f7"
+  },
+  "tests": "eight RTL fixtures plus pause regression passed",
+  "clockRelationship": "clk_sys to ce_7mp 16:1, ordinary setup and hold timing",
+  "limits": [
+    "Synthetic partial Z80/SNA images, not title compatibility or complete state restore",
+    "SDRAM clock-output primitive stubbed; real controller FSM retained",
+    "Icarus-compatible declaration order/output variable/net-driver wrappers for SDRAM/snapshot; no decoder/FSM changes",
+    "Other guest memory masters held idle in SDRAM mux fixture",
+    "No analog timing, fitted download-port timing or Pocket evidence yet"
+  ]
+}

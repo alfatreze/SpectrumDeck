@@ -1,0 +1,48 @@
+{
+  "recordedAtUTC": "2026-10-10T20:13:41.193954+00:00",
+  "flow": {
+    "state": "completed",
+    "startedAtUTC": "2026-10-10T19:54:09.904776+00:00",
+    "completedStages": [
+      "map",
+      "post-map-clock-audit",
+      "clock-coverage-gate"
+    ],
+    "scope": "map-only",
+    "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+    "activeStage": null,
+    "updatedAtUTC": "2026-10-10T20:11:17.468017+00:00"
+  },
+  "clockCoverage": {
+    "no_clock": 0,
+    "multiple_clock": 0,
+    "generated_clock": 0
+  },
+  "registers": 14556,
+  "blockMemoryBits": 1312864,
+  "dspBlocks": 14,
+  "plls": 2,
+  "endpointReports": {
+    "download-capture-setup": {
+      "reportedPaths": 20,
+      "violatedPaths": 0,
+      "worstSlackNS": 1.407
+    },
+    "download-capture-hold": {
+      "reportedPaths": 20,
+      "violatedPaths": 0,
+      "worstSlackNS": 0.862
+    },
+    "download-consumers-setup": {
+      "reportedPaths": 20,
+      "violatedPaths": 20,
+      "worstSlackNS": -2.743
+    },
+    "download-consumers-hold": {
+      "reportedPaths": 20,
+      "violatedPaths": 0,
+      "worstSlackNS": 0.199
+    }
+  },
+  "qualification": "Synthesis/clock coverage passed; estimated consumer setup still fails; not fitted timing closure"
+}

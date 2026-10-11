@@ -1,0 +1,29 @@
+{
+  "checkedAtUTC": "2026-10-10T09:10:36.323528+00:00",
+  "baselineCommit": "e1c5b61163b1cc8e4bc75421dc0a64921548ec5b",
+  "firmwareHexSHA256": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7",
+  "cases": [
+    {
+      "name": "rom-equivalence",
+      "result": "WARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/tests/sprom_legacy.v:63: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nWARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/fpga/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nPASS ROM: all 256 addresses and 10000 enable/reset/oe transitions equivalent\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_sprom.sv:30: $finish called at 102566000 (1ps)"
+    },
+    {
+      "name": "cpu-fetch-and-data",
+      "result": "WARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/tests/sprom_legacy.v:63: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nWARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/fpga/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nPASS PicoRV32: real_firmware=0 cycles=114 accepted_transactions=16\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_pico_rom.sv:71: $finish called at 19215000 (1ps)"
+    },
+    {
+      "name": "actual-firmware-startup",
+      "result": "WARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/tests/sprom_legacy.v:63: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nWARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/fpga/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nPASS PicoRV32: real_firmware=1 cycles=54400 accepted_transactions=12748\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_pico_rom.sv:71: $finish called at 8704975000 (1ps)"
+    },
+    {
+      "name": "reject-archived-invalid-reset-vector",
+      "result": "Unsafe reset vector: ELF entry=0x0, _start=10060; PicoRV32 starts at 0"
+    }
+  ],
+  "limits": [
+    "RAM starts at zero in the CPU harness",
+    "APF/ULA/audio/media not simulated",
+    "Clock ratio modeled as 16:1; no physical pin or timing proof",
+    "No Pocket test"
+  ]
+}

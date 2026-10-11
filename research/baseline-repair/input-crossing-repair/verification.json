@@ -1,0 +1,16 @@
+{
+  "tests": "seven mailbox/reset/IOCTL/lookup/controller fixtures and pause regression passed",
+  "qualification": "simulation only; source revision not yet synthesized or fitted",
+  "sourceSHA256": {
+    "tools/test_bridge_mailboxes.py": "0c0cc6dcf7e0d738b60d50b5c8cd4cdac79800906165984986325bd7eb5d0254",
+    "tests/tb_guest_reset.sv": "aed3406317427085a49332a514c46dc106daf9e843a12a464b382686fe8a2ba7",
+    "tests/tb_controller_snapshot.sv": "afafd01e8237b785bbc0baf2820db3f571e94f2b5b02488744fca620e0999fcc",
+    "src/fpga/apf/io_pad_controller.v": "70cda74af63d3baa53f87473e1d9e2d524ea305b299a3f832d6c1292771a305e"
+  },
+  "controllerTransportBound": {
+    "minimumReceivedWordSourceCycles": 1632,
+    "testedHandoffMaximumSourceCyclesExclusive": 120,
+    "normalPollSourceCycles": 65536,
+    "stoppedClock": "latest-level convergence; intervening taps are not retained"
+  }
+}

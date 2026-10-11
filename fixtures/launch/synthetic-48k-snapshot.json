@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "releaseSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "romSHA256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "model": "48k",
+  "format": "sna",
+  "timeoutFrames": 600,
+  "operations": [
+    {
+      "op": "CONFIGURE",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 120
+    },
+    {
+      "op": "MOUNT_MEDIA",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 120
+    },
+    {
+      "op": "RESTORE_SNAPSHOT",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 120
+    },
+    {
+      "op": "RELEASE_GUEST",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 120
+    },
+    {
+      "op": "FINISH",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 0
+    }
+  ]
+}

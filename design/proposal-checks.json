@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-10-10T11:24:39.687Z",
+  "checks": [
+    "physical-control demonstration",
+    "title retained through Details/Back",
+    "live tray label",
+    "destructive-stop guard",
+    "selection restored after stop",
+    "demo save acknowledgement",
+    "moodboard images",
+    "390px responsive layout",
+    "320x240 text bounds"
+  ],
+  "pageErrors": [],
+  "screens": [
+    {
+      "file": "actions.svg",
+      "textOutsideCanvas": []
+    },
+    {
+      "file": "advanced.svg",
+      "textOutsideCanvas": []
+    },
+    {
+      "file": "binding.svg",
+      "textOutsideCanvas": []
+    },
+    {
+      "file": "controls.svg",
+      "textOutsideCanvas": []
+    },
+    {
+      "file": "details.svg",
+      "textOutsideCanvas": []
+    },
+    {
+      "file": "game.svg",
+      "textOutsideCanvas": []
+    },
+    {
+      "file": "library.svg",
+      "textOutsideCanvas": []
+    },
+    {
+      "file": "loading.svg",
+      "textOutsideCanvas": []
+    },
+    {
+      "file": "recovery.svg",
+      "textOutsideCanvas": []
+    },
+    {
+      "file": "stop.svg",
+      "textOutsideCanvas": []
+    }
+  ],
+  "limitations": [
+    "No FPGA/Pocket test",
+    "Browser outline preview; device uses selected 1-bit atlases",
+    "Full binding editor is specified, not implemented in this walkthrough"
+  ]
+}

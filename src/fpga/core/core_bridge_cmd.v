@@ -48,9 +48,9 @@ output  reg             dataslot_update,
 output  reg     [15:0]  dataslot_update_id,
 output  reg     [31:0]  dataslot_update_size,
 
-output  reg             dataslot_update_s,
-output  reg     [15:0]  dataslot_update_id_s,
-output  reg     [31:0]  dataslot_update_size_s,
+output  wire             dataslot_update_s,
+output  wire     [15:0]  dataslot_update_id_s,
+output  wire     [31:0]  dataslot_update_size_s,
 
 output  reg             dataslot_allcomplete,
 
@@ -86,11 +86,11 @@ input   wire            target_dataslot_getfile_s,
 input   wire            target_dataslot_openfile_s,
 
 output  reg             target_dataslot_ack,        // asserted upon command start until completion
-output  reg             target_dataslot_ack_s,        // asserted upon command start until completion
+output  wire             target_dataslot_ack_s,        // asserted upon command start until completion
 output  reg             target_dataslot_done,       // asserted upon command finish until next command is issued    
-output  reg             target_dataslot_done_s,       // asserted upon command finish until next command is issued    
+output  wire             target_dataslot_done_s,       // asserted upon command finish until next command is issued
 output  reg     [2:0]   target_dataslot_err,        // contains result of command execution. zero is OK
-output  reg     [2:0]   target_dataslot_err_s,        // contains result of command execution. zero is OK
+output  wire     [2:0]   target_dataslot_err_s,        // contains result of command execution. zero is OK
 
 input   wire    [15:0]  target_dataslot_id_s,         // parameters for each of the read/reload/write commands
 input   wire    [31:0]  target_dataslot_slotoffset_s,
@@ -108,6 +108,7 @@ input   wire    [31:0]  datatable_data,
 output  wire    [31:0]  datatable_q,
 
 input	  wire				i_clk_sync,
+input wire supervisor_reset_n,
 input   wire				i_write_strobe,
 input	  wire				i_request_flag,
 output  wire				o_ack_flag
@@ -203,7 +204,28 @@ localparam  [3:0]   TARG_ST_WAITRESULT_DSO  = 'd15;
     reg             target_dataslot_openfile_1, target_dataslot_openfile_queue;
     
     
+reg    [15:0]  target_dataslot_id;
+reg    [15:0]  target_dataslot_slotoffset_48;
+reg    [31:0]  target_dataslot_slotoffset;
+reg    [31:0]  target_dataslot_bridgeaddr;
+reg    [31:0]  target_dataslot_length;
+reg				target_dataslot_read;
+reg				target_dataslot_read_48;
+reg				target_dataslot_write;
+reg				target_dataslot_write_48;
+reg				target_dataslot_getfile;
+reg				target_dataslot_openfile;
+
+    wire    [31:0]  b_datatable_q;
+    reg     [9:0]   b_datatable_addr;
+    reg             b_datatable_wren;
+
+
 initial begin
+    hstate <= ST_IDLE;
+    tstate <= TARG_ST_IDLE;
+    host_cmd_start <= 0;
+    status_setup_done_1 <= 0;
     reset_n <= 0;
     dataslot_requestread <= 0;
     dataslot_requestwrite <= 0;
@@ -221,7 +243,6 @@ initial begin
     target_dataslot_openfile_queue <= 0;
     target_dataslot_ack <= 0;
     target_dataslot_done <= 0;
-	 target_dataslot_done_s <= 0;
     target_dataslot_err <= 0;
 	 
 	 target_dataslot_read<=0;
@@ -233,35 +254,35 @@ initial begin
 end
 
 
-wire i_request_pulse;
-wire i_request_flag_s;
+wire bridge_reset_n;
+reset_release bridge_release(.clk(clk), .async_reset_n(reset_n), .reset_n(bridge_reset_n));
+wire command_valid, status_taken, supervisor_status_valid;
+wire [197:0] bridge_command;
+wire [53:0] supervisor_status;
+reg [31:0] target_buffer_param_local, target_buffer_resp_local;
+bridge_mailboxes transfer (
+    .supervisor_clk(i_clk_sync), .bridge_clk(clk),
+    .supervisor_reset_n(supervisor_reset_n), .bridge_reset_n(bridge_reset_n),
+    .write_strobe(i_write_strobe),
+    .command({target_dataslot_id_s, target_dataslot_slotoffset_s,
+        target_dataslot_slotoffset_48_s, target_dataslot_bridgeaddr_s,
+        target_dataslot_length_s, target_dataslot_read_s, target_dataslot_read_48_s,
+        target_dataslot_write_s, target_dataslot_write_48_s,
+        target_dataslot_getfile_s, target_dataslot_openfile_s,
+        target_buffer_param_struct, target_buffer_resp_struct}),
+    .command_received(o_ack_flag), .command_valid(command_valid), .bridge_command(bridge_command),
+    .bridge_status({dataslot_update, dataslot_update_id, dataslot_update_size,
+        target_dataslot_ack, target_dataslot_done, target_dataslot_err}),
+    .status_taken(status_taken), .supervisor_status_valid(supervisor_status_valid),
+    .supervisor_status(supervisor_status)
+);
+assign {dataslot_update_s, dataslot_update_id_s, dataslot_update_size_s,
+    target_dataslot_ack_s, target_dataslot_done_s, target_dataslot_err_s} = supervisor_status;
 
-synch_3 s_cpu_req (
-      .i(i_request_flag),
-      .o(i_request_flag_s),
-      .rise(i_request_pulse),
-      .clk(clk)
-  );
-  synch_3 s_cpu_ack (
-      .i(i_request_flag_s),
-      .rise(o_ack_flag),
-      .clk(i_clk_sync)
-  );
-  
-  
-reg    [15:0]  target_dataslot_id;
-reg    [15:0]  target_dataslot_slotoffset_48;
-reg    [31:0]  target_dataslot_slotoffset;
-reg    [31:0]  target_dataslot_bridgeaddr;
-reg    [31:0]  target_dataslot_length;
-reg				target_dataslot_read;
-reg				target_dataslot_read_48;
-reg				target_dataslot_write;
-reg				target_dataslot_write_48;
-reg				target_dataslot_getfile;
-reg				target_dataslot_openfile;
-    
 always @(posedge clk) begin
+    // Clear an exported update before host decoding, so a simultaneous new
+    // update below has priority and cannot be lost.
+    if (status_taken && dataslot_update) dataslot_update <= 0;
 
     // detect a rising edge on the input signal
     // and flag a queue that will be cleared later
@@ -592,7 +613,7 @@ always @(posedge clk) begin
             target_0[15:0] <= 16'h0190;
             
             target_20 <= target_dataslot_id;
-            target_24 <= target_buffer_resp_struct; // pointer to the bram that will hold the response struct
+            target_24 <= target_buffer_resp_local; // pointer to the bram that will hold the response struct
                                                     // which will contain the requested filename before command completion
             tstate <= TARG_ST_DATASLOTOP;
             
@@ -601,7 +622,7 @@ always @(posedge clk) begin
             target_0[15:0] <= 16'h0192;
             
             target_20 <= target_dataslot_id;
-            target_24 <= target_buffer_param_struct; // pointer to the bram that will hold the parameter struct
+            target_24 <= target_buffer_param_local; // pointer to the bram that will hold the parameter struct
                                                     // which must contain the desired filename and flag/size before command execution
             tstate <= TARG_ST_DATASLOTOP;
         end 
@@ -639,46 +660,51 @@ always @(posedge clk) begin
     end
     endcase
 	 
-	 if (i_request_pulse && i_write_strobe) begin
-		target_dataslot_id<=target_dataslot_id_s;
-		target_dataslot_slotoffset<=target_dataslot_slotoffset_s;
-		target_dataslot_slotoffset_48<=target_dataslot_slotoffset_48_s;
-		target_dataslot_bridgeaddr<=target_dataslot_bridgeaddr_s;
-		target_dataslot_length<=target_dataslot_length_s;
-		target_dataslot_read<=target_dataslot_read_s;
-		target_dataslot_read_48<=target_dataslot_read_48_s;
-		target_dataslot_write<=target_dataslot_write_s;
-		target_dataslot_write_48<=target_dataslot_write_48_s;
-		target_dataslot_getfile<=target_dataslot_getfile_s;
-		target_dataslot_openfile<=target_dataslot_openfile_s;
-	 end
-	 else begin
-		target_dataslot_read<=0;
-		target_dataslot_read_48<=0;
-		target_dataslot_write<=0;
-		target_dataslot_write_48<=0;
-		target_dataslot_getfile<=0;
-		target_dataslot_openfile<=0;
-	end
-	 
-	 if (i_request_pulse) begin
-		dataslot_update_s<=dataslot_update;
-		dataslot_update_id_s<=dataslot_update_id;
-		dataslot_update_size_s<=dataslot_update_size;
-		target_dataslot_done_s <= target_dataslot_done;
-		target_dataslot_ack_s <= target_dataslot_ack;
-		target_dataslot_err_s <= target_dataslot_err;
-		dataslot_update <= 0;
-		//target_dataslot_done <=0;
-		
-	 end
-    
+    if (command_valid) begin
+        {target_dataslot_id, target_dataslot_slotoffset,
+         target_dataslot_slotoffset_48, target_dataslot_bridgeaddr,
+         target_dataslot_length, target_dataslot_read, target_dataslot_read_48,
+         target_dataslot_write, target_dataslot_write_48,
+         target_dataslot_getfile, target_dataslot_openfile,
+         target_buffer_param_local, target_buffer_resp_local} <= bridge_command;
+        // Previous completion belongs to a previous epoch, not this command.
+        target_dataslot_ack <= 0;
+        target_dataslot_done <= 0;
+        target_dataslot_err <= 0;
+    end else begin
+        target_dataslot_read <= 0;
+        target_dataslot_read_48 <= 0;
+        target_dataslot_write <= 0;
+        target_dataslot_write_48 <= 0;
+        target_dataslot_getfile <= 0;
+        target_dataslot_openfile <= 0;
+    end
+    if (!bridge_reset_n) begin
+        tstate <= TARG_ST_IDLE;
+        target_dataslot_ack <= 0;
+        target_dataslot_done <= 0;
+        target_dataslot_err <= 0;
+        target_dataslot_read <= 0;
+        target_dataslot_read_48 <= 0;
+        target_dataslot_write <= 0;
+        target_dataslot_write_48 <= 0;
+        target_dataslot_getfile <= 0;
+        target_dataslot_openfile <= 0;
+        target_dataslot_read_1 <= 0;
+        target_dataslot_read_48_1 <= 0;
+        target_dataslot_write_1 <= 0;
+        target_dataslot_write_48_1 <= 0;
+        target_dataslot_getfile_1 <= 0;
+        target_dataslot_openfile_1 <= 0;
+        target_dataslot_read_queue <= 0;
+        target_dataslot_read_48_queue <= 0;
+        target_dataslot_write_queue <= 0;
+        target_dataslot_write_48_queue <= 0;
+        target_dataslot_getfile_queue <= 0;
+        target_dataslot_openfile_queue <= 0;
+    end
 
 end
-
-    wire    [31:0]  b_datatable_q;
-    reg     [9:0]   b_datatable_addr;
-    reg             b_datatable_wren;
 
 mf_datatable idt (
     .address_a      ( datatable_addr ),

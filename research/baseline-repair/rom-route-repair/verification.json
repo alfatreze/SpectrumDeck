@@ -1,0 +1,23 @@
+{
+  "recordedAtUTC": "2026-10-10T20:31:20.564493+00:00",
+  "sourceSHA256": {
+    "src/fpga/core/ioctl_guest_port.sv": "0b0e234c81454de3964491257ef1def33e9701569e019dd6e39920af3d3bec2a",
+    "src/fpga/core/core_top.sv": "e5e70e8cf7236c883a7434373ed4f1f396980a28702eacf8b18895367798b681",
+    "tests/tb_ioctl_guest_port.sv": "d89bf2d029ad12e49a322d2653d9c62ad8cf0f9bd3f89c9c094e27e394c7033c",
+    "tests/tb_ioctl_rom_route.sv": "4c2ec422d74cbeec1349d8f744220ea61fe31d139791187756bb9916d2fc4a0a",
+    "tools/test_bridge_mailboxes.py": "3f364348fddc2a89eda181253cf169b477741452316a3ebbe2285ee25bae601a",
+    "tools/audit_timing.tcl": "464a44f8c2ebb3846e23ef052a6659bcde25c81a86c9b1aa2f6bfc280e04c1ed"
+  },
+  "muxComparisons": 134161,
+  "slotIDs": 65536,
+  "activeROMCycles": 1029,
+  "fixtureTypes": 12,
+  "testExecutions": 14,
+  "qualification": "Functional matching passes; synthesis queued; fitted timing and Pocket unqualified",
+  "limits": [
+    "Other memory masters held idle in wrapper",
+    "Fast-changing identity fixture is functional, not analog sampling proof",
+    "New identity decode capture timing must pass",
+    "No full guest/SD/electrical qualification"
+  ]
+}

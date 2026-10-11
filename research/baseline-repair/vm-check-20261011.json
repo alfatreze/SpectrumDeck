@@ -1,0 +1,638 @@
+{
+  "checkedAtUTC": "2026-10-10T23:32:18.947201+00:00",
+  "vmDiskAvailable": "2.1 GiB",
+  "activeSpectrumDeckCompilation": false,
+  "jobs": {
+    "saa-bus-repair": {
+      "state": "completed",
+      "startedAtUTC": "2026-10-10T20:12:39.540057+00:00",
+      "completedStages": [
+        "map",
+        "post-map-clock-audit",
+        "clock-coverage-gate"
+      ],
+      "scope": "map-only",
+      "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+      "activeStage": null,
+      "updatedAtUTC": "2026-10-10T20:46:21.977475+00:00"
+    },
+    "snapshot-header-repair": {
+      "state": "completed",
+      "startedAtUTC": "2026-10-10T20:21:39.442692+00:00",
+      "completedStages": [
+        "map",
+        "post-map-clock-audit",
+        "clock-coverage-gate"
+      ],
+      "scope": "map-only",
+      "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+      "activeStage": null,
+      "updatedAtUTC": "2026-10-10T21:04:04.292804+00:00"
+    },
+    "rom-route-repair": {
+      "state": "completed",
+      "startedAtUTC": "2026-10-10T20:30:25.725734+00:00",
+      "completedStages": [
+        "map",
+        "post-map-clock-audit",
+        "clock-coverage-gate"
+      ],
+      "scope": "map-only",
+      "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+      "activeStage": null,
+      "updatedAtUTC": "2026-10-10T21:21:23.445985+00:00"
+    },
+    "mmio-review": {
+      "state": "completed",
+      "startedAtUTC": "2026-10-10T20:34:48.411468+00:00",
+      "candidateRoot": "/tmp/spectrumdeck-bridge-repair-20261010.aBAr0R/attempt-3",
+      "output": "/tmp/spectrumdeck-mmio-audit-20261010.iwmeCD/reports",
+      "qualification": "Scoped fitted predecessor diagnostics, not current candidate or full timing qualification",
+      "sourceSHA256": {
+        "src/fpga/core/core_top.sv": "a441a23914b8f9a0f71ef9cf3a58064305ff6dd011d1be6da43882785a3cbced",
+        "src/fpga/core/core_constraints.sdc": "e2b43534bf49ed99b8d571758b8c118db262ebda88460c450c63967c32918a06",
+        "src/fpga/apf/apf_constraints.sdc": "18b72957181178b046c2f27711190cb426482edcd7b58fcda9cfea27e855dd2e",
+        "src/fpga/ap_core.qsf": "01db1cc2c4a0855bd70d89c2ace9042cd7d92e53677f1b7a4a6329b75017cbd1",
+        "src/firmware/firmware.hex": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7",
+        "src/fpga/output_files/ap_core.fit.summary": "7df2d6acf7958b5be970afaa2ac9ce499f97c0c74ee2317cc82b52c1891dc6c4"
+      },
+      "strictRemovedMulticycleLines": 38,
+      "updatedAtUTC": "2026-10-10T22:03:46.730942+00:00"
+    }
+  },
+  "postMap": {
+    "saa-bus-repair": {
+      "saa-capture-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 1,
+        "worstSlackNs": -0.263
+      },
+      "recovery-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -0.758
+      },
+      "video-capture-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 67.964
+      },
+      "download-consumers-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -1.515
+      },
+      "command_box-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 11.127
+      },
+      "command_box-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 7.292
+      },
+      "status_box-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 30.335
+      },
+      "download-capture-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.862
+      },
+      "supervisor-input-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.789
+      },
+      "saa-receiver-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.079
+      },
+      "saa-receiver-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.706
+      },
+      "hold-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -11.916
+      },
+      "removal-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 1.578
+      },
+      "download-consumers-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.199
+      },
+      "controller-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 10,
+        "worstSlackNs": -11.916
+      },
+      "video-output-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 70.138
+      },
+      "controller-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 30.335
+      },
+      "download-capture-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 1.407
+      },
+      "video-capture-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 73.423
+      },
+      "saa-capture-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.021
+      },
+      "setup-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -11.955
+      },
+      "supervisor-input-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -4.219
+      },
+      "status_box-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 10,
+        "worstSlackNs": -11.916
+      },
+      "video-output-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 71.796
+      }
+    },
+    "snapshot-header-repair": {
+      "snapshot-header-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.819
+      },
+      "saa-capture-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 1,
+        "worstSlackNs": -0.293
+      },
+      "recovery-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -0.788
+      },
+      "video-capture-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 67.964
+      },
+      "download-consumers-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -2.292
+      },
+      "command_box-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 11.127
+      },
+      "command_box-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 7.292
+      },
+      "status_box-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 30.335
+      },
+      "download-capture-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.862
+      },
+      "supervisor-input-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 1.021
+      },
+      "saa-receiver-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.079
+      },
+      "saa-receiver-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.736
+      },
+      "hold-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -11.916
+      },
+      "removal-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 1.578
+      },
+      "download-consumers-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.199
+      },
+      "controller-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 10,
+        "worstSlackNs": -11.916
+      },
+      "snapshot-header-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 1.374
+      },
+      "video-output-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 70.138
+      },
+      "controller-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 30.335
+      },
+      "download-capture-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 1.407
+      },
+      "video-capture-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 73.423
+      },
+      "saa-capture-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.021
+      },
+      "setup-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -12.242
+      },
+      "supervisor-input-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -4.167
+      },
+      "status_box-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 10,
+        "worstSlackNs": -11.916
+      },
+      "video-output-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 71.796
+      }
+    },
+    "rom-route-repair": {
+      "snapshot-header-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.819
+      },
+      "saa-capture-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 2,
+        "worstSlackNs": -0.353
+      },
+      "rom-route-consumers-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -0.949
+      },
+      "recovery-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -0.848
+      },
+      "video-capture-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 67.964
+      },
+      "download-consumers-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -1.136
+      },
+      "command_box-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 11.127
+      },
+      "command_box-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 7.292
+      },
+      "status_box-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 30.335
+      },
+      "download-capture-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.862
+      },
+      "supervisor-input-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.788
+      },
+      "saa-receiver-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.079
+      },
+      "saa-receiver-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.736
+      },
+      "hold-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -11.916
+      },
+      "removal-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 1.578
+      },
+      "rom-route-capture-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 4,
+        "worstSlackNs": -0.228
+      },
+      "rom-route-capture-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 6.386
+      },
+      "download-consumers-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 0.139
+      },
+      "controller-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 10,
+        "worstSlackNs": -11.916
+      },
+      "snapshot-header-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 1.471
+      },
+      "video-output-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 70.138
+      },
+      "controller-setup": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 30.335
+      },
+      "rom-route-consumers-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 3.208
+      },
+      "download-capture-setup": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 4,
+        "worstSlackNs": -0.228
+      },
+      "video-capture-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 73.423
+      },
+      "saa-capture-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 1,
+        "worstSlackNs": -0.099
+      },
+      "setup-paths": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -12.045
+      },
+      "supervisor-input-hold": {
+        "reportedPaths": 20,
+        "violatedReportedPaths": 20,
+        "worstSlackNs": -4.249
+      },
+      "status_box-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 10,
+        "worstSlackNs": -11.916
+      },
+      "video-output-hold": {
+        "reportedPaths": 10,
+        "violatedReportedPaths": 0,
+        "worstSlackNs": 71.796
+      }
+    }
+  },
+  "mmioFittedPredecessor": {
+    "baseline": {
+      "disk765": {
+        "setup": {
+          "corners": {
+            "fast-1100mV-85C": 4.213,
+            "fast-1100mV-0C": 4.673,
+            "slow-1100mV-85C": -0.846,
+            "slow-1100mV-0C": -1.126
+          },
+          "worstSlackNs": -1.126
+        },
+        "hold": {
+          "corners": {
+            "fast-1100mV-85C": 0.48,
+            "fast-1100mV-0C": 0.361,
+            "slow-1100mV-85C": 1.744,
+            "slow-1100mV-0C": 1.635
+          },
+          "worstSlackNs": 0.361
+        }
+      },
+      "disk1793": {
+        "setup": {
+          "corners": {
+            "fast-1100mV-85C": 3.835,
+            "fast-1100mV-0C": 4.299,
+            "slow-1100mV-85C": -1.879,
+            "slow-1100mV-0C": -1.907
+          },
+          "worstSlackNs": -1.907
+        },
+        "hold": {
+          "corners": {
+            "fast-1100mV-85C": 0.607,
+            "fast-1100mV-0C": 0.555,
+            "slow-1100mV-85C": 1.589,
+            "slow-1100mV-0C": 1.581
+          },
+          "worstSlackNs": 0.555
+        }
+      },
+      "virtual_sd": {
+        "setup": {
+          "corners": {
+            "fast-1100mV-85C": 4.238,
+            "fast-1100mV-0C": 4.639,
+            "slow-1100mV-85C": -1.06,
+            "slow-1100mV-0C": -1.185
+          },
+          "worstSlackNs": -1.185
+        },
+        "hold": {
+          "corners": {
+            "fast-1100mV-85C": 0.502,
+            "fast-1100mV-0C": 0.454,
+            "slow-1100mV-85C": 1.501,
+            "slow-1100mV-0C": 1.522
+          },
+          "worstSlackNs": 0.454
+        }
+      },
+      "speed": {
+        "setup": {
+          "corners": {
+            "fast-1100mV-85C": 4.714,
+            "fast-1100mV-0C": 5.115,
+            "slow-1100mV-85C": 0.396,
+            "slow-1100mV-0C": 0.58
+          },
+          "worstSlackNs": 0.396
+        },
+        "hold": {
+          "corners": {
+            "fast-1100mV-85C": 0.511,
+            "fast-1100mV-0C": 0.45,
+            "slow-1100mV-85C": 1.508,
+            "slow-1100mV-0C": 1.573
+          },
+          "worstSlackNs": 0.45
+        }
+      }
+    },
+    "strict": {
+      "disk765": {
+        "setup": {
+          "corners": {
+            "fast-1100mV-85C": 4.213,
+            "fast-1100mV-0C": 4.673,
+            "slow-1100mV-85C": -0.846,
+            "slow-1100mV-0C": -1.126
+          },
+          "worstSlackNs": -1.126
+        },
+        "hold": {
+          "corners": {
+            "fast-1100mV-85C": 0.48,
+            "fast-1100mV-0C": 0.361,
+            "slow-1100mV-85C": 1.744,
+            "slow-1100mV-0C": 1.635
+          },
+          "worstSlackNs": 0.361
+        }
+      },
+      "disk1793": {
+        "setup": {
+          "corners": {
+            "fast-1100mV-85C": 3.835,
+            "fast-1100mV-0C": 4.299,
+            "slow-1100mV-85C": -1.879,
+            "slow-1100mV-0C": -1.907
+          },
+          "worstSlackNs": -1.907
+        },
+        "hold": {
+          "corners": {
+            "fast-1100mV-85C": 0.607,
+            "fast-1100mV-0C": 0.555,
+            "slow-1100mV-85C": 1.589,
+            "slow-1100mV-0C": 1.581
+          },
+          "worstSlackNs": 0.555
+        }
+      },
+      "virtual_sd": {
+        "setup": {
+          "corners": {
+            "fast-1100mV-85C": 4.238,
+            "fast-1100mV-0C": 4.639,
+            "slow-1100mV-85C": -1.06,
+            "slow-1100mV-0C": -1.185
+          },
+          "worstSlackNs": -1.185
+        },
+        "hold": {
+          "corners": {
+            "fast-1100mV-85C": 0.502,
+            "fast-1100mV-0C": 0.454,
+            "slow-1100mV-85C": 1.501,
+            "slow-1100mV-0C": 1.522
+          },
+          "worstSlackNs": 0.454
+        }
+      },
+      "speed": {
+        "setup": {
+          "corners": {
+            "fast-1100mV-85C": 4.714,
+            "fast-1100mV-0C": 5.115,
+            "slow-1100mV-85C": 0.396,
+            "slow-1100mV-0C": 0.58
+          },
+          "worstSlackNs": 0.396
+        },
+        "hold": {
+          "corners": {
+            "fast-1100mV-85C": 0.511,
+            "fast-1100mV-0C": 0.45,
+            "slow-1100mV-85C": 1.508,
+            "slow-1100mV-0C": 1.573
+          },
+          "worstSlackNs": 0.45
+        }
+      }
+    }
+  },
+  "retrievedArchiveSHA256": "922f9e315c4ed13e55737d53ba8863b52d9e51ef5be9549b680aae79462a1da0"
+}

@@ -1,0 +1,20 @@
+{
+  "recordedAtUTC": "2026-10-10T20:36:16.136641+00:00",
+  "sourceSHA256": {
+    "tools/run_mmio_timing_audit.py": "9d5b059ab6d8b260a436eb6261edde0b5c665f78309fe85e8401026b2814dad2",
+    "tools/audit_timing.tcl": "c74e2c237086908b9555ad9fc3391264af44178a48e6219042357aa5fd711c14",
+    "src/fpga/core/core_top.sv": "e5e70e8cf7236c883a7434373ed4f1f396980a28702eacf8b18895367798b681",
+    "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+    "src/fpga/core/sd_card.sv": "af3513f5d303f327532977fc185ed090f59d9eadeb590d7b292557e1ae1eae2e",
+    "src/fpga/core/wd1793.sv": "46158e63160dc6ab9f95e214535a90f8b95a2cc5de93bdaff783d0b203a9bfe5",
+    "src/firmware/main.c": "f656ab0766f68821079f262f779da257d606e33033c41de5c475813bc8d8e85a"
+  },
+  "preparationCheck": "Python compilation and isolated SDC preparation pass; strict copy removes 36 current multicycle lines and leaves originals unchanged",
+  "qualification": "Fitted predecessor audit queued; no new MMIO hardware/exception",
+  "limits": [
+    "Predecessor is not latest candidate",
+    "Retained false paths and I/O gaps require review",
+    "No MMIO coherence proof inferred from source reading",
+    "No TimeQuest result yet"
+  ]
+}

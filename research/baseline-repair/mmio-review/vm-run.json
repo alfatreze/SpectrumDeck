@@ -1,0 +1,13 @@
+{
+  "root": "/tmp/spectrumdeck-mmio-audit-20261010.iwmeCD",
+  "driverPID": 770496,
+  "queuedAtUTC": "2026-10-10T20:34:48.040843+00:00",
+  "scope": "Fitted predecessor MMIO paths, baseline/strict constraints at four corners",
+  "dependency": "ROM route synthesis/post-map completion",
+  "qualification": "Diagnostic predecessor comparison; no current candidate fit or deployment",
+  "scriptSHA256": "9d5b059ab6d8b260a436eb6261edde0b5c665f78309fe85e8401026b2814dad2",
+  "initialScriptSHA256": "e10cdbf15d4d4be20a9b9c97410f4b4ed07a235d4f51148a42afd2e81713140e",
+  "scopeCorrectedAtUTC": "2026-10-10T20:35:19.392092+00:00",
+  "auditTclSHA256": "edaea4410d2b5b7232b1e014d3b6fce5ee7e645b682fad7dd33cedb1c95c097a",
+  "reason": "WD1793 LBA is combinational; report its backing registers"
+}

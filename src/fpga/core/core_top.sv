@@ -460,7 +460,7 @@ wire        nWR;
 wire        nRFSH;
 wire        nBUSACK;
 wire        nINT;
-wire        nBUSRQ = ~ioctl_download;
+wire        nBUSRQ = ~ioctl_download_sys;
 wire        reset  = status[0] | cold_reset | warm_reset | shdw_reset | Fn[10] | mmc_reset;
 //wire        reset  = status[0] | cold_reset | warm_reset | shdw_reset | Fn[10];// | ~rom_loaded;
 
@@ -483,8 +483,11 @@ initial begin
 	pause_z80<=0;
 	pause_z80_req<=0;
 end
-always @(posedge ce_cpu_p) begin
-	pause_z80<=pause_z80_req;	//set pause z80 when cpu clk is high and req is asserted
+// SpectrumDeck: sample the pause request at a positive guest enable on the
+// parent clock. Avoid a turbo/contention-dependent fabric clock on pause_z80.
+// Same-edge supervisor writes are consumed on this next parent-clock edge.
+always @(posedge clk_sys) begin
+	if (ce_cpu_p) pause_z80 <= pause_z80_req;
 end
 
 T80pa cpu
@@ -558,7 +561,7 @@ wire        ram_ready;
 reg [24:0] load_addr;
 //always @(posedge clk_sys) load_addr <= ioctl_addr + (ioctl_index[4:0] ? 25'h400000 : ioctl_index[7:6] ? 25'h14C000 : 25'h150000);
 //always @(posedge clk_sys) load_addr <= ioctl_addr + (ioctl_id[9] ? 25'h150000 : ioctl_id[10] ? 25'h14C000 : 25'h400000);
-always @(posedge clk_sys) load_addr <= ioctl_addr + 25'h400000;
+always @(posedge clk_sys) load_addr <= ioctl_addr_sys + 25'h400000;
 
 //14c000 = ESXDOS memory
 //150000 = ROM load location (196,608/30000 bytes) 
@@ -571,7 +574,7 @@ always @(posedge clk_sys) load <= (reset | ~nBUSACK) & ~nBUSRQ;
 //wire rom_load=(bridge_wr && bridge_addr[20:16] == 5'h15);
 //wire rom_load=(bridge_addr[24:21]==0) & bridge_addr[20] & ~bridge_addr[19];
 //wire rom_load=(ioctl_id==16'h200) & ~rom_loaded;
-wire rom_load=ioctl_download && ioctl_id == 16'h200;
+wire rom_load=ioctl_rom_load_sys;
 
 //reg [7:0] bridge_byte_in;
 
@@ -595,7 +598,7 @@ always_comb begin
 
 	casex({rom_load,snap_reset, load, tape_req, mmc_ram_en, page_special, addr[15:14]})			
 		//'b1_XXXX_X_XX: ram_addr = (ioctl_size_req=='h34000)?25'h14C000+ioctl_addr[24:0]:25'h150000+ioctl_addr[24:0];
-		'b1_XXXX_X_XX: ram_addr = 25'h14C000+ioctl_addr[24:0];
+		'b1_XXXX_X_XX: ram_addr = 25'h14C000+ioctl_addr_sys[24:0];
 		'b0_1XXX_X_XX: ram_addr = snap_addr;
 		'b0_01XX_X_XX: ram_addr = load_addr;
 		'b0_001X_X_XX: ram_addr = tape_addr;
@@ -611,9 +614,9 @@ always_comb begin
 	endcase
 
 	casex({rom_load,snap_reset, load, tape_req})
-		'b1_XXX: ram_din = ioctl_dout;		
+		'b1_XXX: ram_din = ioctl_dout_sys;
 		'b0_1XX: ram_din = snap_data;
-		'b0_01X: ram_din = ioctl_dout;
+		'b0_01X: ram_din = ioctl_dout_sys;
 		'b0_001: ram_din = 0;
 		'b0_000: ram_din = cpu_dout;
 	endcase
@@ -626,9 +629,9 @@ always_comb begin
 	endcase
 
 	casex({rom_load,snap_reset, load, tape_req})
-		'b1_XXX: ram_we = ioctl_wr;
+		'b1_XXX: ram_we = ioctl_wr_sys;
 		'b0_1XX: ram_we = snap_wr;
-		'b0_01X: ram_we = ioctl_wr;
+		'b0_01X: ram_we = ioctl_wr_sys;
 		'b0_001: ram_we = 0;
 		'b0_000: ram_we = (mmc_ram_en | page_special | addr[15] | addr[14] | ((plusd_mem | mf128_mem) & addr[13])) & ~nMREQ & ~nWR;				
 	endcase
@@ -838,15 +841,25 @@ end
 wire [7:0] saa_l;
 wire [7:0] saa_r;
 
+wire saa_cs_n, saa_a0, saa_wr_n, saa_reset_n;
+wire [7:0] saa_data;
+saa_bus_port saa_write_port(
+    .clk(clk_aud), .reset_n(~aud_reset),
+    .cs_n((addr[7:0] != 255) | nIORQ | tmx_avail),
+    .a0(addr[8]), .wr_n(nWR), .data(cpu_dout),
+    .local_cs_n(saa_cs_n), .local_a0(saa_a0),
+    .local_wr_n(saa_wr_n), .local_reset_n(saa_reset_n), .local_data(saa_data)
+);
+
 saa1099 saa1099
 (
 	.clk_sys(clk_aud),
 	.ce(ce_saa),
-	.rst_n(~aud_reset),
-	.cs_n((addr[7:0] != 255) | nIORQ | tmx_avail),
-	.a0(addr[8]),
-	.wr_n(nWR),
-	.din(cpu_dout),
+	.rst_n(saa_reset_n),
+	.cs_n(saa_cs_n),
+	.a0(saa_a0),
+	.wr_n(saa_wr_n),
+	.din(saa_data),
 	.out_l(saa_l),
 	.out_r(saa_r)
 );
@@ -1176,9 +1189,11 @@ assign video_de=de;*/
   reg video_vs_reg;
   reg [23:0] video_rgb_reg;
 
-assign video_vs=video_vs_reg;
-assign video_hs=video_hs_reg;
-assign video_de=video_de_reg;
+video_handoff video_output_stage(
+    .pixel_clk(pix_clk), .rgb(video_rgb_reg),
+    .de(video_de_reg), .hs(video_hs_reg), .vs(video_vs_reg),
+    .out_rgb(video_rgb), .out_de(video_de), .out_hs(video_hs), .out_vs(video_vs)
+);
 
 reg menu_state;
 reg [1:0] vkb_state;
@@ -1216,7 +1231,7 @@ wire [23:0] video_inc_OSD=(in_OSD_Area & osd_out)?24'b111111111111111111111111:v
 wire [23:0] video_pre_led=osd_active?video_inc_OSD:video_translate;
 wire [23:0] video_final=in_LED_Area?LED_State:video_pre_led;
 //wire vblank_frame=new_border_mode?{10'd0,status[4],10'd0,3'd0}:24'd0;		//change scaler slot if needed
-assign video_rgb=video_rgb_reg;//de?video_final:vblank_frame;
+// APF RGB and sync are presented by video_output_stage.
 
 
 //need to inform pocket to change scaler
@@ -1288,7 +1303,10 @@ wire pico_mem_valid;
 wire pico_mem_instr;
 wire pico_mem_we;
 wire pico_mem_oe;
-wire pico_reset_n=reset_n;
+wire pico_reset_n;
+reset_release supervisor_release(.clk(ce_7mp), .async_reset_n(reset_n), .reset_n(pico_reset_n));
+wire guest_reset_n;
+reset_release guest_release(.clk(clk_sys), .async_reset_n(reset_n), .reset_n(guest_reset_n));
 
 reg pico_mem_ready;
 
@@ -1301,8 +1319,8 @@ wire clk_pico=ce_7mp;
         32'h0xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
         32'h1xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
         32'h2xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
-		  32'h3xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
-		  32'h4xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
+		  32'h3xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
+		  32'h4xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
         default: pico_mem_ready <= 0;
       endcase
     end
@@ -1356,7 +1374,7 @@ wire [31:0] pico_workram_dout;
           .aw(12),
           .dw(8)
       ) pico_ram (
-          .clk (clk_sys),
+          .clk (clk_pico),
           .rst (~pico_reset_n),
           .ce  (pico_mem_valid && pico_address[31:28] == 4'h1),
           .oe  (1'b1),
@@ -1420,64 +1438,48 @@ osdram osdram (
 );
 
 
-always_comb
-begin		
-	casex (pico_address)
-		32'h0xxx_xxxx:	pico_mem_rd<=pico_rom_dout;
-		32'h1xxx_xxxx:	pico_mem_rd<=pico_workram_dout;
-		32'h2xxx_xxxx:	pico_mem_rd<=osd_ram_dout;
-
-		//IO
-		//32'h3000_00D0:	pico_mem_rd<={31'h0,ram_ready};
-		
-		32'h3000_00_f0:	pico_mem_rd<={16'h0,cont1_key_s};	//read joypad
-		
-		32'h3000_02_00: pico_mem_rd<={status[31:25], speed_set ? speed_req : 3'b000, status[21:13], arch_set ? arch : snap_hwset ? snap_hw : status[12:8], status[7:0]};
-		32'h3000_02_04: pico_mem_rd<=status[63:32];
-		32'h3000_02_08: pico_mem_rd<={31'h0,status_set};
-		
-		//debug outputs to soft cpu
-		/*32'h3000_0800:	pico_mem_rd<={15'h0,status_running,1'b0,target_dataslot_err_s,ioctl_state,1'h0,target_dataslot_ack_s,ioctl_wait,rom_loaded,3'h0,ram_ready};	//debug ioctl_state
-		32'h3000_0804:	pico_mem_rd<=ram_addr;	//debug ioctl_state
-		32'h3000_0808:	pico_mem_rd<={31'h0,target_dataslot_ack_s};
-		32'h3000_080c:	pico_mem_rd<={24'h0,ram_dout};
-		32'h3000_0810:	pico_mem_rd<=ioctl_addr;*/
-		
-		//32'h3000_0800:	pico_mem_rd<={8'b10000000,8'h0,6'h0,debug_image_scan_state,debug_buff[0]};	//debug ioctl_state
-		//32'h3000_0800:	pico_mem_rd<={ioctl_id,4'b0000,ioctl_state,7'b0000000,vhd_en};
-		
-		//32'h3000_0804:	pico_mem_rd<={ioctl_id,8'h0,7'b0000000,fdd_ready};//sd_ack_addr;//ioctl_addr;	//debug ioctl_addr
-		//32'h3000_0808:	pico_mem_rd<={31'h0,target_dataslot_ack_s};
-		//32'h3000_080c:	pico_mem_rd<=ioctl_addr;//{24'h0,ioctl_dout};
-		//32'h3000_0810:	pico_mem_rd<=ioctl_size;
-				
-		32'h4000_00_04: pico_mem_rd<={16'h0,pico_dataslot_size_u};
-		32'h4000_00_08: pico_mem_rd<=pico_dataslot_size_l;
-		32'h4000_00_0c: pico_mem_rd<={16'h0,pico_dataslot_id};
-		32'h4000_00_10: pico_mem_rd<={31'h0,ioctl_download};
-		32'h4000_00_1c: pico_mem_rd<={31'h0,pico_dataslot_update};
-		32'h4000_00_20: pico_mem_rd<={31'h0,ioctl_complete};
-		//32'h4000_00_24: pico_mem_rd<={16'h0,debug_image_track_offsets_in};
-		
-		//32'h4000_01_00: pico_mem_rd<={sd_lba_plus3[23:0],8'h0};
-		32'h4000_01_00: pico_mem_rd<=sd_lba[0];//sd_lba_plus3;
-		32'h4000_01_04: pico_mem_rd<={16'h0,8'h0,6'h0,sd_sector_request};
-		
-		32'h4000_01_10: pico_mem_rd<='h200;
-		32'h4000_01_1c: pico_mem_rd<=sd_lba[1];
-		//32'h4000_02_xx: pico_mem_rd<={24'h0,debug_buff[pico_address[4:2]]};
-		
-		
-		32'h4000_02_04: pico_mem_rd<=filename_dout;
-		
-		32'h4000_04_00: pico_mem_rd<={24'h0,sd_buff_din_plus3};
-		32'h4000_04_04: pico_mem_rd<={24'h0,sd_buff_din_wd};
-		
-
-		default: pico_mem_rd<=32'h0;
-				
-	endcase
-	
+// MMIO words are banked in clk_sys before address selection. Only the held,
+// tagged response reaches PicoRV32; ROM/RAM/OSD keep their original data path.
+localparam integer MMIO_WORDS = 18;
+localparam [MMIO_WORDS*32-1:0] MMIO_ADDRESSES = {32'h40000404, 32'h40000400, 32'h40000204, 32'h4000011c, 32'h40000110, 32'h40000104, 32'h40000100, 32'h40000024, 32'h40000020, 32'h4000001c, 32'h40000010, 32'h4000000c, 32'h40000008, 32'h40000004, 32'h30000208, 32'h30000204, 32'h30000200, 32'h300000f0};
+wire [MMIO_WORDS*32-1:0] mmio_live_words = {
+    {24'h0,sd_buff_din_wd},
+    {24'h0,sd_buff_din_plus3},
+    filename_dout,
+    sd_lba[1],
+    32'h200,
+    {16'h0,8'h0,6'h0,sd_sector_request},
+    sd_lba[0],
+    {29'h0,ioctl_error},
+    {31'h0,ioctl_complete},
+    {31'h0,pico_dataslot_update},
+    {31'h0,ioctl_download},
+    {16'h0,pico_dataslot_id},
+    pico_dataslot_size_l,
+    {16'h0,pico_dataslot_size_u},
+    {31'h0,status_set},
+    status[63:32],
+    {status[31:25], speed_set ? speed_req : 3'b000, status[21:13], arch_set ? arch : snap_hwset ? snap_hw : status[12:8], status[7:0]},
+    {16'h0,cont1_key_s}
+};
+wire mmio_read = pico_mem_valid && (pico_mem_wstrb == 0) &&
+                 (pico_address[31:28] == 4'h3 || pico_address[31:28] == 4'h4);
+wire mmio_response_ready;
+wire [31:0] mmio_response_data;
+supervisor_mmio #(.WORDS(MMIO_WORDS), .ADDRESSES(MMIO_ADDRESSES)) mmio_response (
+    .clk_sys(clk_sys), .clk_cpu(clk_pico), .reset_cpu_n(pico_reset_n),
+    .request(mmio_read), .consume(mmio_read && pico_mem_ready),
+    .address(pico_address), .live_words(mmio_live_words),
+    .response_ready(mmio_response_ready), .response_data(mmio_response_data)
+);
+always_comb begin
+    case (pico_address[31:28])
+        4'h0: pico_mem_rd = pico_rom_dout;
+        4'h1: pico_mem_rd = pico_workram_dout;
+        4'h2: pico_mem_rd = {24'h0, osd_ram_dout};
+        4'h3, 4'h4: pico_mem_rd = mmio_response_data;
+        default: pico_mem_rd = 0;
+    endcase
 end
 
 /*
@@ -1510,22 +1512,22 @@ reg pico_ioctl_complete_ack;
 
 
 
-always @(posedge clk_74a or negedge reset_n) begin
-	if (!reset_n) begin
+always @(posedge clk_pico or negedge pico_reset_n) begin
+	if (!pico_reset_n) begin
 		pico_dataslot_update<=0;
 		old_dataslot_update<=0;
 	end
 	else
 	begin
-		if (dataslot_update & ~old_dataslot_update) begin
-			pico_dataslot_update<=dataslot_update;
-			pico_dataslot_size_l<=dataslot_update_size;
-			pico_dataslot_size_u<=dataslot_update_size_u;
-			pico_dataslot_id<=dataslot_update_id;
+		if (dataslot_update_s & ~old_dataslot_update) begin
+			pico_dataslot_update<=dataslot_update_s;
+			pico_dataslot_size_l<=dataslot_update_size_s;
+			pico_dataslot_size_u<=16'b0; // APF update packet supplies a 32-bit size.
+			pico_dataslot_id<=dataslot_update_id_s;
 		end else if (dataslot_ack) begin
 			pico_dataslot_update<=0;
 		end
-		old_dataslot_update<=dataslot_update;
+		old_dataslot_update<=dataslot_update_s;
 	end
 end
 
@@ -1534,9 +1536,9 @@ initial begin
 	ioctl_upload_req<=0;
 end
 
-always @(posedge clk_pico or negedge reset_n) //_comb
+always @(posedge clk_pico or negedge pico_reset_n) //_comb
 begin	
-	if (!reset_n) begin
+	if (!pico_reset_n) begin
 		ioctl_download_req<=0;
 		ioctl_upload_req<=0;
 		rom_loaded<=0;
@@ -1721,13 +1723,12 @@ end
 
 wire [15:0] cont1_key_s;
 
-  synch_3 #(
-      .WIDTH(16)
-  ) cont1_s (
-      cont1_key,
-      cont1_key_s,
-      ce_7mp
-  );
+wire controller_reset_n;
+reset_release controller_release(.clk(clk_74a), .async_reset_n(reset_n), .reset_n(controller_reset_n));
+controller_snapshot controller_input(
+    .src_clk(clk_74a), .src_reset_n(controller_reset_n), .buttons(cont1_key[15:0]),
+    .dst_clk(ce_7mp), .dst_reset_n(pico_reset_n), .sampled_buttons(cont1_key_s)
+);
 
 reg [4:0] key_data;
 initial begin
@@ -2006,7 +2007,7 @@ always @(posedge clk_sys) begin
 	//reg vhd_en = 0;
 
 	if(img_mounted[1]) vhd_en <= |img_size;
-	if(!reset_n) vhd_en <= 0;
+	if(!guest_reset_n) vhd_en <= 0;
 	
 	if(reset) begin
 		vsd_sel  <= vhd_en;// && !status[33:32]);
@@ -2070,11 +2071,11 @@ sd_card sd_card
 	.sd_lba(sd_lba_mmc),
 	
 	
-	.sd_buff_addr(ioctl_addr[8:0]),
+	.sd_buff_addr(ioctl_addr_sys[8:0]),
 	//.sd_buff_addr(u765_addr),
-	.sd_buff_dout(ioctl_dout),
+	.sd_buff_dout(ioctl_dout_sys),
 	.sd_buff_din(sd_buff_din_mmc),	
-	.sd_buff_wr((ioctl_wr) && (ioctl_index[4:0]==3)),
+	.sd_buff_wr((ioctl_wr_sys) && (ioctl_index_sys[4:0]==3)),
 
 	.clk_spi(clk_sys),
 	.ss(sdss | ~vsd_sel),
@@ -2161,10 +2162,10 @@ always @(posedge clk_sys) begin
 	   //Only TRDs on +3
 		//fdd_ready <= (((ioctl_id == 'h101) & plus3) | ~plus3) && (img_size != 0);
 		//plusd_en  <= ((ioctl_id != 'h101) & ~plus3) && (img_size != 0);
-		fdd_ready <= ((!ioctl_index[7:6] & plus3) | ~plus3) && (img_size != 0);
-		plusd_en  <= (|ioctl_index[7:6] & ~plus3) && (img_size != 0);
+		fdd_ready <= ((!ioctl_index_sys[7:6] & plus3) | ~plus3) && (img_size != 0);
+		plusd_en  <= (|ioctl_index_sys[7:6] & ~plus3) && (img_size != 0);
 		//DSK only for +3
-		plus3_fdd_ready <= (plus3 & (ioctl_index[7:6] == 2)) && (img_size != 0);
+		plus3_fdd_ready <= (plus3 & (ioctl_index_sys[7:6] == 2)) && (img_size != 0);
 		//plus3_fdd_ready <= (plus3 & (ioctl_id == 'h100)) && (img_size != 0);
 	end
 
@@ -2239,17 +2240,17 @@ wd1793 #(1) wd1793
 	.sd_rd(sd_rd_wd),
 	.sd_wr(sd_wr_wd), 
 	.sd_ack(sd_ack[0]),
-	.sd_buff_addr(ioctl_addr[8:0]),
+	.sd_buff_addr(ioctl_addr_sys[8:0]),
 	//.sd_buff_addr(u765_addr),
-	.sd_buff_dout(ioctl_dout),
+	.sd_buff_dout(ioctl_dout_sys),
 	.sd_buff_din(sd_buff_din_wd), 
-	.sd_buff_wr((ioctl_wr) && (ioctl_index[4:0]==1) && (ioctl_index[7:6]!=2)),
+	.sd_buff_wr((ioctl_wr_sys) && (ioctl_index_sys[4:0]==1) && (ioctl_index_sys[7:6]!=2)),
 
 	.wp(fdd_ro),
 
 	.size_code(plusd_en ? 3'd4 : 3'd1),
 	//.layout(ioctl_id == 'h103),   // 0 = Track-Side-Sector, 1 - Side-Track-Sector
-	.layout(ioctl_index[7:6] == 1),
+	.layout(ioctl_index_sys[7:6] == 1),
 	.side(fdd_side),
 	.ready(fdd_drive1 & fdd_ready),
 
@@ -2300,12 +2301,12 @@ u765 #(20'd1800,1) u765
 	.sd_rd(sd_rd_plus3),
 	.sd_wr(sd_wr_plus3),
 	.sd_ack(sd_ack[0]),	
-	.sd_buff_addr(ioctl_addr[8:0]),
+	.sd_buff_addr(ioctl_addr_sys[8:0]),
 	//.sd_buff_addr(u765_addr),
-	.sd_buff_dout(ioctl_dout),
+	.sd_buff_dout(ioctl_dout_sys),
 	.sd_buff_din(sd_buff_din_plus3),
 	//.sd_buff_wr(sd_buff_wr)
-	.sd_buff_wr((ioctl_wr) && (ioctl_index==8'h81))
+	.sd_buff_wr((ioctl_wr_sys) && (ioctl_index_sys==8'h81))
 	/*.debug_image_scan_state(debug_image_scan_state),
 	.debug_buff_wait(debug_buff_wait),
 	.debug_sd_busy(debug_sd_busy),
@@ -2317,41 +2318,13 @@ u765 #(20'd1800,1) u765
 	.debug_i_sector_size(debug_i_sector_size)*/
 );
 
-reg [1:0] sd_sector_request;
-reg [1:0] old_sd_rd;
-//reg [8:0] sd_plus3_transfer_size;
-reg [1:0] old_pico_ioctl_complete_ack;
-//reg [7:0] debug_data[32];
-always @(posedge clk_sys) begin	
-	if (~old_sd_rd[0] & sd_rd[0]) begin		//rising edge of sd_rd		
-		sd_sector_request[0]<=1;
-	end
-	if (~old_sd_rd[1] & sd_rd[1]) begin		//rising edge of sd_rd		
-		sd_sector_request[1]<=1;
-	end
-	if (sd_sector_request[0] & ioctl_download_req) begin
-		sd_sector_request[0]<=0;	//turn off request once download starts
-		sd_ack[0]<=1;
-	end
-	if (sd_sector_request[1] & ioctl_download_req) begin
-		sd_sector_request[1]<=0;	//turn off request once download starts
-		sd_ack[1]<=1;
-	end
-	if ((~old_pico_ioctl_complete_ack[0] & pico_ioctl_complete_ack) && (ioctl_index[1:0]==1)) begin	
-		sd_ack[0]<=0;
-		//sd_ack_addr<=ioctl_addr;
-	end
-	if ((~old_pico_ioctl_complete_ack[1] & pico_ioctl_complete_ack) && (ioctl_index[1:0]==3)) begin	
-		sd_ack[1]<=0;
-		//sd_ack_addr<=ioctl_addr;
-	end
-	
-	old_sd_rd<=sd_rd;
-	//if ((ioctl_index[1:0]==1)) old_pico_ioctl_complete_ack[0]<=pico_ioctl_complete_ack;
-	//if ((ioctl_index[1:0]==3)) old_pico_ioctl_complete_ack[1]<=pico_ioctl_complete_ack;
-	old_pico_ioctl_complete_ack<={pico_ioctl_complete_ack,pico_ioctl_complete_ack};
-	//if (bridge_addr<'d32) debug_data[bridge_addr[4:0]]<=sd_buff_dout;
-end
+wire [1:0] sd_sector_request;
+sector_request_port sector_requests (
+    .clk_sys(clk_sys), .reset_n(guest_reset_n),
+    .disk_read(sd_rd), .download_request(ioctl_download_req),
+    .requested_slot(ioctl_id_req), .complete_ack(pico_ioctl_complete_ack),
+    .transfer_index(ioctl_index_sys), .pending(sd_sector_request), .disk_ack(sd_ack)
+);
 
 /*always_comb begin
 	case (bridge_addr[1:0])
@@ -2420,9 +2393,9 @@ smart_tape tape
 	.buff_addr(tape_addr_raw),
 	.buff_din(ram_dout),
 
-	.ioctl_download(ioctl_download && (ioctl_index[4:0] == 2)),
-	.tape_size(ioctl_addr),
-	.tape_mode(ioctl_index[7:6]),
+	.ioctl_download(ioctl_download_sys && (ioctl_index_sys[4:0] == 2)),
+	.tape_size(ioctl_addr_sys),
+	.tape_mode(ioctl_index_sys[7:6]),
 
 	.m1(~nM1 & ~nMREQ),
 	.rom_en(active_48_rom),
@@ -2517,12 +2490,12 @@ snap_loader #(ARCH_ZX48, ARCH_ZX128, ARCH_ZX3, ARCH_P128) snap_loader
 (
 	.clk_sys(clk_sys),
 
-	.ioctl_download(ioctl_download && ioctl_index[4:0] == 4),
-	.ioctl_addr(ioctl_addr),
-	.ioctl_data(ioctl_dout),
+	.ioctl_download(ioctl_download_sys && ioctl_index_sys[4:0] == 4),
+	.ioctl_addr(ioctl_addr_sys),
+	.ioctl_data(ioctl_dout_sys),
 	.ioctl_wr(ioctl_wr2),
 	.ioctl_wait(sna_wait),
-	.snap_sna(ioctl_index[7:6]),
+	.snap_sna(ioctl_index_sys[7:6]),
 
 	.ram_ready(ram_ready),
 
@@ -2646,8 +2619,8 @@ end
     reg     [31:0]  target_dataslot_bridgeaddr;
     reg     [31:0]  target_dataslot_length;
     
-    wire    [31:0]  target_buffer_param_struct; // to be mapped/implemented when using some Target commands
-    wire    [31:0]  target_buffer_resp_struct;  // to be mapped/implemented when using some Target commands
+    reg     [31:0]  target_buffer_param_struct; // to be mapped/implemented when using some Target commands
+    reg     [31:0]  target_buffer_resp_struct;  // to be mapped/implemented when using some Target commands
     
 // bridge data slot access
 // synchronous to clk_74a
@@ -2748,6 +2721,7 @@ core_bridge_cmd icb (
     .datatable_q            ( datatable_q ),
 	 
 	 .i_clk_sync				 (ce_7mp),//clk_sys),
+     .supervisor_reset_n(pico_reset_n),
 	 .i_write_strobe         (bridge_wstrb),
 	 .i_request_flag			 (bridge_req),
 	 .o_ack_flag				 (o_ack_flag)
@@ -2911,8 +2885,7 @@ bram_block_dp #(
  
  reg [31:0] ioctl_addr;
  reg ioctl_wr;
- reg ioctl_wr_old;
- reg ioctl_wr2;
+ wire ioctl_wr2;
  wire ioctl_wait=rom_loaded?sna_wait:1'b0;//~ram_ready;
  wire sna_wait;
  reg [7:0] ioctl_dout;
@@ -2929,15 +2902,25 @@ reg ioctl_upload_req;
 reg ioctl_old_download_req;
 reg ioctl_old_upload_req;
 reg ioctl_complete;
+reg [2:0] ioctl_error; // APF error from the latest transfer; cleared on new operation.
 
 //reg [31:0] dataslot_update_size_latch;
 //reg [15:0] dataslot_update_id_latch;
 //reg old_dataslot_update;
 
-always @(posedge clk_sys) begin				//as IOCTL is running at a slower clk speed
-	ioctl_wr2<=ioctl_wr & ~ioctl_wr_old;	//ensure write signal only asserted for one cycle in clk_sys domain
-	ioctl_wr_old<=ioctl_wr;
-end
+wire ioctl_download_sys, ioctl_wr_sys, ioctl_rom_load_sys;
+wire [31:0] ioctl_addr_sys;
+wire [7:0] ioctl_dout_sys, ioctl_index_sys;
+wire [15:0] ioctl_id_sys;
+ioctl_guest_port guest_download_port(
+    .clk(clk_sys), .reset_n(guest_reset_n),
+    .download(ioctl_download), .wr(ioctl_wr), .addr(ioctl_addr),
+    .data(ioctl_dout), .index(ioctl_index), .id(ioctl_id),
+    .guest_download(ioctl_download_sys), .guest_wr(ioctl_wr_sys),
+    .guest_wr_pulse(ioctl_wr2), .guest_addr(ioctl_addr_sys),
+    .guest_data(ioctl_dout_sys), .guest_index(ioctl_index_sys), .guest_id(ioctl_id_sys),
+    .guest_rom_load(ioctl_rom_load_sys)
+);
 
 initial begin
 	ioctl_addr<=32'h0;
@@ -2953,8 +2936,8 @@ end
 reg rom_loaded;
 reg bridge_req;
 reg bridge_wstrb;
-always @(posedge ce_7mp or negedge reset_n) begin //clk_sys) begin
-if (!reset_n) begin
+always @(posedge ce_7mp or negedge pico_reset_n) begin //clk_sys) begin
+if (!pico_reset_n) begin
 	ioctl_addr<=32'h0;
 	ioctl_id<=16'h0;
 	ioctl_state<=0;
@@ -2962,6 +2945,23 @@ if (!reset_n) begin
 	ioctl_old_upload_req<=0;
 	ioctl_download<=0;
 	ioctl_complete<=0;
+    ioctl_error<=0;
+    ioctl_wr <= 0;
+    bridge_req <= 0;
+    bridge_wstrb <= 0;
+    target_dataslot_read <= 0;
+    target_dataslot_read_48 <= 0;
+    target_dataslot_write <= 0;
+    target_dataslot_write_48 <= 0;
+    target_dataslot_getfile <= 0;
+    target_dataslot_openfile <= 0;
+    target_dataslot_id <= 0;
+    target_dataslot_slotoffset <= 0;
+    target_dataslot_slotoffset_48 <= 0;
+    target_dataslot_bridgeaddr <= 0;
+    target_dataslot_length <= 0;
+    target_buffer_param_struct <= 0;
+    target_buffer_resp_struct <= 0;
 end else if (!ioctl_wait) begin		//make sure core isn't asserting wait							
 	case (ioctl_state)
 		'd0:	begin		//Wait for a download instruction
@@ -2971,7 +2971,8 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 			if (ioctl_download_req & ~ioctl_old_download_req) begin	//rising edge of download request
 				bridge_req<=0;
 				
-				ioctl_download<=1;		
+				ioctl_download<=1;
+                ioctl_error<=0;
 				ioctl_size<=ioctl_size_req;	//store file size
 				ioctl_id<=ioctl_id_req;			//store file ID
 				ioctl_addr<=0;				
@@ -2981,7 +2982,11 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 					ioctl_addr_offset<=48'h0;						//set address to start
 				end
 				else begin
-					ioctl_state<=1;		//load actual data
+					if (ioctl_size_req == 0) begin
+                        ioctl_download <= 0;
+                        ioctl_complete <= 1;
+                        ioctl_state <= 10;
+                    end else ioctl_state <= 1; // Nonempty data only.
 					ioctl_addr_offset<={ioctl_addr_h_req,ioctl_addr_l_req};						//set address to start					
 				end
 			end
@@ -3025,13 +3030,16 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 				bridge_wstrb<=1;				//write data						
 				ioctl_state<=2;
 		end		
-		'd2: begin		//extra cycle to ensure request is synced			
-				ioctl_state<=3;			
+		'd2: begin // Wait for command mailbox acknowledgement.
+                if (o_ack_flag) begin
+                    bridge_wstrb <= 0;
+                    ioctl_state <= 3;
+                end
 		end		
 		'd3: begin		//wait until bridge acknowledges cmd
 			bridge_wstrb<=0;				
 			bridge_req<=~bridge_req;	//while idle -> toggle request line to check for updates			
-			if (target_dataslot_ack_s) begin				
+			if (target_dataslot_ack_s || target_dataslot_done_s) begin
 				ioctl_state<=4;
 				bridge_req<=0;	
 			   //target_dataslot_read<=0;
@@ -3043,8 +3051,13 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 		'd4: begin		//wait until data read is finished						
 			bridge_req<=~bridge_req;	//while idle -> toggle request line to check for updates			
 			if (target_dataslot_done_s) begin				
-				ioctl_state<=5;
-				bridge_req<=0;							
+				if (target_dataslot_err_s != 0) begin
+                    ioctl_error <= target_dataslot_err_s;
+                    ioctl_download <= 0;
+                    ioctl_complete <= 1;
+                    ioctl_state <= 10;
+                end else ioctl_state<=5;
+                bridge_req<=0;
 			end
 		end
 		'd5: begin		//extra cycle to stablise read before writing data			
@@ -3107,13 +3120,16 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 				bridge_wstrb<=1;				//write data						
 				ioctl_state<=12;				
 		end		
-		'd12: begin		//extra cycle to ensure request is synced			
-				ioctl_state<=13;			
+		'd12: begin // Wait for command mailbox acknowledgement.
+                if (o_ack_flag) begin
+                    bridge_wstrb <= 0;
+                    ioctl_state <= 13;
+                end
 		end						
 		'd13: begin		//wait until bridge acknowledges cmd
 			bridge_wstrb<=0;				
 			bridge_req<=~bridge_req;	//while idle -> toggle request line to check for updates			
-			if (target_dataslot_ack_s) begin				
+			if (target_dataslot_ack_s || target_dataslot_done_s) begin
 				ioctl_state<=14;
 				bridge_req<=0;	
 			   target_dataslot_getfile<=0;				
@@ -3122,7 +3138,8 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 		'd14: begin		//wait until data read is finished						
 			bridge_req<=~bridge_req;	//while idle -> toggle request line to check for updates			
 			if (target_dataslot_done_s) begin				
-				ioctl_state<=15;
+				ioctl_error<=target_dataslot_err_s;
+                ioctl_state<=15;
 				bridge_req<=0;							
 			end
 		end
@@ -3142,7 +3159,7 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 		'd17: begin		//wait until bridge acknowledges cmd
 			bridge_wstrb<=0;				
 			bridge_req<=~bridge_req;	//while idle -> toggle request line to check for updates			
-			if (target_dataslot_ack_s) begin				
+			if (target_dataslot_ack_s || target_dataslot_done_s) begin
 				ioctl_complete<=1;
 				ioctl_state<=10;//18;
 				bridge_req<=0;	

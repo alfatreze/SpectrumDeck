@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "generation": 1,
+  "fixtureOnly": true,
+  "games": 20,
+  "releases": 21,
+  "files": {
+    "index.bin": {
+      "bytes": 4448,
+      "sha256": "6252395fb6504f0d3b5f8ae9c539ce668ed1becc54ad03b57f43e970ce418e22"
+    },
+    "artwork.bin": {
+      "bytes": 167528,
+      "sha256": "43fe8bf643f75dce8b5a5265e782a4dd80701164a30ca9516d23d514ab70e308"
+    }
+  }
+}

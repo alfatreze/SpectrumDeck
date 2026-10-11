@@ -1,138 +1,74 @@
-# OpenFPGA_ZX-Spectrum
-OpenFPGA Port of the MiSTER Spectrum Core to Analogue Pocket
+# SpectrumDeck
 
-Original here https://github.com/MiSTer-devel/ZX-Spectrum_MISTer.git
+The product under development is a compact FPGA companion around the existing hardware Spectrum, using the current supervisor CPU and dedicated SRAM graphics. It starts in a controller library with the guest held, then launches snapshots or tested tape recipes. A live action tray and native Spectrum boot share the same machine adapter.
 
-Core requires the file boot.rom to be copied to Assets\zxspectrum\dave18.ZXSpectrum\boot.rom.  This is a consolidated rom file and is not provided. 
+## License and source projects
 
-### boot.rom Structure
+Original SpectrumDeck work is licensed under [MIT](LICENSE). The inherited core is a mixed-license tree: GPL/LGPL modules, ISC/permissive processor cores, Analogue APF/vendor terms, separately licensed fonts, and files with unresolved upstream terms. In particular, the inherited keyboard has a non-commercial restriction. MIT does not relicense these components or grant unrestricted rights to the complete core.
 
-boot.rom is a collection of required ROMs, however it does not contain a full set of ROMs for each supported machine and/or hardware, it only includes the necessary subset.
+[SOURCE_PROJECTS.md](SOURCE_PROJECTS.md) details every source family, its license evidence, what SpectrumDeck uses and modifies, and remaining release questions. [NOTICE.md](NOTICE.md), [the file inventory](SOURCE_LICENSE_INVENTORY.json) and [license texts](LICENSES/) preserve attribution. No game pack, boot ROM collection or manual scans are distributed in the current tree.
 
-| N | Base Offset (Hex) | Chunk Size (Hex) | SHA1 Of the Original | Description |
-| ---: | ---: | ---: | :---: | :--- | 
-|  1 | 00000 | 2000 | B6F3F5F381D67EED24AB214698CB2B3B7D6091DA | ESXDOS 0.8.9 (Can be replaced as long as rom matches VHD version or left as zeros to disable) |
-|  2 | 02000 | 2000 | N/A | zeroes.bin unused 8K, padding to fill remaining space in 16K block |
-|  3 | 04000 | 4000 | 5f40f5af51c4c1e9083eac095349d7518545b0e0 | glukpen.rom Mr Gluk Boot Service version 6.61 |
-|  4 | 08000 | 4000 | ??? (doesn't match known 5.04t or 5.04t-bugfixed) | TR-DOS 5.04T |
-|  5 | 0C000 | 4000 | d07fcdeca892ee80494d286ea9ea5bf3928a1aca | 128p-0.rom (128K editor and menu), the first half of the Pentagon 128 ROM |
-|  6 | 10000 | 4000 | 80080644289ed93d71a1103992a154cc9802b2fa | 128-1.rom English 128 ROM 1 (48K BASIC) |
-|  7 | 14000 | 4000 | 62ec15a4af56cd1d206d0bd7011eac7c889a595d | plus3-4.1-english-0.rom English +2B/+3B v4.1 ROM 0 (128K editor) |
-|  8 | 18000 | 4000 | 1a7812c383a3701e90e88d1da086efb0c033ac72 | plus3-4.1-english-1.rom English +2B/+3B v4.1 ROM 1 (128K syntax checker) |
-|  9 | 1C000 | 4000 | 8df145d10ff78f98138682ea15ebccb2874bf759 | plus3-4.1-english-2.rom English +2B/+3B v4.1 ROM 2 (+3DOS) |
-| 10 | 20000 | 4000 | be365f331942ec7ec35456b641dac56a0dbfe1f0 | plus3-4.1-english-3.rom English +2B/+3B v4.1 ROM 3 (48K BASIC) |
-| 11 | 22000 | 2000 | 6b841dc5797ef7eb219ad455cd1e434ca3b9d30d | plusd-1.A.rom MGT's +D disk interface ROM v1.A |
-| 12 | 24000 | 2000 | **CUSTOM** | plusd-sys.bin MODIFIED version of the +D system code, based on the chunk CONFIG2 from "Plus D System Tape" |
-| 13 | 26000 | 2000 | 8df204ab490b87c389971ce0c7fb5f9cbd281f14 | mf128-87.2.rom (CRC32: 78ec8cfd) Miltuface 128 (87.2) |
-| 14 | 28000 | 2000 | 926425b3e84180683f0872aee9ebf6f4b9dfaf5f | genie128-2.rom GENIE 128K V2.1, the second half of the Genie 128 Disassembler ROM |
-| 15 | 2A000 | 2000 | 5d74d2e2e5a537639da92ff120f8a6d86f474495 | mf3-3.C.rom (CRC32: 2d594640) Multiface 3 (3.C) |
-| 16 | 2C000 | 2000 | N/A | zeroes.bin unused 8K, padding for the MF3 ROM to fill remaining space in 16K block |
-| 17 | 30000 | 4000 | 5ea7c2b824672e914525d1d5c419d71b84a426a2 | 48.rom BASIC for 16/48K models |
+## Desktop companion and Pocket Sync
 
-### Pocket specfic features
+The graphical companion uses native folder/pack pickers and a choose → review → import flow, with verified additive library updates and preserved user presets. Run `Start SpectrumDeck Companion.command` on macOS with Python 3.11 or newer, or `python3 tools/desktop_companion.py`. See [desktop companion instructions](docs/DESKTOP_COMPANION.md).
 
-Virtual keyboard (very basic for now - A press key, X toggle shifts)
+The separately distributed [Pocket Sync plugin](https://github.com/alfatreze/spectrumdeck-pocket-sync) provides guided card-folder selection and imports within the host's plugin UI limits. Its source mirror is in `integrations/pocketsync/`.
 
-Key Mapped Joystick (allows Left, Right, Up, Down, A, B, X, Y, L Trig and R Trig to be mapped to keyboard keys).
+## Current core status
 
-- Note: if using a different joystick type X, Y, L Trig and R Trig will still function to allow for extra keys to be mapped
+As of 11 October 2026, the MMIO response pipeline passes functional fixtures and synthesis. Its post-map audit passes clock coverage but has negative timing estimates; a diagnostic fit and baseline/strict all-corner audits are in progress. A sector-ownership correction passes extracted production-wiring fixtures and is queued for synthesis. Neither revision is a hardware-qualified SpectrumDeck core. The full graphical on-device launcher remains planned; desktop/browser previews are not FPGA implementation evidence.
 
-Border/Borderless video option
+[MMIO repair](docs/MMIO_RESPONSE_REPAIR.md), [sector ownership repair](docs/SECTOR_OWNERSHIP_REPAIR.md) and [Pocket skill review](docs/ANALOGUE_POCKET_SKILL_REVIEW.md) record scope and limitations. Raw VM databases/reports are local research artifacts and are excluded from publication.
 
-Select brings up virtual keyboard
+## Roadmap and implementation
 
-Start brings up menu
+[ROADMAP.md](ROADMAP.md) defines nine milestones, dependencies, acceptance criteria and the complete feature path. [IMPLEMENTATION_LOG.md](IMPLEMENTATION_LOG.md) records the first baseline repairs and tested ROM/startup experiment. Source now lives in `src/`; the local branch is `spectrumdeck/baseline-repair`. The development repository is [alfatreze/SpectrumDeck](https://github.com/alfatreze/SpectrumDeck). No SpectrumDeck bitstream release has been published.
 
-L Trig & Start - Pause/Unpause - warning, this may crash you game as it just holds CPU clock cycles
+## Read the review
 
-L Trig & Select - Issue NMI
+- [Technical specification](TECHNICAL_SPEC.md): selected architecture, review corrections, clocks/reset, renderer/memory, adapter ABI, catalog format, launch/input/persistence contracts and validation gates.
+- [UI specification and expert review](design/UI_SPEC.md): manual observations, flows, physical controls, screens, states, accessibility and priorities.
+- [Original plan and feature inventory](SPECTRUMDECK_PLAN.md): research, broader alternatives, integrations and roadmap. The technical specification takes precedence over earlier provisional choices.
+- [Recovered Quartus evidence](research/CORE_INVESTIGATION.md): build measurements, source seams and limitations.
 
+## View the proposal
 
+Open [the interactive walkthrough](design/proposal.html) and [the moodboard](design/moodboard.html) in a browser. Both are self-contained local HTML with relative assets and no server requirement. The walkthrough simulates navigation, launch phases, control screens, live actions and the stop confirmation. It does not launch games or persist profiles; full editor behavior is specified rather than implemented.
 
-### Change Log
+- [Moodboard preview](design/previews/moodboard.png)
+- [Screen overview](design/previews/screens-overview.png)
+- [Native-size editable SVG screens](design/screens/)
+- [Browser verification record](design/proposal-checks.json)
+- [Palette contrast measurements](design/contrast-report.json)
 
-### v0.7.0-beta
+The manual reference is the user-supplied ZX Spectrum+ User Guide. Its scans remain research references; they are not proposed distribution assets. Covers and gameplay in the proposal are original illustrative placeholders, and release information is demonstration data.
 
-Reverted to a version of the MiSTER SDRAM controller but adapted to AGG23's timings to fix compatability with Turbo modes
+## Build evidence and limits
 
-Added - New Tape menu
+Quartus 25.1 completed a diagnostic baseline from the inspected upstream source and generated programming files. Actual ALM placement is 93%, LAB usage 96%, and worst setup slack is −0.250 ns with incomplete clock coverage. This is not a release-ready bitstream. Reports, log, programming files, generated simulation output and final build inputs were recovered from the VM; the 18-file archive has a recursive SHA-256 manifest.
 
-Added - Tape Pause/Prev/Next options
+The earlier generated diagnostic firmware has a reset-vector ordering error and is not a runnable reproduction; the preserved resource/slack numbers describe that exact input. The working build fixes startup placement, rejects invalid ELF reset addresses and passes ROM/CPU startup simulations. Candidate synthesis succeeded: the 16 KB supervisor ROM maps to M10K with zero ROM combinational ALUTs. A subsequent TimeQuest audit exposed a dynamic guest pause clock; a parent-clock-enable repair passes a dedicated handoff regression and a fresh gated synthesis/fit/timing flow is running in the VM. No Pocket has been flashed/tested, and companion UI hardware is not yet implemented. Baseline timing/constraint repair, measured ROM resource recovery and an independent colour-library spike remain the first gates.
 
-Fixed - Tape sound on/off not working
+## Regenerate design artifacts
 
-Fixed - Kempston inputs still active while Virtual Keyboard displayed
+```sh
+node design/build-proposal.mjs
+```
 
-Fixed - Auto-typing of LOAD ""
+For local browser QA, run `node design/check-proposal.cjs` with Playwright available through `NODE_PATH`. If its default browser revision is absent, set `SPECTRUMDECK_BROWSER_PATH` to an installed compatible headless Chromium. The checker renders previews and exercises navigation/recovery guards; it cannot validate FPGA timing or Pocket legibility. APCA values were computed from the referenced APCA-W3 0.0.98G-4g source; its URL and SHA-256 are in the contrast report.
 
-### v0.6.0-beta
+## Build and test the working source
 
-Changed SDRAM to AGG23's version to fix timings on some Pockets
+The first companion assets are implemented: a versioned catalog compiler/decoder, 20 original non-playable cover fixtures, and seven selected Tamzen / Departure Mono atlases. See [asset contracts and regeneration commands](docs/COMPANION_ASSETS.md), [native library proof](fixtures/library-v1/library-native.png) and [font atlas proof](assets/fonts/spectrumdeck-v1/type-proof.png). Their 13 host tests include corruption and a 10,000-title index; FPGA rendering and bounded firmware paging remain open.
 
-### v0.5.0-beta
+The initial Geist size ladder is now rejected after measuring its native grid. [Pixel font comparison](design/typography/font-review/index.html) tests Tamzen native 12/14/20 px and Departure Mono exact 11/22 px, with five additional passing tests. [Review and rationale](design/typography/font-review/REVIEW.md) record the accepted pairing: Tamzen UI text and Departure Mono 22 px wordmark. Physical Pocket validation remains open.
 
-Fixed sound output (signed rather than unsigned output)
+```sh
+python3 tools/build_firmware.py
+python3 tools/test_baseline.py
+python3 tools/export_quartus_input.py
+```
 
-Fixed - NMI shortcut using Left Shoulder + Select
+Install matching RISC-V-capable LLVM Clang/LLD/objcopy/nm and Icarus Verilog, or supply the `SPECTRUMDECK_*` paths documented in the scripts. Quartus runs on the existing VM; the export freezes verified inputs without compiler databases. See the implementation log for commands/status. The [original upstream README](research/UPSTREAM_README.md) is retained for provenance; file-level source notices remain intact.
 
-Added - Optional disk LED indicator
-
-and more changes to timing constraints to improve compatability across devices
-
-### v0.4.0-beta
-
-Fixed General Sound Hardware
-
-Adjusted timing contraints to (hopefully) fix issues some people were experiencing
-
-### v0.3.0-beta
-
-Added disk drives
-
-Added DivMMC 
-
-Added Multiface 128
-
-Added NMI
-
-Added Quick Model Select
-
-Added additional reset options
-
-Change: Virtual Keyboard allows to hold Shift (X Button toggles)
-
-Change: ROM Structure has changed to incorporate DiVMMC (0x0000 to 0x2000 can be left as zeros if DivMMC emulation not required).
-
-
-### v0.2.0-alpha
-
-Improved pause function (aligns with rising edge of cpu clock to avoid (hopefully) crashes).  Sound is muted when paused.
-
-Sub-directories (Cores/Assets/Platforms) now start with capital letter
-
-Core name changed from 'ZX Spectrum 48K' to 'ZX Spectrum'
-
-
-### v0.1.0-alpha
-
-All hardware features implemented except disk drives and DivMMC
-
-- Note: I haven't tested General Sound as I haven't yet found a non-TRD file that uses it!
-
-
-
-### TODO
-Save States
-
-Save per game Config
-
-
-
-### Aspirations
-
-Dock mode
-
-
-### Note:
-
-On my machine (AMD Ryzen 7 5800X) I have to restrict Quartus to a single core (set_global_assignment -name NUM_PARALLEL_PROCESSORS 1) otherwise it crashes with Access Violation errors.  Annoying as it takes longer to build but I'm using v18.1 as per the APF framework so maybe it's a big buggy running on multiple cores.
+For the pause-clock regression, run python3 tools/test_pause_clock.py. On an isolated Quartus export, use python3 tools/run_candidate_flow.py --quartus-bin /path/to/quartus/bin to synthesize, validate generated clocks and clock coverage, then fit and generate timing reports. Flow completion is diagnostic; reviewed timing exceptions, external delays and actual Pocket validation remain release gates.

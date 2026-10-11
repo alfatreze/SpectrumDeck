@@ -1,0 +1,12 @@
+# Preserve upstream CRLF files without reporting carriage returns as trailing space.
+*.qsf whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.sdc whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+src/fpga/core/core_top.sv whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+src/fpga/core/core_bridge_cmd.v whitespace=cr-at-eol
+
+# Preserve exact third-party notices and immutable reference evidence.
+LICENSES/* -whitespace
+assets/fonts/**/OFL.txt -whitespace
+moodboard/font-candidates/** -whitespace
+research/** -whitespace
+tests/reference/** -whitespace

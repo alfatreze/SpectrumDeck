@@ -1,0 +1,8 @@
+{
+  "root": "/tmp/spectrumdeck-mmio-response-20261011.owmmw6g6",
+  "PID": 777131,
+  "oldSDCSHA256": "bb5f529aeb42addb70e1c5bf2d95942700b6e069ece142cb1945ee848c0fbe37",
+  "newSDCSHA256": "6e5695496d098abd20474cabb0509194173dc8319ae468fd9cbb1df1952d36ec",
+  "RTLChanged": false,
+  "reason": "Correct Tcl quoting of exact release_pipe[2] register selector"
+}

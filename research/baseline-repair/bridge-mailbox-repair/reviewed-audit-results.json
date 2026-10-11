@@ -1,0 +1,31 @@
+{
+  "qualification": "fitted diagnostic comparisons; remaining timing and I/O gates open",
+  "slackNs": {
+    "corner-audit/corner-timing-audit/fast-1100mV-0C/command_box-hold.rpt": 0.092,
+    "corner-audit/corner-timing-audit/fast-1100mV-0C/command_box-setup.rpt": 16.796,
+    "corner-audit/corner-timing-audit/fast-1100mV-0C/status_box-setup.rpt": 16.966,
+    "corner-audit/corner-timing-audit/fast-1100mV-0C/hold.rpt": -0.045,
+    "corner-audit/corner-timing-audit/fast-1100mV-0C/setup.rpt": -3.386,
+    "corner-audit/corner-timing-audit/fast-1100mV-0C/status_box-hold.rpt": 0.52,
+    "corner-audit/corner-timing-audit/slow-1100mV-0C/command_box-hold.rpt": 1.391,
+    "corner-audit/corner-timing-audit/slow-1100mV-0C/command_box-setup.rpt": 13.139,
+    "corner-audit/corner-timing-audit/slow-1100mV-0C/status_box-setup.rpt": 14.591,
+    "corner-audit/corner-timing-audit/slow-1100mV-0C/hold.rpt": 0.206,
+    "corner-audit/corner-timing-audit/slow-1100mV-0C/setup.rpt": -4.066,
+    "corner-audit/corner-timing-audit/slow-1100mV-0C/status_box-hold.rpt": 0.818,
+    "strict-audit/strict-timing-audit/baseline/cpu_to-setup.rpt": 2.502,
+    "strict-audit/strict-timing-audit/baseline/hold.rpt": 0.143,
+    "strict-audit/strict-timing-audit/baseline/setup.rpt": -3.766,
+    "strict-audit/strict-timing-audit/baseline/saa1099_to-setup.rpt": 15.561,
+    "strict-audit/strict-timing-audit/baseline/tape_from-setup.rpt": 5.546,
+    "strict-audit/strict-timing-audit/baseline/cpu_from-setup.rpt": 2.502,
+    "strict-audit/strict-timing-audit/baseline/turbosound_to-setup.rpt": 17.278,
+    "strict-audit/strict-timing-audit/strict/cpu_to-setup.rpt": -6.426,
+    "strict-audit/strict-timing-audit/strict/hold.rpt": 0.143,
+    "strict-audit/strict-timing-audit/strict/setup.rpt": -6.426,
+    "strict-audit/strict-timing-audit/strict/saa1099_to-setup.rpt": -2.295,
+    "strict-audit/strict-timing-audit/strict/tape_from-setup.rpt": -3.382,
+    "strict-audit/strict-timing-audit/strict/cpu_from-setup.rpt": -6.426,
+    "strict-audit/strict-timing-audit/strict/turbosound_to-setup.rpt": -0.578
+  }
+}

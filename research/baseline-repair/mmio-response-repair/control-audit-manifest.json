@@ -1,0 +1,7 @@
+{
+  "auditSHA256": "fb078bf4cefa97829e0bea3a93bb7fcdb6d64bf3221284eb14d6dc6970a7a7d2",
+  "scope": "Additional completion-tag, pending/ready and peripheral-to-bank setup/hold diagnostics against the unchanged mapped candidate",
+  "candidateRoot": "/tmp/spectrumdeck-mmio-response-20261011.owmmw6g6",
+  "changesRTL": false,
+  "constraintsSHA256": "6e5695496d098abd20474cabb0509194173dc8319ae468fd9cbb1df1952d36ec"
+}

@@ -1,0 +1,48 @@
+{
+  "repository": "alfatreze/spectrumdeck-pocket-sync",
+  "visibility": "public",
+  "sourceFiles": [
+    ".github/workflows/build.yml",
+    ".gitignore",
+    "Cargo.lock",
+    "Cargo.toml",
+    "LICENSE",
+    "README.md",
+    "RELEASE_NOTES.md",
+    "docs/PACK_IMPORT.md",
+    "docs/POCKET_SYNC_INTEGRATION.md",
+    "examples/publish.rs",
+    "plugin.json",
+    "src/lib.rs",
+    "src/library.rs",
+    "src/plugin.rs",
+    "tests/test_pack_import.py",
+    "tests/test_pack_ingest.py",
+    "tests/test_pocketsync_bundle.py",
+    "tests/validation.rs",
+    "tools/catalog.py",
+    "tools/pack_import.py",
+    "tools/pack_ingest.py",
+    "tools/pocketsync_bundle.py",
+    "tools/test_pocketsync_wasm.py",
+    "validation/installed-host-update.json",
+    "validation/rust-tests.log",
+    "validation/wasm-validation.json"
+  ],
+  "assets": {
+    "plugin.wasm": "093bf7cec7b78ef0d5ef66a17a610cfc51e85a02d0321bb3cf6f51b0e3c99f4d",
+    "plugin.json": "a8d57c821ee5070075e80f764c64c20e02d56662dce03b1208952a266a94fda5",
+    "source-review.zip": "68f0c0d70d76e99f389ac891112883c4c6f30d6a2ab5dcf0f736fc3120a1ba86"
+  },
+  "validation": {
+    "pythonTests": 22,
+    "rustTests": 2,
+    "wasiScenarios": 12
+  },
+  "license": "MIT",
+  "release": "v0.1.0",
+  "url": "https://github.com/alfatreze/spectrumdeck-pocket-sync",
+  "releaseUrl": "https://github.com/alfatreze/spectrumdeck-pocket-sync/releases/tag/v0.1.0",
+  "commit": "fb5f496",
+  "publicationVerified": true
+}

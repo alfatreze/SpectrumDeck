@@ -1,0 +1,4 @@
+Candidate VM: /tmp/spectrumdeck-m0m1-20261010.dhBW0k
+Captured from map.log while synthesis was running.
+Info (276029): Inferred altsyncram megafunction from the following design logic: "core_top:ic|sprom:pico_rom|mem_rtl_0"
+Final resource and timing reports remain pending.

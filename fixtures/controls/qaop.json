@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "qaop-space",
+  "name": "QAOP + Space",
+  "releaseSHA256": null,
+  "joystickMode": "none",
+  "layers": 1,
+  "escape": {"buttons": ["START", "SELECT"], "holdFrames": 18},
+  "actions": [
+    {"id":"up","name":"Up","behavior":"hold","targets":{"keys":[10],"joystick":[]},"frames":1,"steps":[]},
+    {"id":"down","name":"Down","behavior":"hold","targets":{"keys":[5],"joystick":[]},"frames":1,"steps":[]},
+    {"id":"left","name":"Left","behavior":"hold","targets":{"keys":[26],"joystick":[]},"frames":1,"steps":[]},
+    {"id":"right","name":"Right","behavior":"hold","targets":{"keys":[25],"joystick":[]},"frames":1,"steps":[]},
+    {"id":"fire","name":"Fire","behavior":"hold","targets":{"keys":[35],"joystick":[]},"frames":1,"steps":[]}
+  ],
+  "bindings": [
+    {"buttons":["UP"],"layer":0,"action":"up"},
+    {"buttons":["DOWN"],"layer":0,"action":"down"},
+    {"buttons":["LEFT"],"layer":0,"action":"left"},
+    {"buttons":["RIGHT"],"layer":0,"action":"right"},
+    {"buttons":["A"],"layer":0,"action":"fire"}
+  ]
+}

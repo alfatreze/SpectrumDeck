@@ -1,0 +1,17 @@
+{
+  "differentialCases": 1140,
+  "acceptedCases": 12,
+  "rejectedCases": 1128,
+  "sanitizers": "address,undefined",
+  "riscv32": "freestanding RV32I object compiled; not linked into production firmware",
+  "stackUsage": "src/companion/controls_launch.c:51:sd_control_get_action\t16\tstatic\nsrc/companion/controls_launch.c:5:u64\t0\tstatic\nsrc/companion/controls_launch.c:56:sd_control_get_binding\t0\tstatic\nsrc/companion/controls_launch.c:61:sd_control_get_step\t16\tstatic\nsrc/companion/controls_launch.c:66:sd_launch_get_op\t16\tstatic\nsrc/companion/controls_launch.c:129:sd_controls_launch_open\t48\tstatic\nsrc/companion/controls_launch.c:71:controls\t160\tstatic\nsrc/companion/controls_launch.c:110:recipe\t80\tstatic\nsrc/companion/controls_launch.c:32:text\t32\tstatic\nsrc/companion/controls_launch.c:44:interned\t16\tstatic\n",
+  "sourceSHA256": {
+    "src/companion/controls_launch.c": "323ee5c9aad631621aeca5134fb7be6865b6d4ed05fea66b91a926b780b277f7",
+    "src/companion/controls_launch.h": "919e32ca3525e3f84339f8dc6d137f5789a30f51ec2be6d83600f1c306d80cee"
+  },
+  "limits": [
+    "Caller retains immutable input buffer up to 16 KiB",
+    "Read-only binary views, no hardware input/launch executor",
+    "No timing/APF/SD/Pocket qualification"
+  ]
+}

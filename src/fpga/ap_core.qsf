@@ -739,7 +739,7 @@ set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
 # end ENTITY(mf_pllbase_0002)
 # ---------------------------
 
-source sdram.tcl
+# Upstream referenced absent sdram.tcl; retain the explicit SDRAM assignments below.
 set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to dram_dq[0]
 set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to dram_dq[1]
 set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to dram_dq[2]
@@ -843,11 +843,24 @@ set_global_assignment -name QIP_FILE core/T80/T80.qip
 set_global_assignment -name QIP_FILE apf/apf.qip
 set_global_assignment -name SYSTEMVERILOG_FILE core/core_top.sv
 set_global_assignment -name VERILOG_FILE core/core_bridge_cmd.v
-set_global_assignment -name SDC_FILE core/core_constraints.sdc
+# User SDC is loaded once by apf/apf_constraints.sdc through apf.qip.
 set_global_assignment -name SIGNALTAP_FILE core/stp1.stp
 set_global_assignment -name QIP_FILE core/mf_pllbase.qip
 set_global_assignment -name SIP_FILE core/mf_pllbase.sip
 set_global_assignment -name QIP_FILE core/osdram.qip
-set_global_assignment -name QIP_FILE core/diskram.qip
+# Upstream referenced absent core/diskram.qip; no source was loaded from it.
 set_global_assignment -name SLD_FILE db/stp1_auto_stripped.stp
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
+# SpectrumDeck acknowledged command/status transfers and domain reset release.
+set_global_assignment -name SYSTEMVERILOG_FILE core/reset_release.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/cdc_mailbox.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/bridge_mailboxes.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/track_time_rom.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/controller_snapshot.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/ioctl_guest_port.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/video_handoff.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/saa_bus_port.sv
+
+set_global_assignment -name SYSTEMVERILOG_FILE core/supervisor_mmio.sv
+
+set_global_assignment -name SYSTEMVERILOG_FILE core/sector_request_port.sv

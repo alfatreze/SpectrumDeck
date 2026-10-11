@@ -1,0 +1,564 @@
+{
+  "pillowVersion": "12.3.0",
+  "geist": {
+    "unitsPerEm": 1000,
+    "dominantStepUnits": 38,
+    "dominantStepCount": 10621,
+    "topOutlineSteps": [
+      [
+        38,
+        10621
+      ],
+      [
+        76,
+        3729
+      ],
+      [
+        114,
+        1343
+      ],
+      [
+        152,
+        611
+      ],
+      [
+        228,
+        430
+      ],
+      [
+        190,
+        373
+      ],
+      [
+        266,
+        307
+      ],
+      [
+        304,
+        180
+      ]
+    ],
+    "asciiPoints": 3582,
+    "asciiOff38UnitGrid": 0,
+    "allPoints": 18472,
+    "allOff38UnitGrid": 234,
+    "nativePpem": 26.31578947368421,
+    "nativeCapHeight": 19.0,
+    "note": "Dominant grid, not a universal guarantee: some accented/extended outlines are off-grid.",
+    "sizeStepPixels": {
+      "9": 0.342,
+      "10": 0.38,
+      "12": 0.456,
+      "14": 0.532,
+      "18": 0.684,
+      "20": 0.76,
+      "24": 0.912,
+      "26": 0.988,
+      "26.31578947368421": 0.9999999999999999,
+      "27": 1.026,
+      "28": 1.064,
+      "32": 1.216,
+      "52.63157894736842": 1.9999999999999998
+    }
+  },
+  "geistLadder": [
+    {
+      "width": 89.0,
+      "metrics": [
+        10,
+        3
+      ],
+      "fractionalPixels": 330,
+      "size": 9
+    },
+    {
+      "width": 107.0,
+      "metrics": [
+        11,
+        3
+      ],
+      "fractionalPixels": 394,
+      "size": 10
+    },
+    {
+      "width": 127.0,
+      "metrics": [
+        13,
+        4
+      ],
+      "fractionalPixels": 469,
+      "size": 12
+    },
+    {
+      "width": 144.0,
+      "metrics": [
+        15,
+        5
+      ],
+      "fractionalPixels": 594,
+      "size": 14
+    },
+    {
+      "width": 189.0,
+      "metrics": [
+        19,
+        6
+      ],
+      "fractionalPixels": 808,
+      "size": 18
+    },
+    {
+      "width": 211.0,
+      "metrics": [
+        21,
+        6
+      ],
+      "fractionalPixels": 821,
+      "size": 20
+    },
+    {
+      "width": 250.0,
+      "metrics": [
+        25,
+        8
+      ],
+      "fractionalPixels": 1001,
+      "size": 24
+    },
+    {
+      "width": 274.0,
+      "metrics": [
+        27,
+        8
+      ],
+      "fractionalPixels": 981,
+      "size": 26
+    },
+    {
+      "width": 274.0,
+      "metrics": [
+        27,
+        8
+      ],
+      "fractionalPixels": 981,
+      "size": 26.31578947368421
+    },
+    {
+      "width": 276.0,
+      "metrics": [
+        28,
+        8
+      ],
+      "fractionalPixels": 887,
+      "size": 27
+    },
+    {
+      "width": 294.0,
+      "metrics": [
+        29,
+        9
+      ],
+      "fractionalPixels": 1112,
+      "size": 28
+    },
+    {
+      "width": 330.0,
+      "metrics": [
+        33,
+        10
+      ],
+      "fractionalPixels": 1211,
+      "size": 32
+    }
+  ],
+  "sources": [
+    {
+      "name": "departure-11",
+      "source": "moodboard/font-candidates/departure-mono-1.500/DepartureMono-Regular.otf",
+      "sourceSHA256": "4d53f663155cf8bf7ffc8e688776e719625f7bbb80a8d90073438b249261a2e0",
+      "binarySHA256": "03c5172accfb0c11ef59311c9663ba3826bdfc1049cdd4cf76869076b3f93065",
+      "bytes": 6401,
+      "size": 11,
+      "lineHeight": 14,
+      "missingCodepoints": [
+        65533
+      ]
+    },
+    {
+      "name": "departure-22",
+      "source": "moodboard/font-candidates/departure-mono-1.500/DepartureMono-Regular.otf",
+      "sourceSHA256": "4d53f663155cf8bf7ffc8e688776e719625f7bbb80a8d90073438b249261a2e0",
+      "binarySHA256": "2f82331e5e1b6f615d7e294216951b468fe941a15e4c0831865681c41132a215",
+      "bytes": 11204,
+      "size": 22,
+      "lineHeight": 28,
+      "missingCodepoints": [
+        65533
+      ]
+    },
+    {
+      "name": "departure-11-grid",
+      "source": "moodboard/font-candidates/departure-mono-1.500/DepartureMono-Regular.otf",
+      "sourceSHA256": "4d53f663155cf8bf7ffc8e688776e719625f7bbb80a8d90073438b249261a2e0",
+      "binarySHA256": "adf5b5f31275dbf96b96f8bf0049cee1f81ac2d90e9f5f00ae0550f1520b499b",
+      "bytes": 6277,
+      "size": 11,
+      "lineHeight": 14,
+      "missingCodepoints": [
+        65533
+      ]
+    },
+    {
+      "name": "departure-22-grid",
+      "source": "moodboard/font-candidates/departure-mono-1.500/DepartureMono-Regular.otf",
+      "sourceSHA256": "4d53f663155cf8bf7ffc8e688776e719625f7bbb80a8d90073438b249261a2e0",
+      "binarySHA256": "f80f7c5c76c678ea70d4eabf95c1d2af5c09d04da220e1f7a84596f49526000a",
+      "bytes": 10556,
+      "size": 22,
+      "lineHeight": 28,
+      "missingCodepoints": [
+        65533
+      ]
+    },
+    {
+      "name": "Tamzen5x9r",
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen5x9r.bdf",
+      "sourceSHA256": "da50ec4e659725fc1897572549ecbc98707fc473ba9b1196af621c991b6f636c",
+      "binarySHA256": "5b6640546819b801b26ad5b6af1086f4a09d5184268ba874ee8029ddf2321ee9",
+      "bytes": 6516,
+      "size": 9,
+      "lineHeight": 9,
+      "missingCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ]
+    },
+    {
+      "name": "Tamzen6x12r",
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen6x12r.bdf",
+      "sourceSHA256": "f8a41291927783ae9d2c10efc242e53d620ba5ea689daecd943e91f84d5f9203",
+      "binarySHA256": "ce03e446501b91e8cfdb472ca8ae413110d37685d2bbe8aa7b42bbf267324edd",
+      "bytes": 7104,
+      "size": 12,
+      "lineHeight": 12,
+      "missingCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ]
+    },
+    {
+      "name": "Tamzen7x14r",
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen7x14r.bdf",
+      "sourceSHA256": "25f108d130222970f1f7e555b56c7e2b0afa1ee7fa87d94466e4331bb1ab6dd6",
+      "binarySHA256": "cbcbc4feda5cd39106dd2dfaf74e3676760b6b5944008c801065f1e7b81b6d41",
+      "bytes": 7496,
+      "size": 14,
+      "lineHeight": 14,
+      "missingCodepoints": [
+        167,
+        168,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ]
+    },
+    {
+      "name": "Tamzen7x14b",
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen7x14b.bdf",
+      "sourceSHA256": "569a61f7e33dbde1e7abbae640cb6fcef44f4353204e379f681e2a5b6fbc3e43",
+      "binarySHA256": "0ddd66592cccf911ec1b852001bffe72e6323971ca26ab4e5e59da78f82d2e85",
+      "bytes": 7496,
+      "size": 14,
+      "lineHeight": 14,
+      "missingCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ]
+    },
+    {
+      "name": "Tamzen10x20b",
+      "source": "moodboard/font-candidates/tamzen-1.11.6/bdf/Tamzen10x20b.bdf",
+      "sourceSHA256": "aefee2aeac3941400b6ad55ba34c14b196d27c444e1ef930c8e233d8f23af8bf",
+      "binarySHA256": "6f480887d07621a6a51856051575830a1cb9fda7facd46b90fe91d7068e81712",
+      "bytes": 12592,
+      "size": 20,
+      "lineHeight": 20,
+      "missingCodepoints": [
+        167,
+        170,
+        172,
+        174,
+        175,
+        177,
+        178,
+        179,
+        181,
+        182,
+        183,
+        185,
+        186,
+        188,
+        189,
+        190,
+        8592,
+        8593,
+        8594,
+        8595,
+        65533
+      ]
+    },
+    {
+      "name": "geist-10",
+      "source": "moodboard/geist-font/GeistPixel/ttf/GeistPixel-Square.ttf",
+      "sourceSHA256": "c1fbf7316997c1749857708998958e8ca0343416b3f8d2c7156d634a9520e997",
+      "binarySHA256": "f22540c291ef48f4a703628ff52174840830d357dc6fd40bc759b6003f999bcf",
+      "bytes": 6343,
+      "size": 10,
+      "lineHeight": 14,
+      "missingCodepoints": [
+        65533
+      ]
+    },
+    {
+      "name": "geist-14",
+      "source": "moodboard/geist-font/GeistPixel/ttf/GeistPixel-Square.ttf",
+      "sourceSHA256": "c1fbf7316997c1749857708998958e8ca0343416b3f8d2c7156d634a9520e997",
+      "binarySHA256": "9c35b38d6bb1dbf411425337d32cdbc56b332b158ea67e61068832477469bf00",
+      "bytes": 7684,
+      "size": 14,
+      "lineHeight": 20,
+      "missingCodepoints": [
+        65533
+      ]
+    },
+    {
+      "name": "geist-18",
+      "source": "moodboard/geist-font/GeistPixel/ttf/GeistPixel-Square.ttf",
+      "sourceSHA256": "c1fbf7316997c1749857708998958e8ca0343416b3f8d2c7156d634a9520e997",
+      "binarySHA256": "04795cb291c4408229aef3e79656c2f49558a48347ad0ac1c1139e22afce1cc7",
+      "bytes": 9388,
+      "size": 18,
+      "lineHeight": 25,
+      "missingCodepoints": [
+        65533
+      ]
+    },
+    {
+      "name": "geist-26",
+      "source": "moodboard/geist-font/GeistPixel/ttf/GeistPixel-Square.ttf",
+      "sourceSHA256": "c1fbf7316997c1749857708998958e8ca0343416b3f8d2c7156d634a9520e997",
+      "binarySHA256": "ae60d0f5616870169472a0fe1f2e780c4702dab17116199c71efe36fdab7bb95",
+      "bytes": 12607,
+      "size": 26,
+      "lineHeight": 35,
+      "missingCodepoints": [
+        65533
+      ]
+    }
+  ],
+  "departureDoubleRaster": {
+    "tested": 194,
+    "exact": 158,
+    "exceptions": [
+      36,
+      40,
+      41,
+      44,
+      47,
+      59,
+      81,
+      91,
+      92,
+      93,
+      103,
+      106,
+      112,
+      113,
+      121,
+      123,
+      124,
+      125,
+      161,
+      166,
+      167,
+      169,
+      174,
+      181,
+      184,
+      188,
+      189,
+      190,
+      191,
+      199,
+      223,
+      231,
+      248,
+      253,
+      254,
+      255
+    ]
+  },
+  "screenFonts": {
+    "geist-old": {
+      "heading": "geist-18",
+      "body": "geist-14",
+      "title": "geist-14",
+      "helper": "geist-10"
+    },
+    "departure": {
+      "heading": "departure-22-grid",
+      "body": "departure-11-grid",
+      "title": "departure-11-grid",
+      "helper": "departure-11-grid"
+    },
+    "tamzen": {
+      "heading": "Tamzen10x20b",
+      "body": "Tamzen6x12r",
+      "title": "Tamzen7x14b",
+      "helper": "Tamzen6x12r"
+    }
+  },
+  "identicalAmbiguousPairs": {
+    "departure-11": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "departure-22": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "departure-11-grid": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "departure-22-grid": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "Tamzen5x9r": {
+      "0O": true,
+      "1I": false,
+      "Il": false
+    },
+    "Tamzen6x12r": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "Tamzen7x14r": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "Tamzen7x14b": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "Tamzen10x20b": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "geist-10": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "geist-14": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "geist-18": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    },
+    "geist-26": {
+      "0O": false,
+      "1I": false,
+      "Il": false
+    }
+  },
+  "departureGridRaster": "Native 50-unit outline cells mapped to one pixel; heading pre-baked exact 2x; no hinting.",
+  "qualification": "Host comparison only; physical Pocket reading test remains open."
+}

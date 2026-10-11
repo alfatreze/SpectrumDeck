@@ -1,0 +1,59 @@
+{
+  "recordedAtUTC": "2026-10-10T20:31:20.568083+00:00",
+  "flow": {
+    "state": "completed",
+    "startedAtUTC": "2026-10-10T20:01:34.243580+00:00",
+    "completedStages": [
+      "map",
+      "post-map-clock-audit",
+      "clock-coverage-gate"
+    ],
+    "scope": "map-only",
+    "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+    "activeStage": null,
+    "updatedAtUTC": "2026-10-10T20:28:42.607414+00:00"
+  },
+  "clockCoverage": {
+    "no_clock": 0,
+    "multiple_clock": 0,
+    "generated_clock": 0
+  },
+  "registers": 14583,
+  "blockMemoryBits": 1312864,
+  "dspBlocks": 14,
+  "plls": 2,
+  "endpointReports": {
+    "video-capture-setup": {
+      "reportedPaths": 10,
+      "violatedPaths": 0,
+      "worstSlackNS": 67.964
+    },
+    "video-capture-hold": {
+      "reportedPaths": 10,
+      "violatedPaths": 0,
+      "worstSlackNS": 73.423
+    },
+    "video-output-setup": {
+      "reportedPaths": 10,
+      "violatedPaths": 0,
+      "worstSlackNS": 70.138
+    },
+    "video-output-hold": {
+      "reportedPaths": 10,
+      "violatedPaths": 0,
+      "worstSlackNS": 71.796
+    },
+    "supervisor-input-setup": {
+      "reportedPaths": 20,
+      "violatedPaths": 0,
+      "worstSlackNS": 0.482
+    },
+    "supervisor-input-hold": {
+      "reportedPaths": 20,
+      "violatedPaths": 20,
+      "worstSlackNS": -4.25
+    }
+  },
+  "qualification": "Synthesis/clock coverage passed; broad supervisor estimates include MMIO holds; not fitted timing closure",
+  "worstSupervisorHold": "u765.sd_lba[1] clk_sys -> PicoRV32.reg_out[1] ce_7mp, estimated clock skew +5.940 ns"
+}

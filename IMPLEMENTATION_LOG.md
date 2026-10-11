@@ -1,0 +1,359 @@
+# SpectrumDeck — execution log
+
+## 10 October 2026: M0 baseline repair and M1 ROM experiment started
+
+Working fork: workspace root, branch `spectrumdeck/baseline-repair`, upstream `https://github.com/dave18/OpenFPGA_ZX-Spectrum.git`, base commit `e1c5b61163b1cc8e4bc75421dc0a64921548ec5b`. This is a local development fork; no GitHub repository, PR or release has been published. Research snapshots and the original 18-file build archive remain unchanged.
+
+### First changes
+
+| Change | Purpose | Evidence / remaining gate |
+|---|---|---|
+| Explicit `.text.start`, linker `KEEP`, `ENTRY(_start)` and address assertion | Startup must match PicoRV32 reset at zero regardless of object filenames/paths | Corrected ELF `_start` and entry both zero; boot harness reaches guest-reset write |
+| `tools/build_firmware.py` | Repeatable firmware build with independent ELF/symbol guard, complete ROM initialization and input/tool manifest | LLD build produces 14,069-byte binary; padded 16 KB initializer has 4,096 words |
+| Synchronous registered-data `sprom.v` with M10K preference | Recover logic previously used for combinational firmware ROM | Equivalent simulation behavior; actual inference/resource report pending Quartus |
+| Explicit blank `keyboard.mif` | Replace missing-file fallback with reviewed deterministic OSD initialization | Same intended zero contents as prior Quartus fallback; not a recovered keyboard picture. Device test remains open |
+| QSF constraint/reference cleanup | User SDC loads through APF once; remove references that loaded no absent source | Source diff is minimal; synthesis/timing reports must confirm warnings/loading |
+| Generated `ce_7mp` clock declaration | Model the actual 7 MHz, one-parent-cycle pulse against its 112 MHz generating clock | Clock inventory specifies `{1 3 33}`; fitted node matching/waveforms still need TimeQuest |
+| Simulation/export/Quartus scripts | Test before synthesis, freeze exact source/firmware inputs, preserve status and logs | Source export contains 178 checksummed inputs; isolated VM map job running |
+
+The first constraint pass intentionally leaves pixel clocks, related-PLL asynchronous groups and broad timing exceptions visible for the next audit. It does **not** establish timing closure. No companion renderer, catalog or game-launch UI has yet been implemented in HDL/firmware.
+
+### Important correction to the earlier investigation
+
+The preserved diagnostic firmware ELF places `_start` at `0x274c` and `make_upper` at zero. The absolute object paths used in the GNU-linker substitution did not match the script's `start*(.text)` ordering. PicoRV32 resets at zero, so this initializer is not a runnable reproduction. Original placement/slack reports still describe that diagnostic input; they must not be presented as a tested working upstream build. This finding says nothing about the correctness of upstream's distributed bitstreams or its ordinary LLD build.
+
+The linker section/entry assertion and independent symbol check fix the local build and prevent recurrence. A regression specifically rejects the earlier ELF. The new CPU harness verifies meaningful startup progress, rather than relying on a linker exit code.
+
+### Verification completed
+
+`python3 tools/test_baseline.py` passes:
+
+1. All 256 test ROM addresses, plus 10,000 mixed chip-enable/reset/output-enable transitions, match the upstream ROM's observable behavior.
+2. Two PicoRV32 instances (old/new ROM) execute the same compressed/integer probe with varied memory wait states; load/store and multiplication signature passes in 114 CPU cycles / 16 accepted transactions.
+3. Both execute the corrected actual firmware and reach the guest-reset status write with matching bus-visible behavior in 54,400 CPU cycles / 12,748 accepted transactions.
+4. The reset-vector guard rejects the archived invalid ELF.
+
+The harness initializes RAM to zero and models the 16:1 parent/CPU clock relationship; APF, Spectrum/ULA/audio/media and physical timing are not simulated. Icarus warns about upstream's descending-array `$readmemh` convention; both implementations use the same convention and compare identically. These passes qualify the ROM/startup experiment, not the complete core.
+
+Python scripts compile; `git diff --check` passes with the upstream CRLF convention preserved. Detailed simulation and build records are in [research/baseline-repair](research/baseline-repair/).
+
+### Quartus experiment
+
+Candidate snapshot exported after passing tests. Firmware hex SHA-256: `44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7`.
+
+VM directory: `/tmp/spectrumdeck-m0m1-20261010.dhBW0k`.
+
+Command: `python3 tools/run_quartus.py map --quartus-bin /home/taualpha/intelFPGA_lite/25.1std/quartus/bin` (isolated uploaded tree). Started 10 October 2026, 08:38 UTC / 09:38 Lisbon. It writes `build/quartus/map-status.json` and `map.log`; the outer driver log is `map-driver.log`. Original source/tool/firmware manifest is local in `research/baseline-repair/input-manifest.json`.
+
+**Status at handoff: synthesis running.** Its elaboration log now reports inferred `altsyncram` for `core_top:ic|sprom:pico_rom|mem_rtl_0`, so Quartus recognizes the new memory structure. Final mapping, resource savings and timing are not yet established; wait for the completed reports. The earlier synthesis took 16m36s and full compilation 1h51m50s; those are historical runtimes, not a guaranteed ETA for this candidate.
+
+### Next concrete work
+
+1. Recover map summary/report and inspect ROM RAM inference, initialization and hierarchy. Compare raw ALUT/RAM figures with the diagnostic report cautiously: firmware layout/linker/padding also changed. For an isolated savings comparison, synthesize the same corrected firmware using the legacy ROM as a control.
+2. Verify fitted clock-pin names and `ce_7mp` waveform; audit duplicate SDC loading, pixel clocks, related PLL groups and all broad multicycle/false paths. The PicoRV32 hierarchy's blanket two-cycle exceptions particularly need review: its registers advance on native CPU clock edges, unlike a clock-enabled T80 path.
+3. Run a full combined fit/timing build after the reviewed constraint pass. Archive all corners, detailed paths, coverage and resource deltas.
+4. Test the corrected baseline on actual Pocket before closing M0. Then proceed to M2's independent SRAM colour screen and 20-cover fixture.
+
+### Reproduce locally
+
+```sh
+python3 tools/build_firmware.py
+python3 tools/test_baseline.py
+python3 tools/export_quartus_input.py
+```
+
+Use installed RISC-V-capable LLVM Clang, LLD and LLVM objcopy/nm; use Icarus Verilog for tests. Paths can be supplied through the `SPECTRUMDECK_*` variables in the scripts. On this machine, matching LLD 23.1.1 was staged only in ignored `build/toolchain`; its verified Homebrew bottle SHA-256 is `f45771107f9000a99613b4d8596f5a08554dcbf10e4d563037bae8d0c4ed86ba`. Bottle dependency paths were relocated to the existing LLVM and local LLD libraries; no system package was upgraded. New environments should use their installed matching toolchain rather than assume this private staging path exists.
+
+For Quartus, extract the export in an isolated folder, then run `tools/run_quartus.py map` or `full` with `--quartus-bin`. The verified firmware manifest is included. `tools/audit_timing.tcl` is the starting report script after fitting; its expected node names are assertions to validate, not proof that an unrun script succeeds.
+
+## 10 October 2026: synthesis recovered, clock audit and pause repair
+
+### Completed ROM synthesis evidence
+
+The first corrected candidate map finished successfully at **08:53 UTC / 09:53 Lisbon**, exit 0, 257 warnings, 15m30s driver wall time. Quartus Lite 25.1std.0 Build 1129 maps the 4,096×32 supervisor ROM to M10K with **131,072 embedded bits, zero combinational ALUTs and zero dedicated logic registers in its hierarchy**. The generated MIF was recovered and every one of its 4,096 words matches the verified firmware hex.
+
+Total synthesis estimate is **14,353 ALMs needed**, versus 16,591 in the earlier diagnostic map; total block memory is 1,307,744 bits. This comparison includes changed firmware layout/initialization and is not an isolated legacy-ROM control. Neither the estimated ALM count nor ROM hierarchy ALUT reduction establishes fitted free space. Physical block allocation, routing and timing remain open.
+
+Archive: [quartus-map](research/baseline-repair/quartus-map/), including reports/status/logs, ROM MIF verification and checksums. Initial snapshot/source manifest remains unchanged.
+
+### Actual TimeQuest audit and corrected interpretation
+
+Ran post-map TimeQuest on the candidate. It matched the actual divider pins and loaded the user SDC once through APF. The first pulse declaration matches the parent relationship and 6.25% duty cycle. Replaced independent pixel base clocks with generated clocks, grouped related main PLL outputs/descendants together, retained independent bridge/audio-reference families, removed blanket PicoRV32 and 56→112 MHz multicycle allowances, and moved uncertainty derivation after generated clocks.
+
+The installed Lite SDC API rejects get_clocks -include_generated_clocks. Replaced that attempted syntax with explicit clock-family patterns and reran successfully; both attempt logs are preserved. All three generated divider clocks match the expected edges and master. Propagated period is 142.848 ns due to the APF reference-period rounding.
+
+**Important correction:** the earlier direct RTL search missed CPUClk's indirect clock path through ce_cpu_p. Removing the fabricated 3.5 MHz base declaration exposed one unclocked endpoint: **pause_z80**. TimeQuest confirms the indirect clock consumer. This failed clock-coverage gate was preserved and the automated driver demonstrably rejects it before fitting.
+
+The revised pre-fit estimate exposes -11.648 ns worst setup from img_mounted[1] to ULA configuration/palette registers. This is not a routed result. It identifies paths to inspect after fitting, rather than justification to reinstate asynchronous cuts. External timing coverage remains incomplete: 28 inputs and 214 outputs lack delay constraints in the mapped netlist, including bidirectional/unused pins.
+
+Detailed retained exception/interface scopes, warnings, reports and corrections: [constraint review](research/baseline-repair/constraint-audit/REVIEW.md). This is a partial audit, not sign-off.
+
+### Pause RTL repair and verification
+
+Moved pause_z80 from posedge ce_cpu_p to posedge clk_sys with if(ce_cpu_p). This removes the dynamic fabric clock while retaining the positive guest-enable handoff. A supervisor write coincident with that enable is now sampled on the next parent edge, rather than relying on derived-clock delta ordering.
+
+The dedicated regression extracts the actual source divider and both old/new pause blocks. It passes **50,000 guest-enable comparisons and 117 pause/release requests**, across normal plus four turbo modes, with omitted normal pulses representing contention; it also checks same-enable request sampling and holding while guest enables stop. Legacy equivalence is limited to requests stable before the positive enable. T80 instruction execution, complete contention logic, pause/audio transients and actual Pocket behavior are not simulated. This repair does not implement coherent system pause or qualify save states.
+
+Re-ran the ROM/probe/actual-firmware/reset-vector regressions: all four still pass. Python compilation and git diff --check pass. Upstream CRLF source format is preserved.
+
+### Fresh gated build started
+
+Because pause logic changed, the existing map database cannot qualify this candidate. Started a fresh isolated build with **179 verified inputs**:
+
+- VM directory: /tmp/spectrumdeck-pause-repair-20261010.OKGdfu
+- Driver PID at launch: 745061
+- Command: python3 tools/run_candidate_flow.py --quartus-bin /home/taualpha/intelFPGA_lite/25.1std/quartus/bin
+- Flow: map → post-map audit → generated-waveform/no-clock coverage gate → fit → standard timing analysis → detailed fitted audit
+- Record: [pause-clock-repair](research/baseline-repair/pause-clock-repair/)
+
+The process is running at handoff. It records per-stage status/logs and stops on tool or clock-gate failure. Successful flow completion is explicitly diagnostic: remaining timing exceptions, active I/O delays, all required timing corners and device validation must be reviewed before release. No new bitstream has been assembled or flashed.
+
+The tools now support separate map/fit/sta/asm stages and report complete Quartus version output. The original map status retained its old first-line-only version field; the archived map summary contains the complete version.
+
+### Next gates
+
+1. Recover the fresh map and clock-coverage result; verify the indirect pause clock is gone. If the gate fails, fix the actual endpoint before fitting.
+2. Recover fitted resources, all-corner STA, detailed setup/hold paths and coverage. Inspect the newly visible supervisor/configuration crossings and pixel/output paths.
+3. Narrow or remove remaining unjustified T80/peripheral multicycle and reset/configuration/pause false paths; classify external delays from actual interface requirements.
+4. Assemble only a clearly labeled diagnostic candidate once reviewed; run the corrected baseline on Pocket.
+5. After M0/M1 gates, start the independent colour renderer/20-cover library spike.
+
+### VM status check — 10 October 2026, 11:03 Lisbon
+
+The isolated pause-repair candidate has completed synthesis successfully (exit 0, 906.54 seconds) and passed the post-map clock-coverage gate: no_clock, multiple_clock and generated_clock each report zero problems. The clock report contains no ce_cpu_p/CPUClk clock rows. Fitting is active: quartus_fit PID 745678 had run for about 36 minutes at 100% CPU when checked, with its latest log showing placement preparation after physical optimization. Fitted resource and timing reports are not available yet. The existing driver proceeds to STA and the detailed fitted audit after fitting; no new build was started.
+
+Snapshot: [latest-vm-check.json](research/baseline-repair/pause-clock-repair/latest-vm-check.json). Access uses the VM's existing localhost SSH forward on port 2222; the UTM guest agent is unavailable. No programming file was assembled or deployed by this check.
+
+### Continued baseline review
+
+The user installed qemu-guest-agent successfully. UTM can now read the VM hostname and query network addresses. The installed UTM 4.7.5 `--hide` option produces host AppleEvent errors; omitting it fixes those errors. SSH remains the reliable report-transfer path.
+
+The candidate has passed placement and is routing. Recovered nine completed synthesis/post-map artifacts into [map-evidence](research/baseline-repair/pause-clock-repair/map-evidence/), with SHA256 checksums. Its clock-coverage gate remains clean; worst post-map setup estimate is −11.318 ns, not a routed timing result.
+
+Source review found ungated tape activity/transfer registers, TurboSound sampling/mixer pipeline registers and SAA1099 sampling registers inside broad two-cycle scopes. Reviewed the actual T80pa phase wrapper, including CEN_pol, rather than inferring its behavior from T80se or pause alone. Findings and limits: [EXCEPTION_FINDINGS.md](research/baseline-repair/constraint-audit/EXCEPTION_FINDINGS.md).
+
+Added `tools/run_strict_timing_audit.py`: it prepares a separate SDC entry point without the 44 legacy multicycle commands, preserves the other constraints and original source files, and compares baseline/strict timing on the finished placement. It deliberately retains false paths and analyzes the default corner, so it cannot certify full timing closure. Input-generation checks, Python compilation and diff whitespace checks pass. Queued VM worker PID 748861 only proceeds after the original flow terminates with standard STA completed; its waiting state was verified. Reports go to `build/strict-timing-audit/`. No additional fit or bitstream assembly was started.
+
+### Companion host preparation — 10 October 2026
+
+Implemented `tools/catalog.py` and `schemas/catalog-v1.schema.json`: deterministic index compiler, SHA-256 media verification, root-bounded paths, defensive index/artwork readers, section/record/string/ownership checks and version handling. Recipe/preset/dependency/compatibility fields remain zero. Covers must resolve against a checked artwork container before compilation succeeds. Format identifiers are declarations, not automatic-loading qualification.
+
+Implemented `tools/font_atlas.py`: independently rasterized 9/10/12/14/18 px Geist Pixel Square, integer advances and signed bearings, LSB-first packed rows, per-size checksums/metrics, 196 codepoints and explicit visible fallback. Generated files total 36,159 bytes; OFL retained. All selected accents/arrows are present; only U+FFFD needs the `?` source fallback. Conservative 12 px line height is 17 px; final Pocket legibility remains open.
+
+Implemented `tools/build_library_fixture.py`: 20 original geometric cover tiles, 20 invented titles, 21 non-playable media fixtures, stable game UUIDs and exact release hashes, one shared palette, 4,448-byte index and 167,528-byte artwork file. Generated native/3× library and cover-sheet previews using decoded binary glyphs. Fixed an overlapping fixture status label found during visual inspection. No game programs/ROMs or third-party cover art were included.
+
+Validation: 13 unittest cases pass, with deterministic roundtrip checks, malformed files with recomputed CRCs, unsafe paths, digest/identity/default failures, missing artwork, larger minor strides, tile CRCs, glyph bounds/padding/bit order and a 10,000-title reference decode. A test initially targeted the unchanged game-offset field instead of the release-offset field; corrected that corruption fixture. Host reference decoding does not prove bounded firmware RAM use. Asset documentation: [COMPANION_ASSETS.md](docs/COMPANION_ASSETS.md).
+
+VM remained in fit and strict comparison remained waiting at the start of this work. No new Quartus job, bitstream assembly or Pocket deployment was initiated. M0/M1 timing and physical-device gates remain open.
+
+End-of-work VM check: fitter PID 745678 remained active at 99.9% CPU after 1h28m27s; flow status still lists fit as active after successful map/clock coverage. No routed resource or timing result is available. Catalog CLI compilation also succeeded and reproduces index SHA-256 `6252395fb6504f0d3b5f8ae9c539ce668ed1becc54ad03b57f43e970ce418e22`; `git diff --check` passes.
+
+### Pixel font correction and replacement investigation
+
+User rejected the appearance of the Geist atlas. Measured supplied Square outlines using FontTools 4.66.1: UPM 1,000; all 3,582 ASCII points lie on a 38-unit grid; dominant native size 26.315789 px, 19-pixel capitals. The previous arbitrary 9–18 px sizes lose subpixel design cells and are rejected. 234 of 18,472 mapped points are off the dominant grid, so the result is not a universal guarantee for every extended glyph.
+
+Downloaded official pinned Departure Mono 1.500 (font OFL) and Tamzen 1.11.6 (source font licence retained). Compared twelve Geist sizes, Departure 11/22, and five native Tamzen BDF faces. Found default outline hinting/bounds do not preserve exact doubling for 36 of 194 nonempty Departure glyphs; added an exact rectilinear cell rasterizer and offline 2× heading. Tamzen conversion preserves source bitmaps directly. Sources, hashes, missing glyphs and image proofs are in [font-review](design/typography/font-review/REVIEW.md).
+
+Proposed Tamzen 20 bold headings / 14 bold titles / 12 regular body/footer, with 14 regular larger-text body; Departure 11/22 is the alternative. Tamzen arrows require separate original icons; missing symbol coverage is explicitly reported. No shared Figma styles were changed. Added a native/integer-zoom comparison page and five meaningful font tests; all five pass, together with all 13 existing companion-asset tests. Pocket readability and the final font selection remain open.
+
+
+### Accepted typography pairing / 10 October 2026
+
+Accepted typography (10 October 2026): **Departure Mono 22 px for the SpectrumDeck wordmark**; **Tamzen 20 px bold headings, 14 px bold game titles, 12 px body/controls and 9 px nonessential micro labels**. Larger-text body uses Tamzen 14 px regular. Tamzen uses distinct native bitmap strikes; Departure Mono is baked from its exact 11 px outline grid at 2×. No runtime font rescaling. Seven selected atlases total 58,640 bytes and include original arrow icons, explicit metrics, source hashes and retained licences. The selected host assets and previews are implemented. Figma font application is pending font availability in its font service; the Moodboard records this choice. Physical Pocket legibility remains a hardware gate.
+
+Browser walkthrough and ten screen bounds passed after embedding selected editable fonts. Selected typography adds three tests; 21 host tests pass in total. Figma preflight made no font/style mutations because all selected families are unavailable. A native development plugin is supplied for local application; an editable decision card is added to Moodboard.
+
+
+### VM check — 10 October 2026, 13:03 Lisbon
+
+SSH access works. The same candidate remains in fitting, now routing after successful placement. Fitter PID 745678 has run for approximately 2h36m at 99.8% CPU; no completed fit/STA result. The strict timing audit waits for the candidate. Available memory is 6.4 GiB; disk is 96% used with 2.6 GiB free. No build restarted or bitstream deployed. Updated latest-vm-check.json records this check. CPU activity alone does not establish routing progress or timing closure.
+
+
+### VM check — 10 October 2026, 14:24 Lisbon
+
+Candidate still routing: fitter elapsed 3h57m, CPU time 3h57m at 99.8%, RSS approximately 2.28 GiB. No fit completion or timing result; routing log unchanged since 10:12 UTC. Strict audit still waiting. Available memory 6.3 GiB, disk free 2.6 GiB. Snapshot updated; running processes left intact.
+
+
+### VM check — 10 October 2026, 14:56 Lisbon
+
+Routing operations have ended (reported 3h29m48s). Fitter remains active at approximately 4h29m total/99.8% CPU; no fit summary or exit result is available. Warning 16684 reports severe congestion and possible setup/hold failures. Info 188005 reports excessive hold-delay routing demand; fitter reduced some delays to help convergence, potentially causing hold failures. Routing-conflict counts decreased from 3579 to 785 to 94 in hourly log samples. This is progress, not timing qualification. Standard STA and strict audit still wait. VM has 6.4 GiB memory available, 2.6 GiB disk free. No restart or deployment.
+
+
+### VM check — 10 October 2026, 15:05 Lisbon
+
+Fitter remains active at 4h38m39s / 99.8% CPU. No new fit log entries since 13:46 UTC, when routing ended. Candidate status is still fit/running and strict audit still waiting; no final fitter or STA result yet. Disk remains 2.6 GiB free. No process changes.
+
+
+### VM check — 10 October 2026, 15:21 Lisbon
+
+Fitting completed successfully (exit 0), 4h41m09s, 12 warnings. Resources: 14028/18480 ALMs (76%), 169/308 RAM blocks (55%), 1307744/3153920 memory bits (41%), 14/66 DSP blocks (21%). Standard STA is active. Preliminary Slow 1100mV 85C results explicitly fail timing: worst setup -23.440 ns, hold -7.891 ns, recovery -5.676 ns. These are preliminary corner results, not final all-corner sign-off. Strict audit still waiting. Completed fitter reports and a labeled preliminary STA summary archived under fit-evidence/. No assembly or deployment.
+
+
+### VM check — 10 October 2026, 15:42 Lisbon
+
+Standard STA completed in 32m08.61s (driver elapsed), exit 0, with timing failures and incomplete setup/hold constraints. Completed summaries across Slow 85C, Slow 0C and Fast 0C give worst setup -23.440 ns (clk_74a, Slow 85C), hold -10.283 ns (clk_74a, Fast 0C), recovery -5.945 ns (ce_7mp, Slow 0C). Successful tool exit does not qualify timing. Detailed fitted audit is running; strict comparison still waiting. Completed STA reports archived under sta-evidence/. No bitstream assembly or deployment.
+
+### VM check — 10 October 2026, 15:57 Lisbon
+
+Candidate flow completed at 14:45 UTC; strict timing comparison completed at 14:54 UTC. No fit/STA/audit processes remain active. Both audit directories recovered locally. At the comparison's default corner, worst setup changes from -23.440 ns with existing exceptions (ce_7mp bridge write strobe to clk_74a dataslot metadata) to -42.216 ns without 44 legacy multicycle lines (u765 RAM write-enable to RPM timer). Worst hold remains -7.891 ns on a ce_7mp-to-clk_74a dataslot offset crossing. CPU scoped setup changes from +1.798 to -7.130 ns; tape +4.081 to -4.847 ns; SAA1099 +13.163 to -4.693 ns. This comparison does not establish that every removed exception is invalid; validate actual enables and path semantics individually. Fitted coverage has zero no_clock/multiple_clock/generated_clock issues, but lists 28 missing input-delay and 214 missing output-delay entries, including potentially unused ports requiring classification. Timing closure remains failed. No assembly or deployment. Parsed comparison saved as strict-timing-comparison.json.
+
+
+### Completed result review and recovery sequence — 10 October 2026
+
+Reviewed bridge RTL against fitted endpoints and strict comparison. Raw write strobe/payload sampling remains after request synchronization; related supervisor/bridge transfers dominate the existing setup/hold failures. The strict u765 path corresponds to variable division for track rotation timing. No claim that every legacy multicycle is invalid; narrow enable proofs remain required. Added docs/TIMING_RECOVERY_PLAN.md with evidence, explicit mailbox/reset/exception work packages, tests and exit gates. ROADMAP.md now reflects completed failing audits and the ordered recovery plan; M0/M1 remain open. No RTL changed or new fit started by this review.
+
+### Sequential timing recovery implementation — 10 October 2026
+
+Recovered focused recovery/removal and bidirectional bridge reports from the original fitted database. Added coherent acknowledged command/status mailboxes with epoch rejection, synchronous local reset release, bridge-local filename parameters, supervisor-domain metadata staging, and IOCTL edge/error handling. Replaced u765's variable track-time division with a registered exact ROM lookup and removed broad u765 internal destination exceptions. Narrow mailbox payload/control/reset constraints assert endpoint coverage. Remaining legacy exception families are explicitly unqualified in docs/BRIDGE_MAILBOX_REPAIR.md.
+
+Five RTL fixtures pass: mailbox transfers/backpressure/reset/clock ratios; bridge adapter held strobes/epoch/status; actual APF handler; extracted actual IOCTL block at 0/1/1023/1024/1025 bytes, carry, stalls and errors; all 256 lookup divisors at three parameter settings. Existing pause and real-firmware/ROM regressions pass. u765 Verilator elaboration passes with existing warnings. Two early synthesis snapshots failed due to lookup state/busy scope; logs are preserved under attempt-1/ and attempt-2/. Corrected attempt-3 launched at 15:32:05 UTC, PID 758748, in /tmp/spectrumdeck-bridge-repair-20261010.aBAr0R/attempt-3 with 185 verified inputs. It is a diagnostic map/fit/STA flow, with no assembly/deployment.
+
+During the build, implemented a freestanding catalog-v1 reader with a fixed five-row page, streamed UTF-8/CRC checks and immutable-generation backend contract. AddressSanitizer/UBSan tests compare empty/20/10000-title catalogs against the Python oracle and reject 80 malformed inputs. RV32I object compilation passes; native page size 1468 bytes, release 296 bytes; compiler stack measurements recorded. APF transport, budgeted mounting and runtime integration remain open. The existing 21 host asset/typography tests pass using the bundled Python plus FontTools dependencies (system Python alone lacks FontTools). ROADMAP.md reflects implemented work and remaining gates.
+
+Sequential strict audit queued as PID 759136 after normal flow; it compares 38 remaining multicycle lines, retaining mailbox/reset constraints and reporting recovery/removal. Latest snapshot at 15:36:37 UTC: attempt-3 still in timing-driven synthesis, no map completion; VM disk 2.5 GiB free. The candidate snapshot is immutable. The host-only catalog reader received a string I/O classification refinement after export; its final source hashes are recorded separately under research/companion/catalog-reader/. An extended-stride/minor-version fixture also passes.
+
+### Build check — 10 October 2026, 17:18 Lisbon
+
+Attempt-3 synthesis completed in 14m33s with zero errors (261 warnings). Post-map clock/endpoint audit and clock-coverage gate passed. Fitting began 15:48 UTC; at the check it had run 30m16s at 100% CPU and completed placement preparation. No fitted timing result yet. Strict comparison remains waiting. VM has 7.1 GiB available memory and 2.4 GiB free disk. Preliminary post-map status-mailbox hold slack is -11.916 ns, dominated by 12.147 ns estimated clock skew under the explicit min-delay constraint; this needs fitted skew/protocol-constraint review, not a claim of timing closure. No source or process changes. Estimated remaining diagnostic flow approximately 3–6 hours, using the previous 4h41m fitter and 32m STA plus audits; placement/routing variability makes this tentative.
+
+### Build check — 10 October 2026, 18:08 Lisbon
+
+Attempt-3 placement completed successfully (14m13s). Routing began at approximately 16:33 UTC and remains active; fitter total elapsed 1h20m09s, CPU time 1h20m03s at 99.8%, RSS approximately 2.14 GiB. No completed fitter summary or STA result. Last fit log update is routing start, approximately 35 minutes before this check; CPU activity does not prove routing convergence. Normal STA and strict comparison remain queued. Available memory 6.4 GiB; disk free 2.4 GiB. Snapshot archived, no process/source changes. Prior broad completion window of 20:30–23:30 Lisbon remains tentative.
+
+### Independent foundations during routing — 10 October 2026
+
+Continued the agreed sequence without changing the isolated Quartus candidate. Catalog mount now advances under a caller read-count budget, keeps validity false until final header verification, supports cancellation and caches one five-row page with header rechecking on hits. Sanitizer/oracle tests cover empty/extended-stride/20/10000-title libraries, zero/three-read budgets, mount publication changes, cache invalidation and 80 malformed cases; RV32I compilation passes. Backend callbacks/deadlines and APF integration remain open.
+
+Added input-profile authoring schema and generic QAOP+Space fixture, exact-release resolution/editable copying, source-set ownership, neutral handoff, chord arbitration, layers, hold/pulse/toggle/bounded sequence reference behavior. Added indexed/coverage renderer oracle with bounded queue, clipping, glyph/blit/palette operations and frame-boundary front/back ownership; native Tamzen/Departure Mono golden preview visually inspected. Added offline folder/unpacked-pack ingestion with unknown preservation, metadata grouping, hash deduplication and verified A/B generation publication/fallback. Published 20 original titles / 21 non-playable releases as a self-contained host fixture.
+
+All 40 host unit tests pass, including new input/renderer/publication tests. Publication tests include source changes, locks, pre/post-commit interruption and corrupt index/media recovery; these are local filesystem tests, not physical SD power-loss qualification. Results/source identity saved in research/parallel-foundations/test-results.json. docs/PARALLEL_FOUNDATIONS.md records contracts and unfinished runtime/UI/Pocket Sync work; ROADMAP.md updated. Latest brief VM check: fitter still routing at 1h47m43s / 99.8% CPU; no final fit/STA result. No assembly/deployment.
+
+### Shell/preset continuation and completed fit — 10 October 2026
+
+Added host ProfileStore A/B fixed-allocation save envelopes with header/payload CRCs, inactive-slot write/flush/readback, generation conflict detection and previous-generation fallback. EditSession supports apply/undo/cancel/reopen and preserves RAM edits as Session only on failure. Added identity-based LibrarySession navigation/filter/search/release selection, qualified-launch/native requests, operation sequences, matching acknowledgements, cancellation/timeout and destructive stop confirmation. CompanionSession integrates game/tray/editor ownership, neutral transitions, saved release profiles and explicit save/discard. Runtime APF transport, compact records and real graphical/editor integration remain open; host JSON/full-catalog allocations are not a firmware memory plan.
+
+58 host tests pass, including combined controller/store lifecycle tests. Updated ROADMAP.md, docs/SHELL_SESSION.md and recorded final source hashes/results. No FPGA inputs changed.
+
+Candidate fit completed successfully: 2h23m10s, zero errors/11 warnings, 14088/18480 ALMs, 15334 registers, 170/308 RAM blocks, 1312864 memory bits, 14 DSPs, 2 PLLs. Summary recovered under fit-evidence/. Compared with prior candidate: +60 ALMs, +716 registers, +1 RAM block; fit elapsed is shorter but this does not establish sole causality. Standard all-corner STA is active. At 18:24:12 UTC (19:24 Lisbon), STA elapsed 12m42s; only Slow 85C was available: setup -3.766 ns, hold +0.143, recovery +2.856, removal +0.849, minimum pulse width +0.744. Preliminary summary archived separately; no timing qualification or deployment. Fitted/strict audits remain queued.
+
+### Completed timing evidence and input-crossing repair — 10 October 2026, 19:58 Lisbon
+
+Recovered completed attempt-3 fit, all four STA corners and the fitted default-corner endpoint audit. Worst setup −4.066 ns (Slow 0C), hold −0.045 ns (Fast 0C); recovery/removal are positive in all reported corners. Slow 85C worst setup paths are raw APF reset→vhd_en (−3.766 ns), controller key→first synchronizer (−3.713 ns) and IOCTL address/control→SDRAM (−3.141 ns and others). Explicit command/status mailbox paths are positive at this corner; other corners await focused reports. No-clock/multiple-clock/generated-clock checks have zero issues; active I/O omissions remain. Evidence is under research/baseline-repair/bridge-mailbox-repair/.
+
+Added local clk_sys guest reset release and replaced independent controller-bit sampling with an acknowledged 16-bit changed-level snapshot. APF receiver RTL requires at least 1632 clk_74a cycles per received word; the supported-domain mailbox completes below 120 source edges in the conservative simulation. Each running-clock snapshot is coherent; stopped receiving clocks coalesce to the latest level and cannot preserve intervening taps. Narrow mailbox bounds and first-stage control exceptions extend to the controller, with exactly 12 reset-release registers required. Guest clock enables and frequency are unchanged. Seven actual RTL/consumer fixtures pass, including 300 controller words/chords/releases, 20 stopped-clock MMC resets, existing APF/IOCTL/lookup cases; the 50000-comparison pause regression also passes.
+
+Queued sequential worst-corner endpoint audit as PID 765413 on the unchanged attempt-3 database, after strict comparison. Exported 186 verified inputs to /tmp/spectrumdeck-input-repair-20261010.rWA8gR; PID 765680 waits for the corner audit before synthesis and post-map clock/mailbox endpoint checks only. No fit/assembly/deployment queued. Evidence, input hashes and job identity archived under research/baseline-repair/input-crossing-repair/. Next repair is the matched IOCTL payload/control/strobe fast-domain handoff with all memory/snapshot/tape/disk consumers covered; remaining legacy exceptions and small fast-corner holds require actual endpoint review.
+
+### Download handoff repair and completed audits — 10 October 2026, 20:54 Lisbon
+
+Recovered completed strict/corner timing reports and reset/controller synthesis/post-map evidence. Both command/status payload mailboxes pass setup/hold in the newly inspected Slow 0C and Fast 0C corners; Fast 0C command hold is +0.092 ns. Small remaining holds are video RGB→APF DDIO (−0.045 ns) and Pico work-RAM bypass→CPU read latch (−0.029 ns). With 38 legacy multicycle lines removed, default-corner setup is −6.426 ns in T80 MCycle→F, tape scoped setup is −3.382 ns, SAA1099 −2.295 ns. These require scoped functional proofs, not automatic rejection or reinstatement of broad constraints. Reset/controller map and post-map clock/mailbox endpoint gate completed at 19:29:09 UTC; source was not fitted.
+
+Added ioctl_guest_port, registering the full download/address/data/id/index/write tuple in clk_sys with a matched level and single-cycle write pulse. Guest bus ownership, ROM/tape SDRAM mux, snapshot/tape routing and disk buffer inputs consume this tuple; source IOCTL FSM, supervisor MMIO and bridge RAM addressing remain in their existing domain. Capture is normally timed because clocks are related; no new download false path or multicycle added. New audit scopes report capture and downstream setup/hold endpoints.
+
+Eight RTL fixtures and pause regression pass. Connected test uses the extracted actual IOCTL source, actual guest-memory mux and SDRAM FSM, comparing old/new physical write commands across 0/1/1023/1024/1025-byte boundaries, ROM/tape addresses, held-write waits, errors and reset. Real Z80/SNA decoders give equal register values and write traces on synthetic partial snapshots with simulated memory waits. Icarus requires declaration/output net-driver compatibility wrappers; the decoder and controller FSMs remain unchanged. Complete snapshots/media compatibility, other active guest masters and hardware timing remain unqualified.
+
+Exported 187 hash-verified inputs to /tmp/spectrumdeck-download-repair-20261010.RkUaFz. Synthesis/post-map endpoint and clock gate started at 19:54:09 UTC, PID 767626, without fit/assembly/deployment. Input, simulation, verification and job records archived under research/baseline-repair/download-port-repair/. Next: inspect new capture paths, repair video/Pico RAM holds, and narrow/prove CPU/tape/audio exceptions before a revised all-corner fit.
+
+### Video and supervisor RAM hold repair — 10 October 2026, 21:01 Lisbon
+
+Download revision remains in synthesis, started 19:54:09 UTC. Investigated fitted Fast 0C holds using the installed Quartus Cyclone V DDIO model and real supervisor RAM wiring. Video RGB→DDIO holds fail up to −0.045 ns on coincident ce_7mp/pix_clk rising captures; Pico work-RAM bypass→read latch fails −0.029 ns across clk_sys→ce_7mp.
+
+Added a preserved 27-bit falling-pixel-edge handoff for RGB/DE/HS/VS, leaving the formatter, pixel clocks and APF DDIO wiring unchanged. A test extracts the real formatter and compares the complete old/new DDIO-captured word across 10000 pixel captures / 19998 checked DDR halves, including changing blanking slot data. The installed vendor atom and fitted rising-edge path establish the capture-phase assumption; no physical I/O timing claim.
+
+Moved the four work-RAM byte-bank clocks to clk_pico, retaining the original spram module and CPU ready logic. Actual PicoRV32 + real spram fast-versus-local clock tests compare every accepted address/strobe/read-or-write-data tuple, CPU addresses/valid/trap/pass and transaction counts. Probe exercises byte/halfword/word stores and loads; real firmware startup accepts 12748 identical transactions in both domains. Varied waits take 54400 CPU cycles; the production ready equation takes 51185 cycles. Firmware initializer remains unchanged. RAM is initialized to zero in the harness, as in earlier tests; hardware RAM initialization is not added.
+
+Nine RTL fixtures, seven ROM/CPU/RAM cases plus archived-startup guard, and the pause regression pass. New audit scopes require all 27 video staging registers and supervisor endpoints, reporting setup/hold into and out of the handoff. No timing exceptions added. Exported 188 verified inputs to /tmp/spectrumdeck-hold-repair-20261010.5hKEvP; PID 768341 queued at 20:01:33 UTC waits for download map/post-map completion before synthesis/post-map only. Evidence under research/baseline-repair/hold-repair/. Full fit, legacy CPU/tape/audio/disk constraint qualification, active I/O timing and Pocket tests remain open.
+
+### SAA bus repair and download synthesis review — 10 October 2026
+
+Download map/post-map clock gate completed at 20:11:17 UTC. Archived the reports: 14556 registers, 1312864 block-memory bits, 14 DSPs, two PLLs, ALMs unavailable. Download capture setup estimate is +1.407 ns, while downstream snapshot header and SDRAM saved-address estimates still fail (worst −2.743 ns). This passes clock coverage, not timing closure. Hold revision has started synthesis; prior fitted evidence remains unchanged.
+
+The actual SAA1099 register-write block is outside the audio CE guard. Added a complete chip-select/address-selection/write/data/reset capture on clk_aud, preserving receiver write history and discard behavior with one audio-edge latency. Removed the legacy SAA setup-2/hold-1 destination pair; 36 multicycle lines remain for scoped review. No replacement exception. TimeQuest now requires and reports SAA capture/receiver setup and hold endpoints.
+
+Tests extract the actual register-control block and compare 173 state bits and write pulses with the intended one-edge delay. Three clock phases each pass 321 selected writes and 2192 audio-edge traces, including all selectors, deselection, varying write length and a held write across reset with independent all-zero state check. All ten RTL fixture types pass in twelve executions. Full audio generator equivalence, physical timing and Pocket audio remain unqualified.
+
+Queued 189 hash-verified inputs at 20:12:39 UTC under /tmp/spectrumdeck-saa-repair-20261010.xLiVNG, driver 769068, waiting for the hold revision. Scope is synthesis and post-map endpoint/clock checks only. Evidence and contracts: research/baseline-repair/saa-bus-repair/ and docs/SAA_BUS_REPAIR.md. Next: inspect both queued results, address downstream download decode estimates, then complete scoped CPU/tape/other audio/disk constraint review before an all-corner fit. No assembly/deployment.
+
+### Snapshot header decode continuation — 10 October 2026
+
+The −2.743 ns post-map header-length path has eight logic levels. Separated the two header-length updates into constant-address predicates with constant bounds, retaining initial-download priority, byte-12 PC-zero selection, byte-30 eight-bit overflow and valid low-seven-bit aliases at 140/158. Other register/decompression behavior is unchanged; no latency or timing exception added.
+
+Preserved the actual upstream loader as a renamed test reference. Differential simulation compares all public outputs and header/v1 state on 504163 cycles over 123745 bytes: all 256 lengths, overflow and aliases, out-of-bounds positions, full 48K Z80/SNA files, v1 RLE/literals/termination and RAM-ready stalls. Each complete file independently checks 49152 memory writes and known CPU registers. All eleven fixture types / thirteen executions pass. Added explicit header-register setup/hold audit scope.
+
+Queued 189 verified inputs at 20:21:39 UTC under /tmp/spectrumdeck-header-repair-20261010.bQJKym, driver 769586, waiting for the SAA synthesis gate. No full fit or deployment. The remaining −2.117 ns SDRAM path traverses ROM decode (fanout87), another selector and saved-address enable; capture of a matched route predicate is the next specific experiment, with source-capture timing and request/read-hit regressions required. Arithmetic alone does not address that reported control path. Contracts and archived source/tests/job: docs/SNAPSHOT_HEADER_REPAIR.md and research/baseline-repair/snapshot-header-repair/.
+
+### Matched ROM route and recovered hold synthesis — 10 October 2026
+
+Video/RAM synthesis and post-map clock gate completed at 20:28:42 UTC. Archived 14583-register summary and endpoint reports. Video capture setup/hold estimates +67.964/+73.423 ns, output +70.138/+71.796 ns. Broad supervisor setup +0.482 ns; hold −4.250 ns from u765 LBA into PicoRV32, with +5.940 ns estimated clock skew. These are status/MMIO paths, separate from the repaired work-RAM crossing, and remain for contract/fitted review. Clock gate passes; timing closure does not. SAA synthesis is now running; snapshot-header revision waits behind it.
+
+Registered the ROM identity/download predicate with the existing guest tuple; core memory selection uses it without an additional cycle. Ordinary timing, no new exception. Source capture now includes identity decode and must pass its own timing; physical improvement is not assumed. All twelve RTL fixture types / fourteen executions pass. Actual IOCTL+SDRAM regression uses the new route. Additional actual-mux differential fixture passes 134161 comparisons, all65536 identities active/inactive, 1029 ROM cycles, route transitions/carries/held writes/reset. Other guest masters are idle in the wrapper.
+
+Queued 189 verified inputs at 20:30:24 UTC under /tmp/spectrumdeck-rom-route-repair-20261010.m1pu8L, driver770179, waiting for the snapshot-header map/post-map gate. Reports and source/test identities: research/baseline-repair/rom-route-repair/ and docs/ROM_ROUTE_REPAIR.md. No fit, assembly or deployment. Next: inspect SAA/header/route synthesis, then review MMIO transfer and remaining CPU/tape/audio/disk constraints before the all-corner fit.
+
+### Scoped MMIO fitted comparison — 10 October 2026
+
+Reviewed the actual PicoRV32 read mux/ready equation and disk request/firmware polling paths. The −4.250 ns post-map hold includes +5.940 ns estimated skew; earlier fitted worst holds involve video/work RAM. Source code does not justify a universal stable-payload exception. ce_7mp is a 1/16 pulse: its negative edge is only one fast interval after rising, not a supervisor half-period. No speculative pipeline or new timing exception added.
+
+Added run_mmio_timing_audit.py: immutable fitted predecessor inputs, separate output, six hashes, baseline/strict SDC, four corners, explicit u765/SD/WD1793/speed-to-Pico scopes. WD LBA is combinational, so its prepared scope was corrected to scan/buffer/block/select backing registers before execution and correction hashes recorded. Python compilation/isolated constraint preparation pass; TimeQuest execution is still pending. Added separate MMIO scopes to normal audit_timing.tcl for future candidates; existing frozen queued sources are unchanged.
+
+Queued at 20:34:48 UTC under /tmp/spectrumdeck-mmio-audit-20261010.iwmeCD, driver 770496, serialized after ROM-route synthesis. Reads the existing attempt-3 fitted database; no build/assembly/deployment. Results are diagnostic for the predecessor, with retained false paths/I/O gaps, and do not qualify current hardware. Details and provenance: docs/MMIO_TIMING_REVIEW.md and research/baseline-repair/mmio-review/. Next: inspect the SAA/header/route synthesis and MMIO comparison, decide any required response capture from fitted evidence, and continue remaining constraint proofs.
+
+### Compact controls and keyboardless launch — 10 October 2026
+
+Implemented canonical CRC-protected SDCP presets: exact/generic identity, UTF-8 labels, layers/chords, all action behaviors, escape reservation, indexed fixed-size actions/bindings/steps and bounded text. Existing host input ownership/scheduling is preserved; recipe-only matrix gate neutralizes game sources. Added logical Spectrum key names and selected-row active-low reference, including simultaneous shifts; ghosting and physical injection remain adapter work.
+
+Implemented validated SDLR recipe schema/containers and bounded acknowledged LaunchSession. Admission requires exact release/ROM/model/format qualification from the caller; records cannot self-qualify. Commands and conditions use unique caller-supplied epochs, commands also use monotonic sequence; stale/duplicate results are rejected. Held/run preconditions, condition/command/total timeouts, neutral success, immediate key release and acknowledged HOLD_GUEST cancellation/failure are explicit. Provided unqualified placeholder-hash 48K LOAD-token/quote/Enter tape and snapshot templates; no universal ASCII macro or actual ROM/game qualification. CLI compiles/inspects with decoder readback.
+
+Added no-heap, endian-safe C readers with canonical strings and semantic/count/reserved/CRC checks plus indexed views. Freestanding RV32I compile passes. Sanitizer differential validation passes 1140 cases (12 accepted,1128 rejected); maximum 512-step profile included. Python host suite passes 72 tests, including 14 new controls/launch tests. Earlier first discovery failed only because fontTools was absent from default Python; complete run used the existing /tmp/spectrumdeck-font-research-deps and bundled Python. Outputs: 296-byte QAOP profile, 464-byte synthetic tape recipe,176-byte synthetic snapshot recipe. Hashes/logs/contracts archived under research/companion/controls-launch/ and docs/CONTROLS_LAUNCH.md.
+
+Firmware/APF input and launch runtime, actual SD persistence, allocation/paging, recipe/profile catalog pointers and real-title/Pocket qualification remain open. Existing catalog auto-launch fields and host JSON override storage are unchanged. No FPGA candidate exported or modified for this host work. Latest VM check: SAA synthesis/post-map complete, header synthesis running, ROM-route and predecessor MMIO audit waiting sequentially.
+
+### Reviewed compressed pack import — 10 October 2026
+
+Implemented `tools/pack_import.py`: folder/ZIP/streamed TAR (plain, gzip, bzip2, xz), disposable bounded extraction, hash-bound JSON preview, explicit candidate-path/skip decisions, conservative unresolved-format defaults, SHA-based duplicate reporting and additive import into the existing verified A/B publisher. Existing release identity/format/defaults survive; title/details conflicts retain prior metadata and are reported. Unknowns remain reachable with assumed models and identification hashes. Publication records archive provenance and choices. The legacy one-folder rebuild command remains available.
+
+Archive validation rejects traversal/absolute/drive/control paths, links/devices, encrypted ZIP, case/path collisions, CRC failure and declared/actual size mismatch. Limits cover input size, member count, file size and expanded total. Existing library/source/sidecar changes invalidate review; library is rechecked before staging and inside the exclusive publication lock. Selected input and retained media copies are hash checked. No profile override writes, network, nested archive recursion, automatic untrusted sidecar/artwork application or media qualification.
+
+Full host suite: 85 tests pass, including 13 reviewed-import tests plus 6 existing publication tests. CLI ZIP fixture demonstration publishes 20 original non-playable titles/21 releases with zero unidentified entries. Logs, preview, publication report and input hashes archived in `research/companion/pack-import/`; usage/limits in `docs/PACK_IMPORT.md`. Pocket Sync/Extism UI, optional artwork enrichment, SD/APF runtime selection and real-title/Pocket qualification remain open. No FPGA inputs modified or new VM candidate exported for this task.
+
+### Desktop pack-import UI prototype — 10 October 2026
+
+Added `design/pack-import/`: interactive source/review/publication/result flow using Tamzen body/headings, Departure Mono wordmark, manual-derived paper/ink and chapter rules. Sample pack includes format conflict, duplicate aliases, an unidentified release and an excluded file. Explicit keep/format/skip decisions update the summary and guard publication. Unsafe archive and stale destination recovery preserve library expectations. Publication is clearly simulated; no archive extraction, SD writes or Python bridge.
+
+Real version-1 importer preview JSON can be loaded and its candidate choices edited/exported; export retains the fingerprint and all other preview fields. The real CLI remains responsible for checking source/destination freshness and publishing. UI accepts up to 16 MiB preview JSON. Added the desktop entry link to both the existing Pocket proposal and its generator. Functional model, flow/state inventory, accessibility targets and limitations are in `design/PACK_IMPORT_UI_SPEC.md`.
+
+Eleven Playwright checks pass: format guard/choice, stale recovery, skipping, simulated publication/report, unsafe archive recovery, real preview input, immutable-field preservation on export, 390px reflow, malformed JSON recovery and keyboard focus. Native fonts and desktop/mobile screenshots rendered and desktop layout visually reviewed. Initial browser launch required the installed Chromium 1248 path and execution outside the process sandbox; an asynchronous upload timing assertion was corrected before the passing run. Results/screenshots: `design/pack-import/checks.json`, `review-preview.png`, `mobile-preview.png`. Browser opening queued in Codex. No Figma sync, screen-reader conformance or Pocket hardware validation claimed.
+
+### Pocket Sync WASI integration — 10 October 2026
+
+Inspected installed Pocket Sync 6.4.0 (read-only; currently awaiting card connection) and pinned upstream host/plugin source revisions. Actual host mounts are `pocket` and plugin-specific `host`; normal UI installation requires a GitHub release. Implemented Rust WASI/Extism plugin with native-testable verification/publication library and zero allowed network hosts. Menus inspect current library or verify/confirm/publish a local prepared bundle. Fixed source-message discrepancy: actual Serde Kill is JSON string `"Kill"`, not the reference README's map example.
+
+Added `pocketsync_bundle.py`: takes the same hash-bound preview and options, stages an exact prior generation in a private mirror, imports additively, exports complete verified generation plus expected-prior record without publishing to the source/card. Rust rechecks exact prior under lock, preserves previous media inventory, verifies binary index structures/CRCs/media bindings and SHA inventories, copies/fsyncs/reverifies and commits the older A/B slot. Idempotent retry and failure inspection are explicit. Bounds and cancellation/durability limitations documented. The path `Assets/spectrumdeck/common/library` is experimental desktop staging, not a qualified APF runtime layout.
+
+Release WASM builds (~432 KiB); artifacts are `build/pocketsync-plugin/plugin.wasm` / `plugin.json`. 88 Python tests and 2 Rust tests pass; 12 real WASI scenarios pass on disposable mounts in Extism 1.41.0, including additive publication, presets, stale rejection and corruption. Final binary hash and logs archived in `research/companion/pocketsync/`. Fixture bundle prepares 20 original non-playable titles/21 releases. Rust path/section arithmetic hardened before final rebuild/run. Native Extism exports were isolated to the WASM target for native verification tests. Runtime execution requires JIT outside the process sandbox. No real card, installed-app configuration or FPGA sources modified; no release uploaded. Installed-app runtime loading, SD/FAT power-loss durability and core runtime selection remain untested.
+
+User asked whether the importer can use a language accepted by Pocket Sync: yes, Rust is the preferred full WASI port. Current Rust plugin publishes Python-prepared bundles. Full scanner/archive/compiler port and native prompt-driven review remain next, with Python retained as a byte-level migration oracle; HTML remains a separate richer curator. Details: `docs/POCKET_SYNC_INTEGRATION.md`.
+
+### Pocket Sync 7.0.1 update verification — 10 October 2026
+
+Read installed app plist after user update: 7.0.1, same bundle identifier. Fetched upstream v7.0.1 tag c8a3875f853750eb3f51d77a9a9501f98f5a4ef2 and compared src-tauri/src/commands/plugins.rs against the prior pinned source: no differences. Rust/WASI host ABI needs no changes. Documentation/provenance updated; no installed-app configuration or card writes. Installed-host plugin loading remains untested.
+
+### Standalone plugin repository prepared — 10 October 2026
+
+User requested a separate plugin repository. Prepared standalone Rust source, lockfile, MIT licence, Python tools, 22 Python tests, 2 Rust tests, 12 WASI integration scenarios, recovery docs, CI and release notes in `build/pocket-sync-repository`. Validated standalone source/test layout and final WASM. Release assets plus inspectable source archive are in `build/pocketsync-plugin`; file list/hashes are `research/companion/pocketsync/repository-publication-plan.json`.
+
+Verified GitHub CLI authentication as alfatreze. Planned public repository `alfatreze/spectrumdeck-pocket-sync` and v0.1.0 release. Automatic approval review rejected the combined public creation/push command because the user authorized a separate repository but had not explicitly authorized public disclosure of the payload. No repository was created or source pushed. Local preparation completed; public creation/source publication/release upload await explicit approval. Do not bypass the rejection.
+
+### Separate MIT plugin repository published — 10 October 2026
+
+User explicitly approved public publication and MIT licensing. Created https://github.com/alfatreze/spectrumdeck-pocket-sync, pushed standalone source at fb5f496, and published v0.1.0 with plugin.wasm and plugin.json. Verified public visibility, GitHub MIT classification, latest-release discovery (non-draft/non-prerelease) and both asset names/digests. Experimental limitations are stated in README/release notes. Pocket Sync install URL is the repository URL. Installed-host loading and real-card operation remain untested.
+
+### Native Pocket Sync library creation released — 10 October 2026
+
+Implemented Rust card-folder scanner, UUIDv5 release/game identity, NFKD/casefold title aliases and binary catalog compiler in the standalone plugin. Native menu scans card-relative loose media, chooses an assumed model, reports counts/exclusions and confirms first/additive publication. SHA aliases deduplicate; conflicting extensions skip for reviewed desktop resolution. No Python required for this flow. Original files/presets/defaults preserved, generated folders excluded; stale scans rechecked and publication remains locked/verified. Bounds and unsupported archives/metadata documented.
+
+22 Python tests, 7 Rust tests and 18 actual WASI scenarios pass, including first publication on an empty card, stale review, additive native import, UUID/model parity, cancellation and no-change scans. Rust/Python catalog bytes match 3 generations including uint32 maximum, 10 Unicode titles and 19 releases each. Released v0.2.0 under existing public/MIT authorization: commit 61fcb16, latest-release API verified both assets and matching WASM digest e3f23092a6aabeb7dea38c3c10bb72ba6836681c8836b050d0818928d265b99a. Parent integrations snapshot updated; no FPGA inputs or user card modified. Native archives/metadata/release decisions, actual card interruption and APF consumption remain open.
+
+### Plugin cover published — 10 October 2026
+
+Created original manual-inspired library-stack cover with Departure Mono SD pixel monogram, red/paper/ink palette and four-colour signature. Native 120px grid, 480px PNG master, editable SVG, retained font OFL. Published assets and logo_url pinned to v0.2.1 in the MIT plugin repository (commit 9c378b8). Rebuilt 0.2.1 WASI binary and all 18 integration scenarios passed; no runtime behavior change. Latest-release assets verified. Cover source snapshot is design/plugin-cover/. Pocket Sync Refresh downloads the updated metadata. Initial system Python image URL verification hit its missing CA trust; verification used the system curl TLS tool instead.

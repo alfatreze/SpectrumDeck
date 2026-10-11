@@ -1,0 +1,8 @@
+{
+  "root": "/tmp/spectrumdeck-rom-route-repair-20261010.m1pu8L",
+  "driverPID": 770179,
+  "queuedAtUTC": "2026-10-10T20:30:24.957818+00:00",
+  "verifiedInputs": 189,
+  "scope": "map/post-map ROM route, snapshot header, SAA and preceding repaired endpoints only",
+  "dependency": "snapshot header repair map/post-map must complete first"
+}

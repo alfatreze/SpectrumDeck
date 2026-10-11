@@ -1,0 +1,10 @@
+{
+  "tools/pack_import.py": "1151f5de46031d23be80b9369e5fece3a18538ee40be1580941b0295eb27c3ac",
+  "tools/pack_ingest.py": "889669eb7a2a8aea1e64a2716b8ffebb5ef8410bda46362c682a439c8ed6b418",
+  "tests/test_pack_import.py": "41ced9d833c71a4282ec3f0f9412b741e4a7e94507751041636ef3e7962e46ea",
+  "tests/test_pack_ingest.py": "a77b0df758952d69987e350833adebcb7c3b9d6a6a3734036635985221155ea4",
+  "docs/PACK_IMPORT.md": "03e211b8e9987f6cc41e6d7ffcdd4a131f2f93a3a05668bfcfe18cb0bc8e086b",
+  "build/pack-import-review/original-fixtures.zip": "ca900a908078e997da73fd285fa83441d256bcfd6d1b74ec341d529f49856d45",
+  "build/pack-import-review/plan.json": "012c2823b8d106d1aab00e50777dc3c5abf30ace9def693bc135364eebcf41a2",
+  "fixtures/controls/pack-metadata.json": "1f9437dfc45d7cd13ca934589355a3d2905b632ddcf5ee905562e230df614310"
+}

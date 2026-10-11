@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/alfatreze/analogue-pocket-dev-skill",
+  "commit": "1ed3a710affeaf19c8ba086aaf932f2acf2d91a8",
+  "globallyInstalled": false,
+  "officialDocsFetched": 44,
+  "bootstrapFailures": 0,
+  "knowledgeBaseValidation": "42 entries, zero problems, five scope warnings",
+  "review": "docs/ANALOGUE_POCKET_SKILL_REVIEW.md"
+}

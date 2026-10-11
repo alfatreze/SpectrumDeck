@@ -1,0 +1,9 @@
+{
+  "result": "PASS pause handoff: 50000 guest-enable comparisons, 117 pause/release requests, 5 turbo/normal modes, same-enable write and stopped-enable hold\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_pause_clock.sv:67: $finish called at 508416000 (1ps)",
+  "limits": [
+    "Guest enable handoff only; T80 instruction execution not simulated",
+    "Legacy equivalence applies to requests stable before the positive enable",
+    "Same-enable writes intentionally use a defined next-parent-edge sampling contract",
+    "No fit or Pocket validation"
+  ]
+}

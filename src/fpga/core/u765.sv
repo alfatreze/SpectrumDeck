@@ -47,7 +47,7 @@ module u765 #(parameter CYCLES = 20'd4000, SPECCY_SPEEDLOCK_HACK = 0)
 	input      [1:0] img_mounted, // signaling that new image has been mounted
 	input            img_wp,      // write protect. latched at img_mounted
 	input     [31:0] img_size,    // size of image in bytes
-	output    [31:0] sd_lba,
+	output reg [31:0] sd_lba,
 	output reg [1:0] sd_rd,
 	output reg [1:0] sd_wr,
 	input            sd_ack,
@@ -143,9 +143,13 @@ typedef enum
  COMMAND_RELOAD_TRACKINFO,
  COMMAND_RELOAD_TRACKINFO1,
  COMMAND_RELOAD_TRACKINFO2,
- COMMAND_RELOAD_TRACKINFO3
+ COMMAND_RELOAD_TRACKINFO3,
+ COMMAND_RELOAD_TRACKINFO4
 
 } state_t;
+
+
+
 
 
 // sector/trackinfo buffers
@@ -177,6 +181,16 @@ reg    [8:0] image_track_offsets_addr = 0;
 reg          image_track_offsets_wr;
 reg   [15:0] image_track_offsets_out, image_track_offsets_in;
 
+// State and busy are module signals because the registered lookup uses them.
+state_t state;
+reg sd_busy;
+wire [19:0] track_cycles_lookup;
+track_time_rom #(.CYCLES(CYCLES)) rpm_lookup (
+    .clk(clk_sys),
+    .enable(ce && state == COMMAND_RELOAD_TRACKINFO3 && !sd_busy && !buff_wait),
+    .sectors(buff_data_in), .track_cycles(track_cycles_lookup)
+);
+
 always @(posedge clk_sys) begin
 	if (image_track_offsets_wr) begin
 		image_track_offsets[{ds0, image_track_offsets_addr}] <= image_track_offsets_out;
@@ -190,7 +204,7 @@ end
 
 wire       rd = nWR & ~nRD;
 wire       wr = ~nWR & nRD;
-wire [7:0] i_total_sectors;
+reg [7:0] i_total_sectors;
 
 reg  [7:0] m_status;  //main status register
 reg  [7:0] m_data;    //data register
@@ -235,12 +249,11 @@ always @(posedge clk_sys) begin
 	reg [1:0] old_mounted;
 	reg [15:0] i_track_offset;
 	reg [5:0] ack;
-	reg sd_busy;
 	reg [19:0] i_timeout;
 	reg [7:0] i_head_timer;
 	reg i_rtrack, i_write, i_rw_deleted;
 	reg [7:0] status[4] = '{0, 0, 0, 0}; //st0-3
-	state_t state, i_command;
+	state_t i_command;
    reg i_current_drive, i_scan_lock = 0;
 	reg [3:0] i_srt; //stepping rate
 //	reg [3:0] i_hut; //head unload time
@@ -1142,10 +1155,14 @@ always @(posedge clk_sys) begin
 			COMMAND_RELOAD_TRACKINFO3:
 			if (~sd_busy & ~buff_wait) begin
 				i_current_track_sectors[ds0][hds] <= buff_data_in;
-				i_rpm_time[ds0][hds] <= buff_data_in ? TRACK_TIME/buff_data_in : CYCLES;
+				state <= COMMAND_RELOAD_TRACKINFO4; // Registered exact lookup replaces divider.
 
 				//assume the head position is at the middle of a track after a seek
 				i_current_sector_pos[ds0][hds] <= buff_data_in[7:1];
+
+            end
+            COMMAND_RELOAD_TRACKINFO4: begin
+                i_rpm_time[ds0][hds] <= track_cycles_lookup;
 
 				if (hds == image_sides[ds0]) begin
 					image_trackinfo_dirty[ds0] <= 0;

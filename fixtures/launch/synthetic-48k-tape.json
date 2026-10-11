@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "releaseSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "romSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "model": "48k",
+  "format": "tap",
+  "timeoutFrames": 20000,
+  "operations": [
+    {
+      "op": "CONFIGURE",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 120
+    },
+    {
+      "op": "MOUNT_MEDIA",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 600
+    },
+    {
+      "op": "RELEASE_GUEST",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 120
+    },
+    {
+      "op": "WAIT_CONDITION",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 600
+    },
+    {
+      "op": "PRESS_KEYS",
+      "arg": 0,
+      "keys": [
+        33
+      ],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "WAIT_FRAMES",
+      "arg": 3,
+      "keys": [],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "RELEASE_KEYS",
+      "arg": 0,
+      "keys": [
+        33
+      ],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "WAIT_FRAMES",
+      "arg": 3,
+      "keys": [],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "PRESS_KEYS",
+      "arg": 0,
+      "keys": [
+        36,
+        25
+      ],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "WAIT_FRAMES",
+      "arg": 3,
+      "keys": [],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "RELEASE_KEYS",
+      "arg": 0,
+      "keys": [
+        36,
+        25
+      ],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "WAIT_FRAMES",
+      "arg": 3,
+      "keys": [],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "PRESS_KEYS",
+      "arg": 0,
+      "keys": [
+        36,
+        25
+      ],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "WAIT_FRAMES",
+      "arg": 3,
+      "keys": [],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "RELEASE_KEYS",
+      "arg": 0,
+      "keys": [
+        36,
+        25
+      ],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "WAIT_FRAMES",
+      "arg": 3,
+      "keys": [],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "PRESS_KEYS",
+      "arg": 0,
+      "keys": [
+        30
+      ],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "WAIT_FRAMES",
+      "arg": 3,
+      "keys": [],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "RELEASE_KEYS",
+      "arg": 0,
+      "keys": [
+        30
+      ],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "WAIT_FRAMES",
+      "arg": 3,
+      "keys": [],
+      "timeoutFrames": 0
+    },
+    {
+      "op": "TAPE_PLAY",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 120
+    },
+    {
+      "op": "WAIT_CONDITION",
+      "arg": 2,
+      "keys": [],
+      "timeoutFrames": 18000
+    },
+    {
+      "op": "FINISH",
+      "arg": 0,
+      "keys": [],
+      "timeoutFrames": 0
+    }
+  ]
+}

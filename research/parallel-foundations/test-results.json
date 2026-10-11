@@ -1,0 +1,56 @@
+{
+  "checkedAtUTC": "2026-10-10T18:26:10.077062+00:00",
+  "hostUnitTests": {
+    "passed": 58,
+    "command": "PYTHONPATH=/tmp/spectrumdeck-font-research-deps bundled-python -m unittest discover -s tests -p test_*.py"
+  },
+  "catalog": {
+    "validGames": [
+      0,
+      20,
+      10000
+    ],
+    "malformedCases": 80,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "riscv32Object": "pass",
+    "stepReadBudget": 3,
+    "cancellationAndGenerationCache": "pass"
+  },
+  "fixturePublication": {
+    "games": 20,
+    "releases": 21,
+    "unknown": 0,
+    "excluded": 0
+  },
+  "renderer": "design/renderer-reference/manifest.json",
+  "sourceSHA256": {
+    "src/companion/catalog_reader.c": "d4da60ae563fe48b5f8bcc0405a36d4629f63ce0a9c6698c3ada3b9dfccee447",
+    "src/companion/catalog_reader.h": "e29485965c49b5bc30a5254ec0d2e3bac05e5c7f548477cecee300ad6410a8ad",
+    "tests/catalog_reader_probe.c": "60862764597c60acba681808b5a70186471c86e4bf90e48b765d955df97156a8",
+    "tools/test_catalog_reader.py": "de8658a8e9a22cd9688fb69e071f3f808658a603b6c068b7dea8ea3a965ccef8",
+    "tools/input_profiles.py": "0d8b7253d7177c0d81b6fd409abf02e887631e97c6062584d26a8defcccbf30a",
+    "tools/renderer_reference.py": "2cbbab27402d4046208794cbaaf52479108ac54e30251be009bb15bbe3df7476",
+    "tools/pack_ingest.py": "adfdb10f45ee219f4707729b60593ad92489da199fc6f0704743381175c9985b",
+    "schemas/input-profile-v1.schema.json": "cd6de1d80d2042c558568fd9a963e71d164d435398c15c510f022d95603a2067",
+    "tests/test_input_profiles.py": "fe103e78d3a10b733a08417272373cd16ac12c79ebf83fd66c6c7c5bb83f95c9",
+    "tests/test_renderer_reference.py": "ae6f17dd39eafcda76f09a435b7fb98a26ae1a1a4d270848b792e4daa9fb6314",
+    "tests/test_pack_ingest.py": "a77b0df758952d69987e350833adebcb7c3b9d6a6a3734036635985221155ea4",
+    "tools/profile_store.py": "6584b356300abdaa9210f019e9582c8d5bbe18960f74b29380a56739641acaa0",
+    "tools/library_session.py": "a1fb68e7c77bcbd8ccbf2eb6da9913d9b1a73a26ddcefa5404f07a65449e232e",
+    "tools/companion_session.py": "80d3128c428c9005dac0941ef0e0d13e4e80ad134ba457a24f5fc7f5be42d7d2",
+    "tests/test_profile_store.py": "fd8b8106c3b80cb4177346e5bd3feb3028820165a0f4499ace5dcc58894223b4",
+    "tests/test_library_session.py": "5383d44daa8df4289d60ba0b5c4ddd9e9360193eb9f937f4ad11da4aa3d6e47b",
+    "tests/test_companion_session.py": "f6cbdfec325bb70c6a359aec2e6fdced655531674e679da6385ee7bb8f3c15ea"
+  },
+  "limits": [
+    "Not linked into production firmware",
+    "No Pocket/SD/APF performance qualification",
+    "No Pocket Sync plugin or network/provider integration",
+    "Quartus candidate unchanged"
+  ],
+  "hostOverrideStore": "A/B readback, restart, interruption, generation conflict and session-only tests pass; no APF/SD validation",
+  "controllerIntegration": "Library/tray/editor/input ownership and acknowledgement lifecycle tests pass"
+}

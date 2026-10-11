@@ -1,3 +1,5 @@
+ENTRY(_start)
+
 MEMORY {
     ROM (rx)  : ORIGIN = 0x00000000, LENGTH = 16K
     RAM (rwx) : ORIGIN = 0x10000000, LENGTH = 16K 
@@ -9,6 +11,8 @@ SECTIONS {
   . = ORIGIN(ROM);
   .text :
   {
+    /* Do not depend on object filename or path matching for the reset vector. */
+    KEEP(*(.text.start))
     start*(.text)
     *(.text)
     *(.text.*)
@@ -38,4 +42,6 @@ SECTIONS {
     _bss_end = .;
   } > RAM
   _idata_start = LOADADDR(.data);
+
+  ASSERT(_start == ORIGIN(ROM), "_start must match the PicoRV32 reset vector")
 }

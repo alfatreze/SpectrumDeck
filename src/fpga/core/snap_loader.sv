@@ -262,6 +262,19 @@ always_ff @(posedge clk_sys) begin
 		else snap_REGSet <= 0;
 	end
 
+	// These two writes use constant-address bounds instead of putting the
+	// variable header comparator in front of the header-length data mux.
+	// Retain low-seven-bit aliases (140/158) within long/wrapped headers,
+	// and reject all writes outside the original full-address bounds.
+	if(ioctl_download && ioctl_wr && !snap_sna) begin
+		if(((ioctl_addr == 25'd12 && snap_hdrlen > 8'd12) ||
+		    (ioctl_addr == 25'd140 && snap_hdrlen > 8'd140)) && !snap_REG[79:64])
+			snap_hdrlen <= 8'd87;
+		if((ioctl_addr == 25'd30 && snap_hdrlen > 8'd30) ||
+		   (ioctl_addr == 25'd158 && snap_hdrlen > 8'd158))
+			snap_hdrlen <= 8'd32 + ioctl_data;
+	end
+
 	if(ioctl_download & ioctl_wr) begin
 		if (ioctl_addr<snap_hdrlen) begin
 			if (!snap_sna) case(ioctl_addr[6:0]) // Z80
@@ -284,7 +297,6 @@ always_ff @(posedge clk_sys) begin
 						comp_state <= 0;
 						finish <= 0;
 						if(!snap_REG[79:64]) begin
-							snap_hdrlen <= 87;
 							snap_hw <= 0;
 						end
 						else begin
@@ -318,7 +330,7 @@ always_ff @(posedge clk_sys) begin
 				29: snap_REG[209:208] <= ioctl_data[1:0]; //im
 
 				//v2,v3
-				30: snap_hdrlen <= 8'd32+ioctl_data;
+				// Header-length writes are decoded separately below.
 				32: snap_REG[71:64]   <= ioctl_data; //pcl
 				33: snap_REG[79:72]   <= ioctl_data; //pch
 				34: case(ioctl_data)

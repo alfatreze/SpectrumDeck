@@ -1,0 +1,57 @@
+{
+  "date": "2026-10-10",
+  "method": "WCAG 2.x sRGB relative luminance; supplementary APCA 0.0.98G-4g",
+  "apcaSource": "https://raw.githubusercontent.com/Myndex/apca-w3/master/src/apca-w3.js",
+  "apcaSourceSHA256": "7980633564cc5749aad608f163ad1a015af57f573729af2ea081034458ab79fe",
+  "policy": "WCAG ratios are design checks; APCA is supplementary and not a conformance claim. Bitmap font legibility needs physical Pocket testing.",
+  "samples": [
+    {
+      "use": "body dark",
+      "foreground": "#F5F3E8",
+      "background": "#101010",
+      "wcagRatio": 17.1,
+      "normalTextAA": true,
+      "apcaLc": -99.3
+    },
+    {
+      "use": "body paper",
+      "foreground": "#101010",
+      "background": "#F5F3E8",
+      "wcagRatio": 17.1,
+      "normalTextAA": true,
+      "apcaLc": 98.1
+    },
+    {
+      "use": "secondary dark",
+      "foreground": "#B7B7AA",
+      "background": "#101010",
+      "wcagRatio": 9.39,
+      "normalTextAA": true,
+      "apcaLc": -62.5
+    },
+    {
+      "use": "brand dark",
+      "foreground": "#FF514B",
+      "background": "#101010",
+      "wcagRatio": 5.92,
+      "normalTextAA": true,
+      "apcaLc": -43.1
+    },
+    {
+      "use": "red on paper - avoid text",
+      "foreground": "#FF514B",
+      "background": "#F5F3E8",
+      "wcagRatio": 2.89,
+      "normalTextAA": false,
+      "apcaLc": 50.8
+    },
+    {
+      "use": "cyan on paper - diagrams only",
+      "foreground": "#48BBCE",
+      "background": "#F5F3E8",
+      "wcagRatio": 2.03,
+      "normalTextAA": false,
+      "apcaLc": 37
+    }
+  ]
+}

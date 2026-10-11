@@ -1,0 +1,13 @@
+{
+  "vmDirectory": "/tmp/spectrumdeck-pause-repair-20261010.OKGdfu",
+  "driverPID": 745061,
+  "command": [
+    "python3",
+    "tools/run_candidate_flow.py",
+    "--quartus-bin",
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin"
+  ],
+  "state": "started",
+  "sourceManifest": "input-manifest.json",
+  "qualification": "diagnostic; clock gate precedes fitter; no Pocket validation"
+}

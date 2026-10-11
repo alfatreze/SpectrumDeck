@@ -1,0 +1,19 @@
+{
+  "upstream": {
+    "pocketSync": "dabad6641910e097580aa24e15e06c3108dff7a2",
+    "referencePlugin": "39dae308f7db00d77a4314fc76ad5d8d5b09b81b"
+  },
+  "installedPocketSync": "6.4.0",
+  "files": {
+    "integrations/pocketsync/Cargo.toml": "696e5785b6c2beb3892e1a9bde1422372181554052da256030a798b3cecfe5fe",
+    "integrations/pocketsync/Cargo.lock": "e855065483beee6264089bb649d3f83a1aa4da2b3e881a7253301c6f43ded68e",
+    "integrations/pocketsync/src/lib.rs": "15c9dcc8ad00c289c72f132119b0ae66ccdd4ac79f2da8f328ae44e3f5f806de",
+    "integrations/pocketsync/src/plugin.rs": "f07aaf58cb2655d747f80ec9680df51d9c027775012c29af1919fcc0f0a9f330",
+    "integrations/pocketsync/src/library.rs": "6760934286ae22eb3e7728da932b4d0993869a30d9f5221f7524aded1a6a6837",
+    "integrations/pocketsync/plugin.json": "a8d57c821ee5070075e80f764c64c20e02d56662dce03b1208952a266a94fda5",
+    "tools/pocketsync_bundle.py": "5afa5d2121f796b5900e0a121312d473168dbc40e6df9fa72a2d6e8995d395ee",
+    "tools/test_pocketsync_wasm.py": "7cc50b28ae411bc0219a483a7182985fa2e7dbd28140395b7e41c029ffbbf22b",
+    "build/pocketsync-plugin/plugin.wasm": "093bf7cec7b78ef0d5ef66a17a610cfc51e85a02d0321bb3cf6f51b0e3c99f4d",
+    "build/pocketsync-plugin/plugin.json": "a8d57c821ee5070075e80f764c64c20e02d56662dce03b1208952a266a94fda5"
+  }
+}

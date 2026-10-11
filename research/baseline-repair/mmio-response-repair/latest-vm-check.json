@@ -1,0 +1,10 @@
+{
+  "state": "running",
+  "activeStage": "map",
+  "root": "/tmp/spectrumdeck-mmio-response-20261011.owmmw6g6",
+  "driverPID": 776303,
+  "scope": "map-only",
+  "fitQueued": false,
+  "assemblyQueued": false,
+  "qualification": "Functional checks passed; no fitted timing claim"
+}

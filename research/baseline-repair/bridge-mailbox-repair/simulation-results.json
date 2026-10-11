@@ -1,0 +1,29 @@
+{
+  "tests": [
+    {
+      "test": "tb_cdc_mailbox",
+      "result": "PASS mailbox: 301 coherent transfers, 16 reset cancellation points, stalled receiver and stopped destination clock\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_cdc_mailbox.sv:91: $finish called at 188657000 (1ps)"
+    },
+    {
+      "test": "tb_bridge_mailboxes",
+      "result": "PASS bridge adapter: 100 commands, 48-bit payload, held strobes, epoch rejection, coherent status and reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_bridge_mailboxes.sv:57: $finish called at 433100000 (1ps)"
+    },
+    {
+      "test": "tb_core_bridge_cmd",
+      "result": "PASS actual APF bridge: 20 read48 commands, short/final blocks, filename pointer, error/status/update, immediate completion and reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_core_bridge_cmd.sv:86: $finish called at 69296000 (1ps)"
+    },
+    {
+      "test": "tb_ioctl_transfer",
+      "result": "PASS actual IOCTL state machine: 0/1/1023/1024/1025 bytes, 48-bit carry, held capture ack, stalls, immediate completion, error stops data\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_ioctl_transfer.sv:69: $finish called at 156350000 (1ps)"
+    },
+    {
+      "test": "tb_track_time_rom",
+      "result": "PASS track-time ROM: all 256 divisors at three parameter values, original truncation/zero fallback, 2304 enabled-clock stalls\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_track_time_rom.sv:33: $finish called at 12800000 (1ps)"
+    }
+  ],
+  "limits": [
+    "No analog metastability simulation",
+    "No fitted timing or Pocket validation",
+    "Both mailbox domains must assert reset together"
+  ]
+}

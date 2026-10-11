@@ -1,0 +1,6 @@
+{
+  "src/companion/catalog_reader.c": "d4da60ae563fe48b5f8bcc0405a36d4629f63ce0a9c6698c3ada3b9dfccee447",
+  "src/companion/catalog_reader.h": "e29485965c49b5bc30a5254ec0d2e3bac05e5c7f548477cecee300ad6410a8ad",
+  "tests/catalog_reader_probe.c": "60862764597c60acba681808b5a70186471c86e4bf90e48b765d955df97156a8",
+  "tools/test_catalog_reader.py": "de8658a8e9a22cd9688fb69e071f3f808658a603b6c068b7dea8ea3a965ccef8"
+}

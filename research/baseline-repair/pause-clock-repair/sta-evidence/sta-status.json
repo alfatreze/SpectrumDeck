@@ -1,0 +1,15 @@
+{
+  "stage": "sta",
+  "startedAtUTC": "2026-10-10T14:08:37.238311+00:00",
+  "state": "completed",
+  "driverPID": 754461,
+  "command": [
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_sta",
+    "ap_core"
+  ],
+  "version": "Quartus Prime Timing Analyzer\nVersion 25.1std.0 Build 1129 10/21/2025 SC Lite Edition\nCopyright (C) 2025  Altera Corporation. All rights reserved.",
+  "firmwareHexSHA256": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7",
+  "exitCode": 0,
+  "completedAtUTC": "2026-10-10T14:40:45.845075+00:00",
+  "elapsedSeconds": 1928.61
+}

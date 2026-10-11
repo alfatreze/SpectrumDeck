@@ -1,0 +1,8 @@
+{
+  "root": "/tmp/spectrumdeck-mmio-response-20261011.owmmw6g6",
+  "driverPID": 776303,
+  "queuedAtUTC": "2026-10-10T23:42:25.053262+00:00",
+  "verifiedInputs": 192,
+  "scope": "MMIO response synthesis and post-map bank/request/selection/response/clock checks; no fit or assembly",
+  "archiveSHA256": "4b551a120663c6a213bb625169e08f2abe707745fa14e5597356d5cc6d342197"
+}

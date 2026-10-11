@@ -1,0 +1,8 @@
+{
+  "classification": "pre-repair defects reproduced; repaired production wiring passes; not full peripheral qualification",
+  "sourceBlockSHA256": "a66e65eb813267754a80bf7c64e84392481cdfca9ec656f42d7994a2eb9f145a",
+  "scope": "extracted core sector-request/ack block; controller requests injected; no complete disk or APF models",
+  "output": "PASS baseline single-channel start/completion: 2 cases\nDEFECT concurrent requests: disk-1 download acknowledged both channels and removed both pending requests\nDEFECT unrelated ROM download: acknowledged pending disk request\nDEFECT held download: later request on other channel acknowledged without a new transfer start\nAUDIT complete: 2 baseline cases, 3 reproduced ownership defects; not peripheral qualification\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_sector_handshake_audit.sv:43: $finish called at 190000 (1ps)",
+  "repair": "PASS sector ownership: delayed service, simultaneous channels, unrelated slot, held request, indexed completion, 20 repeated sectors, reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/sector-handshake-audit/integrated-fixture.sv:46: $finish called at 1630000 (1ps)",
+  "productionWiringSHA256": "3f76cde3f9efdb6ce1106eb2f54e5c75cb3e053cb7549856bfd458b69e61075c"
+}

@@ -1,0 +1,46 @@
+{
+  "checkedAtUTC": "2026-10-10T20:54:34.032348+00:00",
+  "sourceSHA256": {
+    "tools/compact_controls.py": "bbd3bd96a1250ed2616f6ef8dca0367a06d867fc67bee636c525952ee5786bc2",
+    "tools/launch_recipes.py": "92d9b3a583ab4b0f308bb4c6756ef057c6529b70dcf2b13b1aceb2cce66cdcff",
+    "tools/spectrum_keyboard.py": "37b16e62e17e09c80c6ce62beb9c369bacebb57daf0581f2eb51707420ac66ec",
+    "tools/compile_controls_launch.py": "4f1434ad6311e1cfe8ee5f35af208508877cbf3ecd739f84b9fcd74f30c74eac",
+    "tools/input_profiles.py": "dd84d68f8e7d48d7f9733503b451197afcc55697de720525ed3fe7a99b14495e",
+    "src/companion/controls_launch.c": "323ee5c9aad631621aeca5134fb7be6865b6d4ed05fea66b91a926b780b277f7",
+    "src/companion/controls_launch.h": "919e32ca3525e3f84339f8dc6d137f5789a30f51ec2be6d83600f1c306d80cee",
+    "tests/test_controls_launch.py": "016e71e20fb67be1dca304c83bed625ab545c6dffdfedd5a1bd0157111b361f0",
+    "tests/controls_launch_probe.c": "e1872cbbf552d4fc178ba374f747dbd2539898895c5d3982845084775b65da49",
+    "tools/test_controls_launch_c.py": "0e418175725004c9698cee8e768e901cc105e7f389f9c8f1c586798437e8c34e",
+    "schemas/launch-recipe-v1.schema.json": "99f15ab5ec3da3c094b41002c9e861b34ad6dd26e03dfbc7092829106082be01",
+    "fixtures/launch/synthetic-48k-tape.json": "8d5bd8ddb3cec8d678c154faad01af721d9c328dcd53dae113c545d8777787f6",
+    "fixtures/launch/synthetic-48k-snapshot.json": "599b3975fd271fbab33861c1f40b2346b6ebed19b3fe9e70b27be10c6fa7ea3a"
+  },
+  "hostTests": 72,
+  "newControlsLaunchTests": 14,
+  "cDifferentialCases": 1140,
+  "cSanitizers": "address,undefined",
+  "rv32i": "freestanding reader compiled; not production-linked",
+  "exampleBinaries": {
+    "build/controls-launch/synthetic-48k-tape.sdlr": {
+      "bytes": 464,
+      "sha256": "12487fa449b0a8d7e3b0db53426322e3ece4ad56cf6e88c38d64aa62a4bdc0e5"
+    },
+    "build/controls-launch/synthetic-48k-snapshot.sdlr": {
+      "bytes": 176,
+      "sha256": "cf1da5add88819dc8c56599edb67d7acde80961d4167342337dd652e8ef560df"
+    },
+    "build/controls-launch/qaop.sdcp": {
+      "bytes": 296,
+      "sha256": "7153a59ef0bc5e83c715a6dad302d09734a629306df94c4cc7a8a3544e12619a"
+    }
+  },
+  "qualification": "Host formats/executor and C readers implemented; no gameplay, core input/launch adapter, APF, SD persistence or Pocket qualification",
+  "limits": [
+    "Recipes need independently tested exact release/ROM/model/format admission",
+    "Synthetic placeholder identities do not qualify real releases",
+    "Unique nonzero epoch must be supplied by adapter across launch sessions",
+    "C view requires caller-owned immutable memory; 16 KiB admission is not a proven firmware RAM budget",
+    "Matrix reference excludes upstream ghosting behavior",
+    "Catalog automatic-launch and profile fields remain zero"
+  ]
+}

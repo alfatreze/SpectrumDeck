@@ -1,0 +1,8 @@
+{
+  "root": "/tmp/spectrumdeck-hold-repair-20261010.5hKEvP",
+  "driverPID": 768341,
+  "queuedAtUTC": "2026-10-10T20:01:33.811448+00:00",
+  "verifiedInputs": 188,
+  "scope": "map/post-map clock, video, supervisor and download endpoints only",
+  "dependency": "download repair map/post-map must complete first"
+}

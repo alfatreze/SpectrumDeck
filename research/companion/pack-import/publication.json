@@ -1,0 +1,170 @@
+{
+  "generation": 1,
+  "directory": "generations/0000000001-0114715c19534f4c8e8702a8023ad72f",
+  "report": {
+    "included": [
+      {
+        "path": "original-fixtures/001-1.fixture",
+        "sha256": "cb3e5dfd443391b82632834d2f49199184a42a2cd8754d717bcc43c75143296f",
+        "gameId": "d5619f4e-15df-5485-aceb-ab5a66fc3cf9",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/001-2.fixture",
+        "sha256": "e91d1f8c1772559f7f6fa7db2c75e97cfc22d5ea512173b3aef0667d7015a1d1",
+        "gameId": "d5619f4e-15df-5485-aceb-ab5a66fc3cf9",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/002-1.fixture",
+        "sha256": "b49ca0a1843294c015efcb8885cd1c736988298cd8d273b962aad12a8d9d00ae",
+        "gameId": "8d38e9be-f1d9-586b-903d-d60a4a00d3f7",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/003-1.fixture",
+        "sha256": "43a561be8a4309cb69c5a93a6f8bd91aec8a7ce04fa863811aa72acf347db878",
+        "gameId": "7247948a-60f6-5d90-a81f-4a7f85c149b8",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/004-1.fixture",
+        "sha256": "f577e12cdd5e791ed9e41a862b7f2d4293a52ca12b23bdebbf6d2c94eb02bb86",
+        "gameId": "713f1d17-4efa-5759-bbf8-ee679aec4951",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/005-1.fixture",
+        "sha256": "f0cf6e5db2aaf23de7e4fecbd6f39d93ba0b1ce16fd4efa06c259e3bc6d60fb6",
+        "gameId": "64307dc6-5c9d-559f-a713-e09554926869",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/006-1.fixture",
+        "sha256": "16be5ba2c0e1e859f5ece79fff6a15730c45b9c687f07949df06df01a2e61587",
+        "gameId": "5c415035-a87f-56ab-8e99-b71306a6a090",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/007-1.fixture",
+        "sha256": "031cf7c6cc93f4f99dd4a386ce53e95968790e005560b83475899aaae03da7a6",
+        "gameId": "236dfe00-da77-5a8b-9f44-cb5ae8aeebc0",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/008-1.fixture",
+        "sha256": "3fb47934fb06d4106e5a729765999127102f12b8b0baf6bccdadbc336ebe3fd8",
+        "gameId": "c4315065-d2e8-5b54-86a5-fcb72d174f77",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/009-1.fixture",
+        "sha256": "69a35e9944a0268352f39099f83623e1d0dee642b29e43ac81a6b2242c592c38",
+        "gameId": "a5d055ec-529e-5317-80c8-80d131cf52bd",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/010-1.fixture",
+        "sha256": "d4757175d833d31af5387a9ea30d154c4f9e9bf6fd4dc88c1d3eec80e281a249",
+        "gameId": "23c8abf4-2f5e-5606-a70e-9c26caf6bb10",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/011-1.fixture",
+        "sha256": "32ef465d01efd26d73b9d92c95edcb8d2197f865336dae8cba5774a9380473d9",
+        "gameId": "383d49af-5e3a-5cd2-9874-889cd895714d",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/012-1.fixture",
+        "sha256": "dcd658edb4ba8d5df6b1ddcbdedc581bc5e821f563679a1f70ed9a2a8e75a8e4",
+        "gameId": "fdb3a621-f903-5f29-9da6-89268efa2790",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/013-1.fixture",
+        "sha256": "04e25dc01a8f8cddd50d649ce4ac8f3393c9154183aa64836a081bf1eff4d087",
+        "gameId": "e628a175-0bbf-5d92-a187-78c07b43eed6",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/014-1.fixture",
+        "sha256": "2616893f834259d966ac6a722fa086090e0afdb04acee43cbea7371b9917253a",
+        "gameId": "731c49f4-0d13-59c8-9276-3f972c888e0d",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/015-1.fixture",
+        "sha256": "6179e7703226ebbecacf5a68bafd568822d9055d24bb33fb99c807291db68824",
+        "gameId": "b2aa99ff-5ffa-5dc9-8731-b599645d8828",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/016-1.fixture",
+        "sha256": "f8d30209f163500f4c94496cd47852d091d6362de2921e313a7bbd8e02cc7310",
+        "gameId": "ce9dee87-87ff-5dac-94cc-f8443c49aa9b",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/017-1.fixture",
+        "sha256": "142953697e128903112724880911432ae53d8fa9ffd6d74f8e4ce01a3a7f6873",
+        "gameId": "42517f8f-7c17-55e7-acc8-f8b98bac0b1b",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/018-1.fixture",
+        "sha256": "188ab8bc823d7b46419c21e9b131b79e7d1f1b06bc272a56387ba11581cb9920",
+        "gameId": "525297c7-3cde-53d3-abf2-01f8fd61a9cd",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/019-1.fixture",
+        "sha256": "1d181813ac064ed731398126e0c39588748c00d2fff6cdefae51ef2afe6c33e9",
+        "gameId": "27c4fb23-75f6-54b9-b9b8-959fbe97a2d9",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      },
+      {
+        "path": "original-fixtures/020-1.fixture",
+        "sha256": "a35041e0fe28274503a5c6121020e07dda1a8baa451ee80b713ed23924f65fc5",
+        "gameId": "c1c4d74c-ed81-5a21-8629-1d2868fe61dc",
+        "source": "SpectrumDeck original non-playable interface fixture"
+      }
+    ],
+    "duplicates": [],
+    "excluded": [],
+    "unknown": [],
+    "defaultModel": "48k",
+    "compatibility": "unqualified; no launch recipes",
+    "source": {
+      "kind": "zip",
+      "sha256": "ca900a908078e997da73fd285fa83441d256bcfd6d1b74ec341d529f49856d45"
+    },
+    "choices": {
+      "cb3e5dfd443391b82632834d2f49199184a42a2cd8754d717bcc43c75143296f": "original-fixtures/001-1.fixture",
+      "e91d1f8c1772559f7f6fa7db2c75e97cfc22d5ea512173b3aef0667d7015a1d1": "original-fixtures/001-2.fixture",
+      "b49ca0a1843294c015efcb8885cd1c736988298cd8d273b962aad12a8d9d00ae": "original-fixtures/002-1.fixture",
+      "43a561be8a4309cb69c5a93a6f8bd91aec8a7ce04fa863811aa72acf347db878": "original-fixtures/003-1.fixture",
+      "f577e12cdd5e791ed9e41a862b7f2d4293a52ca12b23bdebbf6d2c94eb02bb86": "original-fixtures/004-1.fixture",
+      "f0cf6e5db2aaf23de7e4fecbd6f39d93ba0b1ce16fd4efa06c259e3bc6d60fb6": "original-fixtures/005-1.fixture",
+      "16be5ba2c0e1e859f5ece79fff6a15730c45b9c687f07949df06df01a2e61587": "original-fixtures/006-1.fixture",
+      "031cf7c6cc93f4f99dd4a386ce53e95968790e005560b83475899aaae03da7a6": "original-fixtures/007-1.fixture",
+      "3fb47934fb06d4106e5a729765999127102f12b8b0baf6bccdadbc336ebe3fd8": "original-fixtures/008-1.fixture",
+      "69a35e9944a0268352f39099f83623e1d0dee642b29e43ac81a6b2242c592c38": "original-fixtures/009-1.fixture",
+      "d4757175d833d31af5387a9ea30d154c4f9e9bf6fd4dc88c1d3eec80e281a249": "original-fixtures/010-1.fixture",
+      "32ef465d01efd26d73b9d92c95edcb8d2197f865336dae8cba5774a9380473d9": "original-fixtures/011-1.fixture",
+      "dcd658edb4ba8d5df6b1ddcbdedc581bc5e821f563679a1f70ed9a2a8e75a8e4": "original-fixtures/012-1.fixture",
+      "04e25dc01a8f8cddd50d649ce4ac8f3393c9154183aa64836a081bf1eff4d087": "original-fixtures/013-1.fixture",
+      "2616893f834259d966ac6a722fa086090e0afdb04acee43cbea7371b9917253a": "original-fixtures/014-1.fixture",
+      "6179e7703226ebbecacf5a68bafd568822d9055d24bb33fb99c807291db68824": "original-fixtures/015-1.fixture",
+      "f8d30209f163500f4c94496cd47852d091d6362de2921e313a7bbd8e02cc7310": "original-fixtures/016-1.fixture",
+      "142953697e128903112724880911432ae53d8fa9ffd6d74f8e4ce01a3a7f6873": "original-fixtures/017-1.fixture",
+      "188ab8bc823d7b46419c21e9b131b79e7d1f1b06bc272a56387ba11581cb9920": "original-fixtures/018-1.fixture",
+      "1d181813ac064ed731398126e0c39588748c00d2fff6cdefae51ef2afe6c33e9": "original-fixtures/019-1.fixture",
+      "a35041e0fe28274503a5c6121020e07dda1a8baa451ee80b713ed23924f65fc5": "original-fixtures/020-1.fixture"
+    },
+    "skipped": [],
+    "alreadyPresent": [],
+    "metadataConflicts": [],
+    "retainedReleases": 0
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "root": "/tmp/spectrumdeck-header-repair-20261010.bQJKym",
+  "driverPID": 769586,
+  "queuedAtUTC": "2026-10-10T20:21:39.068609+00:00",
+  "verifiedInputs": 189,
+  "scope": "map/post-map snapshot header, SAA and preceding repaired endpoints only",
+  "dependency": "SAA repair map/post-map must complete first"
+}

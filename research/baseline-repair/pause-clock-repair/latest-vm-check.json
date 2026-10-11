@@ -1,0 +1,89 @@
+{
+  "directoryExists": true,
+  "processes": [],
+  "status": {
+    "candidate-flow-status.json": {
+      "state": "completed",
+      "startedAtUTC": "2026-10-10T09:10:39.032181+00:00",
+      "completedStages": [
+        "map",
+        "post-map-clock-audit",
+        "clock-coverage-gate",
+        "fit",
+        "sta",
+        "fitted-audit"
+      ],
+      "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+      "activeStage": null,
+      "updatedAtUTC": "2026-10-10T14:45:24.752572+00:00"
+    },
+    "fit-status.json": {
+      "stage": "fit",
+      "startedAtUTC": "2026-10-10T09:27:08.284574+00:00",
+      "state": "completed",
+      "driverPID": 745656,
+      "command": [
+        "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_fit",
+        "ap_core"
+      ],
+      "version": "Quartus Prime Fitter\nVersion 25.1std.0 Build 1129 10/21/2025 SC Lite Edition\nCopyright (C) 2025  Altera Corporation. All rights reserved.",
+      "firmwareHexSHA256": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7",
+      "exitCode": 0,
+      "completedAtUTC": "2026-10-10T14:08:27.878833+00:00",
+      "elapsedSeconds": 16879.77
+    },
+    "map-status.json": {
+      "stage": "map",
+      "startedAtUTC": "2026-10-10T09:10:46.900027+00:00",
+      "state": "completed",
+      "driverPID": 745062,
+      "command": [
+        "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_map",
+        "ap_core"
+      ],
+      "version": "Quartus Prime Analysis & Synthesis\nVersion 25.1std.0 Build 1129 10/21/2025 SC Lite Edition\nCopyright (C) 2025  Altera Corporation. All rights reserved.",
+      "firmwareHexSHA256": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7",
+      "exitCode": 0,
+      "completedAtUTC": "2026-10-10T09:25:53.447522+00:00",
+      "elapsedSeconds": 906.54
+    },
+    "sta-status.json": {
+      "stage": "sta",
+      "startedAtUTC": "2026-10-10T14:08:37.238311+00:00",
+      "state": "completed",
+      "driverPID": 754461,
+      "command": [
+        "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_sta",
+        "ap_core"
+      ],
+      "version": "Quartus Prime Timing Analyzer\nVersion 25.1std.0 Build 1129 10/21/2025 SC Lite Edition\nCopyright (C) 2025  Altera Corporation. All rights reserved.",
+      "firmwareHexSHA256": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7",
+      "exitCode": 0,
+      "completedAtUTC": "2026-10-10T14:40:45.845075+00:00",
+      "elapsedSeconds": 1928.61
+    }
+  },
+  "summaries": {
+    "build/quartus/fit.log": "Fitter successful: 0 errors, 12 warnings; elapsed 4h41m09s."
+  },
+  "checkedAtUTC": "2026-10-10T14:57:54+00:00",
+  "clockCoverage": {
+    "no_clock": 0,
+    "multiple_clock": 0,
+    "generated_clock": 0
+  },
+  "pauseRelatedClockRows": [],
+  "mapSummary": "Analysis & Synthesis Status : Successful - Sat Oct 10 10:25:47 2026\nQuartus Prime Version : 25.1std.0 Build 1129 10/21/2025 SC Lite Edition\nRevision Name : ap_core\nTop-level Entity Name : apf_top\nFamily : Cyclone V\nLogic utilization (in ALMs) : N/A\nTotal registers : 13712\nTotal pins : 224\nTotal virtual pins : 0\nTotal block memory bits : 1,307,744\nTotal DSP Blocks : 14\nTotal HSSI RX PCSs : 0\nTotal HSSI PMA RX Deserializers : 0\nTotal HSSI TX PCSs : 0\nTotal HSSI PMA TX Serializers : 0\nTotal PLLs : 2\nTotal DLLs : 0\n",
+  "fitLogLastModifiedUTC": "2026-10-10T13:46:07.897931+00:00",
+  "strictAuditState": "completed",
+  "availableMemoryGiB": 6.4,
+  "availableDiskGiB": 2.5,
+  "diskUsedPercent": 96,
+  "completedTiming": {
+    "worstSetupSlackNs": -23.44,
+    "worstHoldSlackNs": -10.283,
+    "worstRecoverySlackNs": -5.945,
+    "fullyConstrained": false,
+    "qualification": "Standard STA and both audits completed. Timing fails; incomplete I/O constraints remain."
+  }
+}

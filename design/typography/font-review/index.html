@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpectrumDeck — pixel font review</title>
+<style>
+:root{color-scheme:light;--scale:2}*{box-sizing:border-box}body{margin:0;background:#f5f3e8;color:#101010;font:16px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:24px}h1{font-size:28px}h2{font-size:20px}button,select{font:inherit;padding:8px;border:1px solid #101010;background:#fff;color:#101010}button[aria-pressed=true]{background:#101010;color:#fff}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.viewport{margin-top:16px;padding:12px;background:#292929;overflow:auto}.viewport img{display:block;image-rendering:pixelated;width:calc(320px * var(--scale));height:calc(240px * var(--scale));max-width:none}.note{max-width:760px}table{border-collapse:collapse;width:100%;max-width:860px}th,td{padding:10px;border-bottom:1px solid #b4b1a8;text-align:left}a{color:#005492}.sources{margin-top:24px}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #1678be;outline-offset:3px}
+</style>
+<main>
+<h1>SpectrumDeck pixel font review</h1>
+<p class="note">All screen samples are 320×240 images rendered from decoded 1-bit glyph assets. Zoom uses whole pixels. This is a host proof; Pocket readability still needs a device test.</p>
+<div class="toolbar" aria-label="Font comparison">
+<button data-font="accepted" aria-pressed="true">Accepted pairing</button>
+<button data-font="tamzen" aria-pressed="false">All Tamzen</button>
+<button data-font="departure" aria-pressed="false">Departure Mono</button>
+<button data-font="geist-old" aria-pressed="false">Previous Geist sizes</button>
+<label for="scale">Zoom</label><select id="scale"><option value="1">1× native</option><option value="2" selected>2×</option><option value="3">3×</option></select>
+</div>
+<div class="viewport"><img id="screen" src="accepted-native.png" width="320" height="240" alt="Departure Mono 22 px wordmark with Tamzen 14 px titles and 12 px controls"></div>
+<p id="description" role="status">Accepted: Departure Mono 22 px SpectrumDeck wordmark · Tamzen 14 px bold titles and 12 px controls.</p>
+<h2>Size rules</h2>
+<table><thead><tr><th>Font</th><th>Preserved pixel grid</th><th>320×240 result</th></tr></thead><tbody>
+<tr><td>Geist Pixel Square</td><td>Dominant grid ≈26.316 px, ≈52.632 px…</td><td>19 px native capitals; too large for dense title/details text. Extended accents have additional offsets.</td></tr>
+<tr><td>Departure Mono</td><td>11 / 22 / 33 px…</td><td>Clean 11 px body with 22 px heading. Comparison uses exact outline cells and an offline 2× heading.</td></tr>
+<tr><td>Tamzen</td><td>Distinct 9 / 12 / 14 / 20 px source bitmaps tested</td><td>Best flexible hierarchy here. Arrows need separate icons; 9 px only for nonessential labels.</td></tr>
+</tbody></table>
+<p class="note">The previous Geist 9/10/12/14/18 px ladder compresses its native cells to 0.342–0.684 screen pixels. Fractional downscaling loses steps. Browser antialiasing hides some of this; a 1-bit atlas cannot.</p>
+<p><a href="geist-size-ladder.png">Geist size ladder: AA and monochrome</a> · <a href="font-comparison.png">Glyph and accent comparison</a> · <a href="library-comparison.png">All library screens together</a> · <a href="REVIEW.md">Measurements, rationale and sources</a></p>
+<p class="sources">Font sources: <a href="https://github.com/vercel/geist-font">Geist</a>, <a href="https://github.com/rektdeckard/departure-mono/releases/tag/v1.500">Departure Mono 1.500</a>, <a href="https://github.com/sunaku/tamzen-font/tree/Tamzen-1.11.6">Tamzen 1.11.6</a>. Font licences are retained with local sources. Selected assets are packaged. Figma font application requires the supplied fonts to be available to its font service.</p>
+</main>
+<script>
+const descriptions={accepted:'Accepted: Departure Mono 22 px SpectrumDeck wordmark · Tamzen 20 px headings, 14 px bold titles, 12 px text and controls. Whole-pixel atlases.',tamzen:'Tamzen: 20 px heading · 14 px bold titles · 12 px body and footer. Separate native bitmap designs; no outline rasterization.',departure:'Departure Mono: 22 px heading · 11 px titles, body and footer. Native outline cells mapped directly to pixels; heading pre-baked at exact 2×.', 'geist-old':'Previous Geist: 18 px heading · 14 px titles · 10 px footer. These sizes compress the native grid and are rejected for the device UI.'};
+document.querySelectorAll('[data-font]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-font]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));document.getElementById('screen').src=button.dataset.font+'-native.png';document.getElementById('screen').alt=descriptions[button.dataset.font];document.getElementById('description').textContent=descriptions[button.dataset.font];}));
+document.getElementById('scale').addEventListener('change',event=>document.documentElement.style.setProperty('--scale',event.target.value));
+</script>
+</html>

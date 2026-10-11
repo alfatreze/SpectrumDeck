@@ -1,0 +1,10 @@
+{
+  "vmDirectory": "/tmp/spectrumdeck-pause-repair-20261010.OKGdfu",
+  "workerPID": 748861,
+  "remoteScript": "/tmp/spectrumdeck-strict-audit-20261010.py",
+  "scriptSHA256": "49822d64d0370a9b74a51d4e8beac1c1459da088dd1b633f70e6be15bef78085",
+  "statusPath": "build/strict-timing-audit/status.json",
+  "driverLog": "build/strict-audit-driver.log",
+  "stateAtLastCheck": "waiting-for-candidate",
+  "qualification": "default-corner diagnostic comparison; no bitstream or hardware qualification"
+}

@@ -1,0 +1,42 @@
+{
+  "checkedAtUTC": "2026-10-10T20:31:33.029634+00:00",
+  "jobs": {
+    "/tmp/spectrumdeck-hold-repair-20261010.5hKEvP": {
+      "state": "completed",
+      "startedAtUTC": "2026-10-10T20:01:34.243580+00:00",
+      "completedStages": [
+        "map",
+        "post-map-clock-audit",
+        "clock-coverage-gate"
+      ],
+      "scope": "map-only",
+      "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+      "activeStage": null,
+      "updatedAtUTC": "2026-10-10T20:28:42.607414+00:00"
+    },
+    "/tmp/spectrumdeck-saa-repair-20261010.xLiVNG": {
+      "state": "running",
+      "startedAtUTC": "2026-10-10T20:12:39.540057+00:00",
+      "completedStages": [],
+      "scope": "map-only",
+      "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+      "activeStage": "map"
+    },
+    "/tmp/spectrumdeck-header-repair-20261010.bQJKym": {
+      "state": "waiting-for-audit",
+      "startedAtUTC": "2026-10-10T20:21:39.442692+00:00",
+      "completedStages": [],
+      "scope": "map-only",
+      "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+      "activeStage": null
+    },
+    "/tmp/spectrumdeck-rom-route-repair-20261010.m1pu8L": {
+      "state": "waiting-for-audit",
+      "startedAtUTC": "2026-10-10T20:30:25.725734+00:00",
+      "completedStages": [],
+      "scope": "map-only",
+      "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+      "activeStage": null
+    }
+  }
+}

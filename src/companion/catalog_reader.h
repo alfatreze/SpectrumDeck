@@ -1,0 +1,62 @@
+#ifndef SPECTRUMDECK_CATALOG_READER_H
+#define SPECTRUMDECK_CATALOG_READER_H
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* Exact positioned reads from one immutable publication generation.
+ * Backend requests never exceed 256 bytes. No heap or catalog-sized arrays.
+ * APF file transport is an adapter to this interface, not implemented here. */
+typedef bool (*sd_catalog_read_fn)(void *, uint32_t, void *, uint32_t);
+typedef enum { SD_CAT_OK, SD_CAT_IO, SD_CAT_INVALID, SD_CAT_RANGE, SD_CAT_CHANGED, SD_CAT_PENDING, SD_CAT_CANCELED } sd_catalog_result;
+typedef struct {
+    sd_catalog_read_fn read;
+    void *context;
+    uint32_t file_bytes, generation, games, releases;
+    uint32_t game_offset, release_offset, string_offset, string_bytes;
+    uint16_t game_stride, release_stride;
+    uint8_t header[64];
+    bool valid;
+} sd_catalog;
+typedef struct {
+    uint8_t id[16];
+    char title[256];
+    uint32_t first_release, collection_mask, art_offset, art_bytes;
+    uint16_t releases, default_release;
+} sd_catalog_game;
+typedef struct {
+    uint8_t sha256[32];
+    char path[256];
+    uint32_t bytes;
+    uint16_t format, model;
+} sd_catalog_release;
+#define SD_CATALOG_PAGE_ROWS 5
+typedef struct {
+    sd_catalog_game rows[SD_CATALOG_PAGE_ROWS];
+    uint32_t first;
+    uint8_t count;
+} sd_catalog_page;
+typedef struct {
+    sd_catalog_page page;
+    uint8_t header[64];
+    bool valid;
+} sd_catalog_page_cache;
+
+/* One step performs at most read_budget callback reads. Callback itself must
+ * return promptly; asynchronous APF transport/deadlines remain backend work. */
+typedef struct {
+    sd_catalog *catalog;
+    uint32_t offset, crc, record, next_release;
+    uint8_t phase;
+    sd_catalog_result result;
+} sd_catalog_mount;
+void sd_catalog_mount_begin(sd_catalog_mount *, sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
+sd_catalog_result sd_catalog_mount_step(sd_catalog_mount *, uint32_t read_budget);
+void sd_catalog_mount_cancel(sd_catalog_mount *);
+
+sd_catalog_result sd_catalog_open(sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
+sd_catalog_result sd_catalog_get_page(sd_catalog *, uint32_t, sd_catalog_page *);
+sd_catalog_result sd_catalog_get_release(sd_catalog *, uint32_t, sd_catalog_release *);
+void sd_catalog_cache_clear(sd_catalog_page_cache *);
+sd_catalog_result sd_catalog_cached_page(sd_catalog *, sd_catalog_page_cache *, uint32_t, sd_catalog_page *);
+#endif

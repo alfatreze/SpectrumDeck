@@ -1,0 +1,58 @@
+{
+  "Slow 1100mV 85C": {
+    "Setup": {
+      "slackNs": -23.44,
+      "clock": "clk_74a"
+    },
+    "Hold": {
+      "slackNs": -7.891,
+      "clock": "clk_74a"
+    },
+    "Recovery": {
+      "slackNs": -5.676,
+      "clock": "core_top:ic|ce_7mp"
+    }
+  },
+  "Slow 1100mV 0C": {
+    "Setup": {
+      "slackNs": -21.942,
+      "clock": "clk_74a"
+    },
+    "Hold": {
+      "slackNs": -8.384,
+      "clock": "clk_74a"
+    },
+    "Recovery": {
+      "slackNs": -5.945,
+      "clock": "core_top:ic|ce_7mp"
+    }
+  },
+  "Fast 1100mV 85C": {
+    "Setup": {
+      "slackNs": -9.46,
+      "clock": "clk_74a"
+    },
+    "Hold": {
+      "slackNs": -10.04,
+      "clock": "clk_74a"
+    },
+    "Recovery": {
+      "slackNs": -4.234,
+      "clock": "core_top:ic|ce_7mp"
+    }
+  },
+  "Fast 1100mV 0C": {
+    "Setup": {
+      "slackNs": -7.226,
+      "clock": "core_top:ic|ce_7mp"
+    },
+    "Hold": {
+      "slackNs": -10.283,
+      "clock": "clk_74a"
+    },
+    "Recovery": {
+      "slackNs": -4.168,
+      "clock": "core_top:ic|ce_7mp"
+    }
+  }
+}

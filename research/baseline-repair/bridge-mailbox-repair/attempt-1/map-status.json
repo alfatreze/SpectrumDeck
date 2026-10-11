@@ -1,0 +1,15 @@
+{
+  "stage": "map",
+  "startedAtUTC": "2026-10-10T15:21:40.839525+00:00",
+  "state": "failed",
+  "driverPID": 757773,
+  "command": [
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_map",
+    "ap_core"
+  ],
+  "version": "Quartus Prime Analysis & Synthesis\nVersion 25.1std.0 Build 1129 10/21/2025 SC Lite Edition\nCopyright (C) 2025  Altera Corporation. All rights reserved.",
+  "firmwareHexSHA256": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7",
+  "exitCode": 3,
+  "completedAtUTC": "2026-10-10T15:22:45.661433+00:00",
+  "elapsedSeconds": 64.82
+}

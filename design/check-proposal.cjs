@@ -1,0 +1,53 @@
+// Run with NODE_PATH pointing to a Playwright installation. No device testing implied.
+const fs=require('node:fs');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright');
+const root=__dirname;
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.SPECTRUMDECK_BROWSER_PATH?{executablePath:process.env.SPECTRUMDECK_BROWSER_PATH}:{})});
+ const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(pathToFileURL(path.join(root,'proposal.html')).href);
+ await page.waitForFunction(()=>document.querySelector('#screen svg'));
+ await page.evaluate(()=>document.fonts.ready);
+ await page.locator('[data-key=down]').click();
+ if(!await page.locator('#screen').innerText().then(s=>s.includes('2 / 5')))throw Error('Library navigation failed');
+ await page.locator('[data-key=x]').click();
+ if(!await page.locator('#screen').innerText().then(s=>s.includes('Jet Set Willy')))throw Error('Selected title was lost');
+ await page.locator('[data-key=b]').click();
+ await page.locator('[data-key=a]').click();
+ await page.locator('[data-key=a]').click();
+ await page.locator('[data-key=b]').click();
+ if(!await page.locator('#screen').innerText().then(s=>s.includes('Game running')))throw Error('Live tray did not identify running game');
+ await page.locator('[data-key=y]').click();
+ if(!await page.locator('#screen-name').innerText().then(s=>s==='Stop confirmation'))throw Error('Stop guard missing');
+ await page.locator('[data-key=down]').click();await page.locator('[data-key=a]').click();
+ if(!await page.locator('#screen').innerText().then(s=>s.includes('2 / 5')))throw Error('Library selection was not restored');
+ await page.locator('[data-state=controls]').click();await page.locator('[data-key=start]').click();
+ if(!await page.locator('#screen').innerText().then(s=>s.includes('Saved')))throw Error('Demo save result failed');
+ await page.locator('[data-state=library]').click();
+ await page.screenshot({path:path.join(root,'previews/proposal.png'),fullPage:true});
+ await page.locator('.cards').screenshot({path:path.join(root,'previews/screens-overview.png')});
+ await page.goto(pathToFileURL(path.join(root,'moodboard.html')).href);
+ const broken=await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>!i.complete||i.naturalWidth===0).map(i=>i.src));
+ if(broken.length)throw Error('Missing moodboard images: '+broken.join(','));
+ await page.screenshot({path:path.join(root,'previews/moodboard.png'),fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(pathToFileURL(path.join(root,'proposal.html')).href);
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Small viewport overflow');
+ const bounds=[];
+ await page.setViewportSize({width:320,height:240});
+ for(const file of fs.readdirSync(path.join(root,'screens')).filter(f=>f.endsWith('.svg'))){
+  await page.goto(pathToFileURL(path.join(root,'screens',file)).href);
+  await page.evaluate(()=>document.fonts.ready);
+  const overflow=await page.locator('text').evaluateAll(ts=>ts.map(t=>({text:t.textContent,b:t.getBBox()})).filter(({b})=>b.x<0||b.x+b.width>320||b.y<0||b.y+b.height>240).map(x=>x.text));
+  bounds.push({file,textOutsideCanvas:overflow});
+  await page.screenshot({path:path.join(root,'previews',file.replace('.svg','.png'))});
+ }
+ await browser.close();
+ const report={checkedAt:new Date().toISOString(),checks:['physical-control demonstration','title retained through Details/Back','live tray label','destructive-stop guard','selection restored after stop','demo save acknowledgement','moodboard images','390px responsive layout','320x240 text bounds'],pageErrors:errors,screens:bounds,limitations:['No FPGA/Pocket test','Browser outline preview; device uses selected 1-bit atlases','Full binding editor is specified, not implemented in this walkthrough']};
+ fs.writeFileSync(path.join(root,'proposal-checks.json'),JSON.stringify(report,null,2)+'\n');
+ if(errors.length||bounds.some(b=>b.textOutsideCanvas.length))throw Error('Visual checks need review: '+JSON.stringify(report));
+ console.log('Walkthrough checks passed; previews and native screens rendered.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

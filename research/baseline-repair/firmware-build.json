@@ -1,0 +1,70 @@
+{
+  "builtAtUTC": "2026-10-10T08:35:12.939705+00:00",
+  "tools": {
+    "clang": "Homebrew clang version 23.1.1",
+    "lld": "Homebrew LLD 23.1.1 (compatible with GNU linkers)",
+    "objcopy": "llvm-objcopy, compatible with GNU objcopy"
+  },
+  "commands": [
+    [
+      "/opt/homebrew/Cellar/llvm/23.1.1_1/bin/clang-23",
+      "--target=riscv32",
+      "-march=rv32imc",
+      "-std=c99",
+      "-O3",
+      "-Os",
+      "-fno-inline",
+      "-mno-relax",
+      "-Wall",
+      "-Werror",
+      "-c",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/firmware/main.c",
+      "-o",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware/main.o"
+    ],
+    [
+      "/opt/homebrew/Cellar/llvm/23.1.1_1/bin/clang-23",
+      "--target=riscv32",
+      "-march=rv32imc",
+      "-mno-relax",
+      "-Wall",
+      "-Werror",
+      "-c",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/firmware/start.S",
+      "-o",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware/start.o"
+    ],
+    [
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld",
+      "--no-relax",
+      "-T",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/firmware/system.ld",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware/main.o",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware/start.o",
+      "-o",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware/firmware.elf",
+      "-Map=/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware/firmware.map"
+    ],
+    [
+      "/opt/homebrew/opt/llvm/bin/llvm-objcopy",
+      "--keep-section=.text",
+      "--keep-section=.data",
+      "--output-target=binary",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware/firmware.elf",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware/firmware.bin"
+    ]
+  ],
+  "sourceSHA256": {
+    "src/firmware/charfontb.h": "fa8f36df681d317dce8a315d01d268186fb9879c73d99e364090285d1d36ac3a",
+    "src/firmware/host.h": "0c6e99c4c28ebcab29c905dd29e39c5337467c1a28b4df0136e94beacb03f518",
+    "src/firmware/main.c": "f656ab0766f68821079f262f779da257d606e33033c41de5c475813bc8d8e85a",
+    "src/firmware/main.h": "15975d7221381256eaa8227d1e014fa1f430c3cfbb80ed0ee2e69259459b4495",
+    "src/firmware/start.S": "e2bf1c5d70ac585297676dface759b3dac5e450263ee6fc828d6c5d7d48a7210",
+    "src/firmware/system.ld": "9498df038ffe6bfcb8e1093ec8bb19c29b54b8fda3cf584d9ec8285c20ff0e58"
+  },
+  "resetVector": 0,
+  "binaryBytes": 14069,
+  "romBytes": 16384,
+  "padding": "zero-filled to complete 16KB ROM",
+  "firmwareHexSHA256": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7"
+}

@@ -1,0 +1,120 @@
+--- immutable-rom-route-core
++++ mmio-response-core
+@@ -1319,8 +1319,8 @@
+         32'h0xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
+         32'h1xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
+         32'h2xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
+-		  32'h3xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
+-		  32'h4xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
++		  32'h3xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
++		  32'h4xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
+         default: pico_mem_ready <= 0;
+       endcase
+     end
+@@ -1438,64 +1438,48 @@
+ );
+ 
+ 
+-always_comb
+-begin		
+-	casex (pico_address)
+-		32'h0xxx_xxxx:	pico_mem_rd<=pico_rom_dout;
+-		32'h1xxx_xxxx:	pico_mem_rd<=pico_workram_dout;
+-		32'h2xxx_xxxx:	pico_mem_rd<=osd_ram_dout;
+-
+-		//IO
+-		//32'h3000_00D0:	pico_mem_rd<={31'h0,ram_ready};
+-		
+-		32'h3000_00_f0:	pico_mem_rd<={16'h0,cont1_key_s};	//read joypad
+-		
+-		32'h3000_02_00: pico_mem_rd<={status[31:25], speed_set ? speed_req : 3'b000, status[21:13], arch_set ? arch : snap_hwset ? snap_hw : status[12:8], status[7:0]};
+-		32'h3000_02_04: pico_mem_rd<=status[63:32];
+-		32'h3000_02_08: pico_mem_rd<={31'h0,status_set};
+-		
+-		//debug outputs to soft cpu
+-		/*32'h3000_0800:	pico_mem_rd<={15'h0,status_running,1'b0,target_dataslot_err_s,ioctl_state,1'h0,target_dataslot_ack_s,ioctl_wait,rom_loaded,3'h0,ram_ready};	//debug ioctl_state
+-		32'h3000_0804:	pico_mem_rd<=ram_addr;	//debug ioctl_state
+-		32'h3000_0808:	pico_mem_rd<={31'h0,target_dataslot_ack_s};
+-		32'h3000_080c:	pico_mem_rd<={24'h0,ram_dout};
+-		32'h3000_0810:	pico_mem_rd<=ioctl_addr;*/
+-		
+-		//32'h3000_0800:	pico_mem_rd<={8'b10000000,8'h0,6'h0,debug_image_scan_state,debug_buff[0]};	//debug ioctl_state
+-		//32'h3000_0800:	pico_mem_rd<={ioctl_id,4'b0000,ioctl_state,7'b0000000,vhd_en};
+-		
+-		//32'h3000_0804:	pico_mem_rd<={ioctl_id,8'h0,7'b0000000,fdd_ready};//sd_ack_addr;//ioctl_addr;	//debug ioctl_addr
+-		//32'h3000_0808:	pico_mem_rd<={31'h0,target_dataslot_ack_s};
+-		//32'h3000_080c:	pico_mem_rd<=ioctl_addr;//{24'h0,ioctl_dout};
+-		//32'h3000_0810:	pico_mem_rd<=ioctl_size;
+-				
+-		32'h4000_00_04: pico_mem_rd<={16'h0,pico_dataslot_size_u};
+-		32'h4000_00_08: pico_mem_rd<=pico_dataslot_size_l;
+-		32'h4000_00_0c: pico_mem_rd<={16'h0,pico_dataslot_id};
+-		32'h4000_00_10: pico_mem_rd<={31'h0,ioctl_download};
+-		32'h4000_00_1c: pico_mem_rd<={31'h0,pico_dataslot_update};
+-		32'h4000_00_20: pico_mem_rd<={31'h0,ioctl_complete};
+-		32'h4000_00_24: pico_mem_rd<={29'h0,ioctl_error};
+-		
+-		//32'h4000_01_00: pico_mem_rd<={sd_lba_plus3[23:0],8'h0};
+-		32'h4000_01_00: pico_mem_rd<=sd_lba[0];//sd_lba_plus3;
+-		32'h4000_01_04: pico_mem_rd<={16'h0,8'h0,6'h0,sd_sector_request};
+-		
+-		32'h4000_01_10: pico_mem_rd<='h200;
+-		32'h4000_01_1c: pico_mem_rd<=sd_lba[1];
+-		//32'h4000_02_xx: pico_mem_rd<={24'h0,debug_buff[pico_address[4:2]]};
+-		
+-		
+-		32'h4000_02_04: pico_mem_rd<=filename_dout;
+-		
+-		32'h4000_04_00: pico_mem_rd<={24'h0,sd_buff_din_plus3};
+-		32'h4000_04_04: pico_mem_rd<={24'h0,sd_buff_din_wd};
+-		
+-
+-		default: pico_mem_rd<=32'h0;
+-				
+-	endcase
+-	
++// MMIO words are banked in clk_sys before address selection. Only the held,
++// tagged response reaches PicoRV32; ROM/RAM/OSD keep their original data path.
++localparam integer MMIO_WORDS = 18;
++localparam [MMIO_WORDS*32-1:0] MMIO_ADDRESSES = {32'h40000404, 32'h40000400, 32'h40000204, 32'h4000011c, 32'h40000110, 32'h40000104, 32'h40000100, 32'h40000024, 32'h40000020, 32'h4000001c, 32'h40000010, 32'h4000000c, 32'h40000008, 32'h40000004, 32'h30000208, 32'h30000204, 32'h30000200, 32'h300000f0};
++wire [MMIO_WORDS*32-1:0] mmio_live_words = {
++    {24'h0,sd_buff_din_wd},
++    {24'h0,sd_buff_din_plus3},
++    filename_dout,
++    sd_lba[1],
++    32'h200,
++    {16'h0,8'h0,6'h0,sd_sector_request},
++    sd_lba[0],
++    {29'h0,ioctl_error},
++    {31'h0,ioctl_complete},
++    {31'h0,pico_dataslot_update},
++    {31'h0,ioctl_download},
++    {16'h0,pico_dataslot_id},
++    pico_dataslot_size_l,
++    {16'h0,pico_dataslot_size_u},
++    {31'h0,status_set},
++    status[63:32],
++    {status[31:25], speed_set ? speed_req : 3'b000, status[21:13], arch_set ? arch : snap_hwset ? snap_hw : status[12:8], status[7:0]},
++    {16'h0,cont1_key_s}
++};
++wire mmio_read = pico_mem_valid && (pico_mem_wstrb == 0) &&
++                 (pico_address[31:28] == 4'h3 || pico_address[31:28] == 4'h4);
++wire mmio_response_ready;
++wire [31:0] mmio_response_data;
++supervisor_mmio #(.WORDS(MMIO_WORDS), .ADDRESSES(MMIO_ADDRESSES)) mmio_response (
++    .clk_sys(clk_sys), .clk_cpu(clk_pico), .reset_cpu_n(pico_reset_n),
++    .request(mmio_read), .consume(mmio_read && pico_mem_ready),
++    .address(pico_address), .live_words(mmio_live_words),
++    .response_ready(mmio_response_ready), .response_data(mmio_response_data)
++);
++always_comb begin
++    case (pico_address[31:28])
++        4'h0: pico_mem_rd = pico_rom_dout;
++        4'h1: pico_mem_rd = pico_workram_dout;
++        4'h2: pico_mem_rd = {24'h0, osd_ram_dout};
++        4'h3, 4'h4: pico_mem_rd = mmio_response_data;
++        default: pico_mem_rd = 0;
++    endcase
+ end
+ 
+ /*

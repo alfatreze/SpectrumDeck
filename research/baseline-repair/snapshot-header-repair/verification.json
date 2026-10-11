@@ -1,0 +1,21 @@
+{
+  "recordedAtUTC": "2026-10-10T20:22:51.383285+00:00",
+  "sourceSHA256": {
+    "src/fpga/core/snap_loader.sv": "b50e3af1e7fc099c739aa131e84dad8ee6afed2db8eefd7d7fa8828b2ac2b0db",
+    "tests/reference/snap_loader_original.sv": "0937fe9fda76107ecb0569c928db77809463fb7b4c44ace41132106fafb5620d",
+    "tests/tb_snapshot_header.sv": "a86b82f78630eb935b046ca60bdde99cc25b49f939399d55d43991e48d27785e",
+    "tools/test_bridge_mailboxes.py": "a1a77a7be42384112353fae3a230de17eaeec70de94c01343cd40f183297490e",
+    "tools/audit_timing.tcl": "2c9d2221400b994ffb905ab9b2e1d30bfe3d7188fac9420ed48dd139a7205b48"
+  },
+  "originalUpstreamCommit": "e1c5b61163b1cc8e4bc75421dc0a64921548ec5b",
+  "cycleComparisons": 504163,
+  "inputBytes": 123745,
+  "fixtureTypes": 11,
+  "testExecutions": 13,
+  "qualification": "Differential simulation passes; synthesis queued; physical timing and Pocket unqualified",
+  "limits": [
+    "Synthetic snapshots and stalls; not all formats/models",
+    "Startup unknown values compared for equality; complete snapshot CPU registers independently required known",
+    "No fitted evidence yet; post-map gate checks clock coverage rather than timing closure"
+  ]
+}

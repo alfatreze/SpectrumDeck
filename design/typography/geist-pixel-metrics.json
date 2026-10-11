@@ -1,0 +1,209 @@
+{
+  "source": "moodboard/geist-font/GeistPixel/ttf/GeistPixel-Square.ttf",
+  "units_per_em": 1000,
+  "hhea_ascent_descent_linegap": [
+    1005,
+    -295,
+    0
+  ],
+  "embedded_bitmap_tables": [],
+  "sizes": [
+    {
+      "size": 9,
+      "advance": {
+        "Manic Miner / My copy": 97.0,
+        "A Play  X Details  Y Controls": 118.0,
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": 121.0
+      },
+      "bbox": {
+        "Manic Miner / My copy": [
+          0,
+          2,
+          97,
+          12
+        ],
+        "A Play  X Details  Y Controls": [
+          0,
+          3,
+          119,
+          11
+        ],
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": [
+          0,
+          3,
+          121,
+          11
+        ]
+      }
+    },
+    {
+      "size": 10,
+      "advance": {
+        "Manic Miner / My copy": 111.0,
+        "A Play  X Details  Y Controls": 142.0,
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": 148.0
+      },
+      "bbox": {
+        "Manic Miner / My copy": [
+          0,
+          1,
+          111,
+          13
+        ],
+        "A Play  X Details  Y Controls": [
+          0,
+          3,
+          142,
+          13
+        ],
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": [
+          0,
+          2,
+          148,
+          12
+        ]
+      }
+    },
+    {
+      "size": 12,
+      "advance": {
+        "Manic Miner / My copy": 131.0,
+        "A Play  X Details  Y Controls": 170.0,
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": 177.0
+      },
+      "bbox": {
+        "Manic Miner / My copy": [
+          0,
+          2,
+          131,
+          15
+        ],
+        "A Play  X Details  Y Controls": [
+          0,
+          4,
+          170,
+          15
+        ],
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": [
+          0,
+          3,
+          177,
+          14
+        ]
+      }
+    },
+    {
+      "size": 14,
+      "advance": {
+        "Manic Miner / My copy": 149.0,
+        "A Play  X Details  Y Controls": 191.0,
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": 199.0
+      },
+      "bbox": {
+        "Manic Miner / My copy": [
+          0,
+          3,
+          149,
+          17
+        ],
+        "A Play  X Details  Y Controls": [
+          0,
+          4,
+          191,
+          17
+        ],
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": [
+          0,
+          4,
+          199,
+          17
+        ]
+      }
+    },
+    {
+      "size": 16,
+      "advance": {
+        "Manic Miner / My copy": 176.0,
+        "A Play  X Details  Y Controls": 225.0,
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": 229.0
+      },
+      "bbox": {
+        "Manic Miner / My copy": [
+          0,
+          3,
+          176,
+          20
+        ],
+        "A Play  X Details  Y Controls": [
+          0,
+          4,
+          225,
+          20
+        ],
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": [
+          0,
+          4,
+          229,
+          19
+        ]
+      }
+    },
+    {
+      "size": 18,
+      "advance": {
+        "Manic Miner / My copy": 200.0,
+        "A Play  X Details  Y Controls": 254.0,
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": 260.0
+      },
+      "bbox": {
+        "Manic Miner / My copy": [
+          0,
+          4,
+          200,
+          22
+        ],
+        "A Play  X Details  Y Controls": [
+          0,
+          5,
+          254,
+          22
+        ],
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": [
+          0,
+          5,
+          260,
+          21
+        ]
+      }
+    },
+    {
+      "size": 20,
+      "advance": {
+        "Manic Miner / My copy": 220.0,
+        "A Play  X Details  Y Controls": 285.0,
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": 293.0
+      },
+      "bbox": {
+        "Manic Miner / My copy": [
+          0,
+          4,
+          220,
+          24
+        ],
+        "A Play  X Details  Y Controls": [
+          0,
+          5,
+          285,
+          24
+        ],
+        "Q A O P  0O 1Il  \u2191 \u2193 \u2190 \u2192  \u00a3 \u00e9": [
+          0,
+          6,
+          293,
+          23
+        ]
+      }
+    }
+  ],
+  "qualification": "Outline font. Each size needs a separately generated and reviewed 1-bit atlas; nearest-neighbour enlargement here is inspection only."
+}

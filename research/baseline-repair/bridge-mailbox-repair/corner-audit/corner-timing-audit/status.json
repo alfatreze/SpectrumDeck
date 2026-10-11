@@ -1,0 +1,10 @@
+{
+  "state": "completed",
+  "startedAtUTC": "2026-10-10T18:56:19.197745+00:00",
+  "sourceSHA256": {
+    "src/fpga/core/core_constraints.sdc": "e2b43534bf49ed99b8d571758b8c118db262ebda88460c450c63967c32918a06",
+    "src/fpga/apf/apf_constraints.sdc": "18b72957181178b046c2f27711190cb426482edcd7b58fcda9cfea27e855dd2e"
+  },
+  "qualification": "endpoint diagnostics; no assembly/deployment",
+  "updatedAtUTC": "2026-10-10T19:12:54.626675+00:00"
+}

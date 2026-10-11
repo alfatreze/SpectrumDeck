@@ -1,0 +1,20 @@
+{
+  "fontUpdate": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"status\":\"pending-fonts\",\"missingFonts\":[{\"family\":\"SpectrumDeck Tamzen 10x20\",\"style\":\"Bold\"},{\"family\":\"SpectrumDeck Tamzen 7x14\",\"style\":\"Bold\"},{\"family\":\"SpectrumDeck Tamzen 6x12\",\"style\":\"Regular\"},{\"family\":\"SpectrumDeck Tamzen 6x12\",\"style\":\"Bold\"},{\"family\":\"SpectrumDeck Tamzen 5x9\",\"style\":\"Regular\"},{\"family\":\"SpectrumDeck Tamzen 7x14\",\"style\":\"Regular\"},{\"family\":\"Departure Mono\",\"style\":\"Regular\"}],\"mutatedNodeIds\":[],\"mutatedStyleIds\":[]}"
+      }
+    ],
+    "isError": false
+  },
+  "moodboard": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"status\":\"created\",\"createdNodeIds\":[\"34:944\",\"34:945\",\"34:946\",\"34:947\",\"34:948\",\"34:949\",\"34:950\",\"34:951\",\"34:952\",\"34:953\",\"34:954\"]}"
+      }
+    ],
+    "isError": false
+  }
+}

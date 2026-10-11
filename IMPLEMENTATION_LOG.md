@@ -2,7 +2,7 @@
 
 ## 11 October 2026: staged TAP previous-block navigation
 
-Implemented lookup capture followed by seek arithmetic, pending-seek read/playback inhibition and old-data discard on commit; unload/mode changes cancel. Actual TAP fixture passes 67 navigation cases plus 10,000 non-navigation TAP/CSW equivalence edges against pinned original RTL. TZX player stubbed, no TZX qualification. GPL notices preserved and source-license hash updated. Added post-map lookup/arithmetic endpoint reports. Next immutable map-only run estimated 15–25 minutes; no new data exception, fit or deployment.
+Implemented lookup capture followed by seek arithmetic, pending-seek read/playback inhibition and old-data discard on commit; unload/mode changes cancel. Actual TAP fixture passes 67 navigation cases plus 10,000 non-navigation TAP/CSW equivalence edges against pinned original RTL. TZX player stubbed, no TZX qualification. GPL notices preserved and source-license hash updated. Added post-map lookup/arithmetic endpoint reports. Next immutable map-only run estimated 15–25 minutes; no new data exception, fit or deployment. Started worker 790250 in `/tmp/spectrumdeck-tape-seek-20261011.zj9nlofk` after all 197 exported inputs verified. Continuation records result/report gates.
 
 ## 11 October 2026: strict reset review and scoped asynchronous clear exception
 

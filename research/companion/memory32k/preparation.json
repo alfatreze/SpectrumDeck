@@ -1,7 +1,7 @@
 {
-  "candidate": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_",
-  "sourceCommit": "28661cb7025733b24034e3f99f2a7938f40430e8",
-  "archiveSHA256": "d4831593529dde45d7d596586c5ae777c853ed5a585852302e16001bfa822d1c",
+  "candidate": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9",
+  "sourceCommit": "3b32bf7864da1ad9e3a6a9c2bac8f857ea793863",
+  "archiveSHA256": "77ad4ef5e17ec22e00f06d654989ed3b516679ef0a5b1a74111dddbd8e8ecc1a",
   "testSourceSHA256": {
     "tools/prepare_memory_candidate.py": "4e1cc816ed0fb94f35f6117557d8744c109b1a15e29b7e68a33b5cd699493925",
     "tools/test_firmware_startup.py": "2d865a64f0b57df4cd2657a2a8d9a6c2257b9970f9218d29b80da9b24d3e727c",
@@ -200,17 +200,17 @@
     "src/fpga/core/wd1793.sv": "46158e63160dc6ab9f95e214535a90f8b95a2cc5de93bdaff783d0b203a9bfe5",
     "src/fpga/core/ym2149.sv": "ad7efd513ad5494d0ebf528320c0cfa8e04ebd4b83cc3857ee656c2b6660b916",
     "src/fpga/keyboard.mif": "b71dcd227e5844dc894007ecc3991f29268bd376a373732bbe7497b8a04e1344",
-    "tools/run_quartus.py": "88be87ec8c202965fa8a9095fb828dbedb859d25f73d314b3cf427cb9975c0cf",
+    "tools/run_quartus.py": "3cc1a24dd9730ab1f89fcc45f57da21b76766a59bd7316d4359b11de8ca7109b",
     "tools/run_candidate_flow.py": "5171ff9e96742cb5793129d24abcc76e6ae53f2da6fe17dd437e8d58c396868d",
     "tools/audit_timing.tcl": "25b9ba658cd06113951884dbbf4ad0b34d959d379509e58463697c9824cebe63",
     "tools/run_strict_timing_audit.py": "455cd3e0ef9d3b00fbfb772e4a25a4340abef5efa9e464af561e516667b43481",
     "tools/resume_mmio_fit.py": "ab0a1a0dd3bb4490890cd7f89f1f0533bd6f508df6a6ef98913eae3120bc87f2",
-    "build/firmware/build-manifest.json": "32f5ca7f3e34b43878e0fd652b14b52fb73d3f531c151d0d5721c61ee5ccd0f5",
+    "build/firmware/build-manifest.json": "89c4bd08b1d65a0166585bc3d8d1643258fec829068f81d5fb2a37cc95939f6f",
     "src/companion/resource_probe.c": "c9998c2afa7938720ec288f8e1198b0a3a70403dd11cd14d125ff3c4805852c9"
   },
   "productionInputsUnchanged": true,
   "firmware": {
-    "builtAtUTC": "2026-10-11T08:00:14.505384+00:00",
+    "builtAtUTC": "2026-10-11T08:03:36.993744+00:00",
     "commands": [
       [
         "/opt/homebrew/opt/llvm/bin/clang",
@@ -223,9 +223,9 @@
         "-Os",
         "-fno-inline",
         "-c",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/src/firmware/main.c",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/src/firmware/main.c",
         "-o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/main.o"
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/main.o"
       ],
       [
         "/opt/homebrew/opt/llvm/bin/clang",
@@ -235,26 +235,9 @@
         "-Wall",
         "-Werror",
         "-c",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/src/firmware/start.S",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/src/firmware/start.S",
         "-o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/start.o"
-      ],
-      [
-        "/opt/homebrew/opt/llvm/bin/clang",
-        "--target=riscv32",
-        "-march=rv32imc",
-        "-mno-relax",
-        "-Wall",
-        "-Werror",
-        "-std=c99",
-        "-Os",
-        "-fno-inline",
-        "-ffreestanding",
-        "-fno-builtin",
-        "-c",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/src/companion/boot_session.c",
-        "-o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/boot_session.o"
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/start.o"
       ],
       [
         "/opt/homebrew/opt/llvm/bin/clang",
@@ -269,9 +252,9 @@
         "-ffreestanding",
         "-fno-builtin",
         "-c",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/src/companion/catalog_reader.c",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/src/companion/boot_session.c",
         "-o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/catalog_reader.o"
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/boot_session.o"
       ],
       [
         "/opt/homebrew/opt/llvm/bin/clang",
@@ -286,9 +269,9 @@
         "-ffreestanding",
         "-fno-builtin",
         "-c",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/src/companion/controls_launch.c",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/src/companion/catalog_reader.c",
         "-o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/controls_launch.o"
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/catalog_reader.o"
       ],
       [
         "/opt/homebrew/opt/llvm/bin/clang",
@@ -303,9 +286,9 @@
         "-ffreestanding",
         "-fno-builtin",
         "-c",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/src/companion/freestanding_memory.c",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/src/companion/controls_launch.c",
         "-o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/freestanding_memory.o"
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/controls_launch.o"
       ],
       [
         "/opt/homebrew/opt/llvm/bin/clang",
@@ -320,25 +303,42 @@
         "-ffreestanding",
         "-fno-builtin",
         "-c",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/src/companion/resource_probe.c",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/src/companion/freestanding_memory.c",
         "-o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/resource_probe.o"
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/freestanding_memory.o"
+      ],
+      [
+        "/opt/homebrew/opt/llvm/bin/clang",
+        "--target=riscv32",
+        "-march=rv32imc",
+        "-mno-relax",
+        "-Wall",
+        "-Werror",
+        "-std=c99",
+        "-Os",
+        "-fno-inline",
+        "-ffreestanding",
+        "-fno-builtin",
+        "-c",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/src/companion/resource_probe.c",
+        "-o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/resource_probe.o"
       ],
       [
         "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld",
         "--no-relax",
         "-T",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/src/firmware/system.ld",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/main.o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/start.o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/boot_session.o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/catalog_reader.o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/controls_launch.o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/freestanding_memory.o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/resource_probe.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/src/firmware/system.ld",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/main.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/start.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/boot_session.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/catalog_reader.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/controls_launch.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/freestanding_memory.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/resource_probe.o",
         "-o",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/firmware.elf",
-        "-Map=/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/firmware.map"
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/firmware.elf",
+        "-Map=/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/firmware.map"
       ],
       [
         "/opt/homebrew/opt/llvm/bin/llvm-objcopy",
@@ -346,8 +346,8 @@
         "--keep-section=.data",
         "-O",
         "binary",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/firmware.elf",
-        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.9casbd9_/build/memory-probe/firmware.bin"
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/firmware.elf",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-memory32k-20261011.2uf2blg9/build/memory-probe/firmware.bin"
       ]
     ],
     "resetVector": 0,
@@ -392,7 +392,7 @@
       "bssBytes": 31,
       "interrupt": true,
       "returnCode": 0,
-      "output": "PASS actual PicoRV32 CRT: 2 boots, interrupt=1, poisoned byte RAM and guards\n- tb.sv:63: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 6ms; walltime 0.158 s; speed 39.155 ms/s\n- Verilator: cpu 0.158 s on 1 threads; allocated 2 MB",
+      "output": "PASS actual PicoRV32 CRT: 2 boots, interrupt=1, poisoned byte RAM and guards\n- tb.sv:63: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 6ms; walltime 0.162 s; speed 38.325 ms/s\n- Verilator: cpu 0.162 s on 1 threads; allocated 2 MB",
       "symbols": {
         "__stacktop": 268468224,
         "_bss_end": 268435747,
@@ -411,7 +411,7 @@
       "bssBytes": 26808,
       "interrupt": true,
       "returnCode": 0,
-      "output": "PASS actual PicoRV32 CRT: 2 boots, interrupt=1, poisoned byte RAM and guards\n- tb.sv:63: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 429ms; walltime 10.141 s; speed 42.320 ms/s\n- Verilator: cpu 10.137 s on 1 threads; allocated 2 MB",
+      "output": "PASS actual PicoRV32 CRT: 2 boots, interrupt=1, poisoned byte RAM and guards\n- tb.sv:63: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 429ms; walltime 9.962 s; speed 43.078 ms/s\n- Verilator: cpu 9.961 s on 1 threads; allocated 2 MB",
       "symbols": {
         "__stacktop": 268468224,
         "_bss_end": 268462272,

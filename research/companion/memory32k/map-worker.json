@@ -1,17 +1,17 @@
 {
-  "root": "/tmp/spectrumdeck-memory32k-20261011.65kw2_yb",
-  "pid": 798353,
-  "startedAtUTC": "2026-10-11T08:00:58.077580+00:00",
+  "root": "/tmp/spectrumdeck-memory32k-20261011.sfj5h898",
+  "pid": 798588,
+  "startedAtUTC": "2026-10-11T08:03:45.521710+00:00",
   "command": [
     "python3",
-    "/tmp/spectrumdeck-memory32k-20261011.65kw2_yb/tools/run_candidate_flow.py",
+    "/tmp/spectrumdeck-memory32k-20261011.sfj5h898/tools/run_candidate_flow.py",
     "--quartus-bin",
     "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin",
     "--map-only"
   ],
-  "archiveSHA256": "d4831593529dde45d7d596586c5ae777c853ed5a585852302e16001bfa822d1c",
+  "archiveSHA256": "77ad4ef5e17ec22e00f06d654989ed3b516679ef0a5b1a74111dddbd8e8ecc1a",
   "verifiedInputCount": 199,
-  "sourceCommit": "28661cb7025733b24034e3f99f2a7938f40430e8",
+  "sourceCommit": "3b32bf7864da1ad9e3a6a9c2bac8f857ea793863",
   "estimateMinutes": [
     15,
     25

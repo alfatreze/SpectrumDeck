@@ -17,3 +17,7 @@ Use skill KB-073 (docs-verified) to distinguish device memory architecture from 
 Prior map/audit runs took approximately 16m13s, 16m33s, 16m38s and 16m45s. The elapsed-time estimate is 15–25 minutes for synthesis plus post-map clock auditing. Keep the existing 15-minute heartbeat. No fit is authorized by this experiment's successful map exit; any later fit requires a documented measured estimate and the same heartbeat changed to 30-minute checks.
 
 Post-map estimates do not prove placement feasibility, M10K packing after fit, four-corner timing closure, external I/O timing or hardware safety. No assembly or deployment follows from this resource probe. On completion inspect map resource/width results and clock coverage first, then decide whether the larger allocation supports the actual adapter integration or requires a smaller/streamed profile design.
+
+## Launch guard recovery
+
+The first launch stopped before Quartus because the old runner required exactly4,096 words. Its immutable root and failure record are preserved. The corrected runner verifies supported16/32KiB metadata against actual RTL depths and initializer syntax/count; both real images pass and five unsafe cases are rejected. Recovery starts a new frozen199-input candidate after repeating CPU tests, not editing the failed candidate. Current job identities are recorded in VM_CONTINUATION.md.

@@ -1,0 +1,10 @@
+{
+  "state": "incomplete-event-driven-run",
+  "completedTests": [
+    "202 accepted MMIO reads/207 reference samples",
+    "1900 changing CPU MMIO reads/1900 writes with RAM readback"
+  ],
+  "nativeStartup": "vvp timed out at 90 wall-clock seconds; not a functional verdict",
+  "recovery": "Native-only actual-source Verilator run passed with 8390 accepted writes/0 reads",
+  "sourceProvenance": "Initial run used existing Icarus runner before optional native-only/Verilator backend was added; no acceptance claim for timeout"
+}

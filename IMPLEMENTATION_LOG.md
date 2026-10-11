@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: actual CPU startup repaired
+
+Production byte-loop CRT now copies data/zeros BSS before main. Five poisoned-RAM scenarios pass10 cold/warm boots and2 reset interruptions; old data/BSS omissions detected separately. Exact guards/input hashes and linker stack reservation checked. Real native main startup through production MMIO reaches marker with8390writes/0reads; nofullassetclaim. Native firmware rebuilt14137B (+68), combinedbudget21395B remains5011B over16KiB. Frozen VM inputs unchanged; nofit/assembly/deploy. Final tests use actual PicoRV32/sprom/spram and no memory model stub; preliminary results separate. Startup and budget docs/license hashes updated.
+
 ## 11 October 2026: combined firmware sizing and runtime dependency
 
 Isolated RV32IMC no-GC link confirms original14069B and boot14581B fit16KiB; catalog18053B/controls21327B overflow, verified by actual unchanged production linker. Initial memcpy dependency failure preserved; added real MIT freestanding copy runtime with32832 sanitizer cases/no unresolved target symbols. No production firmware binary or FPGA allocation changed. Target state3500B + native6924B + max profile16384B=26808B before stack/transport; 32KiB ROM/RAM is a candidate requiring map/fit, not adopted. Source review identifies CRT startup gap (.data copy/.bss zero absent; spram reset not clearing memory), making poisoned-RAM CPU proof next before adapter integration. Evidence/docs and licensing inventory updated. VM idle, no fit/assembly/deploy.

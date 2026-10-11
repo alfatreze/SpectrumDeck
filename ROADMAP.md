@@ -68,7 +68,7 @@ Do not call M0 done because warnings disappear. Declaring previously unconstrain
 
 Exit: usable resource margin under a trustworthy timing model, verified CPU bus behavior and baseline guest regression. If memory inference fails, fix RTL/inference rather than disable checks. If congestion remains, simplify companion requirements before silently dropping Spectrum peripherals.
 
-Combined firmware measurement (11 October): current supervisor+boot+catalog+controls requires21,327 ROM bytes; existing16KiB link fails. Illustrative native/state/max-profile allocation requires26,808 RAM bytes before stack. A32KiB ROM/RAM candidate needs inference/fit proof; CRT startup must initialize .data/.bss on actual CPU with poisoned RAM. See [measured allocation review](docs/FIRMWARE_BUDGET_REVIEW.md). No allocation or integration changed.
+Combined firmware measurement (11 October): current supervisor+boot+catalog+controls requires21,395 ROM bytes after CRT correction; existing16KiB link fails. Illustrative native/state/max-profile allocation requires26,808 RAM bytes before stack. A32KiB ROM/RAM candidate needs inference/fit proof; CRT startup now passes actual CPU poisoned-RAM cold/warm/interrupted reset tests and native startup regression; the larger-memory probe remains pending. See [measured allocation review](docs/FIRMWARE_BUDGET_REVIEW.md). No allocation or integration changed.
 
 ## M2 — prove the companion is independent
 

@@ -45,3 +45,5 @@ Source hashes and results are in `research/companion/boot-session/test-results.j
 ## Combined allocation gate (07:24 UTC)
 
 See [firmware budget review](FIRMWARE_BUDGET_REVIEW.md): current supervisor+boot+catalog+controls needs21,327 ROM bytes, 4,943 beyond current allocation; production linker rejects it. A maximum-profile illustrative working set needs26,808 RAM bytes before stack/transport. Runtime copy dependency is now implemented/tested separately, not linked into production. Startup .data/.bss initialization remains an explicit source-identified gate. Configuration callbacks cannot be integrated safely by assuming the standalone object builds prove memory or boot readiness.
+
+Startup gate follow-up: [actual CPU poisoned-RAM tests](FIRMWARE_STARTUP_REPAIR.md) now prove the corrected .data/.bss loops, warm/interrupted resets and stack allocation guard. Real native main reaches its early marker via production MMIO. This does not integrate the boot coordinator or its configuration callbacks. Current combined code21,395B still requires a larger measured ROM candidate.

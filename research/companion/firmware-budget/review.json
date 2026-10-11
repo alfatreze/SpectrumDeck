@@ -1,8 +1,8 @@
 {
-  "builtAtUTC": "2026-10-11T07:28:59.868612+00:00",
+  "builtAtUTC": "2026-10-11T07:43:24.416294+00:00",
   "sourceSHA256": {
     "src/firmware/main.c": "f656ab0766f68821079f262f779da257d606e33033c41de5c475813bc8d8e85a",
-    "src/firmware/start.S": "e2bf1c5d70ac585297676dface759b3dac5e450263ee6fc828d6c5d7d48a7210",
+    "src/firmware/start.S": "b46b13419ed0c5f58a5a5ccf49971dfe3afcbdcb55383f6c9508971ba91ff50d",
     "src/companion/boot_session.c": "9f5f32745b54dbb99ed5203014805b09e8510b7118565e8c8ae286351e13607c",
     "src/companion/catalog_reader.c": "d4da60ae563fe48b5f8bcc0405a36d4629f63ce0a9c6698c3ada3b9dfccee447",
     "src/companion/controls_launch.c": "323ee5c9aad631621aeca5134fb7be6865b6d4ed05fea66b91a926b780b277f7",
@@ -13,7 +13,7 @@
     "src/companion/boot_session.h": "ca044cd2ad83cc44a9383575b9c673bd95c81bd9e534500583e311506b631360",
     "src/companion/catalog_reader.h": "e29485965c49b5bc30a5254ec0d2e3bac05e5c7f548477cecee300ad6410a8ad",
     "src/companion/controls_launch.h": "919e32ca3525e3f84339f8dc6d137f5789a30f51ec2be6d83600f1c306d80cee",
-    "src/firmware/system.ld": "9498df038ffe6bfcb8e1093ec8bb19c29b54b8fda3cf584d9ec8285c20ff0e58"
+    "src/firmware/system.ld": "b1868a8dfc852249a36808af3ed272299c51ced8ffb858cc33c282b8d18e1253"
   },
   "tools": {
     "clang": "Homebrew clang version 23.1.1",
@@ -141,18 +141,18 @@
       ],
       "diagnostic": "",
       "sections": {
-        ".text": 14069,
+        ".text": 14137,
         ".data": 0,
         ".bss": 6924,
         ".comment": 59,
         ".riscv.attributes": 54
       },
-      "romLoadBytes": 14069,
+      "romLoadBytes": 14137,
       "staticRAMBytes": 6924,
-      "romHeadroomBytes": 2315,
+      "romHeadroomBytes": 2247,
       "ramBeforeStackBytes": 9460,
       "fitsROM": true,
-      "elfSHA256": "bbcf536294f383d1c0b003240c4da713823fb7cc12a7788091203e0aed20e49e",
+      "elfSHA256": "9218bd57c877b9ec0738beb56e42a8312b7477f3d84ef2101a2c44dc6973cde3",
       "productionLinkReturnCode": 0,
       "productionLinkDiagnostic": ""
     },
@@ -172,18 +172,18 @@
       ],
       "diagnostic": "",
       "sections": {
-        ".text": 14581,
+        ".text": 14649,
         ".data": 0,
         ".bss": 6924,
         ".comment": 59,
         ".riscv.attributes": 54
       },
-      "romLoadBytes": 14581,
+      "romLoadBytes": 14649,
       "staticRAMBytes": 6924,
-      "romHeadroomBytes": 1803,
+      "romHeadroomBytes": 1735,
       "ramBeforeStackBytes": 9460,
       "fitsROM": true,
-      "elfSHA256": "d6982f2511e459d17fbcbc178ff79d25ca8073304170975807635eed6e245726",
+      "elfSHA256": "42f32f1c0419411f205b63851209983bab7a647e1127c9b371c3f000b6677ca6",
       "productionLinkReturnCode": 0,
       "productionLinkDiagnostic": ""
     },
@@ -205,20 +205,20 @@
       ],
       "diagnostic": "",
       "sections": {
-        ".text": 18053,
+        ".text": 18125,
         ".data": 0,
         ".bss": 6924,
         ".comment": 59,
         ".riscv.attributes": 54
       },
-      "romLoadBytes": 18053,
+      "romLoadBytes": 18125,
       "staticRAMBytes": 6924,
-      "romHeadroomBytes": -1669,
+      "romHeadroomBytes": -1741,
       "ramBeforeStackBytes": 9460,
       "fitsROM": false,
-      "elfSHA256": "f8f141dd5caca40bf7fc0493a39dbf89442e036358770d54d304dc2d22c2e73f",
+      "elfSHA256": "cea5cb464f2bb2482ecfa60151f19a258491c9285a9f8ce4a9b900179e05570a",
       "productionLinkReturnCode": 1,
-      "productionLinkDiagnostic": "ld.lld: error: section '.text' will not fit in region 'ROM': overflowed by 1669 bytes\nld.lld: error: section '.data' will not fit in region 'ROM': overflowed by 1669 bytes\n"
+      "productionLinkDiagnostic": "ld.lld: error: section '.text' will not fit in region 'ROM': overflowed by 1741 bytes\nld.lld: error: section '.data' will not fit in region 'ROM': overflowed by 1741 bytes\n"
     },
     "with-controls": {
       "linkReturnCode": 0,
@@ -239,20 +239,20 @@
       ],
       "diagnostic": "",
       "sections": {
-        ".text": 21327,
+        ".text": 21395,
         ".data": 0,
         ".bss": 6924,
         ".comment": 59,
         ".riscv.attributes": 54
       },
-      "romLoadBytes": 21327,
+      "romLoadBytes": 21395,
       "staticRAMBytes": 6924,
-      "romHeadroomBytes": -4943,
+      "romHeadroomBytes": -5011,
       "ramBeforeStackBytes": 9460,
       "fitsROM": false,
-      "elfSHA256": "cb803c50caa59610161367c1e2dbe5e891d431b47fe9a08ed80edfe763c9d7b0",
+      "elfSHA256": "c1c3e69e588db300ae68bc994dbe537d1313803be97c7a5e551f4b81fa54f4ca",
       "productionLinkReturnCode": 1,
-      "productionLinkDiagnostic": "ld.lld: error: section '.text' will not fit in region 'ROM': overflowed by 4943 bytes\nld.lld: error: section '.data' will not fit in region 'ROM': overflowed by 4943 bytes\n"
+      "productionLinkDiagnostic": "ld.lld: error: section '.text' will not fit in region 'ROM': overflowed by 5011 bytes\nld.lld: error: section '.data' will not fit in region 'ROM': overflowed by 5011 bytes\n"
     }
   },
   "targetStructureBytes": {

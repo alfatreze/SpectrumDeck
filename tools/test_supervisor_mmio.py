@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Test production MMIO wiring against the immutable predecessor address map."""
 from pathlib import Path
-import json,shutil,subprocess,os
+import argparse,hashlib,json,shutil,subprocess,os,tempfile
 from build_firmware import tool,write_hex,check_reset_vector
 ROOT=Path(__file__).resolve().parents[1]
 
 def main():
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--native-only',action='store_true');parser.add_argument('--verilator',action='store_true');args=parser.parse_args()
  out=ROOT/'build/mmio-response-test';out.mkdir(exist_ok=True)
  core=(ROOT/'src/fpga/core/core_top.sv').read_text()
  start=core.index('// MMIO words are banked');end=core.index('\n/*\nalways_comb',start)
@@ -62,13 +63,25 @@ endmodule
  write_hex(out/'probe.bin',out/'probe.hex');shutil.copy2(ROOT/'src/firmware/firmware.hex',out/'firmware.hex')
  sources=[ROOT/'src/fpga/core/reset_release.sv',ROOT/'src/fpga/core/supervisor_mmio.sv',out/'mmio-wiring.sv',out/'mmio-reference.sv']
  results=[]
- for top,flags in [('tb_supervisor_mmio',[]),('tb_supervisor_mmio_cpu',[]),('tb_supervisor_mmio_cpu',['-Ptb_supervisor_mmio_cpu.REAL_FIRMWARE=1'])]:
+ cases=[('tb_supervisor_mmio_cpu',['-Ptb_supervisor_mmio_cpu.REAL_FIRMWARE=1'])] if args.native_only else [('tb_supervisor_mmio',[]),('tb_supervisor_mmio_cpu',[]),('tb_supervisor_mmio_cpu',['-Ptb_supervisor_mmio_cpu.REAL_FIRMWARE=1'])]
+ for top,flags in cases:
   label=top+('-firmware' if flags else '');exe=out/(label+'.vvp')
   extra=[ROOT/'src/fpga/core/sprom.v',ROOT/'src/fpga/core/spram.v',ROOT/'src/fpga/core/picovr32/picorv32.v'] if 'cpu' in top else []
-  subprocess.run(['iverilog','-g2012','-I',str(out),'-s',top,*flags,'-o',str(exe),*map(str,sources+extra),str(ROOT/'tests'/(top+'.sv'))],check=True,capture_output=True,text=True)
-  run=subprocess.run(['vvp',str(exe)],cwd=out,capture_output=True,text=True,timeout=90)
+  if args.verilator:
+   with tempfile.TemporaryDirectory(prefix='spectrumdeck-native-') as directory:
+    temp=Path(directory)
+    originals=sources+extra+[ROOT/'tests'/(top+'.sv')]
+    for source in originals:shutil.copy2(source,temp/source.name)
+    for source in list(out.glob('*.svh'))+[out/'firmware.hex',out/'probe.hex']:shutil.copy2(source,temp/source.name)
+    vf=[f.replace('-P'+top+'.','-G') for f in flags]
+    with (out/(label+'-verilator-compile.log')).open('w') as log:
+     subprocess.run(['verilator','--binary','--timing','-j','4','-Wno-fatal','--top-module',top,*vf,*[p.name for p in originals]],cwd=temp,stdout=log,stderr=subprocess.STDOUT,check=True)
+    run=subprocess.run([str(temp/'obj_dir'/('V'+top))],cwd=temp,capture_output=True,text=True,timeout=90)
+  else:
+   subprocess.run(['iverilog','-g2012','-I',str(out),'-s',top,*flags,'-o',str(exe),*map(str,sources+extra),str(ROOT/'tests'/(top+'.sv'))],check=True,capture_output=True,text=True)
+   run=subprocess.run(['vvp',str(exe)],cwd=out,capture_output=True,text=True,timeout=90)
   (out/(label+'.log')).write_text(run.stdout+run.stderr)
   if run.returncode or 'PASS ' not in run.stdout:raise SystemExit(run.stdout+run.stderr)
   print(run.stdout.strip());results.append({'test':label,'result':run.stdout.strip()})
- (out/'results.json').write_text(json.dumps({'tests':results,'limits':['Functional fixture; no analog/timing claim','Actual CPU and production MMIO map; peripheral values injected','Firmware startup only, no full disk/SD emulation']},indent=2)+'\n')
+ (out/('native-startup-results.json' if args.native_only else 'results.json')).write_text(json.dumps({'backend':'Verilator' if args.verilator else 'Icarus','firmwareHexSHA256':hashlib.sha256((out/'firmware.hex').read_bytes()).hexdigest(),'sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'src/firmware/start.S',ROOT/'src/firmware/system.ld',ROOT/'src/fpga/core/core_top.sv',ROOT/'tests/tb_supervisor_mmio_cpu.sv',ROOT/'tools/test_supervisor_mmio.py']},'tests':results,'limits':['Functional fixture; no analog/timing claim','Actual CPU and production MMIO map; peripheral values injected','Firmware startup only, no full disk/SD emulation']},indent=2)+'\n')
 if __name__=='__main__':main()

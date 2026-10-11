@@ -29,3 +29,7 @@ Per-function stack reports are retained. Largest observed frame in these builds 
 4. Link the actual adapter and state objects only after those proofs; test configuration-load calls, transfer-error reads, cancellation/drain and independent guest hold. No APF Setup/Ready-to-Run wait on firmware assets. Font/palette/catalog failure must still allow recovery/native preparation.
 
 No feature execution, memory expansion, timing closure or Pocket qualification follows from the successful diagnostic links. No new Quartus fit is started by this probe.
+
+## Startup correction follow-up
+
+The source-identified CRT gap is now corrected/tested; see [startup repair](FIRMWARE_STARTUP_REPAIR.md). Current native code14,137B, +boot14,649B, +catalog18,125B, +controls21,395B. The last two still fail production ROM link by1,741/5,011B. Original measured values above remain historical evidence. The32KiB ROM candidate would now leave11,373B before further adapter/render code. Static/state RAM figures remain unchanged; at least1KiB stack is now protected by the linker, while actual callback high-water remains open.

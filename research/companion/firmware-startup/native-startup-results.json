@@ -1,0 +1,22 @@
+{
+  "backend": "Verilator",
+  "firmwareHexSHA256": "7422e6a824230b6ea3ca9047f8c28d59ca653a76ebe4308256d6a482c92f7282",
+  "sourceSHA256": {
+    "src/firmware/start.S": "b46b13419ed0c5f58a5a5ccf49971dfe3afcbdcb55383f6c9508971ba91ff50d",
+    "src/firmware/system.ld": "b1868a8dfc852249a36808af3ed272299c51ced8ffb858cc33c282b8d18e1253",
+    "src/fpga/core/core_top.sv": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
+    "tests/tb_supervisor_mmio_cpu.sv": "7660deab48ef14e6d93204285592b3d868686926507f2357ef5f928fa1894d58",
+    "tools/test_supervisor_mmio.py": "526a5a98ae90a5f569a950e6830a4b1303047d3e9a32fb648b0922aa9e4eeffd"
+  },
+  "tests": [
+    {
+      "test": "tb_supervisor_mmio_cpu-firmware",
+      "result": "PASS actual firmware startup with MMIO pipeline: 0 reads, 8390 writes\n- tb_supervisor_mmio_cpu.sv:45: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 30ms; walltime 0.557 s; speed 54.578 ms/s\n- Verilator: cpu 0.557 s on 1 threads; allocated 2 MB"
+    }
+  ],
+  "limits": [
+    "Functional fixture; no analog/timing claim",
+    "Actual CPU and production MMIO map; peripheral values injected",
+    "Firmware startup only, no full disk/SD emulation"
+  ]
+}

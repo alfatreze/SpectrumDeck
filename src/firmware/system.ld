@@ -7,6 +7,8 @@ MEMORY {
 
 SECTIONS {
   __stacktop = ORIGIN(RAM) + LENGTH(RAM);
+  /* Minimum reserved stack; whole-program high-water remains a separate gate. */
+  __stack_limit = __stacktop - 1024;
 
   . = ORIGIN(ROM);
   .text :
@@ -44,4 +46,7 @@ SECTIONS {
   _idata_start = LOADADDR(.data);
 
   ASSERT(_start == ORIGIN(ROM), "_start must match the PicoRV32 reset vector")
+  ASSERT((__stacktop & 15) == 0, "stack top must be ABI aligned")
+  ASSERT(_data_end <= _bss_start, "data and BSS must not overlap")
+  ASSERT(_bss_end <= __stack_limit, "RAM globals must leave at least 1KiB stack")
 }

@@ -33,7 +33,8 @@ module tb_supervisor_mmio_cpu #(parameter REAL_FIRMWARE=0);
     always @(posedge clk_pico)if(pico_reset_n)begin
         cycles<=cycles+1;
         if(trap)$fatal(1,"CPU trap pc=%h reads=%0d writes=%0d address=%h",cpu.reg_pc,reads,writes,pico_address);
-        if(cycles>150000)$fatal(1,"CPU timeout");
+        // Explicit CRT byte loops initialize 6,924 RAM bytes before native main.
+        if(cycles>(REAL_FIRMWARE?700000:150000))$fatal(1,"CPU timeout");
         if(pico_mem_valid && pico_mem_ready)begin
             if(mmio_read)begin
                 if(!mmio_response_ready || read_data!==expected)$fatal(1,"Actual CPU consumed wrong MMIO response %h %h %h",pico_address,read_data,expected);

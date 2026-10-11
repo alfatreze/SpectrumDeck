@@ -88,14 +88,14 @@
     },
     {
       "path": "src/firmware/start.S",
-      "sha256": "e2bf1c5d70ac585297676dface759b3dac5e450263ee6fc828d6c5d7d48a7210",
+      "sha256": "b46b13419ed0c5f58a5a5ccf49971dfe3afcbdcb55383f6c9508971ba91ff50d",
       "inheritedAtPinnedCommit": true,
       "classification": "LicenseRef-Upstream-Unspecified",
       "headerEvidence": []
     },
     {
       "path": "src/firmware/system.ld",
-      "sha256": "9498df038ffe6bfcb8e1093ec8bb19c29b54b8fda3cf584d9ec8285c20ff0e58",
+      "sha256": "b1868a8dfc852249a36808af3ed272299c51ced8ffb858cc33c282b8d18e1253",
       "inheritedAtPinnedCommit": true,
       "classification": "LicenseRef-Upstream-Unspecified",
       "headerEvidence": []

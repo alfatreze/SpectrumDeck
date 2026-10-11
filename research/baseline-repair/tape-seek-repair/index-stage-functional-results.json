@@ -1,0 +1,15 @@
+{
+  "state": "passed",
+  "sourceSHA256": {
+    "src/fpga/core/tape.sv": "cea703775b106d82ec4fd60ee4464b8f57da7030f673aad5f801b5977326c8cb",
+    "tests/tb_tape_seek.sv": "8f36ddd5c2b775bf409491800abc78001a43694df0500c05055698925a71e4d4",
+    "tests/tb_tape_seek_equivalence.sv": "8855fc845217979ad7a83de607a6c5ae3322301756cd7851fdad9b64f4b212b6"
+  },
+  "output": "PASS 64 indexed + 3 boundary TAP seek cases: lookup, stalled refresh, CE-off commit, first read, unload/mode cancellation\n- /var/folders/r7/_cdvwm1n01l09spvj411jc_c0000gn/T/spectrumdeck-tape-seek-kzvg9wxp/tb_tape_seek.sv:61: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 7ns; walltime 0.001 s; speed 12.523 us/s\n- Verilator: cpu 0.001 s on 1 threads; allocated 2 MB\nPASS 10000 non-navigation TAP/CSW equivalence edges against pinned original RTL\n- /var/folders/r7/_cdvwm1n01l09spvj411jc_c0000gn/T/spectrumdeck-tape-seek-kzvg9wxp/tb_tape_seek_equivalence.sv:19: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 100ns; walltime 0.007 s; speed 14.551 us/s\n- Verilator: cpu 0.007 s on 1 threads; allocated 2 MB\n",
+  "baselineCommit": "76d8c4b",
+  "limits": [
+    "Actual TAP RTL; internal state seeded to exercise navigation branches",
+    "TZX VHDL player stubbed; TZX/CSW playback not qualified",
+    "No fitted timing or Pocket hardware qualification"
+  ]
+}

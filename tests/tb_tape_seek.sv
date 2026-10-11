@@ -14,7 +14,10 @@ module tb_tape_seek;
   @(negedge clk);
   dut.playback.blk_num=blocknum;dut.playback.state=st;dut.playback.old_prev=0;
   dut.playback.blk_list[blocknum]=expected_remaining;
-  if(blocknum>0)dut.playback.blk_list[blocknum-1]=expected_remaining;
+  if(blocknum>0)begin
+   if(st>3)dut.playback.blk_list[blocknum-1]=expected_remaining+17;
+   else begin dut.playback.blk_list[blocknum]=expected_remaining+17;dut.playback.blk_list[blocknum-1]=expected_remaining;end
+  end
   dut.size=1000;dut.addr=123;dut.read_cnt=50;dut.read_done=0;dut.rd_req=1;
   dut.playback.tick=5;dut.play_pause=1;
  endtask
@@ -23,8 +26,8 @@ module tb_tape_seek;
    for(integer branch=0;branch<2;branch++)begin
     seed(n,branch?4:2,600+n);prev=1;ce=1;rden=1;edge_step();
     if(!dut.seek_pending||rd)$fatal(1,"Seek did not suppress read");
-    if(dut.seek_remaining!=600+n)$fatal(1,"Lookup mismatch");
-    for(integer stall=0;stall<4;stall++)begin edge_step();if(!dut.seek_pending||rd||addr!=123)$fatal(1,"Seek changed during refresh window");end
+    if(dut.seek_index!=((branch||n==0)?n:n-1))$fatal(1,"Index mismatch");
+    for(integer stall=0;stall<4;stall++)begin edge_step();if(dut.seek_remaining!=600+n)$fatal(1,"Lookup mismatch");if(!dut.seek_pending||rd||addr!=123)$fatal(1,"Seek changed during refresh window");end
     @(negedge clk);rden=0;ce=0;edge_step();
     if(dut.seek_pending||addr!=400-n||dut.read_cnt!=600+n||dut.rd_req||!dut.read_done)$fatal(1,"Commit mismatch");
     @(negedge clk);ce=1;prev=0;edge_step();
@@ -43,6 +46,8 @@ module tb_tape_seek;
    endcase
    edge_step();if(!dut.seek_pending||rd)$fatal(1,"Idle seek issue failed");
    @(negedge clk);ce=0;edge_step();
+   if(!dut.seek_pending||dut.seek_lookup_pending||rd||addr!=123)$fatal(1,"Idle lookup stage failed");
+   @(negedge clk);edge_step();
    case(boundary)
     0:if(addr!=0)$fatal(1,"Zero arithmetic failed");
     1:if(addr!=25'h1fffffe)$fatal(1,"Maximum arithmetic failed");

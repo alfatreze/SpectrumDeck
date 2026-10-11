@@ -82,6 +82,8 @@ assign dout = data;
 // Stage TAP previous-block lookup before subtracting its remaining count.
 // Hold reads until any old refresh window has ended and the seek is committed.
 reg         seek_pending = 0;
+reg         seek_lookup_pending = 0;
+reg  [4:0]  seek_index;
 reg  [24:0] seek_remaining;
 reg  [24:0] seek_size;
 reg  [24:0] read_cnt;
@@ -178,6 +180,7 @@ always @(posedge clk_sys) begin : playback
 
 	if(~tape_ready) begin
 		seek_pending <= 0;
+		seek_lookup_pending <= 0;
 		old_stdload<= 0;
 		read_cnt   <= 0;
 		read_done  <= 1;
@@ -198,7 +201,11 @@ always @(posedge clk_sys) begin : playback
         // Mode/new-file changes cancel a pending TAP navigation.
         if(tape_mode != 2'b00 || !old_ready) begin
             seek_pending <= 0;
+            seek_lookup_pending <= 0;
             rd_req <= 0;
+        end else if(seek_lookup_pending) begin
+            seek_remaining <= blk_list[seek_index];
+            seek_lookup_pending <= 0;
         end else if(!rd_en) begin
             addr <= seek_size - seek_remaining;
             read_cnt <= seek_remaining;
@@ -355,12 +362,13 @@ always @(posedge clk_sys) begin : playback
 				play_pause <= 0;
 				auto_blk   <= 0;
 				seek_pending <= 1;
+				seek_lookup_pending <= 1;
 				seek_size <= size;
 				if((state>3) || !blk_num) begin
-					seek_remaining <= blk_list[blk_num];
+					seek_index <= blk_num;
 				end else begin
 					blk_num  <= blk_num - 1'b1;
-					seek_remaining <= blk_list[blk_num - 1'b1];
+					seek_index <= blk_num - 1'b1;
 				end
 				state <= 0;
 				tick <= 0;

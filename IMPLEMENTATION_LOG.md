@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: mapped data scopes verified and TAP index stage added
+
+Recovered strict/proposed audit completed 05:44:26; all 197 inputs unchanged and 39 report hashes verified. Exact data-pin proposals accepted, hold relationship/slacks and CPU reset recovery/removal unchanged. Remaining global estimates fail unplaced control/reset paths. Strict tape lookup −4.542 ns still combines index decrement/selection and array mux; added five-bit index and lookup-pending stage, preserving inhibition/cancellation. Strengthened tests distinguish neighboring entries and the extra lookup edge; 67 navigation and 10,000 equivalence cases pass. GPL notices/hash retained. Next isolated map/audit estimated 15–25 minutes; no production data exception, fit or deployment.
+
 ## 11 October 2026: TAP map reviewed and precise enabled data audit launched
 
 Map/audit completed 05:30:04 UTC in 16m45s. Twenty-five lookup and address registers preserved; 14,968 total registers (+53), unchanged memory/DSP/PLL. All 197 input hashes verified with QSF metadata-only difference; 82 retrieved report hashes match. Lookup estimated setup −2.401 ns is mod[1] control from ce_7mp, not the old combined arithmetic cone. Baseline arithmetic estimate retains legacy multicycles; strict scope audit required.

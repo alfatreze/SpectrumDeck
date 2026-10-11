@@ -103,11 +103,14 @@ foreach {label pattern} {disk765 {ic|u765|sd_lba*} disk1793 {ic|wd1793|scan_addr
     }
 }
 # TAP navigation now stages the block-list lookup before seek arithmetic.
+set tape_index [get_registers {ic|tape|tape|seek_index*}]
+if {[get_collection_size $tape_index] != 5} { error "Expected five staged TAP index registers" }
 set tape_seek [get_registers {ic|tape|tape|seek_remaining*}]
 set tape_address [get_registers {ic|tape|tape|addr*}]
 if {[get_collection_size $tape_seek] == 0 || [get_collection_size $tape_address] == 0} { error "Missing staged TAP seek endpoints" }
 puts "SPECTRUMDECK_TAPE_SEEK [get_collection_size $tape_seek] [get_collection_size $tape_address]"
 foreach check {setup hold} {
+    report_timing -$check -to $tape_index -npaths 20 -detail full_path -file $report_dir/tape-seek-index-$check.rpt
     report_timing -$check -to $tape_seek -npaths 20 -detail full_path -file $report_dir/tape-seek-lookup-$check.rpt
     report_timing -$check -from $tape_seek -to $tape_address -npaths 20 -detail full_path -file $report_dir/tape-seek-arithmetic-$check.rpt
 }

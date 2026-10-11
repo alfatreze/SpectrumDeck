@@ -1,6 +1,6 @@
 # SpectrumDeck — implementation roadmap
 
-Latest (11 October,20:49UTC check): combined PLL/OSD fit completed in1h27m35s,13868ALMs/202RAMblocks. Standard all-corner setup still fails at-.767ns; hold/recovery/removal/pulsewidth summary minima are positive. Detailed audit stopped on a duplicated TAP register; report-only recovery826351 is active with an exact physically verified six-node scope and unchanged inputs/constraints. See `research/companion/supervisor-osd-port/fitted-partial-review.json` and `VM_CONTINUATION.md`. No assembly/deployment. VM963MiB free blocks another map/fit under the1GiB guard; independent diagnostic preparation continues.
+Latest (11 October,21:19UTC): all four fitted baseline/strict audits are complete and hash-verified. Supervisor/OSD/SDRAM reported scopes pass; baseline u765 setup fails-.767ns, strict T80 IR→flags fails-6.308ns and PSG→CPU read handoff fails-3.316ns. Read-only endpoint/proposed disk-data diagnostic827513 is active; no production exception adopted. See fitted-corner-review.json and `VM_CONTINUATION.md`. No assembly/deployment. VM space remains below1GiB guard for another map/fit; independent diagnostic preparation continues.
 
 Started 10 October 2026. Authoritative architecture: [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md). Interface/interaction contract: [UI_SPEC.md](design/UI_SPEC.md).
 

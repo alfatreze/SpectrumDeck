@@ -1,0 +1,11 @@
+{
+  "worker": 827513,
+  "candidate": "/tmp/spectrumdeck-supervisor-osd-map-20261011.03zlfgns",
+  "status": "build/fitted-enabled-endpoint-review/status.json",
+  "log": "build/fitted-enabled-endpoint-worker.log",
+  "driverSHA256": "391f87fde85cf4df504fb931405ea8cd659ec3ab0c6c5e2689a4bcb3350cd0bd",
+  "u765ProofSourceMatchesFittedCandidate": true,
+  "qualification": "Read-only strict/proposed disk-D-pin diagnostics; no fit or adopted exception",
+  "startedAtUTC": "2026-10-11T21:23:01.541369+00:00",
+  "latestFreeMiB": 793
+}

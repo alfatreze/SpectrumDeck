@@ -1,5 +1,14 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: supplemental map corners verified and clock-source fanout started
+
+16:51 UTC continuation: supplemental baseline/strict four-corner post-map audit completed16:28:52UTC in6m24s. All212 files/status hashes and203 unchanged mapped inputs verified; evidence `research/companion/supervisor-pll-qip-recovery/supervisor-endpoint-review.json`, raw ignored `completed-supervisor-endpoints/`. Default-corner/-post_map estimates across all four corners retained, not fitted closure. Strict Slow85 supervisor input−4.456ns is fast OSD RAM PORTADATAOUT→Pico instruction branch decode; guest CPU−9.587ns is T80 IR[3]→IncDecZ at112MHz; sound−3.453ns is jt12_div clk_en falling56MHz→jt12_sh_rst bits rising56MHz. SAA reset capture setup+1.482ns, receiver+.736ns, capture hold−.099ns unplaced. Endpoint reset/control/half-cycle paths remain ordinarily timed. Existing proposed CPUflags/disk data-only changes remain diagnostic, not adopted.
+
+Clock-edge inventory successfully covers every register but its source names are local clock pins, not upstream PLL sources. Do not equate this with completed domain qualification. **Active read-only clock-fanout worker818163**, started16:51:25UTC, same root `/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf`; status **`build/supervisor-clock-fanout-review/status.json`**, outer `build/supervisor-clock-fanout-worker.log`. `tools/review_supervisor_clock_fanout.py` uses installed documented clock targets and get_fanouts -clock -no_logic to enumerate downstream keepers per actual clock, plus all mapped registers/counts. Review results and reconcile actual clock ownership and counts before claiming every supervisor/APF/guest consumer. No fit/assembly or constraints changed.
+
+Next retrieve/hash fanout inventory/reports and203 input check; reconcile domains, then prioritize OSD fast→supervisor read-return architecture and remaining guest/sound/control paths using actual endpoint relationships before another candidate/fit. Preserve currentfittedDB/failedruns/verifiedarchives. Existing30minheartbeat remains; newfit requires measured estimate, allcorners/I/O/safety gates persist.
+
+
 ## 11 October 2026: strict map review verified and full clock-edge diagnostics launched
 
 16:22 UTC continuation: enabled-data audit completed; all44 retrieved reports and203 unchanged mapped inputs verified. Evidence `research/companion/supervisor-pll-qip-recovery/enabled-review.json`; raw ignored `completed-enabled-review/`. Default-corner strict CPUflags setup−7.203ns vs proposed data-pin-only+1.725ns; diskseek−1.769 vs+7.159ns; hold unchanged+3.666/+0.819ns, reset recovery/removal unchanged+2.859/+5.318ns. Strict TAPlookup+.905/arithmetic+.595, index−2.361ns from guest control; globalstrict−9.587setup/−6.188hold. No production exception adopted; unplaced diagnostics only.

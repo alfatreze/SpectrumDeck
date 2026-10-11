@@ -1,0 +1,14 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+  "pid": 818163,
+  "startedAtUTC": "2026-10-11T16:51:25.048169+00:00",
+  "command": [
+    "python3",
+    "/tmp/spectrumdeck-supervisor-clock-fanout-20261011.py",
+    "--candidate-root",
+    "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+    "--quartus-bin",
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin"
+  ],
+  "statusPath": "build/supervisor-clock-fanout-review/status.json"
+}

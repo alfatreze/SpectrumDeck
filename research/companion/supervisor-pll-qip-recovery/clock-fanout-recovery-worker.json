@@ -1,0 +1,17 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+  "pid": 818495,
+  "startedAtUTC": "2026-10-11T16:53:59.384786+00:00",
+  "command": [
+    "python3",
+    "/tmp/spectrumdeck-supervisor-clock-fanout-recovery-20261011.py",
+    "--candidate-root",
+    "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+    "--quartus-bin",
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin",
+    "--recovery"
+  ],
+  "statusPath": "build/supervisor-clock-fanout-review-recovery/status.json",
+  "preservedFailure": "build/supervisor-clock-fanout-review",
+  "reason": "get_fanouts API lacks -clock; recovery uses documented -no_logic, raw keeper fanout requires domain reconciliation"
+}

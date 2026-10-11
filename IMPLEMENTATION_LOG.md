@@ -1,5 +1,10 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: clock-fanout API recovery preserves first probe
+
+16:54 UTC recovery: first clock-fanout probe failed on unsupported get_fanouts -clock; installed get_fanins supports that option but get_fanouts does not. Preserve original `build/supervisor-clock-fanout-review` failure and partial inventory. Fixed tool uses installed documented get_fanouts -no_logic; this is raw keeper fanout and requires reconciliation with clock pins/counts, not automatic domain acceptance. **Active recovery worker818495**, started16:53:59UTC, same mapped root, status `build/supervisor-clock-fanout-review-recovery/status.json`, outer `build/supervisor-clock-fanout-recovery-worker.log`; separate external tool/job and outputs. Same30minheartbeat refreshed. No source/SDC changes, fit or assembly. Next retrieve/hash recovery inventory, reconcile actual register domains, then continue OSD memory-return/control timing recovery.
+
+
 ## 11 October 2026: supplemental map corners verified and clock-source fanout started
 
 16:51 UTC continuation: supplemental baseline/strict four-corner post-map audit completed16:28:52UTC in6m24s. All212 files/status hashes and203 unchanged mapped inputs verified; evidence `research/companion/supervisor-pll-qip-recovery/supervisor-endpoint-review.json`, raw ignored `completed-supervisor-endpoints/`. Default-corner/-post_map estimates across all four corners retained, not fitted closure. Strict Slow85 supervisor input−4.456ns is fast OSD RAM PORTADATAOUT→Pico instruction branch decode; guest CPU−9.587ns is T80 IR[3]→IncDecZ at112MHz; sound−3.453ns is jt12_div clk_en falling56MHz→jt12_sh_rst bits rising56MHz. SAA reset capture setup+1.482ns, receiver+.736ns, capture hold−.099ns unplaced. Endpoint reset/control/half-cycle paths remain ordinarily timed. Existing proposed CPUflags/disk data-only changes remain diagnostic, not adopted.

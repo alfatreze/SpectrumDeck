@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import datetime,timezone
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--candidate-root',type=Path,required=True);p.add_argument('--quartus-bin',type=Path,required=True);a=p.parse_args();root=a.candidate_root.resolve();out=root/'build/supervisor-clock-fanout-review'
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--candidate-root',type=Path,required=True);p.add_argument('--quartus-bin',type=Path,required=True);p.add_argument('--recovery',action='store_true');a=p.parse_args();root=a.candidate_root.resolve();out=root/('build/supervisor-clock-fanout-review-recovery' if a.recovery else 'build/supervisor-clock-fanout-review')
  if out.exists():raise RuntimeError('Preserve existing inventory')
  expected=json.loads((root/'build/supervisor-map-endpoint-review/status.json').read_text())
  if expected['state']!='completed':raise RuntimeError('Completed endpoint audit required')
@@ -28,7 +28,7 @@ foreach_in_collection clock [get_clocks] {
  set targets [get_clock_info -targets $clock]
  puts $stream [list CLOCK $name TARGET_COUNT [get_collection_size $targets] POS_REGS [get_clock_info -nreg_pos $clock] NEG_REGS [get_clock_info -nreg_neg $clock]]
  foreach_in_collection target $targets {puts $stream [list CLOCK_TARGET $name [get_node_info -name $target]]}
- set keepers [get_fanouts -clock -no_logic $targets]
+ set keepers [get_fanouts -no_logic $targets]
  puts $stream [list FANOUT_COUNT $name [get_collection_size $keepers]]
  foreach_in_collection keeper $keepers {puts $stream [list CLOCK_CONSUMER $name [get_node_info -type $keeper] [get_node_info -name $keeper]]}
 }

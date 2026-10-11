@@ -1,0 +1,21 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+  "pid": 814524,
+  "startedAtUTC": "2026-10-11T15:44:21.198203+00:00",
+  "command": [
+    "python3",
+    "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf/tools/run_candidate_flow.py",
+    "--quartus-bin",
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin",
+    "--map-only"
+  ],
+  "archiveSHA256": "fff718234d3fd3df26fa3d59455df8984de2fcd8e8bf9e1a0d6e9ab31d084564",
+  "verifiedInputCount": 203,
+  "sourceCommit": "b164f7e87c902e179f063086703e5832ca00192a",
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "scope": "map/post-map only; no fit or assembly",
+  "statusPath": "build/quartus/candidate-flow-status.json"
+}

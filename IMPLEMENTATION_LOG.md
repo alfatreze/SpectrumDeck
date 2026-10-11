@@ -1,5 +1,14 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: generated QIP recursion diagnosed and isolated recovery launched
+
+15:44 UTC continuation: **active QIP recovery map worker 814524 / Quartus 814547**, root **`/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf`**, started **2026-10-11T15:44:21.198203+00:00**; all 203 inputs verified. Archive SHA256 `fff718234d3fd3df26fa3d59455df8984de2fcd8e8bf9e1a0d6e9ab31d084564`. Status `build/quartus/candidate-flow-status.json`, outer `build/map-worker.log`; actual map still running after 21 seconds, 61.4% CPU. Same 30-minute heartbeat updated to this root. Map estimate **15–25 minutes** recorded before launch; no fit/assembly/deployment.
+
+The prior supervisor PLL map failed after 11.21 seconds: Quartus Error125093, generated QIP includes itself recursively. All 203 failed-candidate inputs remain unchanged, all three retrieved failure reports verified; evidence `research/companion/supervisor-pll/failed-map-review.json`, raw logs `build/supervisor-pll-map-failure`. Both failed root and original generated IP are preserved. `tools/prepare_supervisor_qip_recovery.py` creates a distinct immutable export and removes precisely one self-include; missing/duplicate guards pass. Every RTL, firmware and SDC input remains byte-identical to the candidate whose full functional preflight passed. Recovery evidence `research/companion/supervisor-pll-qip-recovery/{preparation,map-worker}.json`.
+
+Next retrieve/hash map reports and source vector; audit actual third PLL output and every migrated consumer, retained guest/video/APF clocks, MMIO/SDRAM/TAP/sector/download handoffs, strict SAA/CPU and memory endpoints. Preserve ordinary timing and prior failed evidence. Report a fresh measured fit estimate only after map review; no inferred closure from tool success.
+
+
 ## 11 October 2026: preserved completed candidates and launched supervisor PLL map
 
 15:20 UTC continuation: **active supervisor PLL map-only worker 813446 / Quartus 813471**, root **`/tmp/spectrumdeck-supervisor-pll-map-20261011.qum7mdu_`**, started **2026-10-11T15:20:13.572246+00:00**. All 203 inputs verified; archive SHA256 `92190d4e1ae8671ecbbda964392d7f86e195fbe5a9a9958065fc0885cba9c40a`. Status **`build/quartus/candidate-flow-status.json`**, outer log `build/map-worker.log`; actual map running at 91.8% CPU after ten seconds.

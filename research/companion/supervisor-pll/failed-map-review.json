@@ -1,0 +1,14 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-pll-map-20261011.qum7mdu_",
+  "verifiedInputCount": 203,
+  "reports": {
+    "build/quartus/map.log": "f77f2795c54b021fd239b3e262d55f24bb9d6fe56efbdf2d1df1efde40f82f84",
+    "build/quartus/candidate-flow-status.json": "85ac20b1813e0f0dea4fad0f5b80e6317eeff14e5da6af3559279478cd30f2bd",
+    "build/map-worker.log": "41bd9e7077c521ec794481571061bc49d801908f1823b5203f73e8e464b308db"
+  },
+  "state": "failed-preserved",
+  "reason": "Quartus Error125093: generated QIP self-includes, causing infinite Tcl recursion",
+  "elapsedMapSeconds": 11.21,
+  "localReports": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/supervisor-pll-map-failure",
+  "recovery": "Exactly one QIP self-include removed in a separate immutable candidate; no RTL/SDC changes"
+}

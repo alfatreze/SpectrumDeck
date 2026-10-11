@@ -1,6 +1,6 @@
 # Integrated supervisor PLL diagnostic candidate
 
-11 October 2026. Prepared and functionally tested; immutable map/post-map launched15:20UTC, not fitted.
+11 October 2026. Prepared and functionally tested; first map failed on generated QIP recursion; separate recovery map launched15:44UTC, not fitted.
 
 The new203-input export combines the verified32KiB resource experiment, CPU-domain MMIO capture, SDRAM relay and officially generated112/56/7MHz main PLL. The full supervisor island uses the third output; the guest enable divider and video presentation retain `ce_7mp`. Its QSF uses the generated PLL QIP and removes the old main-PLL simulation SIP. Core-local SDC remains byte-identical to the base. The former PLL source files remain unused export inputs for provenance; their QIP is no longer selected. Generated IP remains subject to Altera terms.
 
@@ -23,3 +23,9 @@ Review actual PLL clock names, frequency/phase/duty and all migrated consumer cl
 Older completed MMIO and bridge candidates have now been completely preserved on the host under ignored `build/vm-preserved`: every file hash/size, directory/file/link type, permission mode and symlink target was verified before recovering their VM copies. The current fitted database remains available. See `research/companion/supervisor-pll/vm-preservation-review.json` for archive hashes and restoration locations. VM free space rose from949MiB to1331MiB, passing the unchanged1GiB guard.
 
 The immutable203-input map/post-map worker813446 launched15:20:13UTC in `/tmp/spectrumdeck-supervisor-pll-map-20261011.qum7mdu_`; job identity is `research/companion/supervisor-pll/map-worker.json`. Its pre-launch estimate remains15–25minutes from prior measured maps. Review the new third PLL output and every migrated consumer separately from the generic legacy-clock gate. Fit requires a new estimate after map/preflights, including latest3h13m fit plus about21m STA/audits and prior placement variability. No assembly or deployment until timing/safety/device gates pass.
+
+## Generated QIP packaging recovery
+
+The first map stopped after11.21seconds with Error125093: the officially generated QIP contains a self-include. Its203 inputs and retrieved failure logs remain preserved and hash-verified. A separate immutable export removes precisely that one QIP assignment. Missing/duplicate self-include guards pass; all RTL, firmware and SDC bytes remain unchanged, so the earlier functional preflight applies to those same inputs. Generated IP remains subject to its vendor license.
+
+Recovery map worker814524 started15:44:21UTC in `/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf`, with the same pre-launch15–25minute map estimate. See `research/companion/supervisor-pll-qip-recovery/` and `tools/prepare_supervisor_qip_recovery.py`. Continue the full clock/endpoint gates above; this packaging repair provides no timing qualification.

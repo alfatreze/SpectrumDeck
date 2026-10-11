@@ -15,6 +15,8 @@ def main():
         if any(p!='src/fpga/ap_core.qsf' for p in changed):raise RuntimeError('Unexpected candidate input changes: '+str(changed))
         record['inputHashesBefore']=before
         spec=importlib.util.spec_from_file_location('strict_helper',root/'tools/run_strict_timing_audit.py');helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper);record['strictInputs']=helper.prepare(root,out)
+        index_stage='seek_index' in (root/'src/fpga/core/tape.sv').read_text()
+        record['indexStagePresent']=index_stage
         script=r'''package require ::quartus::project
 package require ::quartus::sta
 project_open ap_core
@@ -45,19 +47,23 @@ foreach mode {strict proposed} {
  check_timing -file "$dir/coverage.rpt"
  foreach check {setup hold recovery removal} {report_timing -$check -npaths 20 -detail full_path -file "$dir/global-$check.rpt"}
  set lookup [get_registers {ic|tape|tape|seek_remaining*}]
+ INDEX_COLLECTION
  set address [get_registers {ic|tape|tape|addr*}]
  set cpu_release [get_registers "ic|cpu_functional_release|release_pipe\[2\]"]
  foreach check {setup hold} {
   report_timing -$check -from $cycles -to $flags -npaths 20 -detail full_path -file "$dir/cpu-flags-$check.rpt"
   report_timing -$check -from $bytes -to $seek -npaths 20 -detail full_path -file "$dir/disk-seek-$check.rpt"
   report_timing -$check -to $lookup -npaths 20 -detail full_path -file "$dir/tape-lookup-$check.rpt"
+  INDEX_REPORT
   report_timing -$check -from $lookup -to $address -npaths 20 -detail full_path -file "$dir/tape-arithmetic-$check.rpt"
  }
  foreach check {recovery removal} {report_timing -$check -from $cpu_release -to [get_registers {ic|cpu|*}] -npaths 20 -detail full_path -file "$dir/cpu-reset-$check.rpt"}
  delete_timing_netlist
 }
 project_close
-'''.replace('OUTPUT',str(out));tcl=out/'review.tcl';tcl.write_text(script)
+'''.replace('OUTPUT',str(out)).replace('INDEX_COLLECTION', '''set index_regs [get_registers {ic|tape|tape|seek_index*}]
+ puts "ENABLED_COLLECTION $mode tape-index [get_collection_size $index_regs]"
+ if {[get_collection_size $index_regs]!=5} {error "Unexpected tape index collection"}''' if index_stage else '').replace('INDEX_REPORT', 'report_timing -$check -to $index_regs -npaths 20 -detail full_path -file "$dir/tape-index-$check.rpt"' if index_stage else '');tcl=out/'review.tcl';tcl.write_text(script)
         with (out/'timequest.log').open('w') as log:subprocess.run([str(a.quartus_bin/'quartus_sta'),'-t',str(tcl)],cwd=root/'src/fpga',stdout=log,stderr=subprocess.STDOUT,check=True)
         after={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in manifest}
         if before!=after:raise RuntimeError('Candidate changed during audit')

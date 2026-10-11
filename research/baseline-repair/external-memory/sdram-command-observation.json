@@ -1,0 +1,85 @@
+{
+  "state": "observation-completed-vendor-mismatches-found",
+  "sourceSHA256": {
+    "src/fpga/core/sdram.sv": "74181bcb5ecd128d23debf58b402943cf7ab50b8d528e712b8afd55031dd748c",
+    "tests/tb_sdram_command_timing.sv": "bc98f29a4e1508f579190dde65c11ba08c5ac371dc27fcccdd81bec9d63c298e"
+  },
+  "vendorSource": "https://www.alliancememory.com/wp-content/uploads/20180115_AllianceMemory_512M_LPSDRAM_AS4C32M16MSA-6BINTR_rev1.0_Dec2017.pdf",
+  "vendorRevision": "Rev 1.0 December 2017, pages 5 and 16",
+  "observations": {
+    "clockPeriodNs": 8.928571428571429,
+    "casLatency": 2,
+    "activateToReadCycles": 2,
+    "activateToReadNs": 17.857142857142858,
+    "startupRefreshSpacingNs": 71.42857142857143,
+    "resetReleaseToPrechargeNs": 107776.78571428571
+  },
+  "vendorLimitsNs": {
+    "cas2MinPeriod": 12,
+    "activateToReadMin": 18,
+    "autoRefreshPeriodMin": 80,
+    "powerUpWaitMin": 200000
+  },
+  "commands": [
+    {
+      "edge": 12074,
+      "timePs": 107797000,
+      "command": "010",
+      "address": "0400"
+    },
+    {
+      "edge": 12082,
+      "timePs": 107868000,
+      "command": "001",
+      "address": "0000"
+    },
+    {
+      "edge": 12090,
+      "timePs": 107940000,
+      "command": "001",
+      "address": "0000"
+    },
+    {
+      "edge": 12098,
+      "timePs": 108011000,
+      "command": "000",
+      "address": "0220"
+    },
+    {
+      "edge": 12306,
+      "timePs": 109868000,
+      "command": "011",
+      "address": "0000"
+    },
+    {
+      "edge": 12308,
+      "timePs": 109886000,
+      "command": "101",
+      "address": "0400"
+    },
+    {
+      "edge": 12366,
+      "timePs": 110404000,
+      "command": "011",
+      "address": "1000"
+    },
+    {
+      "edge": 12368,
+      "timePs": 110422000,
+      "command": "100",
+      "address": "1400"
+    },
+    {
+      "edge": 13857,
+      "timePs": 123715000,
+      "command": "001",
+      "address": "1400"
+    }
+  ],
+  "limits": [
+    "Ideal inverted DDIO stub; no FPGA/PCB propagation",
+    "No SDRAM data model or capture validation",
+    "Reset-release delay is not total physical power-up time; APF preceding wait must be included",
+    "No timing closure or Pocket qualification"
+  ]
+}

@@ -66,3 +66,4 @@ __pycache__/
 
 # Selective raw synthesis reports are retained locally; summaries are versioned.
 /research/baseline-repair/**/completed-map/
+/research/baseline-repair/**/completed-map-*/

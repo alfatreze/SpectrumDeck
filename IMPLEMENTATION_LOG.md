@@ -1,5 +1,11 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: index map complete and SDRAM protocol gates identified
+
+Index map/clock audit completed 06:13:15 in 16m13s; 80 selective report hashes verified and 197 source comparisons show only QSF metadata changes. Strict/proposed audit worker 793176 includes guarded five-register index scope; frozen inputs unchanged. Baseline index estimate fails mod control −1.838ns; legacy-MCP lookup/arithmetic margins are not closure.
+
+Read the actual Pocket SDRAM vendor datasheet and observed unmodified controller commands with ideal DDIO stub. CAS 2 at 112MHz violates its 12ns minimum period; two-edge activation/read and eight-edge refresh spacing also fall below 18ns/80ns limits. Recorded reproducible source-hashed evidence and correction/model gates. No production controller mutation, fit, assembly or deployment. Native Icarus could not elaborate inherited procedural inout/declaration ordering; Verilator runs actual source unchanged. No memory-data or hardware qualification claimed.
+
 ## 11 October 2026: mapped data scopes verified and TAP index stage added
 
 Recovered strict/proposed audit completed 05:44:26; all 197 inputs unchanged and 39 report hashes verified. Exact data-pin proposals accepted, hold relationship/slacks and CPU reset recovery/removal unchanged. Remaining global estimates fail unplaced control/reset paths. Strict tape lookup −4.542 ns still combines index decrement/selection and array mux; added five-bit index and lookup-pending stage, preserving inhibition/cancellation. Strengthened tests distinguish neighboring entries and the extra lookup edge; 67 navigation and 10,000 equivalence cases pass. GPL notices/hash retained. Next isolated map/audit estimated 15–25 minutes; no production data exception, fit or deployment. Started worker 792419 in `/tmp/spectrumdeck-tape-index-20261011.zor_gvot` with 197 verified inputs; continuation records map and strict review gates.

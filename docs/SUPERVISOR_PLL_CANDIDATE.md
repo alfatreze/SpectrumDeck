@@ -29,3 +29,9 @@ The immutable203-input map/post-map worker813446 launched15:20:13UTC in `/tmp/sp
 The first map stopped after11.21seconds with Error125093: the officially generated QIP contains a self-include. Its203 inputs and retrieved failure logs remain preserved and hash-verified. A separate immutable export removes precisely that one QIP assignment. Missing/duplicate self-include guards pass; all RTL, firmware and SDC bytes remain unchanged, so the earlier functional preflight applies to those same inputs. Generated IP remains subject to its vendor license.
 
 Recovery map worker814524 started15:44:21UTC in `/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf`, with the same pre-launch15–25minute map estimate. See `research/companion/supervisor-pll-qip-recovery/` and `tools/prepare_supervisor_qip_recovery.py`. Continue the full clock/endpoint gates above; this packaging repair provides no timing qualification.
+
+## Completed map review
+
+Recovery map and standard clock gate completed16:02:36UTC,18m15s total. All96 retrieved report hashes and203 inputs verified; the QSF has only a reviewed LAST_QUARTUS_VERSION update. The three main PLL outputs have the requested112/56/7MHz, zero-phase50% waveforms. Inferred resources:15049 registers,1575008 memory bits,14 DSP,2 PLL; ROM/work-RAM shapes remain8192×32 andfour8192×8. Physical block packing is not measured until fit.
+
+The repaired MMIO response path estimates+130.793ns setup and fast→CPU capture+7.891ns; the new SDRAM relay estimates+7.812ns. Remaining negative global/supervisor/consumer setup and several hold estimates mean this is not closure. A separate strict/proposed CPU/disk/TAP post-map audit started16:17:23UTC. Every migrated consumer's actual clock identity, strict SAA/supervisor/memory endpoints and all-corner fitted timing remain gates. See `research/companion/supervisor-pll-qip-recovery/map-review.json` and `enabled-review-worker.json`.

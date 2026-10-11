@@ -1,0 +1,15 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+  "pid": 816501,
+  "startedAtUTC": "2026-10-11T16:17:23.518429+00:00",
+  "command": [
+    "python3",
+    "/tmp/spectrumdeck-supervisor-enabled-review.py",
+    "--candidate-root",
+    "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+    "--quartus-bin",
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin"
+  ],
+  "statusPath": "build/enabled-data-map-review/status.json",
+  "scope": "strict/proposed post-map CPU, disk, TAP endpoints; no source constraints adopted or fit"
+}

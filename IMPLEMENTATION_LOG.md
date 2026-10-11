@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: actual u765 weak-sector enable proof
+
+While TAP synthesis runs, actual u765/RAM/track ROM passes 126 weak-sector drive/length/multiplicity/version cases plus 32 write boundaries. Disabled edges and reset hold i_bytes_to_read/i_seek_pos; source assignment inventory confirms their CE branch placement. Added reproducible temporary-scope fixture and hashed evidence. No production RTL/SDC mutation. Next mapped data-pin counts, clock and hold-edge review before a narrow exception; not complete DSK/APF qualification. TAP worker 790250 remains in map.
+
 ## 11 October 2026: staged TAP previous-block navigation
 
 Implemented lookup capture followed by seek arithmetic, pending-seek read/playback inhibition and old-data discard on commit; unload/mode changes cancel. Actual TAP fixture passes 67 navigation cases plus 10,000 non-navigation TAP/CSW equivalence edges against pinned original RTL. TZX player stubbed, no TZX qualification. GPL notices preserved and source-license hash updated. Added post-map lookup/arithmetic endpoint reports. Next immutable map-only run estimated 15–25 minutes; no new data exception, fit or deployment. Started worker 790250 in `/tmp/spectrumdeck-tape-seek-20261011.zj9nlofk` after all 197 exported inputs verified. Continuation records result/report gates.

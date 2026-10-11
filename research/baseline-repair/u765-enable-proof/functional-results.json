@@ -1,0 +1,29 @@
+{
+  "state": "passed",
+  "sourceSHA256": {
+    "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+    "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+    "tests/tb_u765_weak.sv": "d89588759cb27eaedc72183d63385f1b5f4ebde8a00ca656f06ef6643d21eea2"
+  },
+  "output": "PASS 126 weak-sector drive/length/version cases + 32 write boundaries; CE-off and reset hold\n- /var/folders/r7/_cdvwm1n01l09spvj411jc_c0000gn/T/spectrumdeck-u765-weak-_7oqzoqr/tb_u765_weak.sv:50: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 9ns; walltime 0.001 s; speed 12.560 us/s\n- Verilator: cpu 0.001 s on 1 threads; allocated 2 MB\n",
+  "limits": [
+    "Actual u765 controller and RAM/track ROM; test-only block naming",
+    "Internal state seeded; not complete DSK ingestion or APF transport",
+    "Cadence, synthesized collections, hold relationships and fitted timing require separate review"
+  ],
+  "reviewedAssignmentLines": {
+    "i_bytes_to_read": [
+      760,
+      856,
+      878
+    ],
+    "i_seek_pos": [
+      712,
+      769,
+      790,
+      854,
+      876
+    ]
+  },
+  "runnerSHA256": "896d592d4c00504f7e0e9efdf9c69a585fa609661f862b80ebd39597d2bb6f4b"
+}

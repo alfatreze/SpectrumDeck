@@ -1,5 +1,6 @@
 {
   "state": "observation-completed-vendor-mismatches-found",
+  "baselineCommit": "4c6df3b",
   "sourceSHA256": {
     "src/fpga/core/sdram.sv": "74181bcb5ecd128d23debf58b402943cf7ab50b8d528e712b8afd55031dd748c",
     "tests/tb_sdram_command_timing.sv": "bc98f29a4e1508f579190dde65c11ba08c5ac371dc27fcccdd81bec9d63c298e"

@@ -1,5 +1,11 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: strict index audit and SDRAM correction
+
+Index strict/proposed audit completed 06:16:01, all 197 candidate inputs unchanged and 43 retrieved reports hash-verified. Strict lookup +0.973 ns and arithmetic +0.595 ns; index control remains −2.271 ns from tape_ready in an unplaced estimate. Data-only proposals give CPU +1.123 ns and disk +5.579 ns, hold/reset unchanged; no production MCP added. Summary `research/baseline-repair/tape-seek-repair/index-enabled-data-review.json`.
+
+Corrected inherited fixed-112MHz SDRAM CAS/capture, initialization, activation/refresh waits and idle refresh scheduling. Actual-source bounded vendor model passes 176 writes/163 reads/86 refreshes, byte masks/cache, sustained/idle traffic and reset during delayed READ. Four deliberate timing regressions fail as expected. Added half-cycle capture-transfer audit guards. GPL notice retained and source inventory refreshed. Baseline observation pins old source commit. Physical I/O delays, board uncertainty, PSRAM and hardware qualification remain open; no fit/assembly/deployment.
+
 ## 11 October 2026: index map complete and SDRAM protocol gates identified
 
 Index map/clock audit completed 06:13:15 in 16m13s; 80 selective report hashes verified and 197 source comparisons show only QSF metadata changes. Strict/proposed audit worker 793176 includes guarded five-register index scope; frozen inputs unchanged. Baseline index estimate fails mod control −1.838ns; legacy-MCP lookup/arithmetic margins are not closure.

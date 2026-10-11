@@ -115,6 +115,20 @@ foreach check {setup hold} {
     report_timing -$check -from $tape_seek -to $tape_address -npaths 20 -detail full_path -file $report_dir/tape-seek-arithmetic-$check.rpt
 }
 
+# SDRAM input capture uses the opposite system-clock edge, then transfers
+# into the ordinary rising-edge data bank. Keep this half-cycle path timed.
+set sdram_capture [get_registers {ic|ram|read_data*}]
+set sdram_data [get_registers {ic|ram|data[*]}]
+if {[get_collection_size $sdram_capture] != 16 || [get_collection_size $sdram_data] != 16} {
+    error "Expected two sixteen-bit SDRAM capture/data banks"
+}
+foreach_in_collection pin [get_pins {ic|ram|sdramclk_ddr|*|*}] {
+    puts "SPECTRUMDECK_SDRAM_DDIO_PIN [get_pin_info -name $pin]"
+}
+foreach check {setup hold} {
+    report_timing -$check -from $sdram_capture -to $sdram_data -npaths 20 -detail full_path -file $report_dir/sdram-capture-transfer-$check.rpt
+}
+
 # Functional CPU reset is separate from the APF-only guest release. Audit
 # both its asynchronous inputs and its normally timed final-stage consumers.
 set cpu_release_nodes [get_registers {ic|cpu_functional_release|release_pipe*}]

@@ -65,15 +65,17 @@ assign {SDRAM_DQMH,SDRAM_DQML} = SDRAM_A[12:11];
 // no burst configured
 localparam BURST_LENGTH        = 3'b000;   // 000=1, 001=2, 010=4, 011=8
 localparam ACCESS_TYPE         = 1'b0;     // 0=sequential, 1=interleaved
-localparam CAS_LATENCY         = 3'd2;     // 2 for < 100MHz, 3 for >100MHz
+localparam CAS_LATENCY         = 3'd3;     // AS4C32M16MSA-6BIN: CL3 at 112 MHz
 localparam OP_MODE             = 2'b00;    // only 00 (standard operation) allowed
 localparam NO_WRITE_BURST      = 1'b1;     // 0= write burst enabled, 1=only single access write
 localparam MODE                = {3'b000, NO_WRITE_BURST, OP_MODE, CAS_LATENCY, ACCESS_TYPE, BURST_LENGTH};
 
-localparam sdram_startup_cycles= 14'd12100;// 100us, plus a little more, @ 100MHz
-localparam cycles_per_refresh  = 14'd874;	 // (64000*112)/8192-1 Calc'd as (64ms @ 112MHz)/8192 rose
-//localparam cycles_per_refresh  = 14'd780;  // (64000*100)/8192-1 Calc'd as (64ms @ 100MHz)/8192 rose
-localparam startup_refresh_max = 14'b11111111111111;
+// Fixed 112 MHz controller: wait >=200 us before PRECHARGE, independently of APF.
+localparam sdram_startup_cycles= 16'd22564;
+// 850 cycles plus <=14 cycles of operation/command latency stays below
+// the 875-cycle (64 ms /8192 rows) refresh deadline, even when idle.
+localparam cycles_per_refresh  = 16'd850;
+localparam startup_refresh_max = 16'hffff;
 
 // SDRAM commands
 wire [2:0] CMD_NOP             = 3'b111;
@@ -84,19 +86,25 @@ wire [2:0] CMD_PRECHARGE       = 3'b010;
 wire [2:0] CMD_AUTO_REFRESH    = 3'b001;
 wire [2:0] CMD_LOAD_MODE       = 3'b000;
 
-reg [13:0] refresh_count = startup_refresh_max - sdram_startup_cycles;
+reg [15:0] refresh_count = startup_refresh_max - sdram_startup_cycles;
 reg  [2:0] command;
 reg [24:0] save_addr;
 
+// SDRAM clock rises on clk's falling edge. Capture there, when CL3 data
+// from the previous SDRAM edge is guaranteed valid; transfer to clk afterwards.
+// Physical I/O setup/hold and board delay still require fitted qualification.
+reg [15:0] read_data;
+always @(negedge clk) read_data <= SDRAM_DQ;
 reg [15:0] data;
 assign dout = save_addr[0] ? data[15:8] : data[7:0];
 
 typedef enum
 {
 	STATE_STARTUP,
-	STATE_OPEN_1, STATE_OPEN_2,
+	STATE_OPEN_1, STATE_OPEN_2, STATE_OPEN_3,
 	STATE_IDLE,	  STATE_IDLE_1, STATE_IDLE_2, STATE_IDLE_3,
-	STATE_IDLE_4, STATE_IDLE_5, STATE_IDLE_6, STATE_IDLE_7
+	STATE_IDLE_4, STATE_IDLE_5, STATE_IDLE_6, STATE_IDLE_7,
+	STATE_IDLE_8, STATE_IDLE_9
 } state_t;
 
 always @(posedge clk) begin
@@ -116,36 +124,44 @@ always @(posedge clk) begin
 
 	data_ready_delay <= {1'b0, data_ready_delay[CAS_LATENCY:1]};
 
-	if(data_ready_delay[0]) {ready, data}  <= {1'b1, SDRAM_DQ};
+	if(data_ready_delay[0]) {ready, data}  <= {1'b1, read_data};
 
 	case(state)
 		STATE_STARTUP: begin
 			SDRAM_A    <= 0;
 			SDRAM_BA   <= 0;
 
-			if (refresh_count == startup_refresh_max-31) begin
+			if (refresh_count == startup_refresh_max-63) begin
 				command     <= CMD_PRECHARGE;
 				SDRAM_A[10] <= 1;  // all banks
 				SDRAM_BA    <= 2'b00;
 			end
-			if (refresh_count == startup_refresh_max-23) begin
+			if (refresh_count == startup_refresh_max-54) begin
 				command     <= CMD_AUTO_REFRESH;
 			end
-			if (refresh_count == startup_refresh_max-15) begin
+			if (refresh_count == startup_refresh_max-45) begin
 				command     <= CMD_AUTO_REFRESH;
 			end
-			if (refresh_count == startup_refresh_max-7) begin
+			if (refresh_count == startup_refresh_max-36) begin
 				command     <= CMD_LOAD_MODE;
 				SDRAM_A     <= MODE;
+			end
+
+			if (refresh_count == startup_refresh_max-27) begin
+				command     <= CMD_LOAD_MODE;
+				SDRAM_BA    <= 2'b10; // extended mode: full array, full drive
+				SDRAM_A     <= 0;
 			end
 
 			if(!refresh_count) begin
 				state   <= STATE_IDLE;
 				ready   <= 1;
-				refresh_count <= 0;
+				refresh_count <= 46; // elapsed since second startup refresh
 			end
 		end
 
+		STATE_IDLE_9: state <= STATE_IDLE_8;
+		STATE_IDLE_8: state <= STATE_IDLE_7;
 		STATE_IDLE_7: state <= STATE_IDLE_6;
 		STATE_IDLE_6: state <= STATE_IDLE_5;
 		STATE_IDLE_5: state <= STATE_IDLE_4;
@@ -156,7 +172,7 @@ always @(posedge clk) begin
 			state      <= STATE_IDLE;
 			// mask possible refresh to reduce colliding.
 			if(refresh_count > cycles_per_refresh) begin
-				state    <= STATE_IDLE_7;
+				state    <= STATE_IDLE_9;
 				command  <= CMD_AUTO_REFRESH;
 				refresh_count <= 0;
 			end
@@ -164,8 +180,12 @@ always @(posedge clk) begin
 
 		STATE_IDLE: begin
 			// Priority is to issue a refresh if one is outstanding
-			if(refresh_count > (cycles_per_refresh<<1)) state <= STATE_IDLE_1;
-			else if(new_rd | new_we) begin	//2 cycles (18ns) needed before read/write
+			if(refresh_count >= cycles_per_refresh) begin
+				state <= STATE_IDLE_9;
+				command <= CMD_AUTO_REFRESH;
+				refresh_count <= 0;
+			end
+			else if(new_rd | new_we) begin	//three cycles exceed the 18 ns tRCD limit
 				new_we   <= 0;
 				new_rd   <= 0;
 				save_addr<= addr;
@@ -179,28 +199,26 @@ always @(posedge clk) begin
 
 		STATE_OPEN_1: state <= STATE_OPEN_2;  //cycle 1
 
-		STATE_OPEN_2: begin						  //cycle 2
+		STATE_OPEN_2: state <= STATE_OPEN_3;
+
+		STATE_OPEN_3: begin						  //cycle 3
 			SDRAM_A     <= {save_we & ~save_addr[0], save_we & save_addr[0], 2'b10, save_addr[22:14]};
 			if(save_we) begin				
 				command  <= CMD_WRITE;
 				SDRAM_DQ <= {new_data[7:0], new_data[7:0]};
 				ready    <= 1;
-				state    <= STATE_IDLE_3; 
+				state    <= STATE_IDLE_9; 
 			end
 			else begin				
 				command  <= CMD_READ;
 				data_ready_delay[CAS_LATENCY] <= 1;
-			state    <= STATE_IDLE_6;
+			state    <= STATE_IDLE_9;
 			end
 		end
 		
 		
 	endcase
 
-	if(init) begin
-		state <= STATE_STARTUP;
-		refresh_count <= startup_refresh_max - sdram_startup_cycles;
-	end
 
 	old_we <= we;
 	if(we & ~old_we) {ready, new_we, new_data} <= {1'b0, 1'b1, din};
@@ -209,6 +227,17 @@ always @(posedge clk) begin
 	if(rd & ~old_rd) begin
 		if(ready & ~save_we & (save_addr[24:1] == addr[24:1])) save_addr <= addr;
 			else {ready, new_rd} <= {1'b0, 1'b1};
+	end
+	if(init) begin
+		state <= STATE_STARTUP;
+		refresh_count <= startup_refresh_max - sdram_startup_cycles;
+		command <= CMD_NOP;
+		SDRAM_DQ <= 16'bZ;
+		data_ready_delay <= 0;
+		ready <= 0;
+		new_rd <= 0;
+		new_we <= 0;
+		save_we <= 1; // invalidate same-word read shortcut
 	end
 end
 

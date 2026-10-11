@@ -487,7 +487,7 @@
     },
     {
       "path": "src/fpga/core/core_constraints.sdc",
-      "sha256": "6e5695496d098abd20474cabb0509194173dc8319ae468fd9cbb1df1952d36ec",
+      "sha256": "98f4f6eead7be46c534c1fecebd64f925a6aac4553c6d8a4dba190e63ed79541",
       "inheritedAtPinnedCommit": true,
       "classification": "LicenseRef-Upstream-Unspecified",
       "headerEvidence": []
@@ -1428,7 +1428,7 @@
     },
     {
       "path": "src/fpga/core/sdram.sv",
-      "sha256": "74181bcb5ecd128d23debf58b402943cf7ab50b8d528e712b8afd55031dd748c",
+      "sha256": "5cbda5b7c764e2cf098db059e32695dfae9c6504a974bc2049d0ed5ac8be3fc5",
       "inheritedAtPinnedCommit": true,
       "classification": "GPL-3.0-or-later",
       "headerEvidence": [

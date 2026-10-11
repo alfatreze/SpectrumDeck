@@ -1,0 +1,37 @@
+{
+  "state": "passed",
+  "sourceSHA256": {
+    "src/fpga/core/sdram.sv": "5cbda5b7c764e2cf098db059e32695dfae9c6504a974bc2049d0ed5ac8be3fc5",
+    "tests/tb_sdram_command_timing.sv": "bc98f29a4e1508f579190dde65c11ba08c5ac371dc27fcccdd81bec9d63c298e",
+    "tests/tb_sdram_vendor.sv": "26a72e85a20a16da4c5b8c4adb215161ebac4f5ab3156d0070ac1b21229f1ece"
+  },
+  "output": "PASS vendor model: 163 reads 176 writes 86 refreshes\n- tb_sdram_vendor.sv:131: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 1ms; walltime 0.037 s; speed 27.851 ms/s\n- Verilator: cpu 0.037 s on 1 threads; allocated 2 MB\n",
+  "negativeControls": {
+    "cas2": {
+      "detected": true,
+      "expectedFailure": "Wrong mode",
+      "output": "[201175000] %Fatal: tb_sdram_vendor.sv:51: Assertion failed in tb_sdram_vendor: Wrong mode\n%Error: tb_sdram_vendor.sv:51: Verilog $stop\nAborting...\n"
+    },
+    "rising_capture": {
+      "detected": true,
+      "expectedFailure": "Read mismatch",
+      "output": "[201823000] %Fatal: tb_sdram_vendor.sv:94: Assertion failed in tb_sdram_vendor.transaction: Read mismatch address=0000000 got=00 expected=31\n%Error: tb_sdram_vendor.sv:94: Verilog $stop\nAborting...\n"
+    },
+    "two_edge_activate": {
+      "detected": true,
+      "expectedFailure": "tRCD violation",
+      "output": "[201550000] %Fatal: tb_sdram_vendor.sv:61: Assertion failed in tb_sdram_vendor: tRCD violation\n%Error: tb_sdram_vendor.sv:61: Verilog $stop\nAborting...\n"
+    },
+    "deferred_idle_refresh": {
+      "detected": true,
+      "expectedFailure": "Refresh interval exceeds",
+      "output": "[254403000] %Fatal: tb_sdram_vendor.sv:46: Assertion failed in tb_sdram_vendor: Refresh interval exceeds 64ms/8192\n%Error: tb_sdram_vendor.sv:46: Verilog $stop\nAborting...\n"
+    }
+  },
+  "limits": [
+    "Original bounded behavioral model, not vendor simulation IP",
+    "Ideal DDIO/pins; no PCB/FPGA propagation or electrical model",
+    "Four banks and bounded rows/columns; not full 64MB address qualification",
+    "No fitted I/O timing or actual Pocket qualification"
+  ]
+}

@@ -1,5 +1,11 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: CPU reset map complete, strict reset audit started
+
+CPU-release map/post-map clock audit completed at 04:31:41 UTC, 16m38s total (911.53s map). Exactly three preserved reset-release stages and actual clrn pins found; 14,915 registers, 1,312,864 memory bits, 14 DSP and two PLL. QSF semantic difference is only LAST_QUARTUS_VERSION metadata; raw reports retained locally and summary versioned. Baseline input recovery −2.729 ns remains visible. Consumer recovery +11.787 ns is affected by legacy CPU Setup End 2, so no normally timed reset verdict is claimed.
+
+Read-only post-map baseline/strict reset audit worker 788779 runs against the same immutable candidate, removing 36 multicycles only in generated diagnostic SDC. It verifies candidate inputs before/after, records QSF changes for review and hashes reports. No fit, new exception, assembly or deployment. Continuation identifies active worker/status and remaining reset/tape/u765/I/O gates.
+
 ## 11 October 2026: actual CPU enable and register selection evidence
 
 GHDL actual T80/T80pa test passes 20,001 edges, 5,992 arithmetic fetch samples and 1,127 flag changes under simultaneous enables, pauses, WAIT, BUSRQ, DIRSet and repeated reset. Temporary assertions verify no adjacent positive enables, F hold/restore selection and MCycle hold outside normal CEN. All seven source hashes match locally. Production VHDL unchanged; no new timing exception or fit. Recorded source-derived successor check separately from simulation and retained startup warnings. Evidence `research/baseline-repair/t80-enable-cadence/results.json`; path-specific limits in `docs/ENABLE_TIMING_PROOFS.md`. CPU reset candidate remains healthy in map, worker 787275; next retrieve mapped pin/reset reports, then continue narrow CPU/tape/u765 and I/O proofs.

@@ -63,3 +63,6 @@ __pycache__/
 /dist/*.zip
 
 /research/**/*.mif
+
+# Selective raw synthesis reports are retained locally; summaries are versioned.
+/research/baseline-repair/**/completed-map/

@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: deferred catalog mount while diagnostic fit runs
+
+20:19 UTC: active full-core fitter remains healthy at1h27m, no result. Implemented mount-only polling callback with explicit OK/PENDING/IO, stable parser state while pending, read-count polling budget and safe absent synchronous backend. Backend owns transport buffer, timeout/cancel/drain; no retained stack-output pointer. Asynchronous page/string reads remain unimplemented. Host sanitized empty/20-title/extended-stride traces match the synchronous oracle; every read stalls and independently errors/cancels; final header-generation and terminal-no-poll checks pass. Full synchronous10,000-title/80malformed regression plus RV32I compile pass; native mount structure40bytes, RV32 step400+helper16byteframes, no production memory-budget claim. Recorded async-mount-results.json, updated integration/spec/continuation. No frozen FPGA/SDC/firmware input or VM job changes; no assembly/deployment.
+
 ## 11 October 2026: diagnostic extraction worksheet during healthy fit
 
 19:49 UTC check: fitter remains healthy in routing at54m46s; no timing/resource result yet. Added a read-only planned-input inventory tool; verified all204 frozen local inputs, records APF/generatedPLL/supervisor/OSD/library versus context-only groups, refuses source drift and existing output replacement. Evidence research/companion/diagnostic-target/extraction-inventory.json; changed-input negative guard passes. No candidate/QSF/SDC changes or new Quartus job. Preparation found concrete adapter gaps: synchronous boolean catalog reads cannot represent pending APF data, native firmware retains guest MMIO, filename RAM portB remains fast-domain, and OSD storage is256x128 rather than full320x240. Spec now records nonblocking continuation and extraction tests needed before a buildable diagnostic target. Ordinary related-clock timing and device gates remain.

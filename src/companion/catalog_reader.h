@@ -9,6 +9,10 @@
  * APF file transport is an adapter to this interface, not implemented here. */
 typedef bool (*sd_catalog_read_fn)(void *, uint32_t, void *, uint32_t);
 typedef enum { SD_CAT_OK, SD_CAT_IO, SD_CAT_INVALID, SD_CAT_RANGE, SD_CAT_CHANGED, SD_CAT_PENDING, SD_CAT_CANCELED } sd_catalog_result;
+/* Mount-only polling backend: OK copies exactly n bytes now; PENDING retains
+ * the same offset/length request, not the temporary out pointer. Any other
+ * result is an I/O failure. Caller owns transport timeout, cancel and drain. */
+typedef sd_catalog_result (*sd_catalog_poll_read_fn)(void *, uint32_t, void *, uint32_t);
 typedef struct {
     sd_catalog_read_fn read;
     void *context;
@@ -46,11 +50,15 @@ typedef struct {
  * return promptly; asynchronous APF transport/deadlines remain backend work. */
 typedef struct {
     sd_catalog *catalog;
+    sd_catalog_poll_read_fn poll_read;
     uint32_t offset, crc, record, next_release;
     uint8_t phase;
     sd_catalog_result result;
 } sd_catalog_mount;
 void sd_catalog_mount_begin(sd_catalog_mount *, sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
+/* Page/release access remains synchronous and returns IO on this mount's
+ * absent synchronous backend. This does not implement async page/string I/O. */
+void sd_catalog_mount_begin_async(sd_catalog_mount *, sd_catalog *, sd_catalog_poll_read_fn, void *, uint32_t);
 sd_catalog_result sd_catalog_mount_step(sd_catalog_mount *, uint32_t read_budget);
 void sd_catalog_mount_cancel(sd_catalog_mount *);
 

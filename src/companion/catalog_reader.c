@@ -17,7 +17,7 @@ static uint32_t crc_update(uint32_t crc, const uint8_t *p, size_t n) {
     return crc;
 }
 static bool read_at(sd_catalog *c, uint32_t offset, void *out, uint32_t n) {
-    return n<=256 && offset<=c->file_bytes && n<=c->file_bytes-offset && c->read(c->context,offset,out,n);
+    return n<=256 && offset<=c->file_bytes && n<=c->file_bytes-offset && c->read && c->read(c->context,offset,out,n);
 }
 static sd_catalog_result unchanged(sd_catalog *c) {
     uint8_t header[64];
@@ -106,6 +106,20 @@ void sd_catalog_mount_begin(sd_catalog_mount *m,sd_catalog *c,sd_catalog_read_fn
 void sd_catalog_mount_cancel(sd_catalog_mount *m) {
     m->catalog->valid=false;m->phase=M_FINISHED;m->result=SD_CAT_CANCELED;
 }
+void sd_catalog_mount_begin_async(sd_catalog_mount *m,sd_catalog *c,sd_catalog_poll_read_fn read,void *context,uint32_t size) {
+    sd_catalog_mount_begin(m,c,0,context,size);
+    m->poll_read=read;
+    if(read && size>=64 && size<=64u*1024u*1024u) {
+        m->phase=M_HEADER;m->result=SD_CAT_PENDING;
+    }
+}
+static sd_catalog_result mount_read(sd_catalog_mount *m,uint32_t offset,void *out,uint32_t n) {
+    sd_catalog *c=m->catalog;
+    if(!m->poll_read)return read_at(c,offset,out,n)?SD_CAT_OK:SD_CAT_IO;
+    if(n>256 || offset>c->file_bytes || n>c->file_bytes-offset)return SD_CAT_IO;
+    sd_catalog_result result=m->poll_read(c->context,offset,out,n);
+    return result==SD_CAT_OK || result==SD_CAT_PENDING?result:SD_CAT_IO;
+}
 sd_catalog_result sd_catalog_mount_step(sd_catalog_mount *m,uint32_t read_budget) {
     sd_catalog *c=m->catalog;uint8_t work[256];
     if(m->phase==M_FINISHED)return m->result;
@@ -114,15 +128,17 @@ sd_catalog_result sd_catalog_mount_step(sd_catalog_mount *m,uint32_t read_budget
         switch(m->phase) {
         case M_HEADER:
             read_budget--;
-            if(!read_at(c,0,c->header,64))result=SD_CAT_IO;
-            else result=mount_header(c);
+            result=mount_read(m,0,c->header,64);
+            if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+            if(result==SD_CAT_OK)result=mount_header(c);
             m->phase=M_CRC;break;
         case M_CRC:
             if(m->offset<c->file_bytes) {
                 uint32_t n=c->file_bytes-m->offset;if(n>256)n=256;
                 read_budget--;
-                if(!read_at(c,m->offset,work,n))result=SD_CAT_IO;
-                else {m->crc=crc_update(m->crc,work,n);m->offset+=n;}
+                result=mount_read(m,m->offset,work,n);
+                if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+                if(result==SD_CAT_OK) {m->crc=crc_update(m->crc,work,n);m->offset+=n;}
             } else {
                 if((m->crc^0xffffffffu)!=u32(c->header+52))result=SD_CAT_INVALID;
                 m->phase=M_GAMES;m->record=0;
@@ -131,8 +147,9 @@ sd_catalog_result sd_catalog_mount_step(sd_catalog_mount *m,uint32_t read_budget
         case M_GAMES:
             if(m->record<c->games) {
                 read_budget--;
-                if(!read_at(c,c->game_offset+m->record*c->game_stride,work,64))result=SD_CAT_IO;
-                else if(!game_fields(c,work,&m->next_release))result=SD_CAT_INVALID;
+                result=mount_read(m,c->game_offset+m->record*c->game_stride,work,64);
+                if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+                if(result==SD_CAT_OK && !game_fields(c,work,&m->next_release))result=SD_CAT_INVALID;
                 m->record++;
             } else {
                 if(m->next_release!=c->releases)result=SD_CAT_INVALID;
@@ -142,16 +159,20 @@ sd_catalog_result sd_catalog_mount_step(sd_catalog_mount *m,uint32_t read_budget
         case M_RELEASES:
             if(m->record<c->releases) {
                 read_budget--;
-                if(!read_at(c,c->release_offset+m->record*c->release_stride,work,80))result=SD_CAT_IO;
-                else if(!release_fields(work))result=SD_CAT_INVALID;
+                result=mount_read(m,c->release_offset+m->record*c->release_stride,work,80);
+                if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+                if(result==SD_CAT_OK && !release_fields(work))result=SD_CAT_INVALID;
                 m->record++;
             } else m->phase=M_RECHECK;
             break;
         case M_RECHECK:
             read_budget--;
-            if(!read_at(c,0,work,64))result=SD_CAT_IO;
-            else if(!equal(work,c->header,64))result=SD_CAT_CHANGED;
-            else {c->valid=true;m->phase=M_FINISHED;m->result=SD_CAT_OK;}
+            result=mount_read(m,0,work,64);
+            if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+            if(result==SD_CAT_OK) {
+                if(!equal(work,c->header,64))result=SD_CAT_CHANGED;
+                else {c->valid=true;m->phase=M_FINISHED;m->result=SD_CAT_OK;}
+            }
             break;
         default:result=SD_CAT_INVALID;break;
         }

@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: all fitted corners reviewed; supplemental endpoints started
+
+All8baseline/strictcornerscompleted12:50:48UTC;657retrievedreports/all199sourceshashverified. NegativeMMIOreturn physicallytraverses20.402ns against8.928nsrelationship, Slow85−8.239; SDRAMhalfcycle−1.500/TAPindex−1.640 andrelatedclockhandoffsnegative. StrictSAA−2.864revealslegacyMCPdependence. No clockcoveragegaps;28input/214outputdelaygaps retained; globalhold/recovery/removalpositive. Evidence fitted-timing-review.json; noclosure/adoption. Supplementalreadonlyworker808995/Quartus808996 started13:18:13UTC, CPU/Turbosound/supervisorfrom-to andpreciseflags/seek, baseline/strict4corners. Frozeninputsunchanged; nofit/assembly. CandidateCPUdomainreadcapture is an investigation direction, not implemented.
+
 ## 11 October 2026: 32 KiB fit capacity measured; setup timing fails
 
 Diagnostic fit3h13m03s/zeroerrors11warnings, standardSTAcompleted; baseline/strict all-corner audits active. Seven selective reports/all199mapped source hashes verified. SupervisoractualROM32M10K/fourRAMbanks8each=64; fullcore14,173ALMs77%,202RAMblocks66%,15,996regs/14DSP/2PLL;154retimedLite25.1std. Standardworst setup−8.239nsSlow85C; Slow0−7.768/Fast85−.414/Fast0+.867. Otherstandardhold/recovery/removal/pulse summariespositive; detailedendpoint/coveragegate remainsopen. Evidence fit-stage-review.json; noresourceadoption, newfit, assembly/deployment. Await actualfailure paths before repair.

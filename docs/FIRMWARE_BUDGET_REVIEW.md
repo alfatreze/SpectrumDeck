@@ -33,3 +33,7 @@ No feature execution, memory expansion, timing closure or Pocket qualification f
 ## Startup correction follow-up
 
 The source-identified CRT gap is now corrected/tested; see [startup repair](FIRMWARE_STARTUP_REPAIR.md). Current native code14,137B, +boot14,649B, +catalog18,125B, +controls21,395B. The last two still fail production ROM link by1,741/5,011B. Original measured values above remain historical evidence. The32KiB ROM candidate would now leave11,373B before further adapter/render code. Static/state RAM figures remain unchanged; at least1KiB stack is now protected by the linker, while actual callback high-water remains open.
+
+## Larger-memory experiment follow-up
+
+A tested isolated32KiB ROM/RAM candidate is now being mapped; see [memory experiment](SUPERVISOR_MEMORY_CANDIDATE.md). Actual target typed allocations reproduce26,808B staticRAM and21,395B combined code. Upper-memory startup/alias negative controls pass, while inference/resource acceptance and integrated call paths remain pending. Production allocations stay16KiB.

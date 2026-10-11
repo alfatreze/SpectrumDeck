@@ -55,23 +55,25 @@ expected:
     if bss:text+='\n.section .bss\n.space '+str(bss)+'\n'
     return text
 
-def run(temp,name,data,bss,interrupt,startup):
-    work=temp/name;work.mkdir();(work/'main.S').write_text(fixture(data,bss));(work/'start.S').write_text(startup)
+def run(temp,name,data,bss,interrupt,startup,capacity=16384,high_rom=False,aw=None,rom_aw=None):
+    work=temp/name;work.mkdir();(work/'main.S').write_text(fixture(data,bss).replace('.globl main', '.space 16400\n.globl main', 1) if high_rom else fixture(data,bss));(work/'start.S').write_text(startup)
     for n in ('picorv32.v','sprom.v','spram.v'):shutil.copyfile(ROOT/'src/fpga/core'/('picovr32/'+n if n=='picorv32.v' else n),work/n)
     shutil.copyfile(ROOT/'tests/tb_firmware_startup.sv',work/'tb.sv')
     for src in ('main','start'):
         subprocess.run([str(LLVM/'clang'),'--target=riscv32','-march=rv32imc','-mno-relax','-c',str(work/(src+'.S')),'-o',str(work/(src+'.o'))],check=True)
+    linker=work/'system.ld'
+    linker.write_text((ROOT/'src/firmware/system.ld').read_text().replace('LENGTH = 16K', 'LENGTH = '+str(capacity)))
     elf=work/'startup.elf'
-    subprocess.run([str(LLD),'--no-relax','-T',str(ROOT/'src/firmware/system.ld'),str(work/'main.o'),str(work/'start.o'),'-o',str(elf)],check=True)
+    subprocess.run([str(LLD),'--no-relax','-T',str(linker),str(work/'main.o'),str(work/'start.o'),'-o',str(elf)],check=True)
     check_reset_vector(elf,str(LLVM/'llvm-nm'))
     symbols={}
     for line in subprocess.check_output([str(LLVM/'llvm-nm'),'--defined-only',str(elf)],text=True).splitlines():
         f=line.split()
         if len(f)==3:symbols[f[2]]=int(f[0],16)
     subprocess.run([str(LLVM/'llvm-objcopy'),'--keep-section=.text','--keep-section=.data','-O','binary',str(elf),str(work/'startup.bin')],check=True)
-    write_hex(work/'startup.bin',work/'startup.hex')
+    write_hex(work/'startup.bin',work/'startup.hex',capacity)
     parameters=['-G'+k+'='+str(symbols[v]-0x10000000) for k,v in [('DATA_START','_data_start'),('DATA_END','_data_end'),('BSS_START','_bss_start'),('BSS_END','_bss_end')]]
-    command=['verilator','--binary','--timing','-j','4','-Wno-fatal','--top-module','tb_firmware_startup','-GINTERRUPT='+str(interrupt),*parameters,'tb.sv','picorv32.v','sprom.v','spram.v']
+    command=['verilator','--binary','--timing','-j','4','-Wno-fatal','--top-module','tb_firmware_startup','-GINTERRUPT='+str(interrupt),'-GAW='+str(aw if aw is not None else capacity.bit_length()-3),'-GROM_AW='+str(rom_aw if rom_aw is not None else (aw if aw is not None else capacity.bit_length()-3)),'-GMAX_CYCLES='+str(2000000 if capacity>16384 else 500000),*parameters,'tb.sv','picorv32.v','sprom.v','spram.v']
     with (work/'compile.log').open('w') as log:subprocess.run(command,cwd=work,stdout=log,stderr=subprocess.STDOUT,check=True)
     result=subprocess.run([str(work/'obj_dir/Vtb_firmware_startup')],cwd=work,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     return {'case':name,'dataBytes':data,'bssBytes':bss,'interrupt':bool(interrupt),'returnCode':result.returncode,'output':result.stdout.strip(),'symbols':{k:v for k,v in symbols.items() if k in ('_start','_data_start','_data_end','_bss_start','_bss_end','_idata_start','__stacktop')},'fixtureSHA256':hashlib.sha256((work/'main.S').read_bytes()).hexdigest(),'hexSHA256':hashlib.sha256((work/'startup.hex').read_bytes()).hexdigest()}

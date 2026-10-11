@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: isolated 32 KiB supervisor map started
+
+Prepared199 hash-verified inputs from28661cb, separate32KiB ROM/RAM candidate and full8,192-word initializer. Retained combined module code21,395B plus actual illustrative typed state/control buffer, staticRAM26,808B; native main does not invoke companion modules. Actual CPU upper-ROM/data/BSS proof passes4boots/2interruptions; truncatedRAM/fullROM negative fails storage check; capacity linker rejects overlap. Production16KiB regression passes10boots/2interruptions and old-startup negatives; production inputs unchanged. Map-only worker798353 started08:00:58 UTC, root and archive in VM_CONTINUATION.md/research/companion/memory32k/map-worker.json. Estimate15–25min from measured prior maps, existing15minheartbeat retained. No fit/assembly/deploy; inference/packing, fulltiming/I/O/stack and device qualification remain open.
+
 ## 11 October 2026: actual CPU startup repaired
 
 Production byte-loop CRT now copies data/zeros BSS before main. Five poisoned-RAM scenarios pass10 cold/warm boots and2 reset interruptions; old data/BSS omissions detected separately. Exact guards/input hashes and linker stack reservation checked. Real native main startup through production MMIO reaches marker with8390writes/0reads; nofullassetclaim. Native firmware rebuilt14137B (+68), combinedbudget21395B remains5011B over16KiB. Frozen VM inputs unchanged; nofit/assembly/deploy. Final tests use actual PicoRV32/sprom/spram and no memory model stub; preliminary results separate. Startup and budget docs/license hashes updated.

@@ -2,7 +2,7 @@
 
 ## 11 October 2026: mapped data scopes verified and TAP index stage added
 
-Recovered strict/proposed audit completed 05:44:26; all 197 inputs unchanged and 39 report hashes verified. Exact data-pin proposals accepted, hold relationship/slacks and CPU reset recovery/removal unchanged. Remaining global estimates fail unplaced control/reset paths. Strict tape lookup −4.542 ns still combines index decrement/selection and array mux; added five-bit index and lookup-pending stage, preserving inhibition/cancellation. Strengthened tests distinguish neighboring entries and the extra lookup edge; 67 navigation and 10,000 equivalence cases pass. GPL notices/hash retained. Next isolated map/audit estimated 15–25 minutes; no production data exception, fit or deployment.
+Recovered strict/proposed audit completed 05:44:26; all 197 inputs unchanged and 39 report hashes verified. Exact data-pin proposals accepted, hold relationship/slacks and CPU reset recovery/removal unchanged. Remaining global estimates fail unplaced control/reset paths. Strict tape lookup −4.542 ns still combines index decrement/selection and array mux; added five-bit index and lookup-pending stage, preserving inhibition/cancellation. Strengthened tests distinguish neighboring entries and the extra lookup edge; 67 navigation and 10,000 equivalence cases pass. GPL notices/hash retained. Next isolated map/audit estimated 15–25 minutes; no production data exception, fit or deployment. Started worker 792419 in `/tmp/spectrumdeck-tape-index-20261011.zor_gvot` with 197 verified inputs; continuation records map and strict review gates.
 
 ## 11 October 2026: TAP map reviewed and precise enabled data audit launched
 

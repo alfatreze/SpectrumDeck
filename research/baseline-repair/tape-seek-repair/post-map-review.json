@@ -1,0 +1,179 @@
+{
+  "state": "map-completed-unqualified",
+  "root": "/tmp/spectrumdeck-tape-seek-20261011.zj9nlofk",
+  "flow": {
+    "state": "completed",
+    "startedAtUTC": "2026-10-11T05:13:19.196013+00:00",
+    "completedStages": [
+      "map",
+      "post-map-clock-audit",
+      "clock-coverage-gate"
+    ],
+    "scope": "map-only",
+    "qualification": "diagnostic only; timing exceptions/I/O/hardware review still required",
+    "activeStage": null,
+    "updatedAtUTC": "2026-10-11T05:30:04.191168+00:00"
+  },
+  "map": {
+    "stage": "map",
+    "startedAtUTC": "2026-10-11T05:13:25.944270+00:00",
+    "state": "completed",
+    "driverPID": 790251,
+    "command": [
+      "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_map",
+      "ap_core"
+    ],
+    "version": "Quartus Prime Analysis & Synthesis\nVersion 25.1std.0 Build 1129 10/21/2025 SC Lite Edition\nCopyright (C) 2025  Altera Corporation. All rights reserved.",
+    "firmwareHexSHA256": "44d21b50476bbf2bcd9432b6fb57599f7846dc957b02e1c0f66302341bd451a7",
+    "exitCode": 0,
+    "completedAtUTC": "2026-10-11T05:28:43.795494+00:00",
+    "elapsedSeconds": 917.85
+  },
+  "verification": {
+    "verifiedFiles": 197,
+    "changedFiles": [
+      {
+        "path": "src/fpga/ap_core.qsf",
+        "before": "f525c02e1c39790e415e20fdb61331aa5b074c2744c88ea82396050df1afd97b",
+        "after": "dd2d74ee9f4ff130aead59b68eba852b6320ea44420f9906ea69e0437a4afb5e"
+      }
+    ],
+    "reportSHA256": {
+      "build/timing-audit-post-map/tape-seek-arithmetic-setup.rpt": "e4a120645c335100af3c7bf9d1779f97e24b52840f16a18c5263c224e86ef73d",
+      "build/timing-audit-post-map/snapshot-header-hold.rpt": "32664e44a89ada496caa048a2c894f3d88d9ab0065efcf7ca10793930dc34454",
+      "build/timing-audit-post-map/download-capture-setup.rpt": "bdf215caf9c24d46b11a604dd29683782dc0ddfdc0df4d96dcaf303b32dd5d01",
+      "build/timing-audit-post-map/mmio-request-hold.rpt": "d5452c3730eacadf6874647403233cf7af187eceba2825f9d53b821b51bd15e3",
+      "build/timing-audit-post-map/mmio-speed-bank-setup.rpt": "1364f541874a5f4487888c788c0b65103f08ae927116740661c5873aae8697a8",
+      "build/timing-audit-post-map/mmio-speed-setup.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/video-output-hold.rpt": "e83205034f4fddb4b6511ac6f5eadd01f74f849ab8a824649d726188162f1f67",
+      "build/timing-audit-post-map/mmio-disk765-bank-setup.rpt": "6b8c0aa0a4ed838211d61a7937a34aba741947dc1013d1261672239fab7ca5c1",
+      "build/timing-audit-post-map/mmio-completion-setup.rpt": "fe5360c5d25b735aacc7c292ce33c98ff00540c0e3817fc2a7ea8486065bd513",
+      "build/timing-audit-post-map/mmio-select-hold.rpt": "14e8ac4236d34dd8a6202cd3879ce8ef046052b55e93053acdf0b3189c586487",
+      "build/timing-audit-post-map/download-capture-hold.rpt": "8204bd968e520f87715bb3e1198104e97009bcd9578be9432b74c38dba627b70",
+      "build/timing-audit-post-map/clock-transfers.rpt": "3ff746a465878df926d66c1cd9480e7e859fb5a89266657c6b27cf3405530b27",
+      "build/timing-audit-post-map/cpu-reset-input-setup.rpt": "d75104123b751260c939223f284fa2fbad64bdf3eff5d5594d1c8eb7bcba3933",
+      "build/timing-audit-post-map/mmio-disk1793-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/cpu-reset-consumers-removal.rpt": "caff2a1dfb0a09d5d92a2af8f21b9baf30704fa4ee61432b40afda81c1f32217",
+      "build/timing-audit-post-map/mmio-bank-hold.rpt": "9beb74f8fea45072fd1430c0f2e7311eb9e98c6f16f6bde55cf9030723cb6016",
+      "build/timing-audit-post-map/rom-route-capture-hold.rpt": "be6e81215cabe74f7f8251b6618a59507a0c8b496081d40f97fe7390a018bfee",
+      "build/timing-audit-post-map/tape-seek-lookup-setup.rpt": "a303c72cafbc45e1247d04d2957df7b082e2b2f6b4b88439f9877e1ff189660a",
+      "build/timing-audit-post-map/rom-route-capture-setup.rpt": "b1c0a6b916a1eee5660fd2a740595a7a067e786d08d1017e2c1066651b31097a",
+      "build/timing-audit-post-map/mmio-response-hold.rpt": "bb62617f8e1fb82702a6e4524b88c94ea64bbaf4ff2c0e6ff2793ccddac94373",
+      "build/timing-audit-post-map/mmio-speed-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/mmio-ready-hold.rpt": "2f57e241534ee72f27322595e935a0ab22b3d40d09cbf20375e841d8e659f23e",
+      "build/timing-audit-post-map/sector-service-capture-setup.rpt": "febeedf36821859e070ca61ceefae6576d1392e33947833ecadee9cfffd670b8",
+      "build/timing-audit-post-map/cpu-reset-input-hold.rpt": "80e0683c7a012b10e1a6d7d92c37258df2e45a0ebbd4f4d8f59f02d488371b2c",
+      "build/timing-audit-post-map/saa-receiver-hold.rpt": "e8af824ded9136b897d1cfb17bb49110f8015c4a66e91acefffe034ebc19143f",
+      "build/timing-audit-post-map/mmio-disk1793-bank-hold.rpt": "00e6a0403c9bf8ebe58727efa37385f0b0d8a6bef77ca9de1a108d28f47b4be3",
+      "build/timing-audit-post-map/sector-service-capture-hold.rpt": "9103bbe64095b6f22912e01f0e5603e2c937f4c925a93a629333c46bf9617338",
+      "build/timing-audit-post-map/sector-service-consumers-hold.rpt": "eb26adcc39fefff32ea7a11a6cc657f4c5982e168cba252820d5a75ca6c46e23",
+      "build/timing-audit-post-map/setup-paths.rpt": "e3f579d602fb3e07de99750908fe4dc1fa622d9a92ed14ced7a6e44ece08657a",
+      "build/timing-audit-post-map/video-output-setup.rpt": "2cff7704598c07fa72806c2b03c62d49a6cc2fd3646a97f90060988a2280bf1b",
+      "build/timing-audit-post-map/video-capture-hold.rpt": "45ed13310326989ba6ed3b135bb6d770b98510689dfde2fae4ae619292e757da",
+      "build/timing-audit-post-map/status_box-setup.rpt": "846d14177fa1a904a9392c9e05986af1996974db1c9d921cd3bc62d215a67edd",
+      "build/timing-audit-post-map/mmio-disk1793-setup.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/mmio-disk765-bank-hold.rpt": "80ec8a83c15dde9cbc5a4866cfedb494c1df7995d4b1599c1839f629703babcd",
+      "build/timing-audit-post-map/controller-setup.rpt": "b02a0ae0f231c43466317927a4c15f5a1ec7338fdc24a5294f5a4311af3a182f",
+      "build/timing-audit-post-map/video-capture-setup.rpt": "619c364fbc0f16b021998be17cee6e2f20c0acc953cce81126b8c9ba70c8bc5f",
+      "build/timing-audit-post-map/rom-route-consumers-hold.rpt": "668f254bca6a6ce11afe5d6bcf1b0736052fbce429eceab84a2e364c15f45a1f",
+      "build/timing-audit-post-map/mmio-disk765-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/mmio-bank-setup.rpt": "90c233edb193eb55c6be7091e3faf705e1bd44c21c620780b81c9a47cc98aa7e",
+      "build/timing-audit-post-map/mmio-select-setup.rpt": "cc65358594e51351a4169691b28267a6870596f92ea84d1c64edb7b85f1c17b2",
+      "build/timing-audit-post-map/supervisor-input-hold.rpt": "e51946c2d29acc1ef1daa049980b818f7c4414be37fce2447fddaee922cbd3e4",
+      "build/timing-audit-post-map/command_box-setup.rpt": "814fb0e24ed60a0e4d8240e13c75d63b8e747a1bd8d42a68155ec42fe6e7798d",
+      "build/timing-audit-post-map/mmio-virtual_sd-bank-hold.rpt": "504d8b91e8557b9bf8795e641aaadb0be02c0ee97493a3e24a6d74520e4c87ea",
+      "build/timing-audit-post-map/mmio-ready-setup.rpt": "5247bd75891c821d105c876439eceb29b50ed0a9cfc46d69921da2cbb9ea1c88",
+      "build/timing-audit-post-map/cpu-reset-input-recovery.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/snapshot-header-setup.rpt": "22b62bef7897ef59ecdcadf40d5166f48fac50abf85d39cb28da21ee334d9b32",
+      "build/timing-audit-post-map/recovery-paths.rpt": "58a2b31c316bb18d3e5313a24579caf559592af35b7cdb94d250a9630d709c6d",
+      "build/timing-audit-post-map/cpu-reset-consumers-setup.rpt": "4dfd8c7fb4078efd440616bc3aca491a51bca7c089d8a665d28502741cac9c91",
+      "build/timing-audit-post-map/tape-seek-lookup-hold.rpt": "56774f2df8f0cfed5e8427f292d3443099bb7218693490df5f07cd3aa17dfb56",
+      "build/timing-audit-post-map/mmio-virtual_sd-setup.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/constraints.rpt": "3387366993e86bbc694a81c340f6e10efe4704634b61fc893546c6ca3ee270b0",
+      "build/timing-audit-post-map/sector-service-consumers-setup.rpt": "a472b738793d3f8faf61a7a05d03a60054389e31bf131b00e272143d469bc9ad",
+      "build/timing-audit-post-map/mmio-response-setup.rpt": "2838b81334f910fee8e7a2b50492d293b68ed648b12aa073d5dd966f6de5c904",
+      "build/timing-audit-post-map/cpu-reset-consumers-recovery.rpt": "c1e3eaaa0998de565ed5571eccdd59a3bb203ab18e84e70529636e34a5604623",
+      "build/timing-audit-post-map/saa-receiver-setup.rpt": "c682e24f5f215c603cb42137920a27a0ff16981f45c70f479fd44aba311006cb",
+      "build/timing-audit-post-map/command_box-hold.rpt": "d1a78add1ec87d72975cc0cf4ac0de634bca2a6a9505f1e3bf9e456b0f12ea6e",
+      "build/timing-audit-post-map/rom-route-consumers-setup.rpt": "54747df62303c4d26aed34c7d3cc50f6d36369cb651fb6a89527ac674ba1c2eb",
+      "build/timing-audit-post-map/status_box-hold.rpt": "62ef7d951a5b3feefbbbfac9855fc705ec443b104255e333f5b098308224e686",
+      "build/timing-audit-post-map/tape-seek-arithmetic-hold.rpt": "fc2cded2923a830f7b534715517d9cf4f96a895ef715c8d863df249a12b52e29",
+      "build/timing-audit-post-map/download-consumers-setup.rpt": "5e09e1ae5965b06fe3d42a9ab27b2066aba76036fe80b155f6a089f62eb7aea2",
+      "build/timing-audit-post-map/mmio-speed-bank-hold.rpt": "611fd3f0694eaa875ef604757cfe07307e5a9abd5ca7fcb859c1c509f5bac0d7",
+      "build/timing-audit-post-map/mmio-disk765-setup.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/cpu-reset-input-removal.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/saa-capture-setup.rpt": "f7c12303095d757e69ada6949dacf8b536d2c8d4abc8de14450c615ac0b5b746",
+      "build/timing-audit-post-map/mmio-completion-hold.rpt": "50acd3c1d351443dd2764a7f08ed44f289d3d1a71b7b07bef3ebfc0bf3545b90",
+      "build/timing-audit-post-map/saa-capture-hold.rpt": "c97d4f165e148eabb54cc53c52a420e8e48d675d7f51034f37dc772069a824a5",
+      "build/timing-audit-post-map/hold-paths.rpt": "ca96abcc6b4964c985f7730ad66f40e690a3751e076f456a1e4a0cc8b2a45368",
+      "build/timing-audit-post-map/cpu-reset-consumers-hold.rpt": "b10aae5c8b89f26edd9b5eba21b729c3082651813e8b42c45808bb79c7e8d5c1",
+      "build/timing-audit-post-map/mmio-request-setup.rpt": "497e7ee0ab7809dd692ac1a60bd0a37ee1ad0b9e1a3183658dba383be8086b39",
+      "build/timing-audit-post-map/controller-hold.rpt": "fabd00c53a9fa206a8d85c7efd7e2643499797d10882187ecbc93f74ec89b4d7",
+      "build/timing-audit-post-map/download-consumers-hold.rpt": "08dfbfaca06b218f6bb2736e03a7fc58c4c2bd18f0c4ba9d5d3b848364565760",
+      "build/timing-audit-post-map/coverage.rpt": "4808ae1e3351c2c42fc47ad6683432aceceb4595a87f4bbd14443c75c4d809f4",
+      "build/timing-audit-post-map/mmio-virtual_sd-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/timing-audit-post-map/supervisor-input-setup.rpt": "de3f9020b09ab110015f93ff62403829ae07262948650268eced19714467fc9d",
+      "build/timing-audit-post-map/clocks.rpt": "778663145d0f5ffad59aba119c07e4846af8287ab2e580962e021ae91b15aa3c",
+      "build/timing-audit-post-map/mmio-virtual_sd-bank-setup.rpt": "fd8273a1259e1f03ae43dde201d3a637b12a15b7610254ed6d4a1501d84501c2",
+      "build/timing-audit-post-map/mmio-disk1793-bank-setup.rpt": "87266b4da6e2ae952da14c724075f35537aab22ea26d8efe5d0d53d6813b706e",
+      "build/timing-audit-post-map/removal-paths.rpt": "2f877bd4565ac9534052c4f4b9fab5af8ff8d9e35e5d75131a33194b20e04276",
+      "build/quartus/map-status.json": "87d5ad0ad814f3c7b2270ee5abf2edd0be320bbc294ba0fda44edb103fcc590d",
+      "build/quartus/candidate-flow-status.json": "c68ccd73a299e25eeb89a458127b2d0964cb63b3501ae2c013d1af1e86b87c5a",
+      "build/quartus/post-map-audit.log": "8e3881f72d2cacf2056e42b5d1dc32df85db6818fbd31ed301ece982bc685f8c",
+      "build/quartus/map.log": "b81658910b350739e2588bcc0abc9d06828b2c3c16dcda1cb3de515e823fdc19"
+    }
+  },
+  "resources": {
+    "registers": 14968,
+    "deltaRegisters": 53,
+    "memoryBits": 1312864,
+    "DSP": 14,
+    "PLL": 2,
+    "ALMs": "not available pre-fit"
+  },
+  "seekCollections": {
+    "remainingRegisters": 25,
+    "addressRegisters": 25
+  },
+  "baselineSeekEstimates": {
+    "tape-seek-arithmetic-setup": {
+      "paths": 20,
+      "violations": 0,
+      "slackNs": 9.523
+    },
+    "tape-seek-lookup-hold": {
+      "paths": 20,
+      "violations": 0,
+      "slackNs": 1.334
+    },
+    "tape-seek-lookup-setup": {
+      "paths": 20,
+      "violations": 20,
+      "slackNs": -2.401
+    },
+    "tape-seek-arithmetic-hold": {
+      "paths": 20,
+      "violations": 0,
+      "slackNs": 0.772
+    }
+  },
+  "qsfSemanticDiff": [
+    "--- ",
+    "+++ ",
+    "@@ -42,7 +42,7 @@",
+    " # ========================",
+    " set_global_assignment -name ORIGINAL_QUARTUS_VERSION 18.1.1",
+    " set_global_assignment -name PROJECT_CREATION_TIME_DATE \"21:31:36  JANUARY 22, 2020\"",
+    "-set_global_assignment -name LAST_QUARTUS_VERSION \"18.1.0 Lite Edition\"",
+    "+set_global_assignment -name LAST_QUARTUS_VERSION \"25.1std.0 Lite Edition\"",
+    " set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files",
+    " set_global_assignment -name PRE_FLOW_SCRIPT_FILE \"quartus_sh:apf/build_id_gen.tcl\"",
+    " set_global_assignment -name SMART_RECOMPILE ON"
+  ],
+  "limits": [
+    "Post-map estimates; baseline legacy multicycles remain",
+    "Lookup worst path is mod[1] control from ce_7mp domain, not the old blk_num subtraction path",
+    "Unplaced clock/net delays; no physical timing verdict",
+    "Strict/proposed data-pin diagnostic audit active; no production data exception"
+  ]
+}

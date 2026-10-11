@@ -1,5 +1,11 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: TAP map reviewed and precise enabled data audit launched
+
+Map/audit completed 05:30:04 UTC in 16m45s. Twenty-five lookup and address registers preserved; 14,968 total registers (+53), unchanged memory/DSP/PLL. All 197 input hashes verified with QSF metadata-only difference; 82 retrieved report hashes match. Lookup estimated setup −2.401 ns is mod[1] control from ce_7mp, not the old combined arithmetic cone. Baseline arithmetic estimate retains legacy multicycles; strict scope audit required.
+
+Initial data audit failed closed on MCycle* matching six registers including MCycles. Preserved failure; audit-only recovery worker 791700 uses exact MCycle[*] and separate outputs. Proposed constraints remain diagnostic and data-pin-only; no RTL/SDC mutation or fit. I/O inventory explicitly retains active SDRAM and PSRAM interfaces as open timing gates, with no guessed delays.
+
 ## 11 October 2026: actual u765 weak-sector enable proof
 
 While TAP synthesis runs, actual u765/RAM/track ROM passes 126 weak-sector drive/length/multiplicity/version cases plus 32 write boundaries. Disabled edges and reset hold i_bytes_to_read/i_seek_pos; source assignment inventory confirms their CE branch placement. Added reproducible temporary-scope fixture and hashed evidence. No production RTL/SDC mutation. Next mapped data-pin counts, clock and hold-edge review before a narrow exception; not complete DSK/APF qualification. TAP worker 790250 remains in map.

@@ -1,0 +1,9 @@
+# External I/O timing review in progress
+
+The completed TAP map reports 28 missing input delays and 214 missing output delays, zero missing/multiple/generated-clock issues, no virtual clock and one output clock assignment (bridge_spiclk). Machine-readable inventory: research/baseline-repair/tape-seek-repair/io-coverage-inventory.json. Counts describe ports, not independent timing paths.
+
+SDRAM DQ[15:0] is connected to the actual SDRAM controller. Lower cram0 DQ[7:0] is consumed by General Sound memory and connected to the PSRAM interface. These are active interfaces: do not classify them as unused or false-path them based on absent delays. Their correct constraints require device AC timing, controller launch/capture phases, board delays and bidirectional read/write turnaround. The Analogue Pocket skill identifies the memory parts and template interfaces, but those descriptions alone do not specify usable setup/hold budgets.
+
+Bridge SPI/one-wire pins belong to the preserved APF interface; bridge_spiclk is created by inherited APF constraints. Keep APF files unchanged and inspect their real direction/serializer behavior before defining a core-local constraint. Unused cartridge/link/secondary-memory tie-offs must be checked against active RTL (comments are not tie-offs) and mapped fanout before removing them from active timing coverage. No guessed I/O delay or broad false path is introduced.
+
+Next: classify each output group as active interface, static tie-off or unused tri-state from source and mapped endpoints; retrieve relevant official/vendor timing evidence; compute explicit minimum/maximum launch/capture budgets. Review source-synchronous clocks separately from asynchronous protocol controls. Physical memory and Pocket tests remain required after constraints and timing qualification.

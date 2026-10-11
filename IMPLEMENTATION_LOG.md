@@ -1,5 +1,13 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: PSRAM earliest-drive and release review
+
+PDFskill renders/visually reviews vendorFigure24/page35: tAADV usesADVfall, earliestOE-drive3ns andlatestdisable7ns separate fromdata validity. Retained conservativeADVrise70ns validmodel; strengthened0.5ns sampledobserver includesearly-drive/latest-release andcapturevalidguard.16actualcontrolleroperations pass; forcedFPGA-drive contention detected. Historical valid-window-only review preserved; vendor/render/source hashes recorded. No productionPSRAMRTL/frozen-fitinputs changed; physicalI/Oskew/powerup/capacity/device gates remain.
+
+## 11 October 2026: memory resource map reviewed; diagnostic fit started
+
+Reviewed88 map reports/199inputs, QSFmetadata only;8192-wordM10KROM/fourAUTO8192x8RAMbanks preserved.15,021regs/1,575,008bits/14DSP/2PLL, +262,144bits; actualphysicalRAMpacking remainsopen. All8192generatedMIFwordsmatchsource. Strict/proposed audit43reports/199unchangedinputs preservesreset/hold; unplacedCPU/disk/index/globalfailures retained andnoexceptionadopted. Preflightalldependencies andtwo balancedTcls beforefit. Diagnosticworker801319/Quartus801342 started09:16:08UTC inunchangedmappedroot; fit/STA/allfourbaseline+strictcorners, neverassembly. Estimate3–6hfrommeasuredpriorfits+80mtiming/audits; SAMEheartbeat30min confirmedbeforelaunch. Evidence memory32k/{map-review,rom-initializer-review,enabled-review,fit-preflight,fit-worker}.json. Allfrozeninputs preserved; productionallocation unchanged andqualificationgates open.
+
 ## 11 October 2026: resource map launch recovered
 
 Corrected runner validates declared ROM capacity against actual ROM/RAM RTL widths and validcomplete initializer. Both16/32KiB inputs pass, five unsupported/mismatched/truncated/malformed controls rejected. Failed pre-Quartus root preserved; fresh199-input candidate from3b32bf7 repeatsupper-memory proof and productionhashguards. Recovery worker798588/actualQuartus798613 started08:03:45UTC and verifiedrunning. Authoritative root/status/archive/evidence in VM_CONTINUATION.md and memory32k/map-worker.json. Estimate15–25min; nofit orproductionallocationadoption.

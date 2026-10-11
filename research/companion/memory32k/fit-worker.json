@@ -1,0 +1,22 @@
+{
+  "root": "/tmp/spectrumdeck-memory32k-20261011.sfj5h898",
+  "pid": 801319,
+  "startedAtUTC": "2026-10-11T09:16:08.739976+00:00",
+  "driverSHA256": "6cc094a784c2a61b44dd63bab90fa14d7a24dd111e39db64f9bbca7a8f6e6db1",
+  "command": [
+    "python3",
+    "/tmp/spectrumdeck-resource-fit-20261011.py",
+    "--candidate-root",
+    "/tmp/spectrumdeck-memory32k-20261011.sfj5h898",
+    "--quartus-bin",
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin",
+    "--verified-inputs",
+    "/tmp/spectrumdeck-memory-fit-inputs-20261011.json"
+  ],
+  "statusPath": "build/resource-fit-review/status.json",
+  "elapsedEstimateHours": [
+    3,
+    6
+  ],
+  "scope": "fit/STA/four-corner baseline and strict audits; no assembly or deployment"
+}

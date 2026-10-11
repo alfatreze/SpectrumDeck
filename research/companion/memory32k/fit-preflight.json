@@ -1,0 +1,21 @@
+{
+  "driverSHA256": "6cc094a784c2a61b44dd63bab90fa14d7a24dd111e39db64f9bbca7a8f6e6db1",
+  "preparedAllDependenciesBeforeFit": true,
+  "balancedTclScripts": 2,
+  "verifiedInputs": 199,
+  "fitEstimateHours": [
+    1.7,
+    4.7
+  ],
+  "STAandAuditEstimateMinutes": 80,
+  "totalEstimateHours": [
+    3,
+    6
+  ],
+  "priorDatabaseMiB": {
+    "db": 107,
+    "incremental_db": 18
+  },
+  "availableMiB": 1476,
+  "qualification": "Driver preparation/anchors/Tcl completeness only; actual Quartus execution remains checked by runtime stages"
+}

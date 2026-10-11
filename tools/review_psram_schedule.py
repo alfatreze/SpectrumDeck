@@ -10,6 +10,9 @@ def main():
         for p in files:shutil.copyfile(p,work/p.name)
         subprocess.run(['verilator','--binary','--timing','-Wno-fatal','--top-module','tb_psram_timing','--Mdir',str(work/'obj'),*[p.name for p in files]],cwd=work,check=True,capture_output=True,text=True,timeout=120)
         run=subprocess.run([str(work/'obj/Vtb_psram_timing')],cwd=work,capture_output=True,text=True,timeout=30)
+        subprocess.run(['verilator','--binary','--timing','-Wno-fatal','--top-module','tb_psram_timing','-GCONTENTION_NEGATIVE=1','--Mdir',str(work/'negative'),*[p.name for p in files]],cwd=work,check=True,capture_output=True,text=True,timeout=120)
+        negative=subprocess.run([str(work/'negative/Vtb_psram_timing')],cwd=work,capture_output=True,text=True,timeout=30)
+        if not negative.returncode or 'PSRAM earliest-drive/release bus contention' not in negative.stdout:raise RuntimeError('Contention monitor did not detect forced FPGA drive')
     if run.returncode or 'PASS PSRAM schedule 16 requests' not in run.stdout:raise SystemExit(run.stdout+run.stderr)
     rows=[[int(x,16) if i==10 else int(x) for i,x in enumerate(line.split()[1:])] for line in run.stdout.splitlines() if line.startswith('PIN ')]
     period=1000/56;ops=[];start=None
@@ -39,6 +42,6 @@ def main():
     gaps=[(b['startEdge']-a['endEdge'])*period for a,b in zip(ops,ops[1:])]
     if min(gaps)<5:raise RuntimeError('CE high gap violation')
     out=ROOT/'research/baseline-repair/external-memory';out.mkdir(parents=True,exist_ok=True)
-    result={'state':'pin-schedule-observation-passed','clockMHz':56,'sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files},'vendorSource':'https://www.alliancememory.com/wp-content/uploads/AS1C8M16PL-70BIN_AllianceMemory_128M_LP-PSRAM-CellularRAM_x2stack_AS1C8M16PL-70BIN_August2018-v1.0.pdf','vendorRevision':'Rev1.0 August2018 pages5,30,32','operations':ops,'minimumCeHighGapNs':min(gaps),'limits':['Ideal pins at 56MHz only; no FPGA/board skew','Forced timed read pattern, no write readback or full capacity/retention model','Conservative 70ns read delay measured from ADV rising; actual waveform reference still requires visual review','No physical power-up delay or config-register sequence qualification','No Pocket hardware or fitted I/O closure']}
+    result={'state':'pin-schedule-observation-passed','clockMHz':56,'sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files},'vendorSource':'https://www.alliancememory.com/wp-content/uploads/AS1C8M16PL-70BIN_AllianceMemory_128M_LP-PSRAM-CellularRAM_x2stack_AS1C8M16PL-70BIN_August2018-v1.0.pdf','vendorRevision':'Rev1.0 August2018 pages5,30,32 and visually reviewed Figure24 page35','negativeControl':negative.stdout.strip(),'model':'Earliest output drive3ns afterOE falls, latest disable7ns afterOE/CE rises; conservative access-valid window70ns afterADV rises; ideal pins' ,'operations':ops,'minimumCeHighGapNs':min(gaps),'limits':['Ideal pins at 56MHz only; no FPGA/board skew','Forced timed read pattern, no write readback or full capacity/retention model','Figure24 visually confirms tAADV begins at ADV falling; model retains more conservative rising reference','No physical power-up delay or config-register sequence qualification','No Pocket hardware or fitted I/O closure']}
     (out/'psram-pin-schedule-review.json').write_text(json.dumps(result,indent=2)+'\n');print('PASS 16 PSRAM operations; CE gap',min(gaps),'ns')
 if __name__=='__main__':main()

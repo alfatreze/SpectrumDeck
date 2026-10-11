@@ -1,0 +1,8 @@
+{
+  "generatedMIFSHA256": "46ab49d10d073ccdb166151c0a35232002d67c2edf39586df84c7fef77353684",
+  "sourceInitializerSHA256": "9058ea18785aa29c6a70e33a62ca5dbe092d9be2a78cd68f479da7855f2af33a",
+  "wordsVerified": 8192,
+  "widthBits": 32,
+  "allWordsMatch": true,
+  "qualification": "Exact synthesized initializer conversion; not fitted placement or device ROM execution"
+}

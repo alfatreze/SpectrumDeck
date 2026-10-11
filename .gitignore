@@ -67,3 +67,7 @@ __pycache__/
 # Selective raw synthesis reports are retained locally; summaries are versioned.
 /research/baseline-repair/**/completed-map/
 /research/baseline-repair/**/completed-map-*/
+
+# Selective raw VM reports; concise hash-verified memory reviews are tracked.
+/research/companion/memory32k/completed-map/
+/research/companion/memory32k/completed-enabled/

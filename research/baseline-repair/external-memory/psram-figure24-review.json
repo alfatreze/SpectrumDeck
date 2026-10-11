@@ -1,0 +1,19 @@
+{
+  "vendorPDFSHA256": "14bc2c22184990fc4aa4a409b01649f0f561fcd3707c743299986ffdb62fc642",
+  "renderedPageSHA256": "ad202b9c8db86080399c98a58c1d34783de802ceb02d757d134624bc9a9215f9",
+  "printedPage": 35,
+  "pdfPageIndex": 34,
+  "figure": 24,
+  "visualReview": true,
+  "accessReference": "ADV falling for tAADV; address-valid for tAA; CE/byte enable falling for tCO/tBA; OE falling for tOE",
+  "earliestOutputDriveNsAfterOE": 3,
+  "latestOutputDisableNsAfterCEorOE": 7,
+  "idealClockMHz": 56,
+  "idealAddressReleaseBeforeOEfallNs": 17.857142857142858,
+  "idealNextAddressAfterLatestDeviceReleaseNs": 10.857142857142858,
+  "limitations": [
+    "Ideal 0.5ns monitoring only; no physical FPGA/translator/board delays",
+    "Existing conservative data-valid model uses ADV rising70ns",
+    "No power-up, capacity, retention, write/readback or Pocket qualification"
+  ]
+}

@@ -3,10 +3,12 @@
   "clockMHz": 56,
   "sourceSHA256": {
     "src/fpga/core/psram.sv": "199f9f329321eb04d6d73bb9c88b716261bcf4a40181e4a9f66ed0ebcf2a0402",
-    "tests/tb_psram_timing.sv": "bfd71d1cf96d7b8ed6743b82b4439766efa2d001d8103809eb378193661a9a93"
+    "tests/tb_psram_timing.sv": "6960db0f94dab6589792b78dba902db9095a1bb957308200db176ecb85ca4948"
   },
   "vendorSource": "https://www.alliancememory.com/wp-content/uploads/AS1C8M16PL-70BIN_AllianceMemory_128M_LP-PSRAM-CellularRAM_x2stack_AS1C8M16PL-70BIN_August2018-v1.0.pdf",
-  "vendorRevision": "Rev1.0 August2018 pages5,30,32",
+  "vendorRevision": "Rev1.0 August2018 pages5,30,32 and visually reviewed Figure24 page35",
+  "negativeControl": "[0] -Info: psram.sv:215: tb_psram_timing.dut: Instantiated PSRAM with the following settings:\n[0] -Info: psram.sv:216: tb_psram_timing.dut:   Clock speed: 56.000000 MHz with period 17.857143 ns\n[0] -Info: psram.sv:217: tb_psram_timing.dut:   Writes:\n[0] -Info: psram.sv:218: tb_psram_timing.dut:     STATE_WRITE_ADV_END:           1\n[0] -Info: psram.sv:219: tb_psram_timing.dut:     STATE_WRITE_ADDR_LATCH_END:           2\n[0] -Info: psram.sv:220: tb_psram_timing.dut:     STATE_WRITE_DATA_START:           3\n[0] -Info: psram.sv:221: tb_psram_timing.dut:     STATE_WRITE_DATA_END:           5\n[0] -Info: psram.sv:222: tb_psram_timing.dut\n[0] -Info: psram.sv:223: tb_psram_timing.dut:   Total write time:           4 cycles\n[0] -Info: psram.sv:224: tb_psram_timing.dut:   Reads:\n[0] -Info: psram.sv:225: tb_psram_timing.dut:     STATE_READ_ADV_END:          20\n[0] -Info: psram.sv:226: tb_psram_timing.dut:     STATE_READ_ADDR_LATCH_END:          21\n[0] -Info: psram.sv:227: tb_psram_timing.dut:     STATE_READ_DATA_ENABLE:          22\n[0] -Info: psram.sv:228: tb_psram_timing.dut:     STATE_READ_DATA_RECEIVED:          24\n[0] -Info: psram.sv:229: tb_psram_timing.dut\n[0] -Info: psram.sv:230: tb_psram_timing.dut:   Total read time:           4 cycles\nPIN 1 0 1 1 1 1 1 1 1 0 0000 0\nPIN 2 0 1 1 1 1 1 1 1 0 0000 0\nPIN 3 0 1 1 1 1 1 1 1 0 0000 0\nPIN 4 0 1 1 1 1 1 1 1 0 0000 0\nPIN 5 0 1 1 1 1 1 1 1 0 0000 0\nPIN 6 1 0 0 1 1 0 1 1 1 0123 0\nPIN 7 1 1 0 1 1 0 1 1 1 0123 0\nPIN 8 1 1 0 1 1 0 1 1 0 0000 0\nPIN 9 1 1 0 1 1 0 1 1 1 39c7 0\nPIN 10 1 1 0 1 1 0 1 1 1 39c7 0\nPIN 11 0 1 1 1 1 1 1 1 0 0000 0\nPIN 12 1 0 0 1 1 1 0 0 1 0123 0\nPIN 13 1 1 0 1 1 1 0 0 1 0123 0\nPIN 14 1 1 0 1 1 1 0 0 0 0000 0\nPIN 15 1 1 0 1 0 1 0 0 0 0000 0\n[263000] %Fatal: tb_psram_timing.sv:19: Assertion failed in tb_psram_timing: PSRAM earliest-drive/release bus contention\n%Error: tb_psram_timing.sv:19: Verilog $stop\nAborting...",
+  "model": "Earliest output drive3ns afterOE falls, latest disable7ns afterOE/CE rises; conservative access-valid window70ns afterADV rises; ideal pins",
   "operations": [
     {
       "startEdge": 6,
@@ -285,9 +287,8 @@
   "limits": [
     "Ideal pins at 56MHz only; no FPGA/board skew",
     "Forced timed read pattern, no write readback or full capacity/retention model",
-    "Conservative 70ns read delay measured from ADV rising; actual waveform reference still requires visual review",
+    "Figure24 visually confirms tAADV begins at ADV falling; model retains more conservative rising reference",
     "No physical power-up delay or config-register sequence qualification",
     "No Pocket hardware or fitted I/O closure"
-  ],
-  "vendorPdfSHA256": "14bc2c22184990fc4aa4a409b01649f0f561fcd3707c743299986ffdb62fc642"
+  ]
 }

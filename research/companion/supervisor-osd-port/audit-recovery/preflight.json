@@ -1,0 +1,13 @@
+{
+  "state": "pass",
+  "qualification": "Isolated host fixture, corrected /var vs /private/var path canonicalization; 204 local copies; no Quartus call",
+  "exactTapNames": [
+    "core_top:ic|smart_tape:tape|tape:tape|seek_index[0]",
+    "core_top:ic|smart_tape:tape|tape:tape|seek_index[1]",
+    "core_top:ic|smart_tape:tape|tape:tape|seek_index[2]",
+    "core_top:ic|smart_tape:tape|tape:tape|seek_index[2]~DUPLICATE",
+    "core_top:ic|smart_tape:tape|tape:tape|seek_index[3]",
+    "core_top:ic|smart_tape:tape|tape:tape|seek_index[4]"
+  ],
+  "toolSHA256": "e54e237e15d8a6161ba30c7a9fe8092294915c50da5068ec847eee517755b96d"
+}

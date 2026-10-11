@@ -1,6 +1,6 @@
 # SpectrumDeck — implementation roadmap
 
-Latest (11 October, audit review): the frozen combined 32 KiB / dedicated supervisor PLL / MMIO / SDRAM / OSD candidate is in diagnostic fit, started 18:54:37 UTC. Mapped clock ownership and functional OSD evidence pass their stated scopes; physical timing remains pending. Keep this fit unchanged and prepare a separate companion-only diagnostic target to validate APF boot/catalog/UI assumptions without inherited guest timing. See [audit review](docs/CLAUDE_AUDIT_REVIEW.md), [diagnostic target contract](docs/COMPANION_DIAGNOSTIC_TARGET.md) and `VM_CONTINUATION.md`. No assembly or deployment before the respective timing/safety gates.
+Latest (11 October,20:49UTC check): combined PLL/OSD fit completed in1h27m35s,13868ALMs/202RAMblocks. Standard all-corner setup still fails at-.767ns; hold/recovery/removal/pulsewidth summary minima are positive. Detailed audit stopped on a duplicated TAP register; report-only recovery826351 is active with an exact physically verified six-node scope and unchanged inputs/constraints. See `research/companion/supervisor-osd-port/fitted-partial-review.json` and `VM_CONTINUATION.md`. No assembly/deployment. VM963MiB free blocks another map/fit under the1GiB guard; independent diagnostic preparation continues.
 
 Started 10 October 2026. Authoritative architecture: [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md). Interface/interaction contract: [UI_SPEC.md](design/UI_SPEC.md).
 

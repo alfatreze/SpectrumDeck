@@ -1,0 +1,11 @@
+{
+  "state": "launched-read-only-audits",
+  "worker": 826351,
+  "startedAtUTC": "2026-10-11T20:53:10.935031+00:00",
+  "candidate": "/tmp/spectrumdeck-supervisor-osd-map-20261011.03zlfgns",
+  "status": "build/resource-fit-review-recovery/status.json",
+  "log": "build/osd-fit-audit-recovery-worker.log",
+  "driverSHA256": "e54e237e15d8a6161ba30c7a9fe8092294915c50da5068ec847eee517755b96d",
+  "launchFreeMiB": 963,
+  "qualification": "No map/fit/assembly; retained failed run and unchanged frozen inputs/constraints; report-only recovery"
+}

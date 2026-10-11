@@ -1,0 +1,6 @@
+{
+  "state": "qualified-six-register-tap-scope",
+  "probeSHA256": "616dc1a2be25d06ec3b8a3a219fe93cda7749eebe39cbb5f944ba3498e736b4b",
+  "probeScriptSHA256": "ea8d052c41c659c8cc9ee5a50357988f384afe8e74e0fc01fe5383f606130310",
+  "notes": "Only TAP probe scoped correctly; its three sdram wildcard probes found zero because hierarchy uses ram. Do not use those zero collections as SDRAM evidence. Recovery retains the original exact SDRAM guards."
+}

@@ -39,7 +39,16 @@ __pycache__/
 /integrations/pocketsync/target/
 
 # Local reference collections, raw VM reports and historic packaged binaries.
-/moodboard/geist-font/
+/moodboard/geist-font/**
+!/moodboard/geist-font/OFL.txt
+!/moodboard/geist-font/GeistPixel/
+/moodboard/geist-font/GeistPixel/**
+!/moodboard/geist-font/GeistPixel/ttf/
+!/moodboard/geist-font/GeistPixel/otf/
+/moodboard/geist-font/GeistPixel/ttf/*
+/moodboard/geist-font/GeistPixel/otf/*
+!/moodboard/geist-font/GeistPixel/ttf/GeistPixel-Square.ttf
+!/moodboard/geist-font/GeistPixel/otf/GeistPixel-Square.otf
 /design/reference/
 /research/baseline-repair/**/completed-audit-*/
 /research/quartus-baseline/

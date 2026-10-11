@@ -102,6 +102,16 @@ foreach {label pattern} {disk765 {ic|u765|sd_lba*} disk1793 {ic|wd1793|scan_addr
         report_timing -$check -from $source -to $mmio_bank -npaths 10 -detail full_path -file $report_dir/mmio-$label-bank-$check.rpt
     }
 }
+# TAP navigation now stages the block-list lookup before seek arithmetic.
+set tape_seek [get_registers {ic|tape|tape|seek_remaining*}]
+set tape_address [get_registers {ic|tape|tape|addr*}]
+if {[get_collection_size $tape_seek] == 0 || [get_collection_size $tape_address] == 0} { error "Missing staged TAP seek endpoints" }
+puts "SPECTRUMDECK_TAPE_SEEK [get_collection_size $tape_seek] [get_collection_size $tape_address]"
+foreach check {setup hold} {
+    report_timing -$check -to $tape_seek -npaths 20 -detail full_path -file $report_dir/tape-seek-lookup-$check.rpt
+    report_timing -$check -from $tape_seek -to $tape_address -npaths 20 -detail full_path -file $report_dir/tape-seek-arithmetic-$check.rpt
+}
+
 # Functional CPU reset is separate from the APF-only guest release. Audit
 # both its asynchronous inputs and its normally timed final-stage consumers.
 set cpu_release_nodes [get_registers {ic|cpu_functional_release|release_pipe*}]

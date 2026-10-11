@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: staged TAP previous-block navigation
+
+Implemented lookup capture followed by seek arithmetic, pending-seek read/playback inhibition and old-data discard on commit; unload/mode changes cancel. Actual TAP fixture passes 67 navigation cases plus 10,000 non-navigation TAP/CSW equivalence edges against pinned original RTL. TZX player stubbed, no TZX qualification. GPL notices preserved and source-license hash updated. Added post-map lookup/arithmetic endpoint reports. Next immutable map-only run estimated 15–25 minutes; no new data exception, fit or deployment.
+
 ## 11 October 2026: strict reset review and scoped asynchronous clear exception
 
 Baseline/strict reset audit completed; strict consumer recovery +2.859 ns/removal +5.318 ns, setup +0.734 ns/hold +5.448 ns, all post-map estimates. Added only a three-pin clrn exception with a fail-closed count, then validated identical generated SDC against the frozen map. Qualified audit completed 04:55:58 UTC; chain data timing and CPU consumer margins unchanged, only intentional async input recovery/removal scopes empty. All 23+16 report hashes and candidate before/after hashes verified (QSF version metadata recorded). No active Quartus workers, fit or deployment. Tape reset/ready source review identifies a CE-bypassing update boundary, requiring readiness proof or staged navigation before exception use. Remaining CPU/u765/tape data and external I/O gates recorded in continuation.

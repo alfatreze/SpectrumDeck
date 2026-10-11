@@ -76,9 +76,14 @@ tzxplayer #(.TZX_MS(CLOCK/1000)) tzxplayer
 	.cass_motor(!play_pause && tape_mode == 2'b10)
 );
 
-assign rd   = rd_req & rd_en;
+assign rd   = rd_req & rd_en & ~seek_pending;
 assign dout = data;
 
+// Stage TAP previous-block lookup before subtracting its remaining count.
+// Hold reads until any old refresh window has ended and the seek is committed.
+reg         seek_pending = 0;
+reg  [24:0] seek_remaining;
+reg  [24:0] seek_size;
 reg  [24:0] read_cnt;
 reg         read_done;
 reg   [7:0] data;
@@ -94,7 +99,7 @@ wire        tzx_loop_next;
 wire        tzx_stop;
 wire        tzx_stop48k;
 
-always @(posedge clk_sys) begin
+always @(posedge clk_sys) begin : playback
 	reg old_pause, old_prev, old_next, old_ready, old_rden;
 
 	reg [24:0] blk_list[32];
@@ -119,6 +124,7 @@ always @(posedge clk_sys) begin
 
 	old_rden <= rd_en;
 
+	if(!seek_pending) begin
 	if(~rd_en) begin
 		if(rd_req) begin
 			if(old_rden) begin
@@ -131,6 +137,8 @@ always @(posedge clk_sys) begin
 		end else begin
 			rd_req <= ~read_done;
 		end
+	end
+
 	end
 
 	active <= !play_pause && read_cnt;
@@ -169,6 +177,7 @@ always @(posedge clk_sys) begin
 	end
 
 	if(~tape_ready) begin
+		seek_pending <= 0;
 		old_stdload<= 0;
 		read_cnt   <= 0;
 		read_done  <= 1;
@@ -185,7 +194,20 @@ always @(posedge clk_sys) begin
 		blk_num  <= 0;
 		rd_req   <= 0;
 		audio_out<= 1;
-	end else if(ce) begin
+	end else if(seek_pending) begin
+        // Mode/new-file changes cancel a pending TAP navigation.
+        if(tape_mode != 2'b00 || !old_ready) begin
+            seek_pending <= 0;
+            rd_req <= 0;
+        end else if(!rd_en) begin
+            addr <= seek_size - seek_remaining;
+            read_cnt <= seek_remaining;
+            read_done <= 1;
+            rd_req <= 0;
+            hdrsz <= 0;
+            seek_pending <= 0;
+        end
+    end else if(ce) begin
 
 		old_stdload <= stdload;
 		if((stdload | turbo) & ~auto_blk) play_pause <= 0;
@@ -332,13 +354,13 @@ always @(posedge clk_sys) begin
 			if(prev & ~old_prev & ~turbo) begin 
 				play_pause <= 0;
 				auto_blk   <= 0;
+				seek_pending <= 1;
+				seek_size <= size;
 				if((state>3) || !blk_num) begin
-					read_cnt <= blk_list[blk_num];
-					addr <= size - blk_list[blk_num];
+					seek_remaining <= blk_list[blk_num];
 				end else begin
 					blk_num  <= blk_num - 1'b1;
-					read_cnt <= blk_list[blk_num - 1'b1];
-					addr <= size - blk_list[blk_num - 1'b1];
+					seek_remaining <= blk_list[blk_num - 1'b1];
 				end
 				state <= 0;
 				tick <= 0;

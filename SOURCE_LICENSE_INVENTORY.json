@@ -1523,7 +1523,7 @@
     },
     {
       "path": "src/fpga/core/tape.sv",
-      "sha256": "1f56a0f81be7109e868932c534357bbd9347c09ce7c72e1319e99f5dcf83ff98",
+      "sha256": "bfc5c7f8933e65ef4bb189f7c98eb0c71b6a0a0100dbb96edd148bf019b801d8",
       "inheritedAtPinnedCommit": true,
       "classification": "GPL-3.0-or-later",
       "headerEvidence": [

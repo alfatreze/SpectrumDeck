@@ -1,0 +1,9 @@
+# TAP navigation timing repair
+
+The strict fitted predecessor fails an indexed block-list lookup followed by subtraction from size, from blk_num into addr. Tape readiness reset bypasses CE, preventing a blanket enabled-playback timing claim.
+
+The corrected TAP previous-block branch captures the selected remaining-byte count and tape size, then commits their subtraction on a later system edge after the old refresh/read window ends. A pending seek suppresses external reads and playback CE execution. Commit discards buffered old data, clears the request/header phase and restarts block parsing at the committed address. Unload and mode changes cancel pending navigation. No additional data multicycle is added. Original GPL-3.0-or-later notices remain; original SpectrumDeck test tooling is MIT.
+
+Verilator 5.052 tests the actual TAP module with internal state seeded: all 32 block indices and both navigation branches, four stalled refresh edges, CE-off commit, first post-commit read, three arithmetic boundaries, unload and mode cancellation. All 67 navigation cases pass. Another 10,000 TAP/CSW edges match the pinned original RTL at 76d8c4b outside previous-block navigation. TZX VHDL is stubbed in these fixtures, so TZX playback is not qualified. Evidence: research/baseline-repair/tape-seek-repair/functional-results.json. Reproduce with python3 tools/test_tape_seek.py; temporary paths avoid Verilator's Make restriction on spaces.
+
+Next synthesize an immutable candidate and inspect actual lookup/arithmetic register collections. Estimates cannot establish fitted timing closure. Later baseline/strict all-corner audits must assess this boundary and unrelated paths; actual refresh/SDRAM and Pocket playback remain hardware gates. Map/audit estimate: 15–25 minutes from prior 16m33s/16m38s completed runs. No fit or assembly is authorized by these simulation results alone.

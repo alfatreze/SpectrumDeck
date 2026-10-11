@@ -1,0 +1,84 @@
+{
+  "state": "completed-hashes-verified-not-domain-qualified",
+  "unchangedInputs": 203,
+  "reportSHA256": {
+    "build/supervisor-clock-fanout-review-recovery/inventory.tcl": "8109825702882be9eb0a342fe6b26e1a263c7953d24c1f9db1612b2c2ddefef0",
+    "build/supervisor-clock-fanout-review-recovery/clock-consumers.txt": "1822f18da5d7a57e451a718642e5f9adbf3e9c2cad556b19d16561f3198a45b6",
+    "build/supervisor-clock-fanout-review-recovery/audit.log": "d1cac5534a95d5f0dc2900e1395199222efc8e4478e6190eac8f66a87b66c2d4",
+    "build/supervisor-clock-fanout-review-recovery/clocks.rpt": "54b9cf463743e36502ee5c68a1386a4b6af4e65f863924948b0583f38da56463",
+    "build/supervisor-clock-fanout-review-recovery/status.json": "831f276836852f00bcae13b1a7d17287e01dc51ec50db2e578106c957e814a10"
+  },
+  "counts": {
+    "clk_74a": {
+      "declaredPositiveRegisters": 1822,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 16579
+    },
+    "clk_74b": {
+      "declaredPositiveRegisters": 1,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 952
+    },
+    "bridge_spiclk": {
+      "declaredPositiveRegisters": 19,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 19
+    },
+    "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]": {
+      "declaredPositiveRegisters": 2,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 952
+    },
+    "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk": {
+      "declaredPositiveRegisters": 912,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 913
+    },
+    "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk": {
+      "declaredPositiveRegisters": 39,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 39
+    },
+    "ic|mp1|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]": {
+      "declaredPositiveRegisters": 3,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 14758
+    },
+    "ic|mp1|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk": {
+      "declaredPositiveRegisters": 5788,
+      "declaredNegativeRegisters": 33,
+      "rawFanoutKeepers": 5821
+    },
+    "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk": {
+      "declaredPositiveRegisters": 5563,
+      "declaredNegativeRegisters": 8,
+      "rawFanoutKeepers": 5571
+    },
+    "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": {
+      "declaredPositiveRegisters": 3366,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 3366
+    },
+    "core_top:ic|ce_7mp": {
+      "declaredPositiveRegisters": 32,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 32
+    },
+    "core_top:ic|pix_clk": {
+      "declaredPositiveRegisters": 48,
+      "declaredNegativeRegisters": 27,
+      "rawFanoutKeepers": 91
+    },
+    "core_top:ic|pix_clk_90": {
+      "declaredPositiveRegisters": 2,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 3
+    },
+    "spectrumdeck_sdram": {
+      "declaredPositiveRegisters": 0,
+      "declaredNegativeRegisters": 0,
+      "rawFanoutKeepers": 0
+    }
+  },
+  "limitation": "Raw fanout crosses PLLs and includes data and clock consumers. clk_74a returns16579keepers vs1822 declared positive registers; do not infer domain ownership. Separate backward clock-pin trace required."
+}

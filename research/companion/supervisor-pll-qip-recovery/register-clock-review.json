@@ -1,0 +1,68 @@
+{
+  "state": "mapped-register-clock-sources-reviewed",
+  "totalTimingNetlistRegisters": 17659,
+  "domainCounts": {
+    "ic|mp1|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk": 5820,
+    "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 3366,
+    "clk_74a": 1821,
+    "bridge_spiclk": 19,
+    "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk": 5571,
+    "core_top:ic|pix_clk": 75,
+    "core_top:ic|ce_7mp": 32,
+    "core_top:ic|pix_clk_90": 2,
+    "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk": 912,
+    "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk": 39,
+    "": 2
+  },
+  "qualifiedScopes": {
+    "Pico CPU": {
+      "count": 1565,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Pico ROM ports": {
+      "count": 64,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Pico RAM banks": {
+      "count": 300,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Supervisor reset release": {
+      "count": 3,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "MMIO CPU response": {
+      "count": 32,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Ready": {
+      "count": 1,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "APF bridge excluding dual-domain mailboxes": {
+      "count": 852,
+      "clock": "clk_74a"
+    },
+    "Controller sampled buttons": {
+      "count": 16,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Guest CPU reset release": {
+      "count": 3,
+      "clock": "ic|mp1|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+    }
+  },
+  "unresolvedNodes": [
+    "core_top:ic|audio_mixer:audio_mixer|mf_audio_pll:audio_pll|mf_audio_pll_0002:mf_audio_pll_inst|altera_pll:altera_pll_i|general[0].gpll~PLL_RECONFIGFMAX_CAP_FF",
+    "core_top:ic|spectrumdeck_main_pll:mp1|altera_pll:altera_pll_i|general[0].gpll~PLL_RECONFIGFMAX_CAP_FF"
+  ],
+  "multipleClockNodes": 0,
+  "reportSHA256": {
+    "build/register-clock-source-review/register-clock-sources.txt": "593520ef7d53525be6bd9be88fcebb1a95213b32d166f64ad5cffb181c8fc48f",
+    "build/register-clock-source-review/audit.log": "5095c1638c2566287ab1ee5870f398867af2438da1d62ae0c2773e32e331ced7",
+    "build/register-clock-source-review/trace.tcl": "35d7d75c8dcce8530b456d1ee79571d2f0bc4baf66494e85f9662c4c187c0bf4",
+    "build/register-clock-source-review/clocks.rpt": "54b9cf463743e36502ee5c68a1386a4b6af4e65f863924948b0583f38da56463"
+  },
+  "unchangedInputs": 203,
+  "qualification": "Nearest declared clock-target trace for mapped logical registers.3366 supervisor keepers use thirdPLL output,32 retained ce_7mp keepers preserve guest/video cadence. Two unresolved nodes are internal PLL_RECONFIGFMAX_CAP_FF; global check_timing no_clock is0. This inventory adds no exception and does not prove physical timing or qualify external I/O. Timing-netlist logical register count differs from synthesis register resource count."
+}

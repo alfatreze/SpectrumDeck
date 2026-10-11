@@ -1,6 +1,6 @@
-// Related-clock MMIO response pipeline. No asynchronous clock crossing or
-// timing exception is assumed: source->bank, bank->response, and CPU paths
-// must all pass ordinary setup/hold timing after placement and routing.
+// Related-clock MMIO response pipeline. The CPU captures the completed fast
+// response before publishing ready, so PicoRV32's combinational read path
+// starts in its own clock domain. Every handoff retains ordinary setup/hold.
 module supervisor_mmio #(
     parameter integer WORDS = 1,
     parameter [WORDS*32-1:0] ADDRESSES = 32'h30000000
@@ -17,26 +17,36 @@ module supervisor_mmio #(
     reg pending = 0, cancelled = 0, request_tag = 0;
     reg [31:0] request_address = 0;
     reg response_tag = 0;
+    reg captured = 0;
+    reg [31:0] fast_data;
     wire completed = response_tag == request_tag;
     assign response_ready = reset_cpu_n && pending && !cancelled && request &&
-                            address == request_address && completed;
+                            address == request_address && captured;
 
     always @(posedge clk_cpu or negedge reset_cpu_n) begin
         if (!reset_cpu_n) begin
             pending <= 0; cancelled <= 0; request_tag <= 0; request_address <= 0;
+            captured <= 0; response_data <= 0;
         end else if (!pending) begin
             if (request) begin
                 request_address <= address;
                 request_tag <= ~request_tag;
                 pending <= 1;
                 cancelled <= 0;
+                captured <= 0;
             end
         end else begin
             if (!request || address != request_address) cancelled <= 1;
+            // The fast side holds data/tag until this request is consumed.
+            // Publish captured data and permission together on a CPU edge.
+            if (!captured && completed && !cancelled && request && address == request_address) begin
+                response_data <= fast_data;
+                captured <= 1;
+            end
             // Drain a cancelled request before reusing the tag. Reset cancels
             // both halves immediately, even if the CPU clock has stopped.
             if (completed && (consume || cancelled || !request || address != request_address)) begin
-                pending <= 0; cancelled <= 0;
+                pending <= 0; cancelled <= 0; captured <= 0;
             end
         end
     end
@@ -55,13 +65,13 @@ module supervisor_mmio #(
     always @(posedge clk_sys or negedge reset_fast_n) begin
         if (!reset_fast_n) begin
             bank_words <= 0; selected_address <= 0; selecting <= 0;
-            active_tag <= 0; response_tag <= 0; response_data <= 0;
+            active_tag <= 0; response_tag <= 0; fast_data <= 0;
         end else begin
             // All bits of each word are registered together. This does not
             // make separate CPU reads of independent peripherals atomic.
             bank_words <= live_words;
             if (selecting) begin
-                response_data <= selected_data;
+                fast_data <= selected_data;
                 response_tag <= active_tag;
                 selecting <= 0;
             end else if (request_tag != response_tag) begin

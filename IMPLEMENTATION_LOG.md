@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: CPU-domain MMIO capture candidate verified
+
+Fast response now remains in fast_data; CPU captures word/permission before publishing ready. Production ready wiring unchanged; ordinary timing retained, no exceptions. Functional Verilator fixtures pass202mapreads/207references, actualPico1900changingreads/1900writes andnativeearlystartup8390writes. CPU-edge publication assertion detects pinned predecessor; initial make-space compile failure preserved/recovered in temporary directory. Evidence mmio-cpu-capture/{functional-results,negative-control}.json and docs/MMIO_CPU_CAPTURE_REPAIR.md. Audit separatelyguards32fast/32CPU/1permission andreportscapture/selection/CPUconsumer paths. No mapped/fitted closure claimed; frozen32KiB inputs untouched.
+
 ## 11 October 2026: all fitted corners reviewed; supplemental endpoints started
 
 All8baseline/strictcornerscompleted12:50:48UTC;657retrievedreports/all199sourceshashverified. NegativeMMIOreturn physicallytraverses20.402ns against8.928nsrelationship, Slow85−8.239; SDRAMhalfcycle−1.500/TAPindex−1.640 andrelatedclockhandoffsnegative. StrictSAA−2.864revealslegacyMCPdependence. No clockcoveragegaps;28input/214outputdelaygaps retained; globalhold/recovery/removalpositive. Evidence fitted-timing-review.json; noclosure/adoption. Supplementalreadonlyworker808995/Quartus808996 started13:18:13UTC, CPU/Turbosound/supervisorfrom-to andpreciseflags/seek, baseline/strict4corners. Frozeninputsunchanged; nofit/assembly. CandidateCPUdomainreadcapture is an investigation direction, not implemented.

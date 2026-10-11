@@ -1,0 +1,33 @@
+{
+  "backend": "Verilator",
+  "firmwareHexSHA256": "7422e6a824230b6ea3ca9047f8c28d59ca653a76ebe4308256d6a482c92f7282",
+  "sourceSHA256": {
+    "src/firmware/start.S": "b46b13419ed0c5f58a5a5ccf49971dfe3afcbdcb55383f6c9508971ba91ff50d",
+    "src/firmware/system.ld": "b1868a8dfc852249a36808af3ed272299c51ced8ffb858cc33c282b8d18e1253",
+    "src/fpga/core/core_top.sv": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
+    "src/fpga/core/supervisor_mmio.sv": "d182e75b8a185b6e303fa0cc7e073e82bead4cdf902af0e64a2d970cb25569d0",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "tests/tb_supervisor_mmio.sv": "55a04f0c54bb042e202e36fc77bf26ddabab8b2760519f2832f87c67ac816748",
+    "tests/tb_supervisor_mmio_cpu.sv": "7660deab48ef14e6d93204285592b3d868686926507f2357ef5f928fa1894d58",
+    "tools/test_supervisor_mmio.py": "72aec6672ed59456c7d13d9bafe034e46a9e1225fd69901c4d5d87b02a8c3b59"
+  },
+  "tests": [
+    {
+      "test": "tb_supervisor_mmio",
+      "result": "PASS supervisor MMIO: 202 accepted reads, 207 coherent reference samples; hold, cancellation, repeated-address, stopped-clock reset\n- tb_supervisor_mmio.sv:69: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 181us; walltime 0.006 s; speed 27.963 ms/s\n- Verilator: cpu 0.006 s on 1 threads; allocated 2 MB"
+    },
+    {
+      "test": "tb_supervisor_mmio_cpu",
+      "result": "PASS actual PicoRV32: 1900 changing MMIO reads, 1900 writes, ROM fetch and byte-banked RAM readback\n- tb_supervisor_mmio_cpu.sv:49: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 18ms; walltime 0.319 s; speed 55.430 ms/s\n- Verilator: cpu 0.319 s on 1 threads; allocated 2 MB"
+    },
+    {
+      "test": "tb_supervisor_mmio_cpu-firmware",
+      "result": "PASS actual firmware startup with MMIO pipeline: 0 reads, 8390 writes\n- tb_supervisor_mmio_cpu.sv:45: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 30ms; walltime 0.552 s; speed 55.060 ms/s\n- Verilator: cpu 0.552 s on 1 threads; allocated 2 MB"
+    }
+  ],
+  "limits": [
+    "Functional fixture; no analog/timing claim",
+    "Actual CPU and production MMIO map; peripheral values injected",
+    "Firmware startup only, no full disk/SD emulation"
+  ]
+}

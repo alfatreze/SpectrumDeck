@@ -1,0 +1,9 @@
+{
+  "negativeSourceCommit": "2dae04ddc153f9a03d343c1d1d0ae9180b49deb3",
+  "negativeRTL_SHA256": "a522a603d7a2ca1b5ae49e8ec95340f72b5a0b7bde3654785080356770431fd2",
+  "fixtureSHA256": "55a04f0c54bb042e202e36fc77bf26ddabab8b2760519f2832f87c67ac816748",
+  "returnCode": 1,
+  "output": "[665000] %Fatal: tb_supervisor_mmio.sv:24: Assertion failed in tb_supervisor_mmio: Response changed outside CPU capture edge\n%Error: tb_supervisor_mmio.sv:24: Verilog $stop\nAborting...\n",
+  "qualification": "Detects previous fast-domain publication; ideal-clock functional test, not physical timing closure",
+  "priorCompileAttempt": "Failed before simulation because GNU make rejected workspace path spaces; recovered in isolated temporary directory"
+}

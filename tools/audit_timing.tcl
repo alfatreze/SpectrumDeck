@@ -71,6 +71,11 @@ foreach check {setup hold} {
 # Related-clock MMIO bank/selection/response pipeline: each stage is timed.
 set mmio_bank [get_registers {ic|mmio_response|bank_words*}]
 set mmio_response [get_registers {ic|mmio_response|response_data*}]
+set mmio_fast_data [get_registers {ic|mmio_response|fast_data*}]
+set mmio_captured [get_registers {ic|mmio_response|captured}]
+if {[get_collection_size $mmio_response] != 32 || [get_collection_size $mmio_fast_data] != 32 || [get_collection_size $mmio_captured] != 1} {
+    error "Expected 32 fast data, 32 CPU response and one capture permission registers"
+}
 set mmio_request [get_registers {ic|mmio_response|request_address* ic|mmio_response|request_tag}]
 set mmio_select [get_registers {ic|mmio_response|selected_address* ic|mmio_response|active_tag ic|mmio_response|selecting}]
 set mmio_response_tag [get_registers {ic|mmio_response|response_tag}]
@@ -81,7 +86,9 @@ foreach nodes [list $mmio_bank $mmio_response $mmio_request $mmio_select $mmio_r
 }
 foreach check {setup hold} {
     report_timing -$check -to $mmio_bank -npaths 20 -detail full_path -file $report_dir/mmio-bank-$check.rpt
-    report_timing -$check -from $mmio_bank -to $mmio_response -npaths 20 -detail full_path -file $report_dir/mmio-select-$check.rpt
+    report_timing -$check -from $mmio_bank -to $mmio_fast_data -npaths 20 -detail full_path -file $report_dir/mmio-select-$check.rpt
+    report_timing -$check -from $mmio_fast_data -to $mmio_response -npaths 32 -detail full_path -file $report_dir/mmio-cpu-capture-$check.rpt
+    report_timing -$check -to $mmio_captured -npaths 20 -detail full_path -file $report_dir/mmio-capture-permission-$check.rpt
     report_timing -$check -from $mmio_response -to $supervisor -npaths 20 -detail full_path -file $report_dir/mmio-response-$check.rpt
     report_timing -$check -from $mmio_request -to $mmio_select -npaths 20 -detail full_path -file $report_dir/mmio-request-$check.rpt
     report_timing -$check -from $mmio_response_tag -to $mmio_pending -npaths 20 -detail full_path -file $report_dir/mmio-completion-$check.rpt

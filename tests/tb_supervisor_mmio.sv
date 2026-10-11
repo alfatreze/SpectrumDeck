@@ -15,6 +15,13 @@ module tb_supervisor_mmio;
     mmio_wiring dut(clk_sys,clk_pico,pico_reset_n,valid,consume,address,4'b0,fields,data,ready,sample_address,sampling);
     mmio_reference reference(sample_address,previous_fields,reference_data);
     reg [31:0] expected;integer sampled=0,reads=0;
+    time last_cpu_edge=0;
+    always @(posedge clk_pico) last_cpu_edge=$time;
+    // The response must be published by the CPU clock, not by a fast-clock
+    // edge feeding PicoRV32's combinational memory/decoder path directly.
+    always @(dut.mmio_response.response_data)
+        if(pico_reset_n && $time!=last_cpu_edge)
+            $fatal(1,"Response changed outside CPU capture edge");
     always @(posedge clk_sys) if(pico_reset_n && sampling) begin expected<=reference_data;sampled<=sampled+1;end
     always @(negedge clk_sys) if(ready && data!==expected)$fatal(1,"Coherent word mismatch address=%h got=%h expected=%h",address,data,expected);
     task transaction(input [31:0] addr,input integer hold_cycles);

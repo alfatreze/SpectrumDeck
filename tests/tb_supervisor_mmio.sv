@@ -1,13 +1,13 @@
 `timescale 1ns/1ps
-module tb_supervisor_mmio #(parameter integer CLOCK_DELAY_NS=0);
+module tb_supervisor_mmio #(parameter integer CLOCK_DELAY_NS=0, CLOCK_HIGH_CYCLES=1);
     reg clk_sys=0,clk_pico=0,run_cpu=1,pico_reset_n=0;
     always #5 clk_sys=~clk_sys;
     reg [3:0] divider=0;
     always @(posedge clk_sys) divider<=divider+1;
     generate if(CLOCK_DELAY_NS==0) begin
-        always @(posedge clk_sys) if(run_cpu)clk_pico<=divider==0;
+        always @(posedge clk_sys) if(run_cpu)clk_pico<=divider<CLOCK_HIGH_CYCLES;
     end else begin
-        always @(posedge clk_sys) if(run_cpu)clk_pico<=#(CLOCK_DELAY_NS)(divider==0);
+        always @(posedge clk_sys) if(run_cpu)clk_pico<=#(CLOCK_DELAY_NS)(divider<CLOCK_HIGH_CYCLES);
     end endgenerate
     reg valid=0,consume=0;reg [31:0] address=0;
     reg [575:0] fields=0,previous_fields=0;

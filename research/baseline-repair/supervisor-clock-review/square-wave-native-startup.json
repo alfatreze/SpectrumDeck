@@ -1,0 +1,29 @@
+{
+  "backend": "Verilator",
+  "clockDelayNs": 0,
+  "clockHighParentCycles": 8,
+  "parentPeriodNs": 10,
+  "firmwareHexSHA256": "7422e6a824230b6ea3ca9047f8c28d59ca653a76ebe4308256d6a482c92f7282",
+  "sourceSHA256": {
+    "src/firmware/start.S": "b46b13419ed0c5f58a5a5ccf49971dfe3afcbdcb55383f6c9508971ba91ff50d",
+    "src/firmware/system.ld": "b1868a8dfc852249a36808af3ed272299c51ced8ffb858cc33c282b8d18e1253",
+    "src/fpga/core/core_top.sv": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
+    "src/fpga/core/supervisor_mmio.sv": "d182e75b8a185b6e303fa0cc7e073e82bead4cdf902af0e64a2d970cb25569d0",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "tests/tb_supervisor_mmio.sv": "f330a5acaad36b46dd6f5a62d9af9932d5e0e3fe850161df97220a228b0f434a",
+    "tests/tb_supervisor_mmio_cpu.sv": "b88bcc06c3cb914cbafc6c280d97ffba82a670d99d9e2d169be94a5d8a95349d",
+    "tools/test_supervisor_mmio.py": "64c1aefa992435c51865e100efea62725f22d702968a4f4dfaeaa9641a4d6c9f"
+  },
+  "tests": [
+    {
+      "test": "tb_supervisor_mmio_cpu-firmware-phase0-high8",
+      "result": "PASS actual firmware startup with MMIO pipeline: 0 reads, 8390 writes\n- tb_supervisor_mmio_cpu.sv:50: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 30ms; walltime 0.576 s; speed 52.768 ms/s\n- Verilator: cpu 0.574 s on 1 threads; allocated 2 MB"
+    }
+  ],
+  "limits": [
+    "Functional fixture; no analog/timing claim",
+    "Actual CPU and production MMIO map; peripheral values injected",
+    "Clock-delay sweep uses ideal delayed events, not fitted propagation/metastability",
+    "Firmware startup only, no full disk/SD emulation"
+  ]
+}

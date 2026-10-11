@@ -1,0 +1,35 @@
+{
+  "state": "prepared-wiring-only",
+  "candidateDirectory": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/supervisor-clock-wiring-g03qd_l8",
+  "productionSHA256": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
+  "candidateSHA256": "f9aead8348183e8e36939843fd1e62de3e29e1960060283e0d9e6e08787cd2dc",
+  "toolSHA256": "e5cd628e51e5650a92a0bbca7d853291bc50222c7b129cbea0eef128062d3406",
+  "productionUnchanged": true,
+  "negativeGuards": [
+    "missing clock alias",
+    "duplicated clock alias"
+  ],
+  "retained": [
+    "ce_7mp divider and guest enable",
+    "guest/video presentation edge",
+    "APF source files",
+    "fast-clock ROM",
+    "production 16KiB allocation",
+    "all timing constraints"
+  ],
+  "migrated": [
+    "CPU/ready/RAM/MMIO through clk_pico alias",
+    "supervisor reset release",
+    "controller mailbox destination",
+    "bridge mailbox supervisor interface",
+    "IOCTL FSM"
+  ],
+  "remainingGates": [
+    "Review generated PLL output/QIP against installed device/tool",
+    "Integrate IP into a fresh complete immutable export",
+    "Audit PLL clock names and all actual clock consumers",
+    "Actual IOCTL/bridge/reset and native firmware tests",
+    "Map/fitted ordinary timing at all corners and external/Pocket qualification"
+  ],
+  "qualification": "Incomplete wiring draft; not a synthesis candidate, bitstream or production change"
+}

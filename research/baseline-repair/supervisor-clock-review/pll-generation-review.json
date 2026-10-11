@@ -1,0 +1,90 @@
+{
+  "state": "generator-accepted-not-mapped",
+  "worker": {
+    "state": "complete",
+    "startedUTC": "2026-10-11T14:47:51.058652+00:00",
+    "root": "/tmp/spectrumdeck-supervisor-pll-20261011.j3z882m0",
+    "command": [
+      "/home/taualpha/intelFPGA_lite/25.1std/quartus/sopc_builder/bin/ip-generate",
+      "--component-file=/home/taualpha/intelFPGA_lite/25.1std/ip/altera/altera_pll/source/top/pll_hw.tcl",
+      "--file-set=QUARTUS_SYNTH",
+      "--output-name=spectrumdeck_main_pll",
+      "--output-directory=/tmp/spectrumdeck-supervisor-pll-20261011.j3z882m0/generated",
+      "--part=5CEBA4F23C8",
+      "--standard-reports",
+      "--component-parameter=gui_pll_mode=Fractional-N PLL",
+      "--component-parameter=gui_device_speed_grade=8",
+      "--component-parameter=gui_reference_clock_frequency=74.25",
+      "--component-parameter=gui_operation_mode=normal",
+      "--component-parameter=gui_feedback_clock=Global Clock",
+      "--component-parameter=gui_use_locked=true",
+      "--component-parameter=gui_number_of_clocks=3",
+      "--component-parameter=gui_output_clock_frequency0=112.0",
+      "--component-parameter=gui_output_clock_frequency1=56.0",
+      "--component-parameter=gui_output_clock_frequency2=7.0",
+      "--component-parameter=gui_phase_shift0=0",
+      "--component-parameter=gui_phase_shift1=0",
+      "--component-parameter=gui_phase_shift2=0",
+      "--component-parameter=gui_duty_cycle0=50",
+      "--component-parameter=gui_duty_cycle1=50",
+      "--component-parameter=gui_duty_cycle2=50"
+    ],
+    "componentSHA256": "39d46df587a6c1b4952af40f55894f375e55a2f459e2ef9392f76e091020bb86",
+    "qualification": "IP generation only; no map fit timing or deployment",
+    "parameters": {
+      "gui_pll_mode": "Fractional-N PLL",
+      "gui_device_speed_grade": "8",
+      "gui_reference_clock_frequency": "74.25",
+      "gui_operation_mode": "normal",
+      "gui_feedback_clock": "Global Clock",
+      "gui_use_locked": "true",
+      "gui_number_of_clocks": "3",
+      "gui_output_clock_frequency0": "112.0",
+      "gui_output_clock_frequency1": "56.0",
+      "gui_output_clock_frequency2": "7.0",
+      "gui_phase_shift0": "0",
+      "gui_phase_shift1": "0",
+      "gui_phase_shift2": "0",
+      "gui_duty_cycle0": "50",
+      "gui_duty_cycle1": "50",
+      "gui_duty_cycle2": "50"
+    },
+    "returnCode": 0,
+    "completedUTC": "2026-10-11T14:49:05.185267+00:00",
+    "outputSHA256": {
+      "generation.log": "165493d18aca91de0bd0c17ee06e3d5a28ddd2eb21631f73fb901d1e4f0fa89e",
+      "generated/spectrumdeck_main_pll.sopcinfo": "53470c29170e6cc5973558df98e81eecbc3db62d4e1e8d1fac4a3ea807d812cd",
+      "generated/spectrumdeck_main_pll.v": "59ed812f8466df575f58fe1b3c89eb2a7f2d77ea86d0ba701e72e3dbd6a8d8e6",
+      "generated/spectrumdeck_main_pll.cmp": "2a3b5ad6d3c0429ed79dff1537b6e4b79e34cd15877990faaa724ff829db4232",
+      "generated/spectrumdeck_main_pll.qip": "5ea248becc607887ca699d168a3ba80be2c5ea212c780fd952d825ecc82f8943"
+    }
+  },
+  "requestedMHz": [
+    112,
+    56,
+    7
+  ],
+  "requestedPhasePs": [
+    0,
+    0,
+    0
+  ],
+  "requestedDutyPercent": [
+    50,
+    50,
+    50
+  ],
+  "actualDevice": "5CEBA4F23C8",
+  "actualSpeedGrade": "8",
+  "derivedC": [
+    6,
+    12,
+    96
+  ],
+  "limits": [
+    "Installed Lite25.1 component validation accepts settings; not mapped counter allocation or physical clock proof",
+    "SOPCINFO actual-frequency display fields contain 0 MHz placeholders; do not interpret as measured frequency",
+    "Generated vendor IP remains governed by Altera terms; local raw outputs ignored under build",
+    "No production source/SDC changes, map, fit or deployment"
+  ]
+}

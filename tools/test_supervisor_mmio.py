@@ -6,7 +6,7 @@ from build_firmware import tool,write_hex,check_reset_vector
 ROOT=Path(__file__).resolve().parents[1]
 
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--native-only',action='store_true');parser.add_argument('--verilator',action='store_true');parser.add_argument('--clock-delay',type=int);parser.add_argument('--skip-native',action='store_true');args=parser.parse_args()
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--native-only',action='store_true');parser.add_argument('--verilator',action='store_true');parser.add_argument('--clock-delay',type=int);parser.add_argument('--skip-native',action='store_true');parser.add_argument('--clock-high-cycles',type=int,choices=[1,8],default=1);args=parser.parse_args()
  if args.clock_delay is not None and not 0<=args.clock_delay<10:parser.error('Clock delay must be 0..9 ns within the fixture parent period')
  if args.native_only and args.skip_native:parser.error('Native-only and skip-native are mutually exclusive')
  out=ROOT/'build/mmio-response-test';out.mkdir(exist_ok=True)
@@ -70,6 +70,7 @@ endmodule
  for top,flags in cases:
   label=top+('-firmware' if flags else '')+('' if args.clock_delay is None else '-phase'+str(args.clock_delay));exe=out/(label+'.vvp')
   if args.clock_delay is not None:flags=flags+[f'-P{top}.CLOCK_DELAY_NS={args.clock_delay}']
+  if args.clock_high_cycles!=1:flags=flags+[f'-P{top}.CLOCK_HIGH_CYCLES={args.clock_high_cycles}'];label+='-high'+str(args.clock_high_cycles);exe=out/(label+'.vvp')
   extra=[ROOT/'src/fpga/core/sprom.v',ROOT/'src/fpga/core/spram.v',ROOT/'src/fpga/core/picovr32/picorv32.v'] if 'cpu' in top else []
   if args.verilator:
    with tempfile.TemporaryDirectory(prefix='spectrumdeck-native-') as directory:
@@ -89,5 +90,6 @@ endmodule
   print(run.stdout.strip());results.append({'test':label,'result':run.stdout.strip()})
  result_name='native-startup-results' if args.native_only else 'results'
  if args.clock_delay is not None:result_name+='-phase'+str(args.clock_delay)
- (out/(result_name+'.json')).write_text(json.dumps({'backend':'Verilator' if args.verilator else 'Icarus','clockDelayNs':args.clock_delay,'parentPeriodNs':10,'firmwareHexSHA256':hashlib.sha256((out/'firmware.hex').read_bytes()).hexdigest(),'sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'src/firmware/start.S',ROOT/'src/firmware/system.ld',ROOT/'src/fpga/core/core_top.sv',ROOT/'src/fpga/core/supervisor_mmio.sv',ROOT/'src/fpga/core/reset_release.sv',ROOT/'tests/tb_supervisor_mmio.sv',ROOT/'tests/tb_supervisor_mmio_cpu.sv',ROOT/'tools/test_supervisor_mmio.py']},'tests':results,'limits':['Functional fixture; no analog/timing claim','Actual CPU and production MMIO map; peripheral values injected','Clock-delay sweep uses ideal delayed events, not fitted propagation/metastability','Firmware startup only, no full disk/SD emulation']},indent=2)+'\n')
+ if args.clock_high_cycles!=1:result_name+='-high'+str(args.clock_high_cycles)
+ (out/(result_name+'.json')).write_text(json.dumps({'backend':'Verilator' if args.verilator else 'Icarus','clockDelayNs':args.clock_delay,'clockHighParentCycles':args.clock_high_cycles,'parentPeriodNs':10,'firmwareHexSHA256':hashlib.sha256((out/'firmware.hex').read_bytes()).hexdigest(),'sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'src/firmware/start.S',ROOT/'src/firmware/system.ld',ROOT/'src/fpga/core/core_top.sv',ROOT/'src/fpga/core/supervisor_mmio.sv',ROOT/'src/fpga/core/reset_release.sv',ROOT/'tests/tb_supervisor_mmio.sv',ROOT/'tests/tb_supervisor_mmio_cpu.sv',ROOT/'tools/test_supervisor_mmio.py']},'tests':results,'limits':['Functional fixture; no analog/timing claim','Actual CPU and production MMIO map; peripheral values injected','Clock-delay sweep uses ideal delayed events, not fitted propagation/metastability','Firmware startup only, no full disk/SD emulation']},indent=2)+'\n')
 if __name__=='__main__':main()

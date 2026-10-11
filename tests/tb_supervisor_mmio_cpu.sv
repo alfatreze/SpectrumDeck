@@ -1,12 +1,12 @@
 `timescale 1ns/1ps
-module tb_supervisor_mmio_cpu #(parameter REAL_FIRMWARE=0, parameter integer CLOCK_DELAY_NS=0);
+module tb_supervisor_mmio_cpu #(parameter REAL_FIRMWARE=0, parameter integer CLOCK_DELAY_NS=0, CLOCK_HIGH_CYCLES=1);
     reg clk_sys=0;always #5 clk_sys=~clk_sys;
     reg [3:0] divider=0;reg clk_pico=0,pico_reset_n=0;
     always @(posedge clk_sys) divider<=divider+1;
     generate if(CLOCK_DELAY_NS==0) begin
-        always @(posedge clk_sys)clk_pico<=divider==0;
+        always @(posedge clk_sys)clk_pico<=divider<CLOCK_HIGH_CYCLES;
     end else begin
-        always @(posedge clk_sys)clk_pico<=#(CLOCK_DELAY_NS)(divider==0);
+        always @(posedge clk_sys)clk_pico<=#(CLOCK_DELAY_NS)(divider<CLOCK_HIGH_CYCLES);
     end endgenerate
     wire pico_mem_valid,trap;wire [31:0] pico_address,pico_mem_wr;wire [3:0] pico_mem_wstrb;
     reg pico_mem_ready=0;

@@ -1,0 +1,19 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+  "pid": 817068,
+  "startedAtUTC": "2026-10-11T16:22:28.013570+00:00",
+  "command": [
+    "python3",
+    "/tmp/spectrumdeck-supervisor-endpoint-tools-ifpzvcgw/review_supervisor_map_endpoints.py",
+    "--candidate-root",
+    "/tmp/spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+    "--quartus-bin",
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin"
+  ],
+  "statusPath": "build/supervisor-map-endpoint-review/status.json",
+  "toolSHA256": {
+    "review_supervisor_map_endpoints.py": "d0e95b4536fb928ab46259a80106526507f0cc52555566d18cb500aecdee4c9d",
+    "run_fitted_endpoint_audit.py": "818d70d9991a931253cff674473981cf8f0a6f68cf0dd84e1a92a0568efa1f5a"
+  },
+  "scope": "Baseline/strict four-corner post-map endpoints and every-register clock-edge inventory; no fit or source exceptions"
+}

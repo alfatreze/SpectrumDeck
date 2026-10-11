@@ -75,3 +75,8 @@ __pycache__/
 /research/companion/memory32k/completed-fit-stage/
 /research/companion/memory32k/completed-fit-audit/
 /research/companion/memory32k/completed-fit-supplement/
+
+# Raw supervisor PLL diagnostic reports remain local; reviews track hashes.
+/research/companion/supervisor-pll-qip-recovery/completed-map/
+/research/companion/supervisor-pll-qip-recovery/completed-enabled-review/
+/research/companion/supervisor-pll-qip-recovery/completed-supervisor-endpoints/

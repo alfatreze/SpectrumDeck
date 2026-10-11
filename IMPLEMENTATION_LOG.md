@@ -1,5 +1,11 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: memory-clock map reviewed and actual T80 test enabled
+
+Memory-clock candidate completed map and post-map clock gate at 03:47:15 UTC in 16m33s. Selective reports retrieved and hashes verified; 196/197 source inputs unchanged, QSF only metadata/line endings recorded explicitly. Registers/memory/DSP/PLL resources unchanged; ALMs unavailable pre-fit. Broad supervisor estimated setup +1.297 ns; estimated MMIO hold −4.478 ns remains unplaced, contrasting the predecessor's positive fitted MMIO evidence. Global and sector estimates remain open, not fitted qualification. No new fit.
+
+Prepared isolated, unprivileged GHDL runtime and passed actual T80/T80pa VHDL interface test: reset dominates restore; CE-off restore and paused PC retention; first restored fetch; immediate architectural reset and next-edge idle bus strobes. Local/VM hashes match all seven sources. Retained startup metavalue warnings. Added reproducible `tools/test_t80_reset_restore.py` and archived interface evidence. Next: qualified functional CPU release and loader restore sequencing, integrated signal replay, then exact reset pin/exception inspection and remaining enable/I/O proof gates before a fit.
+
 ## 11 October 2026: enable cadence and functional-reset sequencing review
 
 At 03:39 UTC the memory-clock candidate remains in synthesis. Added a bounded production-RTL cadence check: all 6,400 legal adjacent mask/CPU-enable/phase pairs and 32 speed/tape selector inputs pass, demonstrating no adjacent u765/tape/WD enables. This is cadence evidence only; no exception applied and controller/path/hold proofs remain required.

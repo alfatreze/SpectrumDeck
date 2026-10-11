@@ -1,0 +1,26 @@
+{
+  "production16KiB": true,
+  "candidate32KiB": true,
+  "negativeControls": [
+    {
+      "case": "wrong-ROM",
+      "rejection": "Supervisor RTL memory depths do not match verified capacity"
+    },
+    {
+      "case": "wrong-RAM",
+      "rejection": "Supervisor RTL memory depths do not match verified capacity"
+    },
+    {
+      "case": "unsupported",
+      "rejection": "Unsupported supervisor ROM capacity"
+    },
+    {
+      "case": "short",
+      "rejection": "Expected a complete valid supervisor ROM initializer"
+    },
+    {
+      "case": "malformed",
+      "rejection": "Expected a complete valid supervisor ROM initializer"
+    }
+  ]
+}

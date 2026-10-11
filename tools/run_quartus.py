@@ -5,10 +5,27 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
 import time
+
+
+def validate_supervisor_memory(root, manifest):
+    """Reject incomplete initializers and metadata/RTL capacity mismatches."""
+    capacity = manifest.get('romBytes')
+    if type(capacity) is not int or capacity not in (16384, 32768):
+        raise SystemExit('Unsupported supervisor ROM capacity')
+    source = (root / 'src/fpga/core/core_top.sv').read_text()
+    rom = re.search(r'sprom\s*#\(\s*\.aw\((\d+)\),\s*\.dw\(32\),\s*\.MEM_INIT_FILE\("../../firmware/firmware.hex"\)\s*\)\s*pico_rom\s*\(', source)
+    ram = re.search(r'begin\s*:\s*picoram\s+spram\s*#\(\s*\.aw\((\d+)\),\s*\.dw\(8\)', source)
+    if not rom or not ram or (4 << int(rom[1])) != capacity or (4 << int(ram[1])) != manifest.get('ramBytes', 16384):
+        raise SystemExit('Supervisor RTL memory depths do not match verified capacity')
+    words = (root / 'src/firmware/firmware.hex').read_text().split()
+    if len(words) != capacity // 4 or any(not re.fullmatch('[0-9a-fA-F]{8}', w) for w in words):
+        raise SystemExit('Expected a complete valid supervisor ROM initializer')
+    return capacity // 4
 
 
 def main():
@@ -22,8 +39,7 @@ def main():
     firmware = root / 'src/firmware/firmware.hex'
     if manifest['resetVector'] != 0 or hashlib.sha256(firmware.read_bytes()).hexdigest() != manifest['firmwareHexSHA256']:
         raise SystemExit('Verified firmware manifest does not match the synthesis initializer')
-    if len(firmware.read_text().split()) != 4096:
-        raise SystemExit('Expected a fully initialized 4096-word supervisor ROM')
+    validate_supervisor_memory(root, manifest)
     name = 'quartus_sh' if args.stage == 'full' else 'quartus_' + args.stage
     binary = str(args.quartus_bin / name) if args.quartus_bin else shutil.which(name)
     if not binary:

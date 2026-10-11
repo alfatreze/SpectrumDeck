@@ -1,0 +1,20 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-osd-map-20261011.03zlfgns",
+  "pid": 821461,
+  "startedAtUTC": "2026-10-11T18:20:47.790687+00:00",
+  "workerSHA256": "bc7fb18d1e1a38f01991a26df0d9cd65b4d037c370d39af86f3d9225cc7b3fe2",
+  "statusPath": "build/osd-supplement-status.json",
+  "logPath": "build/osd-supplement-worker.log",
+  "stages": [
+    "enabled-data strict/proposed default corner diagnostics",
+    "baseline/strict four corners including new OSD adapter endpoints",
+    "every-register backward clock-pin trace"
+  ],
+  "externalToolSHA256": {
+    "tools/review_enabled_data_map.py": "313f59375437ccc878b3572b03cc5c3318678ba8cccee72cffbbf7857f2c75fa",
+    "tools/review_supervisor_map_endpoints.py": "2a112da84ab2d491bbd1fdfff5f122bb2d634d2c8ceb8cbe84816728cb521e3b",
+    "tools/run_fitted_endpoint_audit.py": "818d70d9991a931253cff674473981cf8f0a6f68cf0dd84e1a92a0568efa1f5a",
+    "tools/review_register_clock_sources.py": "4702936e2fa5e683bba176e88308b282f59e6d3d0a44173480adb6236c5a5aef"
+  },
+  "qualification": "Read-only post-map evidence; no fit or constraint adoption"
+}

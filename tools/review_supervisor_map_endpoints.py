@@ -17,6 +17,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--candidate-root', type=Path, required=True)
     parser.add_argument('--quartus-bin', type=Path, required=True)
+    parser.add_argument('--osd', action='store_true', help='Include new CPU-owned OSD adapter endpoints')
     args = parser.parse_args()
     root = args.candidate_root.resolve()
     out = root / 'build/supervisor-map-endpoint-review'
@@ -46,6 +47,12 @@ def main():
     anchor = ' set supervisor [get_registers {ic|u_cpu|*}]\n'
     assert script.count(anchor) == 1
     script = script.replace(anchor, anchor + ' set saa [get_registers {ic|saa1099|*}]\n set saa_bus [get_registers {ic|saa_write_port|local_*}]\n')
+    if args.osd:
+        collections = '[list cpu $cpu sound $sound supervisor $supervisor saa $saa saa_bus $saa_bus]'
+        assert script.count(collections) == 2
+        script = script.replace(collections, collections[:-1] + ' osd $osd]')
+        anchor_osd = ' set supervisor [get_registers {ic|u_cpu|*}]\n'
+        script = script.replace(anchor_osd, anchor_osd + ' set osd [get_registers {ic|osd_cpu_port|*}]\n')
     inventory = '''
    if {$mode eq "baseline" && $model eq "slow" && $temperature == 0} {
     set stream [open "OUTPUT/register-clock-edges.txt" w]

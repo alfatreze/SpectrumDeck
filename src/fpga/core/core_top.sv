@@ -1325,7 +1325,7 @@ wire clk_pico=ce_7mp;
       casex (pico_address)
         32'h0xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
         32'h1xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
-        32'h2xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
+        32'h2xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & osd_request & osd_response_ready;
 		  32'h3xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
 		  32'h4xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
         default: pico_mem_ready <= 0;
@@ -1397,44 +1397,28 @@ wire [31:0] pico_workram_dout;
 
 
 
-wire  osd_ram_we=(pico_address[31:24]==8'h20) && pico_mem_valid && (pico_mem_wstrb != 0);
-reg [1:0] osd_write_state;
-reg [31:0] pico_address_byte;
-reg [7:0] pico_data_byte;
-
-always_comb begin    
-	case (pico_mem_wstrb)
-		4'b1000:	begin
-			pico_address_byte<={pico_address[31:2],2'b11};			
-			pico_data_byte<=pico_mem_wr[31:24];			
-		end
-		4'b0100:	begin
-			pico_address_byte<={pico_address[31:2],2'b10};			
-			pico_data_byte<=pico_mem_wr[23:16];						
-		end
-		4'b0010:	begin
-			pico_address_byte<={pico_address[31:2],2'b01};			
-			pico_data_byte<=pico_mem_wr[15:8];			
-		end
-		4'b0001:	begin
-			pico_address_byte<={pico_address[31:2],2'b00};			
-			pico_data_byte<=pico_mem_wr[7:0];
-		end
-		default:  begin
-			pico_address_byte<=32'd0;
-			pico_data_byte<=8'd0;
-			end
-	endcase
-end
-
-wire [7:0] osd_ram_dout;
+// CPU-owned registered byte port; video port B remains independent.
+wire osd_request = pico_mem_valid && pico_address[31:24] == 8'h20;
+wire osd_response_ready;
+wire [31:0] osd_response_data;
+wire [11:0] osd_ram_address;
+wire [7:0] osd_ram_data, osd_ram_dout;
+wire osd_ram_we;
+supervisor_osd_port osd_cpu_port (
+    .clk_cpu(clk_pico), .reset_n(pico_reset_n),
+    .request(osd_request), .consume(osd_request && pico_mem_ready),
+    .address(pico_address), .write_data(pico_mem_wr), .write_strobes(pico_mem_wstrb),
+    .ram_q(osd_ram_dout), .ram_address(osd_ram_address),
+    .ram_data(osd_ram_data), .ram_write(osd_ram_we),
+    .response_ready(osd_response_ready), .response_data(osd_response_data)
+);
 
 //4k ram to hold osd display (max 256 x 128 @ 1 bit)
 osdram osdram (
-	.clock_a(clk_sys),
-	//Port A - Read/Write 8 bit data bus (10 bit address bus)
-	.address_a(pico_address_byte[11:0]),
-	.data_a(pico_data_byte),
+	.clock_a(clk_pico),
+	//Port A - CPU byte port, 4096 bytes
+	.address_a(osd_ram_address),
+	.data_a(osd_ram_data),
 	.q_a(osd_ram_dout),
 	.wren_a(osd_ram_we),
 	
@@ -1447,7 +1431,7 @@ osdram osdram (
 
 
 // MMIO words are banked in clk_sys before address selection. Only the held,
-// tagged response reaches PicoRV32; ROM/RAM/OSD keep their original data path.
+// tagged response reaches PicoRV32; ROM/RAM retain their paths; OSD uses its CPU-owned adapter.
 localparam integer MMIO_WORDS = 18;
 localparam [MMIO_WORDS*32-1:0] MMIO_ADDRESSES = {32'h40000404, 32'h40000400, 32'h40000204, 32'h4000011c, 32'h40000110, 32'h40000104, 32'h40000100, 32'h40000024, 32'h40000020, 32'h4000001c, 32'h40000010, 32'h4000000c, 32'h40000008, 32'h40000004, 32'h30000208, 32'h30000204, 32'h30000200, 32'h300000f0};
 wire [MMIO_WORDS*32-1:0] mmio_live_words = {
@@ -1484,7 +1468,7 @@ always_comb begin
     case (pico_address[31:28])
         4'h0: pico_mem_rd = pico_rom_dout;
         4'h1: pico_mem_rd = pico_workram_dout;
-        4'h2: pico_mem_rd = {24'h0, osd_ram_dout};
+        4'h2: pico_mem_rd = osd_response_data;
         4'h3, 4'h4: pico_mem_rd = mmio_response_data;
         default: pico_mem_rd = 0;
     endcase

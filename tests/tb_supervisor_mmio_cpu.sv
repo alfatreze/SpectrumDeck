@@ -10,6 +10,8 @@ module tb_supervisor_mmio_cpu #(parameter REAL_FIRMWARE=0, parameter integer CLO
     end endgenerate
     wire pico_mem_valid,trap;wire [31:0] pico_address,pico_mem_wr;wire [3:0] pico_mem_wstrb;
     reg pico_mem_ready=0;
+    // MMIO-only fixture: OSD stores are acknowledged without modeling pixels.
+    wire osd_request=pico_mem_valid && pico_address[31:24]==8'h20,osd_response_ready=1;
     wire mmio_read=pico_mem_valid && pico_mem_wstrb==0 && (pico_address[31:28]==3 || pico_address[31:28]==4);
     wire mmio_response_ready;wire [31:0] mmio_data,sample_address,reference_data;wire sampling;
     reg [575:0] fields=0,previous_fields=0;reg [31:0] cycle=0;

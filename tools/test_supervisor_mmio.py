@@ -29,7 +29,7 @@ wire [31:0] sd_lba[0:1];assign sd_lba[0]=fields[11*32+:32];assign sd_lba[1]=fiel
 wire [1:0] sd_sector_request=fields[12*32+:2];
 wire [31:0] filename_dout=fields[15*32+:32];
 wire [7:0] sd_buff_din_plus3=fields[16*32+:8],sd_buff_din_wd=fields[17*32+:8];
-wire [31:0] pico_rom_dout=0,pico_workram_dout=0;wire [7:0] osd_ram_dout=0;
+wire [31:0] pico_rom_dout=0,pico_workram_dout=0,osd_response_data=0;wire [7:0] osd_ram_dout=0;
 '''
  header='''module mmio_wiring(input clk_sys,clk_pico,pico_reset_n,pico_mem_valid,pico_mem_ready,
  input [31:0] pico_address,input [3:0] pico_mem_wstrb,input [575:0] fields,

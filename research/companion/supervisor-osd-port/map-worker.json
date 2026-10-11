@@ -1,0 +1,14 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-osd-map-20261011.03zlfgns",
+  "pid": 820687,
+  "startedAtUTC": "2026-10-11T17:58:21.512629+00:00",
+  "archiveSHA256": "5bbdd7356251f029ec22fc3512a289611a4e3c9fb040438a4e2c9268757289fc",
+  "verifiedInputCount": 204,
+  "freeMiBBeforeLaunch": 1197,
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "scope": "map/post-map only; no fit or assembly",
+  "statusPath": "build/quartus/candidate-flow-status.json"
+}

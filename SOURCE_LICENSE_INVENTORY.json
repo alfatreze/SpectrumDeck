@@ -114,7 +114,7 @@
     },
     {
       "path": "src/fpga/ap_core.qsf",
-      "sha256": "f525c02e1c39790e415e20fdb61331aa5b074c2744c88ea82396050df1afd97b",
+      "sha256": "6b3497dd973560dd3f5a56286e162c053a7ba1dcf3e840bb01234507083115e3",
       "inheritedAtPinnedCommit": true,
       "classification": "LicenseRef-Intel-IP",
       "headerEvidence": [
@@ -503,7 +503,7 @@
     },
     {
       "path": "src/fpga/core/core_top.sv",
-      "sha256": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
+      "sha256": "69cd98a0d12850f26ee35cdcc266a4861938166535488f04a2a7a5aa586a0711",
       "inheritedAtPinnedCommit": true,
       "classification": "LicenseRef-Upstream-Unspecified",
       "headerEvidence": []
@@ -1516,6 +1516,15 @@
       "inheritedAtPinnedCommit": false,
       "classification": "MIT-original-SpectrumDeck",
       "headerEvidence": []
+    },
+    {
+      "path": "src/fpga/core/supervisor_osd_port.sv",
+      "sha256": "811d15ffe04c731ae9ea6eaa9639f2bc91d64241cd284014cd55bac585d8d8d3",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT",
+      "headerEvidence": [
+        "// SPDX-License-Identifier: MIT"
+      ]
     },
     {
       "path": "src/fpga/core/sync_fifo.sv",

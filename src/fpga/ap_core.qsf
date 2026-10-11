@@ -864,3 +864,5 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/saa_bus_port.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/supervisor_mmio.sv
 
 set_global_assignment -name SYSTEMVERILOG_FILE core/sector_request_port.sv
+
+set_global_assignment -name SYSTEMVERILOG_FILE core/supervisor_osd_port.sv

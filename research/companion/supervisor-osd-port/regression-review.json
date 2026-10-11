@@ -1,0 +1,11 @@
+{
+  "state": "passed",
+  "checks": {
+    "build/mmio-response-test/results.json": "f99b04dab4405c3bc115862e6b15deff436e83bb85bacaa8bf67f976010f6528",
+    "build/bridge-mailbox-test/results.json": "2aeb54f78f797ce45db61c2855b7c2cf4ad3b119baf4e6c8ba260b8c7620d8f5",
+    "build/osd-bridge-regressions.log": "ec67e2be60ab27abf50d5e1c1141411bd2b8a8c0dd1e778c08ca536637015115",
+    "build/osd-ioctl-regression.log": "51ad4c1b7850ec7c1e9f17babc2f7a131219168fe94bc72bdff2c35f6cd0fd41"
+  },
+  "controls": "tools/test_controls_launch_c.py passed 1140 differential cases with ASan/UBSan; RV32I compiled",
+  "limitations": "These tests do not establish fitted timing, vendor RAM collisions or device qualification"
+}

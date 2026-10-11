@@ -50,6 +50,15 @@
       "headerEvidence": []
     },
     {
+      "path": "src/companion/freestanding_memory.c",
+      "sha256": "076bc1f25fee7231afa48ddf0c64e09d11152579d59cbb64584bc4added21dbe",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT",
+      "headerEvidence": [
+        "/* SPDX-License-Identifier: MIT */"
+      ]
+    },
+    {
       "path": "src/firmware/charfontb.h",
       "sha256": "fa8f36df681d317dce8a315d01d268186fb9879c73d99e364090285d1d36ac3a",
       "inheritedAtPinnedCommit": true,

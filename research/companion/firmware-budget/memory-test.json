@@ -1,0 +1,10 @@
+{
+  "result": "PASS 32832 non-overlapping copies, return pointer, source preservation and guards",
+  "sanitizers": "address,undefined",
+  "target": "RV32IMC, no undefined symbols",
+  "sourceSHA256": {
+    "src/companion/freestanding_memory.c": "076bc1f25fee7231afa48ddf0c64e09d11152579d59cbb64584bc4added21dbe",
+    "tests/freestanding_memory_probe.c": "ef3e5e5854e6d910ea470058f8b63862c62c72b53fdca4e0d3545a61f14533e1"
+  },
+  "qualification": "Copy runtime only; no firmware boot or hardware integration"
+}

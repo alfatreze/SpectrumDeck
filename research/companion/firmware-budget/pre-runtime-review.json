@@ -1,0 +1,212 @@
+{
+  "builtAtUTC": "2026-10-11T07:25:13.203987+00:00",
+  "sourceSHA256": {
+    "src/firmware/main.c": "f656ab0766f68821079f262f779da257d606e33033c41de5c475813bc8d8e85a",
+    "src/firmware/start.S": "e2bf1c5d70ac585297676dface759b3dac5e450263ee6fc828d6c5d7d48a7210",
+    "src/companion/boot_session.c": "9f5f32745b54dbb99ed5203014805b09e8510b7118565e8c8ae286351e13607c",
+    "src/companion/catalog_reader.c": "d4da60ae563fe48b5f8bcc0405a36d4629f63ce0a9c6698c3ada3b9dfccee447",
+    "src/companion/controls_launch.c": "323ee5c9aad631621aeca5134fb7be6865b6d4ed05fea66b91a926b780b277f7",
+    "src/firmware/charfontb.h": "fa8f36df681d317dce8a315d01d268186fb9879c73d99e364090285d1d36ac3a",
+    "src/firmware/host.h": "0c6e99c4c28ebcab29c905dd29e39c5337467c1a28b4df0136e94beacb03f518",
+    "src/firmware/main.h": "15975d7221381256eaa8227d1e014fa1f430c3cfbb80ed0ee2e69259459b4495",
+    "src/companion/boot_session.h": "ca044cd2ad83cc44a9383575b9c673bd95c81bd9e534500583e311506b631360",
+    "src/companion/catalog_reader.h": "e29485965c49b5bc30a5254ec0d2e3bac05e5c7f548477cecee300ad6410a8ad",
+    "src/companion/controls_launch.h": "919e32ca3525e3f84339f8dc6d137f5789a30f51ec2be6d83600f1c306d80cee",
+    "src/firmware/system.ld": "9498df038ffe6bfcb8e1093ec8bb19c29b54b8fda3cf584d9ec8285c20ff0e58"
+  },
+  "qualification": "Size/link feasibility only; no production call paths, APF or Pocket qualification",
+  "productionROMBytes": 16384,
+  "productionRAMBytes": 16384,
+  "commands": [
+    [
+      "/opt/homebrew/opt/llvm/bin/clang",
+      "--target=riscv32",
+      "-march=rv32imc",
+      "-mno-relax",
+      "-Wall",
+      "-Werror",
+      "-std=c99",
+      "-Os",
+      "-fno-inline",
+      "-fstack-usage",
+      "-c",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/firmware/main.c",
+      "-o",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/main.o"
+    ],
+    [
+      "/opt/homebrew/opt/llvm/bin/clang",
+      "--target=riscv32",
+      "-march=rv32imc",
+      "-mno-relax",
+      "-Wall",
+      "-Werror",
+      "-c",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/firmware/start.S",
+      "-o",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/start.o"
+    ],
+    [
+      "/opt/homebrew/opt/llvm/bin/clang",
+      "--target=riscv32",
+      "-march=rv32imc",
+      "-mno-relax",
+      "-Wall",
+      "-Werror",
+      "-std=c99",
+      "-Os",
+      "-fno-inline",
+      "-fstack-usage",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-c",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/companion/boot_session.c",
+      "-o",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/boot_session.o"
+    ],
+    [
+      "/opt/homebrew/opt/llvm/bin/clang",
+      "--target=riscv32",
+      "-march=rv32imc",
+      "-mno-relax",
+      "-Wall",
+      "-Werror",
+      "-std=c99",
+      "-Os",
+      "-fno-inline",
+      "-fstack-usage",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-c",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/companion/catalog_reader.c",
+      "-o",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/catalog_reader.o"
+    ],
+    [
+      "/opt/homebrew/opt/llvm/bin/clang",
+      "--target=riscv32",
+      "-march=rv32imc",
+      "-mno-relax",
+      "-Wall",
+      "-Werror",
+      "-std=c99",
+      "-Os",
+      "-fno-inline",
+      "-fstack-usage",
+      "-ffreestanding",
+      "-fno-builtin",
+      "-c",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/companion/controls_launch.c",
+      "-o",
+      "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/controls_launch.o"
+    ]
+  ],
+  "scenarios": {
+    "baseline": {
+      "linkReturnCode": 0,
+      "command": [
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld",
+        "--no-relax",
+        "-T",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/diagnostic.ld",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/main.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/start.o",
+        "-o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/baseline.elf",
+        "-Map=/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/baseline.map"
+      ],
+      "diagnostic": "",
+      "sections": {
+        ".text": 14069,
+        ".data": 0,
+        ".bss": 6924,
+        ".comment": 59,
+        ".riscv.attributes": 54
+      },
+      "romLoadBytes": 14069,
+      "staticRAMBytes": 6924,
+      "romHeadroomBytes": 2315,
+      "ramBeforeStackBytes": 9460,
+      "fitsROM": true,
+      "elfSHA256": "bbcf536294f383d1c0b003240c4da713823fb7cc12a7788091203e0aed20e49e"
+    },
+    "with-boot": {
+      "linkReturnCode": 0,
+      "command": [
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld",
+        "--no-relax",
+        "-T",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/diagnostic.ld",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/main.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/start.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/boot_session.o",
+        "-o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/with-boot.elf",
+        "-Map=/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/with-boot.map"
+      ],
+      "diagnostic": "",
+      "sections": {
+        ".text": 14581,
+        ".data": 0,
+        ".bss": 6924,
+        ".comment": 59,
+        ".riscv.attributes": 54
+      },
+      "romLoadBytes": 14581,
+      "staticRAMBytes": 6924,
+      "romHeadroomBytes": 1803,
+      "ramBeforeStackBytes": 9460,
+      "fitsROM": true,
+      "elfSHA256": "d6982f2511e459d17fbcbc178ff79d25ca8073304170975807635eed6e245726"
+    },
+    "with-catalog": {
+      "linkReturnCode": 1,
+      "command": [
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld",
+        "--no-relax",
+        "-T",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/diagnostic.ld",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/main.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/start.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/boot_session.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/catalog_reader.o",
+        "-o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/with-catalog.elf",
+        "-Map=/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/with-catalog.map"
+      ],
+      "diagnostic": "ld.lld: error: undefined symbol: memcpy\n>>> referenced by catalog_reader.c\n>>>               /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/catalog_reader.o:(sd_catalog_cached_page)\n>>> referenced by catalog_reader.c\n>>>               /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/catalog_reader.o:(sd_catalog_cached_page)\n"
+    },
+    "with-controls": {
+      "linkReturnCode": 1,
+      "command": [
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld",
+        "--no-relax",
+        "-T",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/diagnostic.ld",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/main.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/start.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/boot_session.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/catalog_reader.o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/controls_launch.o",
+        "-o",
+        "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/with-controls.elf",
+        "-Map=/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/with-controls.map"
+      ],
+      "diagnostic": "ld.lld: error: undefined symbol: memcpy\n>>> referenced by controls_launch.c\n>>>               /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/controls_launch.o:(sd_controls_launch_open)\n>>> referenced by catalog_reader.c\n>>>               /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/catalog_reader.o:(sd_catalog_cached_page)\n>>> referenced by catalog_reader.c\n>>>               /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/firmware-budget/catalog_reader.o:(sd_catalog_cached_page)\n"
+    }
+  },
+  "stackUsage": {
+    "catalog_reader.su": "src/companion/catalog_reader.c:101:sd_catalog_mount_begin\t32\tstatic\nsrc/companion/catalog_reader.c:106:sd_catalog_mount_cancel\t0\tstatic\nsrc/companion/catalog_reader.c:109:sd_catalog_mount_step\t320\tstatic\nsrc/companion/catalog_reader.c:19:read_at\t0\tstatic\nsrc/companion/catalog_reader.c:79:mount_header\t112\tstatic\nsrc/companion/catalog_reader.c:12:crc_update\t0\tstatic\nsrc/companion/catalog_reader.c:4:u32\t0\tstatic\nsrc/companion/catalog_reader.c:68:game_fields\t32\tstatic\nsrc/companion/catalog_reader.c:97:release_fields\t16\tstatic\nsrc/companion/catalog_reader.c:7:equal\t0\tstatic\nsrc/companion/catalog_reader.c:162:sd_catalog_open\t48\tstatic\nsrc/companion/catalog_reader.c:168:sd_catalog_get_page\t128\tstatic\nsrc/companion/catalog_reader.c:22:unchanged\t80\tstatic\nsrc/companion/catalog_reader.c:31:string_at\t144\tstatic\nsrc/companion/catalog_reader.c:3:u16\t0\tstatic\nsrc/companion/catalog_reader.c:189:sd_catalog_get_release\t112\tstatic\nsrc/companion/catalog_reader.c:214:sd_catalog_cache_clear\t0\tstatic\nsrc/companion/catalog_reader.c:215:sd_catalog_cached_page\t32\tstatic\nsrc/companion/catalog_reader.c:11:zero\t0\tstatic\n",
+    "controls_launch.su": "src/companion/controls_launch.c:51:sd_control_get_action\t16\tstatic\nsrc/companion/controls_launch.c:3:u16\t0\tstatic\nsrc/companion/controls_launch.c:5:u64\t16\tstatic\nsrc/companion/controls_launch.c:56:sd_control_get_binding\t16\tstatic\nsrc/companion/controls_launch.c:61:sd_control_get_step\t16\tstatic\nsrc/companion/controls_launch.c:66:sd_launch_get_op\t16\tstatic\nsrc/companion/controls_launch.c:4:u32\t0\tstatic\nsrc/companion/controls_launch.c:129:sd_controls_launch_open\t48\tstatic\nsrc/companion/controls_launch.c:8:crc\t0\tstatic\nsrc/companion/controls_launch.c:2:equal\t0\tstatic\nsrc/companion/controls_launch.c:71:controls\t128\tstatic\nsrc/companion/controls_launch.c:110:recipe\t80\tstatic\nsrc/companion/controls_launch.c:6:pop\t0\tstatic\nsrc/companion/controls_launch.c:32:text\t32\tstatic\nsrc/companion/controls_launch.c:44:interned\t48\tstatic\nsrc/companion/controls_launch.c:41:equal_text\t0\tstatic\nsrc/companion/controls_launch.c:7:targets\t16\tstatic\nsrc/companion/controls_launch.c:16:utf8\t32\tstatic\n",
+    "main.su": "src/firmware/main.c:30:make_upper\t0\tstatic\nsrc/firmware/main.c:35:memset\t0\tstatic\nsrc/firmware/main.c:43:memcmp\t0\tstatic\nsrc/firmware/main.c:67:strcpyr\t0\tstatic\nsrc/firmware/main.c:75:strcmp\t0\tstatic\nsrc/firmware/main.c:83:strrev\t16\tstatic\nsrc/firmware/main.c:56:strlen\t0\tstatic\nsrc/firmware/main.c:102:itoa\t0\tstatic\nsrc/firmware/main.c:138:writeChar\t0\tstatic\nsrc/firmware/main.c:149:writeString\t32\tstatic\nsrc/firmware/main.c:163:writeHex\t16\tstatic\nsrc/firmware/main.c:170:readJoypad\t0\tstatic\nsrc/firmware/main.c:175:readIOCTLState\t0\tstatic\nsrc/firmware/main.c:180:readIOCTLAddr\t0\tstatic\nsrc/firmware/main.c:185:readIOAckflag\t0\tstatic\nsrc/firmware/main.c:190:readIOTAPData\t0\tstatic\nsrc/firmware/main.c:195:readIOTAPAddr\t0\tstatic\nsrc/firmware/main.c:201:setOSDSize\t0\tstatic\nsrc/firmware/main.c:209:coord2address\t0\tstatic\nsrc/firmware/main.c:215:drawBorder\t32\tstatic\nsrc/firmware/main.c:239:clearOSD\t0\tstatic\nsrc/firmware/main.c:280:updateCursor\t16\tstatic\nsrc/firmware/main.c:289:writeTitle\t16\tstatic\nsrc/firmware/main.c:304:writeMenu\t64\tstatic\nsrc/firmware/main.c:334:encode_status\t16\tstatic\nsrc/firmware/main.c:425:updateMenuType\t0\tstatic\nsrc/firmware/main.c:431:decode_status\t16\tstatic\nsrc/firmware/main.c:502:initMenus\t48\tstatic\nsrc/firmware/main.c:754:drawKeyboard\t64\tstatic\nsrc/firmware/main.c:772:clearKeyboardMatrix\t0\tstatic\nsrc/firmware/main.c:787:process_menu\t32\tstatic\nsrc/firmware/main.c:979:setKeyboardModifier\t0\tstatic\nsrc/firmware/main.c:1008:setKeyboardMatrix\t0\tstatic\nsrc/firmware/main.c:1239:processInput\t32\tstatic\nsrc/firmware/main.c:1399:writeCurrentKey\t32\tstatic\nsrc/firmware/main.c:1407:mapJoystick\t64\tstatic\nsrc/firmware/main.c:1571:readSector\t0\tstatic\nsrc/firmware/main.c:1594:mountDSK\t0\tstatic\nsrc/firmware/main.c:1611:mountVHD\t0\tstatic\nsrc/firmware/main.c:1627:set_initial_keyval\t32\tstatic\nsrc/firmware/main.c:1645:main\t80\tstatic\n",
+    "boot_session.su": "src/companion/boot_session.c:22:sd_boot_init\t0\tstatic\nsrc/companion/boot_session.c:38:sd_boot_reset_enter\t0\tstatic\nsrc/companion/boot_session.c:46:sd_boot_reset_exit\t0\tstatic\nsrc/companion/boot_session.c:5:start\t0\tstatic\nsrc/companion/boot_session.c:51:sd_boot_take_task\t0\tstatic\nsrc/companion/boot_session.c:58:sd_boot_tick\t0\tstatic\nsrc/companion/boot_session.c:67:sd_boot_complete\t32\tstatic\nsrc/companion/boot_session.c:85:sd_boot_launch\t0\tstatic\nsrc/companion/boot_session.c:91:sd_boot_retry\t0\tstatic\nsrc/companion/boot_session.c:96:sd_boot_guest_held\t0\tstatic\n"
+  },
+  "limits": [
+    "Baseline allocation remains 16KiB ROM and RAM",
+    "Combined module code retained but not called from main",
+    "No companion state/buffer objects allocated; budget those separately",
+    "Per-function stack reports do not prove whole-program high water",
+    "Missing runtime helpers are recorded as link failures, never stubbed to force success"
+  ],
+  "productionInputsUnchanged": true
+}

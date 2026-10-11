@@ -41,3 +41,7 @@ The existing filename special-offset protocol and `SET_ADDR_U/L` are not a gener
 Run `python3 tools/test_boot_session.py`. The C fixture uses AddressSanitizer and UndefinedBehaviorSanitizer, then a freestanding RV32I compile rejects undefined runtime symbols. Cases cover no tasks before Reset Exit, ordered assets, missing-catalog native recovery, unverified launch refusal, ordinary Play, resets while loading/running, stale/duplicate completions, retry, exact deadline across clock rollover, counter exhaustion and invalid timeouts. The optimized module reports zero stack bytes; callers and future adapters require separate budgets.
 
 Source hashes and results are in `research/companion/boot-session/test-results.json`. Actual firmware call paths, FPGA guest isolation, APF command order, fitted timing and Pocket display/gameplay remain unqualified.
+
+## Combined allocation gate (07:24 UTC)
+
+See [firmware budget review](FIRMWARE_BUDGET_REVIEW.md): current supervisor+boot+catalog+controls needs21,327 ROM bytes, 4,943 beyond current allocation; production linker rejects it. A maximum-profile illustrative working set needs26,808 RAM bytes before stack/transport. Runtime copy dependency is now implemented/tested separately, not linked into production. Startup .data/.bss initialization remains an explicit source-identified gate. Configuration callbacks cannot be integrated safely by assuming the standalone object builds prove memory or boot readiness.

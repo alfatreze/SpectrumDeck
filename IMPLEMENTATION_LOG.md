@@ -1,5 +1,25 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: complete fitted diagnosis and supervisor memory correction
+
+Recovered baseline/strict four-corner audit completed at 03:21:04 UTC with final source/tool checks passed. The fitted MMIO scopes pass both constraint modes, but overall timing fails. Strict setup minima are CPU −6.193 ns and tape −5.079 ns; Slow 85C reset recovery also fails −0.068 ns on supervisor Fn[11] -> T80 reset pins. These reset violations were retained in the complete review rather than being inferred from baseline recovery. See `docs/FITTED_MMIO_TIMING_REVIEW.md` and `fitted-all-corner-review.json`.
+
+Moved only supervisor ROM and bridge-buffer consuming read ports to `clk_pico`; APF write clock, ready protocol, guest clock/enables and constraints remain unchanged. Eleven ROM/RAM regression cases pass, including four new clock-comparison cases against actual PicoRV32 fetch/data and firmware startup. Production-ready/MMIO fixture extracts the actual ROM clock and passes 1,900 changing reads, 1,900 writes, RAM readback and real startup. New buffer fixture extracts actual IOCTL FSM, RAM wiring and APF RAM implementation; old and corrected clocks pass zero/1/3/4/1024/1027/2049-byte transfers, stalls, offset carry, failure and active reset cancellation. No host/consumer collision or end-to-end APF guarantee is inferred.
+
+Separate immutable candidate `/tmp/spectrumdeck-memory-clock-20261011.bJX2Qpee` verified 197 inputs and started map-only worker 784947 at 03:30 UTC. Expected synthesis/post-map interval 15–25 minutes, checks stay every 15 minutes. No further fit queued. Next: retrieve map evidence; review exact CPU/tape update cadences, guest reset deassertion, u765 weak-sector arithmetic and active I/O constraints before the next fitted candidate. Source-license inventory updated; inherited restrictions retained.
+
+## 11 October 2026: full fitted baseline and enable proof boundaries
+
+All four baseline corner audits completed; strict comparison is active at the 03:09 UTC check. Retrieved baseline reports and 36-line removal provenance. MMIO response/bank/control scopes are positive at every baseline corner, minimum reported setup +0.570 ns / hold +0.211 ns. Core qualification still fails on the previously identified u765/ROM/buffer paths; strict and post-audit input verification remain pending. Full baseline findings: `fitted-baseline-review.json`.
+
+Reviewed production enable/update branches while awaiting strict reports. Every u765 turbo mask retains bit zero, providing a lead for a two-edge source/destination stability proof on the specific weak-sector bytes-to-seek path. No exception is added without full assignment/hold/collection checks. Tape and Turbosound include ungated every-edge logic, so broad hierarchy exceptions are not justified by peripheral CE alone. CPU positive/negative enable phases require per-path review. Boundaries and required checks are in `docs/ENABLE_TIMING_PROOFS.md`. No new fit, source mutation in the VM, assembly or deployment.
+
+## 11 October 2026: partial fitted baseline endpoints reviewed
+
+At 02:54 UTC the baseline audit remains healthy and active. Retrieved finished Slow 0C and Slow 85C reports. The MMIO response bank/selection/control and response-to-CPU scopes pass setup/hold in those two corners, while direct raw disk/status-to-CPU scopes contain no paths as expected after the topology change. This is not an all-corner or strict qualification.
+
+Remaining baseline endpoints: u765 bytes-to-read -> seek-position setup −0.249 ns (0C) / −0.306 ns (85C); supervisor ROM -> CPU setup −0.128 ns (0C); bridge RAM -> IOCTL byte output hold −0.004 ns (85C). Source review identifies conditional weak-sector arithmetic and the fast-clock ROM/bridge-buffer to divided-CPU boundaries. Source remains unchanged until the complete baseline/strict review. Partial findings, endpoint names and report hashes: `research/baseline-repair/mmio-response-repair/fitted-partial-review.json`. No new fitter or deployment.
+
 ## 11 October 2026: sector ownership mapped and fitted audits resumed
 
 Sector map/post-map/clock gates completed at 02:35:32 UTC. Ownership capture estimates are −0.892 ns setup / +0.537 ns hold; consumers +4.747 / +0.109 ns. Worst capture crosses related `ce_7mp` to system clock through slot identity, with −5.940 ns estimated clock skew. Clock coverage passes; active I/O delays remain unreviewed. Of 193 exported files, 192 match; QSF changes are only Quartus version metadata and four line endings. Archived reports and concise `post-map-review.json` preserve provenance; no fitted qualification is claimed.

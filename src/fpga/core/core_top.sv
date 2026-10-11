@@ -1357,7 +1357,8 @@ sprom #(
     .dw(32),
     .MEM_INIT_FILE("../../firmware/firmware.hex")
 ) pico_rom (
-    .clk (clk_sys),
+    // Same read domain as PicoRV32; registered ready gives one ROM read edge.
+    .clk (clk_pico),
     .rst (~pico_reset_n),
     .ce  (pico_mem_valid && pico_address[31:28] == 4'h0),
     .oe  (1'b1),
@@ -2847,7 +2848,8 @@ bram_block_dp #(
       .a_din ({bridge_wr_data[7:0], bridge_wr_data[15:8], bridge_wr_data[23:16], bridge_wr_data[31:24]}),		
       //.a_dout(),
 
-      .b_clk (clk_sys),
+      // IOCTL consumes this registered read port on ce_7mp.
+      .b_clk (clk_pico),
       .b_wr  (1'b0),
       .b_addr(ioctl_addr[31:2]),
       .b_din (32'h0),

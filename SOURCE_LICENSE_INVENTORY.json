@@ -494,7 +494,7 @@
     },
     {
       "path": "src/fpga/core/core_top.sv",
-      "sha256": "457a8783e2b3efb906212b00ba9980e629c33bf9d98fa8fb180d80fc5f23c63c",
+      "sha256": "c2195ebabfed0c1bf3fad6db0145c394521821d63cb07ccf3deebc2155870aaf",
       "inheritedAtPinnedCommit": true,
       "classification": "LicenseRef-Upstream-Unspecified",
       "headerEvidence": []

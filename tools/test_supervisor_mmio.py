@@ -44,6 +44,12 @@ endmodule
  # Use the actual ready block, not a replacement approximation.
  start=core.index('  always @(posedge clk_pico) begin');end=core.index('\n  picorv32 #(',start)
  (out/'ready-under-test.svh').write_text(core[start:end])
+ # Extract the actual ROM clock selection so the CPU fixture cannot silently
+ # keep testing the predecessor after a production clock change.
+ import re
+ rom=re.search(r'\) pico_rom \(\s*(?://[^\n]*\n\s*)?\.clk\s*\((clk_sys|clk_pico)\)',core)
+ if not rom:raise SystemExit('Cannot identify production supervisor ROM clock')
+ (out/'rom-clock-under-test.svh').write_text('`define SUPERVISOR_ROM_CLOCK '+rom.group(1)+'\n')
  llvm=Path('/opt/homebrew/opt/llvm/bin')
  clang=tool('SPECTRUMDECK_CLANG','clang',[llvm/'clang'])
  if not os.environ.get('SPECTRUMDECK_CLANG') and (llvm/'clang').is_file():clang=str((llvm/'clang').resolve())

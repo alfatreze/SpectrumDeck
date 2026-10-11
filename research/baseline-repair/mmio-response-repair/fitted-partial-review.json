@@ -1,0 +1,1529 @@
+{
+  "state": "partial-review",
+  "completedReportCorners": [
+    "slow-1100mV-0C",
+    "slow-1100mV-85C"
+  ],
+  "constraintMode": "baseline",
+  "corners": {
+    "slow-1100mV-0C": {
+      "command_box-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.59,
+        "firstPath": {
+          "From Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[24]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[24]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "clk_74a"
+        },
+        "sha256": "13f79c5daf3fea1675fa46cd72fa542b12b2fa17008ae172f3897d33df62182a"
+      },
+      "command_box-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 13.332,
+        "firstPath": {
+          "From Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[64]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[64]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "clk_74a"
+        },
+        "sha256": "61a0f4423c5b78cd4959508a7d443020e660cd289722829eac3e295a4f57920c"
+      },
+      "controller-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.892,
+        "firstPath": {
+          "From Node": "core_top:ic|controller_snapshot:controller_input|cdc_mailbox:transfer|held_data[14]",
+          "To Node": "core_top:ic|controller_snapshot:controller_input|cdc_mailbox:transfer|dst_data[14]",
+          "Launch Clock": "clk_74a",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "7a14e1fd328e7a1ac512a73b0f3475764b5901e535fa751e99b53928547d7a3e"
+      },
+      "controller-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 14.364,
+        "firstPath": {
+          "From Node": "core_top:ic|controller_snapshot:controller_input|cdc_mailbox:transfer|held_data[0]",
+          "To Node": "core_top:ic|controller_snapshot:controller_input|cdc_mailbox:transfer|dst_data[0]",
+          "Launch Clock": "clk_74a",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "311000bcf36104ae9231a5758e7ea49d49eeff63222fd79743145d90c5367ceb"
+      },
+      "cpu_from-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.49,
+        "firstPath": {
+          "From Node": "core_top:ic|T80pa:cpu|T80:u0|OldNMI_n",
+          "To Node": "core_top:ic|T80pa:cpu|T80:u0|NMI_s",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "774faee1f1032d0aebc9d8a93b44facb7ad5647c69e7fa8fb93a8dd15a3d2534"
+      },
+      "cpu_from-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.735,
+        "firstPath": {
+          "From Node": "core_top:ic|T80pa:cpu|T80:u0|MCycle[1]",
+          "To Node": "core_top:ic|T80pa:cpu|T80:u0|F[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "7d9f992ecf0e0bac303652a293f259e876669fdd79cd90b1cc6b7a26eded5e46"
+      },
+      "cpu_to-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.483,
+        "firstPath": {
+          "From Node": "core_top:ic|snap_loader:snap_loader|snap_REG[96]",
+          "To Node": "core_top:ic|T80pa:cpu|T80:u0|T80_Reg:Regs|RegsL[1][0]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "4cd4099571de818f43b554e5db5a068cb630a29addc36576d0381136c99088a5"
+      },
+      "cpu_to-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.735,
+        "firstPath": {
+          "From Node": "core_top:ic|T80pa:cpu|T80:u0|MCycle[1]",
+          "To Node": "core_top:ic|T80pa:cpu|T80:u0|F[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "6b92ee5876cd1fd1417fc6ffa0c47953eb233ddfd0d719dd0f62d98a971f26f7"
+      },
+      "download-capture-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.6,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_wr",
+          "To Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_wr_pulse",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "c3c8f3300c758302e091c0d68018b435c5626826efbaca424f74938b40d0c304"
+      },
+      "download-capture-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.02,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_id[3]",
+          "To Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "6f7e368356bc5f879c024a402d6108874c750ff176d67b217c0871a2a9e525ac"
+      },
+      "download-consumers-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.582,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_addr[3]~DUPLICATE",
+          "To Node": "core_top:ic|load_addr[3]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "b8d5badfec983e1d1533f63979337ae5d5d4881cefd9ce8fac466c0cf68258c2"
+      },
+      "download-consumers-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.114,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_addr[21]",
+          "To Node": "core_top:ic|sdram:ram|SDRAM_BA[1]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "f207891fc26f2672fd62c262ea9f1bdd897590657e932b8226cd71cbb57e442c"
+      },
+      "hold-paths": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.281,
+        "firstPath": {
+          "From Node": "core_top:ic|bram_block_dp:bridgeram|altsyncram:mem_rtl_0|altsyncram_q9j1:auto_generated|ram_block1a0~PORT_B_WRITE_ENABLE_REG",
+          "To Node": "core_top:ic|ioctl_dout[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "d127de6292ac7267109b97d1eb0f006cda8051e3f99cabfe352b7df2ce8fb4c9"
+      },
+      "mmio-bank-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.525,
+        "firstPath": {
+          "From Node": "core_top:ic|speed_req[0]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[54]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "f2cec4ef061ee869ec70683b0b551d0204558b8d09b7ca146cf0524baf7a16dc"
+      },
+      "mmio-bank-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.514,
+        "firstPath": {
+          "From Node": "core_top:ic|status[14]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[46]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "dc17b5d8da64b756e356151b2599eafca149597fe595e85975ae28ae01ee6e63"
+      },
+      "mmio-completion-hold": {
+        "paths": 3,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.32,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_tag",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|cancelled",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "021f85f8de031496781ca4bd6806f605a1b0c34f9bfa20dbf75f997a692a87dc"
+      },
+      "mmio-completion-setup": {
+        "paths": 3,
+        "violatedPaths": 0,
+        "minimumSlackNs": 4.796,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_tag",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|pending",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "041b3bd6832b2468d575595ad3fa9350a064737493fb0ba9fbcfa6ccf9f3ce4c"
+      },
+      "mmio-disk1793-bank-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.25,
+        "firstPath": {
+          "From Node": "core_top:ic|wd1793:wd1793|scan_addr[11]~DUPLICATE",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[354]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "3804553df15cb6ca258708fe2097a32cdf23a6e028cbcea258c864e15ffeee3a"
+      },
+      "mmio-disk1793-bank-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 4.028,
+        "firstPath": {
+          "From Node": "core_top:ic|wd1793:wd1793|buff_a[9]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[362]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "930ce08921e7b32829ea251948552bb8ea297c96f2b4b910805bfca41fa8952c"
+      },
+      "mmio-disk1793-hold": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-disk1793-setup": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-disk765-bank-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.358,
+        "firstPath": {
+          "From Node": "core_top:ic|u765:u765|sd_lba[13]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[365]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "d518007abc2857c7dce406fa9ee7af87e08fbe177af42f4030948048ed2bfd49"
+      },
+      "mmio-disk765-bank-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 4.987,
+        "firstPath": {
+          "From Node": "core_top:ic|u765:u765|sd_lba[6]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[358]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "13935fd9b9f191cc2f488ce6c0e684f61e760884dce92af2baeb0f312a0e0120"
+      },
+      "mmio-disk765-hold": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-disk765-setup": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-ready-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.558,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_tag",
+          "To Node": "core_top:ic|pico_mem_ready",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "a4ece188fc9fae7c4960db04007f008e265278bca5b8fbc7fafc1f73165ac4e5"
+      },
+      "mmio-ready-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 4.67,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_tag",
+          "To Node": "core_top:ic|pico_mem_ready",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "dd48b94a65f8768b16049c0e4943c5a554c28f1d14848269e855815b4a15dcc7"
+      },
+      "mmio-request-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.113,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|request_address[2]~DUPLICATE",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|selected_address[2]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "db406541351f06261288cd29e50ff07e659876a8e23a90c5502eac362a4cca18"
+      },
+      "mmio-request-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.455,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|request_address[30]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|selected_address[30]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "463f3e924ace311c19fbcbdbdf01015986fbc3a4a2f06ee057b1f6a976f52f92"
+      },
+      "mmio-response-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.94,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_data[23]",
+          "To Node": "core_top:ic|picorv32:u_cpu|reg_out[15]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "6e32b227324918ca4c494cd3517d3ff8e26bee758a2e6aac66688d06a924e8be"
+      },
+      "mmio-response-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.57,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_data[16]",
+          "To Node": "core_top:ic|picorv32:u_cpu|reg_op1[29]~DUPLICATE",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "8ad454580a10f3791f4d3bbc84e72fa66e7dd061861f0936fad84e0e588d1086"
+      },
+      "mmio-select-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.642,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[67]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|response_data[3]~DUPLICATE",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "789c387a4b2edabb0f1c97e0141a65626e2bf736aabe2a58ecdf6d5b5c1a3dce"
+      },
+      "mmio-select-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.881,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[480]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|response_data[0]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "5c884b52b9ecb493b65e8180c6b176e1b174390a155b0d7b3b55ac394578cbff"
+      },
+      "mmio-speed-bank-hold": {
+        "paths": 3,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.525,
+        "firstPath": {
+          "From Node": "core_top:ic|speed_req[0]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[54]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "244b1fd08cc2d77d3f349b21d439ff01d4d990e501df125428017193189a7aa1"
+      },
+      "mmio-speed-bank-setup": {
+        "paths": 3,
+        "violatedPaths": 0,
+        "minimumSlackNs": 6.496,
+        "firstPath": {
+          "From Node": "core_top:ic|speed_req[1]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[55]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "1bac32c4c9e285491e39a7c129e14e4d71ed25989f73d5a02dc8c4937b9791e4"
+      },
+      "mmio-speed-hold": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-speed-setup": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-virtual_sd-bank-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.062,
+        "firstPath": {
+          "From Node": "core_top:ic|sd_card:sd_card|sd_lba[31]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[479]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "064f6f578ca724f12cf18b68592f70d989afc73205c3c776c565d7b51d20ca36"
+      },
+      "mmio-virtual_sd-bank-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 5.343,
+        "firstPath": {
+          "From Node": "core_top:ic|sd_card:sd_card|sd_lba[2]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[450]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "dece6169d045254499c817d6f3da60420e147f8ed0e4f6dff9a13157c152ac6a"
+      },
+      "mmio-virtual_sd-hold": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-virtual_sd-setup": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "recovery-paths": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.335,
+        "firstPath": {
+          "From Node": "core_top:ic|psg_reset",
+          "To Node": "core_top:ic|gs:gs|T80pa:cpu|T80:u0|F[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "9ad319aa581fe20c637a8e237559c9e7fefaa894d4013d95f22ec393d8c4affe"
+      },
+      "removal-paths": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.717,
+        "firstPath": {
+          "From Node": "core_top:ic|reset_release:supervisor_release|release_pipe[2]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|dst_valid",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "5ca86ba7932458fe1c5148b4a8c9d6bf08f53e065d8c990778e90e7ede39c60b"
+      },
+      "rom-route-capture-hold": {
+        "paths": 7,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.542,
+        "firstPath": {
+          "From Node": "core_top:ic|Equal175~1_OTERM342DUPLICATE",
+          "To Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "0e9a76d1cef7b385502d499d74d4d89c98f737096fc5706735bfab6f6bb13f93"
+      },
+      "rom-route-capture-setup": {
+        "paths": 7,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.02,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_id[3]",
+          "To Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "ed28605e35326c486df5155a6f7bec19353229153b4cf8dae1ad62b4c92dfb10"
+      },
+      "rom-route-consumers-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.046,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "To Node": "core_top:ic|dpram:vram|altsyncram:altsyncram_component|altsyncram_csn2:auto_generated|ram_block1a22~porta_address_reg5",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "4b3e06482372391c7eb5240124135e58608d8041b4e6f6e33a2176486fa800de"
+      },
+      "rom-route-consumers-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.029,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "To Node": "core_top:ic|sdram:ram|SDRAM_A[11]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "b777d6014ef672a553a0f243f9e1b9301596f20a9b7f1ba6cc7abb77f2b7db23"
+      },
+      "saa-capture-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.145,
+        "firstPath": {
+          "From Node": "core_top:ic|T80pa:cpu|IORQ_n",
+          "To Node": "core_top:ic|saa_bus_port:saa_write_port|local_cs_n",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "3139f4e1ab77536309707a60bd82821aa1edf900b4841245bc53279d20a827d4"
+      },
+      "saa-capture-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.571,
+        "firstPath": {
+          "From Node": "core_top:ic|psg_reset",
+          "To Node": "core_top:ic|saa_bus_port:saa_write_port|local_reset_n",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "f6929fae5d224173d58217851d4c2cba3438984c70eea93c8c87e1541d080ecb"
+      },
+      "saa-receiver-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.532,
+        "firstPath": {
+          "From Node": "core_top:ic|saa1099:saa1099|saa1099_triplet:bottom|saa1099_tone:freq_gen0|count[4]",
+          "To Node": "core_top:ic|saa1099:saa1099|saa1099_triplet:bottom|saa1099_tone:freq_gen0|count[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "c41763d2ff286b2c835b2024920890e02f0487645678c4af97a3182027c1e107"
+      },
+      "saa-receiver-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.728,
+        "firstPath": {
+          "From Node": "core_top:ic|saa1099:saa1099|freqenable[5]~DUPLICATE",
+          "To Node": "core_top:ic|saa1099:saa1099|saa1099_output_mixer:outmix_r|out[0]_OTERM25",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "2726077e617c649372d33c6832473c9ee9d43af27d11ac7d155879a00190e03c"
+      },
+      "setup-paths": {
+        "paths": 20,
+        "violatedPaths": 20,
+        "minimumSlackNs": -0.249,
+        "firstPath": {
+          "From Node": "core_top:ic|u765:u765|i_bytes_to_read[3]",
+          "To Node": "core_top:ic|u765:u765|i_seek_pos[9]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "ca2afe4318b2c77529ed0c3076fff1e141711178ad5baeabf370b915fc68b6b4"
+      },
+      "snapshot-header-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.596,
+        "firstPath": {
+          "From Node": "core_top:ic|snap_loader:snap_loader|snap_hdrlen[1]",
+          "To Node": "core_top:ic|snap_loader:snap_loader|snap_hdrlen[1]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "82bc9ffe6cbac555f72caee816b6277d8679d656b8d91b9fe071bb408bec6c50"
+      },
+      "snapshot-header-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.481,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_addr[3]",
+          "To Node": "core_top:ic|snap_loader:snap_loader|snap_hdrlen[7]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "088cc8bb75ad7d2735ee2c10e27ed0f8ded903a5ab13da254350b8301706b1ba"
+      },
+      "status_box-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.649,
+        "firstPath": {
+          "From Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|held_data[18]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|dst_data[18]",
+          "Launch Clock": "clk_74a",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "f3d619109d431149209be755d0803622bde32fe65e3de77e83bbb2f59828fc83"
+      },
+      "status_box-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 14.726,
+        "firstPath": {
+          "From Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|held_data[54]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|dst_data[54]",
+          "Launch Clock": "clk_74a",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "6a4496f852580c92a944d0dff163396cdd183aac8614ab31dbf72546a7e52018"
+      },
+      "supervisor-input-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.454,
+        "firstPath": {
+          "From Node": "core_top:ic|picorv32:u_cpu|count_instr[63]",
+          "To Node": "core_top:ic|picorv32:u_cpu|count_instr[63]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "64e3374eec741fea96bfddd20df331619636ff97d19c7a29c67229d3383e7882"
+      },
+      "supervisor-input-setup": {
+        "paths": 20,
+        "violatedPaths": 12,
+        "minimumSlackNs": -0.128,
+        "firstPath": {
+          "From Node": "core_top:ic|sprom:pico_rom|altsyncram:mem_rtl_0|altsyncram_1rf1:auto_generated|ram_block1a1~PORT_A_WRITE_ENABLE_REG",
+          "To Node": "core_top:ic|picorv32:u_cpu|reg_op1[29]~DUPLICATE",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "a4c938ec2c93ea613b68e4a04a42d20fad65c5174ad499bac8fd54910735ee0d"
+      },
+      "tape_from-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.499,
+        "firstPath": {
+          "From Node": "core_top:ic|smart_tape:tape|tape:tape|tzxplayer:tzxplayer|one_l[6]",
+          "To Node": "core_top:ic|smart_tape:tape|tape:tape|tzxplayer:tzxplayer|pulse_len[6]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "d3dbd51f5fd85169fa765f059c771076ad15bfc8acce31b47d6aa07499e7a510"
+      },
+      "tape_from-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.896,
+        "firstPath": {
+          "From Node": "core_top:ic|smart_tape:tape|tape:tape|blk_num[0]~DUPLICATE",
+          "To Node": "core_top:ic|smart_tape:tape|tape:tape|addr[22]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "e9dbcbbc0b983ef7a691a0f908211b686ba83618402c25a3e057e02aef311e2c"
+      },
+      "turbosound_to-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.357,
+        "firstPath": {
+          "From Node": "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|jt12_pg:u_pg|jt12_sh_rst:u_pad|bits[0][1]",
+          "To Node": "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|jt12_pg:u_pg|jt12_sh_rst:u_pad|bits[0][2]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "18b8dfb9ae87996800da66ab4cc5435b8699f6d644317fbe0a96adc66c8c55be"
+      },
+      "turbosound_to-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 20.441,
+        "firstPath": {
+          "From Node": "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|jt12_pg:u_pg|phinc_II[0]",
+          "To Node": "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|jt12_pg:u_pg|jt12_sh_rst:u_pad|bits[6][0]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "030bb2ff6be908ebe22141bf007d7025db01589fe290ff63e726023669227f99"
+      },
+      "video-capture-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 70.295,
+        "firstPath": {
+          "From Node": "core_top:ic|video_rgb_reg[4]",
+          "To Node": "core_top:ic|video_handoff:video_output_stage|staged[7]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "core_top:ic|pix_clk (INVERTED)"
+        },
+        "sha256": "114ab67b2490ee660816a4b2724d23c77d4b8bfdc3c0bb0da9bf3ee54784e849"
+      },
+      "video-capture-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 66.664,
+        "firstPath": {
+          "From Node": "core_top:ic|video_hs_reg",
+          "To Node": "core_top:ic|video_handoff:video_output_stage|staged[1]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "core_top:ic|pix_clk (INVERTED)"
+        },
+        "sha256": "ca0199377f92a73c07ac82a6cdd3b921c051593f8c253a146b413a6e652e69c7"
+      },
+      "video-output-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 71.677,
+        "firstPath": {
+          "From Node": "core_top:ic|video_handoff:video_output_stage|staged[20]",
+          "To Node": "mf_ddio_bidir_12:isco|altddio_bidir:ALTDDIO_BIDIR_component|ddio_bidir_euo:auto_generated|ddio_outa[5]~DFFHI0",
+          "Launch Clock": "core_top:ic|pix_clk (INVERTED)",
+          "Latch Clock": "core_top:ic|pix_clk"
+        },
+        "sha256": "73d70997c044bc98b8ad73da8700827400becb895ec0ee7a5b647022417e2c7c"
+      },
+      "video-output-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 66.928,
+        "firstPath": {
+          "From Node": "core_top:ic|video_handoff:video_output_stage|staged[24]",
+          "To Node": "mf_ddio_bidir_12:isco|altddio_bidir:ALTDDIO_BIDIR_component|ddio_bidir_euo:auto_generated|ddio_outa[9]~DFFHI0",
+          "Launch Clock": "core_top:ic|pix_clk (INVERTED)",
+          "Latch Clock": "core_top:ic|pix_clk"
+        },
+        "sha256": "9ba7ffe88d1cc8b605d8dd36a16b503c7287e1b629e8455cc5619a9c5823935f"
+      }
+    },
+    "slow-1100mV-85C": {
+      "command_box-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.126,
+        "firstPath": {
+          "From Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[24]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[24]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "clk_74a"
+        },
+        "sha256": "5f1437e67e226d38df9f85d4a43771a992c52be8f22c13d4e9362cd2ab92db85"
+      },
+      "command_box-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 12.851,
+        "firstPath": {
+          "From Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[64]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[64]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "clk_74a"
+        },
+        "sha256": "ccddcac3035b997f3b9daf7a913f364aa87e45d3669b61a997781bd32f530b8d"
+      },
+      "controller-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.752,
+        "firstPath": {
+          "From Node": "core_top:ic|controller_snapshot:controller_input|cdc_mailbox:transfer|held_data[13]",
+          "To Node": "core_top:ic|controller_snapshot:controller_input|cdc_mailbox:transfer|dst_data[13]",
+          "Launch Clock": "clk_74a",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "560e4b29cef8a1bfbe715d6ebdaf913312436ee318c74ebd23914ed01bdfdf62"
+      },
+      "controller-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 14.58,
+        "firstPath": {
+          "From Node": "core_top:ic|controller_snapshot:controller_input|cdc_mailbox:transfer|held_data[0]",
+          "To Node": "core_top:ic|controller_snapshot:controller_input|cdc_mailbox:transfer|dst_data[0]",
+          "Launch Clock": "clk_74a",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "2d559777abc20742d76846490f388e7cdc76e2e691bf1e184023fb2a09abc70f"
+      },
+      "cpu_from-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.481,
+        "firstPath": {
+          "From Node": "core_top:ic|T80pa:cpu|T80:u0|OldNMI_n",
+          "To Node": "core_top:ic|T80pa:cpu|T80:u0|NMI_s",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "3c5eb961bb7a422959e4838494eafb5d83a0ec03ef4d79e56e3c619827446f69"
+      },
+      "cpu_from-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.87,
+        "firstPath": {
+          "From Node": "core_top:ic|T80pa:cpu|T80:u0|MCycle[1]",
+          "To Node": "core_top:ic|T80pa:cpu|T80:u0|F[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "a2516f3858d668ebc070f6953fd9150a5f89df86040ed5a096be894fa568fa4e"
+      },
+      "cpu_to-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.48,
+        "firstPath": {
+          "From Node": "core_top:ic|snap_loader:snap_loader|snap_REG[132]",
+          "To Node": "core_top:ic|T80pa:cpu|T80:u0|T80_Reg:Regs|RegsL[3][4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "f6319cc142045224997e4a613a1dba23dd0d960d0831ab39da74239e2956c0c1"
+      },
+      "cpu_to-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.87,
+        "firstPath": {
+          "From Node": "core_top:ic|T80pa:cpu|T80:u0|MCycle[1]",
+          "To Node": "core_top:ic|T80pa:cpu|T80:u0|F[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "f7b3e84d2b810ec54ab588495063f570695ab68c5a77a1177172182b036af29d"
+      },
+      "download-capture-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.626,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_wr",
+          "To Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_wr_pulse",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "102f76543369fc2a044ed1d229cce3f36d306416bc1baefd56251b4980d3d255"
+      },
+      "download-capture-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.803,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_id[2]",
+          "To Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "923f17343d4244dcc5be9d7d4b697ad0daa591ff865ea1c8c43a8f49c13ceff5"
+      },
+      "download-consumers-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.567,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_addr[3]~DUPLICATE",
+          "To Node": "core_top:ic|load_addr[3]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "d8e1733a7838666a35e24560598d0c74b6c3ec39647055f705bc0b5d8490b1b7"
+      },
+      "download-consumers-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.068,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_addr[21]",
+          "To Node": "core_top:ic|sdram:ram|SDRAM_BA[1]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "1eefff9146de556dc686613519f54cadcbcc2708496267e661347b02fe063174"
+      },
+      "hold-paths": {
+        "paths": 20,
+        "violatedPaths": 1,
+        "minimumSlackNs": -0.004,
+        "firstPath": {
+          "From Node": "core_top:ic|bram_block_dp:bridgeram|altsyncram:mem_rtl_0|altsyncram_q9j1:auto_generated|ram_block1a0~PORT_B_WRITE_ENABLE_REG",
+          "To Node": "core_top:ic|ioctl_dout[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "c4e0968b38fb490e4b20215e002ac2ec84f171f54cc8fcbcd4ac6d4ddaa615a8"
+      },
+      "mmio-bank-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.537,
+        "firstPath": {
+          "From Node": "core_top:ic|speed_req[0]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[54]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "aa043e5fdf7dcf93cc1db915625fa4a35497ff7b3840254044368fb7850f5968"
+      },
+      "mmio-bank-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.231,
+        "firstPath": {
+          "From Node": "core_top:ic|status[25]~DUPLICATE",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[57]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "735856da44fdd7e35bdccff82539b9def6d763a224e05db4cbc1b7cebe2070fd"
+      },
+      "mmio-completion-hold": {
+        "paths": 3,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.354,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_tag",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|cancelled",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "86414d3618062de546ae42890aacd1cc695961e8e9a8bb7118f639f09ebd079d"
+      },
+      "mmio-completion-setup": {
+        "paths": 3,
+        "violatedPaths": 0,
+        "minimumSlackNs": 4.842,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_tag",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|pending",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "f9fa772ff0370a50431b2e04f41b020b842cfd7e18cda41e1a70eedd3cf648ea"
+      },
+      "mmio-disk1793-bank-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.302,
+        "firstPath": {
+          "From Node": "core_top:ic|wd1793:wd1793|scan_addr[9]~DUPLICATE",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[352]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "ee1f4e8cec41f75c5e884e403426bf841555786497c4b745169226f926ab8263"
+      },
+      "mmio-disk1793-bank-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 4.052,
+        "firstPath": {
+          "From Node": "core_top:ic|wd1793:wd1793|sd_block[1]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[360]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "a1fff6d9b6970d1b20ad1dda39ed9fee969f4e197c19e559e08e50074388f8a5"
+      },
+      "mmio-disk1793-hold": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-disk1793-setup": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-disk765-bank-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.449,
+        "firstPath": {
+          "From Node": "core_top:ic|u765:u765|sd_lba[13]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[365]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "76375fd6d58537e0c2ef1a8e4b98eb1079b3bde35ee6aefed8a4c82fd4773011"
+      },
+      "mmio-disk765-bank-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 4.951,
+        "firstPath": {
+          "From Node": "core_top:ic|u765:u765|sd_lba[6]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[358]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "06e0393f650849263b3fb1255675b399d559c85529946f01a687574237f91799"
+      },
+      "mmio-disk765-hold": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-disk765-setup": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-ready-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.577,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_tag",
+          "To Node": "core_top:ic|pico_mem_ready",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "f4314704c10f90a2ad2b84fce40861446af4dd3a206471f50ec044e3874182af"
+      },
+      "mmio-ready-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 4.834,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_tag",
+          "To Node": "core_top:ic|pico_mem_ready",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "ee98561b3add1ad330565b3ec60d7a3133a2e9c18cce76bc1f619ceff8482541"
+      },
+      "mmio-request-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.359,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|request_tag",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|active_tag",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "801f909e2724273a070d823d8f3533d422b8c783f305595ca4a191fa725fb66e"
+      },
+      "mmio-request-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.226,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|request_address[30]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|selected_address[30]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "52e66f79f70f2c2e80102a72b13c386f9a485f6c485329c10124c9f70368081a"
+      },
+      "mmio-response-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.982,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_data[4]",
+          "To Node": "core_top:ic|picorv32:u_cpu|mem_rdata_q[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "8b4dc2ba919353f40782e3797754d1e7a3ba6e5e15056a6ab95f8b3ab47190da"
+      },
+      "mmio-response-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.721,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|response_data[16]",
+          "To Node": "core_top:ic|picorv32:u_cpu|reg_op1[20]~DUPLICATE",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "3f2d8650cafbb142f3c0f5142d72c7465bc2542b84669f6ace012f3ad82323b7"
+      },
+      "mmio-select-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.675,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[67]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|response_data[3]~DUPLICATE",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "80e61eb60dd582c781c162034596e7a30ed93b256921b142b4fa7161749cef2b"
+      },
+      "mmio-select-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.027,
+        "firstPath": {
+          "From Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[480]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|response_data[0]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "6595c58bc5282d76e6ecb39d496ef9023e80561467d2af1b3fb1e2037b27d993"
+      },
+      "mmio-speed-bank-hold": {
+        "paths": 3,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.537,
+        "firstPath": {
+          "From Node": "core_top:ic|speed_req[0]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[54]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "c74cee833ee6c33128439e0faaf9419d6f3307334a387d070c7b54adf91409b8"
+      },
+      "mmio-speed-bank-setup": {
+        "paths": 3,
+        "violatedPaths": 0,
+        "minimumSlackNs": 6.439,
+        "firstPath": {
+          "From Node": "core_top:ic|speed_req[1]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[55]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "28330235a37654ea500119766183d97a7c2b376e4e15f660d9bfa792102655ee"
+      },
+      "mmio-speed-hold": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-speed-setup": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-virtual_sd-bank-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.12,
+        "firstPath": {
+          "From Node": "core_top:ic|sd_card:sd_card|sd_lba[31]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[479]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "5fb8d18d84755ac7b8d42adc2b5ce94c78b30047a9229cf8dae40231beb0afa7"
+      },
+      "mmio-virtual_sd-bank-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 5.29,
+        "firstPath": {
+          "From Node": "core_top:ic|sd_card:sd_card|sd_lba[2]",
+          "To Node": "core_top:ic|supervisor_mmio:mmio_response|bank_words[450]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "34c22065c254e923dd54c4a39d1df92ede8e58e6bda81d8759916a47725953d5"
+      },
+      "mmio-virtual_sd-hold": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "mmio-virtual_sd-setup": {
+        "paths": 0,
+        "violatedPaths": 0,
+        "minimumSlackNs": null,
+        "firstPath": {},
+        "sha256": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52"
+      },
+      "recovery-paths": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.013,
+        "firstPath": {
+          "From Node": "core_top:ic|psg_reset",
+          "To Node": "core_top:ic|gs:gs|T80pa:cpu|T80:u0|F[4]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "3267d80bb4dbb40a9906ac9cb25514d9f09f25ab5303fa5ef3191419342acb1c"
+      },
+      "removal-paths": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.788,
+        "firstPath": {
+          "From Node": "core_top:ic|reset_release:supervisor_release|release_pipe[2]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|dst_valid",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "fd0ff05fa974368fc494149ae227eb94d4620d7db290b4fca2a3bf332b45cf04"
+      },
+      "rom-route-capture-hold": {
+        "paths": 7,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.882,
+        "firstPath": {
+          "From Node": "core_top:ic|Equal175~1_OTERM342DUPLICATE",
+          "To Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "d813cdb99802dab78e9aa3e243adf9617085840eddd705a2fa9ad22863de3286"
+      },
+      "rom-route-capture-setup": {
+        "paths": 7,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.803,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_id[2]",
+          "To Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "bd49e70fe137517162a4f1b51d3a7aff31b4fc339ca61a9f7f343999e5283441"
+      },
+      "rom-route-consumers-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.176,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "To Node": "core_top:ic|dpram:vram|altsyncram:altsyncram_component|altsyncram_csn2:auto_generated|ram_block1a22~porta_address_reg5",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "656179af1399cfa0597af4e7a634230e374221ef06be481f17456df2e7fb01d8"
+      },
+      "rom-route-consumers-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.943,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+          "To Node": "core_top:ic|sdram:ram|SDRAM_A[11]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "eb753b1aaa6cba3808f997fc19157480c4923bde9225f64b4418e5e9c6a88312"
+      },
+      "saa-capture-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 2.25,
+        "firstPath": {
+          "From Node": "core_top:ic|T80pa:cpu|IORQ_n",
+          "To Node": "core_top:ic|saa_bus_port:saa_write_port|local_cs_n",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "6f53eeae8fbd5343e4fcffd3c3a2a2e0aa4a16bab8547b6977d8130d5af88512"
+      },
+      "saa-capture-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.389,
+        "firstPath": {
+          "From Node": "core_top:ic|psg_reset",
+          "To Node": "core_top:ic|saa_bus_port:saa_write_port|local_reset_n",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "fb58d844e6be491eb59e929a5b8dc25cc5d508ece65e5ab82909763e53922643"
+      },
+      "saa-receiver-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.532,
+        "firstPath": {
+          "From Node": "core_top:ic|saa1099:saa1099|saa1099_triplet:top|saa1099_noise:noise_gen|lfsr[8]",
+          "To Node": "core_top:ic|saa1099:saa1099|saa1099_triplet:top|saa1099_noise:noise_gen|lfsr[7]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "fa0a97e2abd91242005d980b513e6900bfa79fe4649607a171abd448f04546c3"
+      },
+      "saa-receiver-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 4.117,
+        "firstPath": {
+          "From Node": "core_top:ic|saa1099:saa1099|freqenable[5]~DUPLICATE",
+          "To Node": "core_top:ic|saa1099:saa1099|saa1099_output_mixer:outmix_r|out[0]_OTERM25",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "c5cf68ac1384cbea05f22082d190eb2cd02c0475f4e8c41f1eed0c315e6b3a99"
+      },
+      "setup-paths": {
+        "paths": 20,
+        "violatedPaths": 20,
+        "minimumSlackNs": -0.306,
+        "firstPath": {
+          "From Node": "core_top:ic|u765:u765|i_bytes_to_read[3]",
+          "To Node": "core_top:ic|u765:u765|i_seek_pos[11]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "e63732c32938b46466306b983501ee3f6e7c047ba0502cb74317b468beb12bc7"
+      },
+      "snapshot-header-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.548,
+        "firstPath": {
+          "From Node": "core_top:ic|snap_loader:snap_loader|snap_hdrlen[1]",
+          "To Node": "core_top:ic|snap_loader:snap_loader|snap_hdrlen[1]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "cd9129f107f83177953e09ca49cdb3eef951d68584a13a2c5e8a633cfa6efeb5"
+      },
+      "snapshot-header-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 1.328,
+        "firstPath": {
+          "From Node": "core_top:ic|ioctl_guest_port:guest_download_port|guest_addr[3]",
+          "To Node": "core_top:ic|snap_loader:snap_loader|snap_hdrlen[7]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "4b165dda453a96bb78d640ee56b63df57f22c2de257a33f9cf75ca0ed7ab8170"
+      },
+      "status_box-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.469,
+        "firstPath": {
+          "From Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|held_data[18]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|dst_data[18]",
+          "Launch Clock": "clk_74a",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "8ae2cc05a74e297a09145ed4cda2ac2bf57e5b3d81df6e2f8e3733e356cd9c4c"
+      },
+      "status_box-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 14.895,
+        "firstPath": {
+          "From Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|held_data[54]",
+          "To Node": "core_top:ic|core_bridge_cmd:icb|bridge_mailboxes:transfer|cdc_mailbox:status_box|dst_data[54]",
+          "Launch Clock": "clk_74a",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "f15fd0ddf97b79c7abc5e6697a4f0f2ad82e065324cc0f6aceaa8f079903bd4d"
+      },
+      "supervisor-input-hold": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.346,
+        "firstPath": {
+          "From Node": "core_top:ic|sprom:pico_rom|altsyncram:mem_rtl_0|altsyncram_1rf1:auto_generated|ram_block1a0~PORT_A_WRITE_ENABLE_REG",
+          "To Node": "core_top:ic|picorv32:u_cpu|mem_rdata_q[0]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "4065bb20ed8766410d07e6e19f5e89a40bfed651342be90141dc336704f4e9b7"
+      },
+      "supervisor-input-setup": {
+        "paths": 20,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.092,
+        "firstPath": {
+          "From Node": "core_top:ic|sprom:pico_rom|altsyncram:mem_rtl_0|altsyncram_1rf1:auto_generated|ram_block1a3~PORT_A_WRITE_ENABLE_REG",
+          "To Node": "core_top:ic|picorv32:u_cpu|altsyncram:cpuregs_rtl_0|altsyncram_n2k1:auto_generated|ram_block1a0~portb_address_reg1",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "core_top:ic|ce_7mp"
+        },
+        "sha256": "dda506d01004cb77f0fc2a70a31cb5b1d5206221c44d24fa5dfa298b371a44fb"
+      },
+      "tape_from-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.496,
+        "firstPath": {
+          "From Node": "core_top:ic|smart_tape:tape|tape:tape|clk_play_cnt[3]",
+          "To Node": "core_top:ic|smart_tape:tape|tape:tape|clk_play_cnt[3]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "f2994c403705ac2f13f275d795326932ac2e26201d0a87adbc2a5a63e77b1dba"
+      },
+      "tape_from-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 3.849,
+        "firstPath": {
+          "From Node": "core_top:ic|smart_tape:tape|tape:tape|blk_num[0]~DUPLICATE",
+          "To Node": "core_top:ic|smart_tape:tape|tape:tape|addr[22]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "993018dbb842a827f8e3dd20b06bde7b90527abb6d61bd2d2aa3fb3cc79ef1d9"
+      },
+      "turbosound_to-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 0.374,
+        "firstPath": {
+          "From Node": "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|jt12_pg:u_pg|jt12_sh_rst:u_pad|bits[0][1]",
+          "To Node": "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|jt12_pg:u_pg|jt12_sh_rst:u_pad|bits[0][2]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "7b0faa2e54ff26ef81792b4e2978131177609a77f63aa5162c158ce103b5a3fc"
+      },
+      "turbosound_to-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 20.229,
+        "firstPath": {
+          "From Node": "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|jt12_mmr:u_mmr|jt12_div:u_div|clk_en",
+          "To Node": "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|jt12_mmr:u_mmr|jt12_reg:u_reg|jt12_sh_rst:u_regch|bits[6][0]",
+          "Launch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk (INVERTED)",
+          "Latch Clock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+        },
+        "sha256": "d4f1286789940fb1084e3b92336b9900699184c216db5974b43d0825898fa89b"
+      },
+      "video-capture-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 70.308,
+        "firstPath": {
+          "From Node": "core_top:ic|video_rgb_reg[4]",
+          "To Node": "core_top:ic|video_handoff:video_output_stage|staged[7]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "core_top:ic|pix_clk (INVERTED)"
+        },
+        "sha256": "6310db5af066ed6f9e4eb8923be45420fe72276d5150f4860257932a6c38cf6e"
+      },
+      "video-capture-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 66.505,
+        "firstPath": {
+          "From Node": "core_top:ic|video_hs_reg",
+          "To Node": "core_top:ic|video_handoff:video_output_stage|staged[1]",
+          "Launch Clock": "core_top:ic|ce_7mp",
+          "Latch Clock": "core_top:ic|pix_clk (INVERTED)"
+        },
+        "sha256": "a136894daf4a5170c9faf71de36bd5d06e56d924b41c6c7151acd686984fb3c5"
+      },
+      "video-output-hold": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 71.748,
+        "firstPath": {
+          "From Node": "core_top:ic|video_handoff:video_output_stage|staged[20]",
+          "To Node": "mf_ddio_bidir_12:isco|altddio_bidir:ALTDDIO_BIDIR_component|ddio_bidir_euo:auto_generated|ddio_outa[5]~DFFHI0",
+          "Launch Clock": "core_top:ic|pix_clk (INVERTED)",
+          "Latch Clock": "core_top:ic|pix_clk"
+        },
+        "sha256": "ae8b907f066b15f998776a92fa02f277314b27184be855f5d2d14179d46eb767"
+      },
+      "video-output-setup": {
+        "paths": 10,
+        "violatedPaths": 0,
+        "minimumSlackNs": 66.792,
+        "firstPath": {
+          "From Node": "core_top:ic|video_handoff:video_output_stage|staged[24]",
+          "To Node": "mf_ddio_bidir_12:isco|altddio_bidir:ALTDDIO_BIDIR_component|ddio_bidir_euo:auto_generated|ddio_outa[9]~DFFHI0",
+          "Launch Clock": "core_top:ic|pix_clk (INVERTED)",
+          "Latch Clock": "core_top:ic|pix_clk"
+        },
+        "sha256": "c969577e9479c51863064ad9e0347b8418bc0531f1454f90c3dfccda875c896b"
+      }
+    }
+  },
+  "remaining": [
+    "Fast corners and strict comparison still running",
+    "Final source/tool hash verification",
+    "Active I/O delay classification"
+  ],
+  "sourceReview": {
+    "diskSetup": "u765.sv COMMAND_RW_DATA_EXEC_WEAK: conditional weak-sector arithmetic and seek-position update",
+    "romSetup": "core_top.sv pico_rom uses clk_sys while PicoRV32 consumes on ce_7mp; ROM read enable/address traverse the related-clock boundary",
+    "bufferHold": "core_top.sv bridgeram port B uses clk_sys and ioctl_dout capture uses ce_7mp; inspect byte-select and read-address lifetime"
+  },
+  "decision": "Keep sources unchanged pending complete fitted baseline/strict endpoint review; no new fit"
+}

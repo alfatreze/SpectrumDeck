@@ -1,5 +1,7 @@
 # SpectrumDeck — implementation roadmap
 
+Latest (11 October, 03:30 UTC): completed baseline/strict four-corner MMIO audits show positive MMIO scopes but failing overall CPU/tape setup, supervisor memory boundaries and strict guest reset recovery. A separately tested supervisor memory read-clock repair is running map/post-map only; no new fit is queued. See [complete fitted review](docs/FITTED_MMIO_TIMING_REVIEW.md), [memory correction](docs/SUPERVISOR_MEMORY_CLOCK_REPAIR.md) and `VM_CONTINUATION.md` for the authoritative current jobs. M0/M1 remain open.
+
 Started 10 October 2026. Authoritative architecture: [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md). Interface/interaction contract: [UI_SPEC.md](design/UI_SPEC.md).
 
 ## Current gate and immediate sequence

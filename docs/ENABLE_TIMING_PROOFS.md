@@ -1,0 +1,31 @@
+# Enabled-path timing review in progress
+
+11 October 2026. Source review accompanies the completed fitted baseline and strict audits. This document proposes proof boundaries; it does not authorize a new timing exception or qualify a release. The strict input removes 36 legacy multicycle lines while retaining existing false paths and I/O gaps, so it is diagnostic rather than a complete exception-free sign-off.
+
+## u765 weak-sector arithmetic
+
+The fitted baseline's worst setup path is `i_bytes_to_read` to `i_seek_pos`, within `COMMAND_RW_DATA_EXEC_WEAK` in `u765.sv`. Both registers' functional updates occur inside the controller's `else if (ce)` branch. In production, `ce` is `ce_u765` from `core_top.sv`, registered from the free-running counter, turbo mask and CPU enable.
+
+Every assigned turbo mask (31, 15, 7, 3, 1) has bit zero set, including the initial value. Therefore the enable cannot assert for adjacent counter values: one of each adjacent pair has bit zero set. Changing between these masks or changing CPU enable cannot eliminate this odd-counter suppression. The registered enable shifts the pattern by one edge without reducing separation. This gives a source-based lead for a narrowly scoped two-cycle setup / one-cycle hold pair **between these two enabled register groups**, rather than the previously removed hierarchy-wide u765 destination exception.
+
+Before applying it: inventory every assignment to both groups and reset behavior, test production enable transitions and stalled/weak-sector execution, inspect exact synthesized/fitted source/destination collections and hold-edge relationship, and retain normal timing on other fanout. One gated destination alone is insufficient if its source can change on the intervening edge. The weak-sector equality logic and sector-size update are separate scopes; no exemption is inferred for them from this specific path. A behavior-preserving arithmetic/FSM pipeline remains the fallback where a valid stability proof is unavailable.
+
+## Tape hierarchy exception
+
+`tape.sv` mixes enabled playback with logic that runs on every system edge: request/read completion, available/active bookkeeping and TZX address/count updates occur before the playback CE branch. Its stub logic also samples bus/download controls without that CE guard. Thus the current blanket `-from {ic|tape|*}` two-cycle claim does not follow from `ce_tape` spacing. Classify the actual strict failing endpoints by their owning update branches; retain ordinary timing for ungated paths and transfers to unrelated capture events.
+
+## CPU hierarchy exception
+
+T80pa alternates `CEN_pol` across positive and negative enable events and captures input data at a particular machine-cycle phase. This provides a lead for internal CPU cadence proofs, but not a blanket guarantee for every register or CPU-to-peripheral/ULA path. Review source and destination together, including contention, WAIT, turbo changes and reset. Do not use the wrapper's effective CLK/2 comment as sufficient proof for all `-from` and `-to` hierarchy matches.
+
+## Turbosound hierarchy exception
+
+The Turbosound wrapper captures reset, bus control and data on every `CLK` edge, outside the downstream YM enable. Its CPU/audio crossing and local capture pipeline require their own stability/reset contract. The generic destination two-cycle rule cannot be justified solely by `ce_ym`; separate always-clocked wrapper registers from enabled audio internals and review strict endpoint evidence. No change is made to the frozen candidate.
+
+## Remaining memory boundaries
+
+The fitted supervisor ROM setup and bridge-buffer hold failures involve normally timed, related system/divided-CPU clocks. They are not CE exceptions or asynchronous payloads. Follow the measured read-address/data/ready lifetime, preserve single accepted CPU reads and IOCTL byte ordering, and test actual PicoRV32/bridge-buffer transactions before choosing a clock, staging or response-handshake correction. No ad hoc delay padding or false path is proposed.
+
+## Strict reset recovery
+
+The Slow 85C strict recovery report contains ten violations, worst −0.068 ns, from supervisor-domain `Fn[11]~DUPLICATE` into guest T80 asynchronous reset pins (`R`, `MCycle`, `IR`). Baseline recovery is positive because its retained CPU hierarchy multicycle rules affect this relationship. Reset deassertion is not an enabled data update and requires its own destination-domain synchronization/qualification review. Keep assertion immediate and examine every reset producer, rather than reapplying a broad CPU exception to hide recovery. The memory read-clock repair does not address this reset path.

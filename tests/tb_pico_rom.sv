@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module pico_rom_probe #(parameter NEW_ROM=1, REAL_FIRMWARE=0, RAM_DOMAIN=0, VARIED_WAITS=1, parameter HEX_FILE="probe.hex")
+module pico_rom_probe #(parameter NEW_ROM=1, REAL_FIRMWARE=0, RAM_DOMAIN=0, ROM_DOMAIN=0, VARIED_WAITS=1, parameter HEX_FILE="probe.hex")
 (
     input wire clk_sys, input wire cpu_clk, input wire resetn,
     output reg passed=0, output wire trap,
@@ -27,9 +27,9 @@ module pico_rom_probe #(parameter NEW_ROM=1, REAL_FIRMWARE=0, RAM_DOMAIN=0, VARI
     wire [31:0] read_data=address[31:28]==0 ? rom_data : address[31:28]==1 ?
         (RAM_DOMAIN==0 ? ram[address[13:2]] : actual_ram_data) : 0;
     generate if(NEW_ROM) begin
-        sprom #(.aw(12),.dw(32),.MEM_INIT_FILE(HEX_FILE)) rom(clk_sys,~resetn,valid&&address[31:28]==0,1'b1,address[13:2],rom_data);
+        sprom #(.aw(12),.dw(32),.MEM_INIT_FILE(HEX_FILE)) rom(ROM_DOMAIN ? cpu_clk : clk_sys,~resetn,valid&&address[31:28]==0,1'b1,address[13:2],rom_data);
     end else begin
-        sprom_legacy #(.aw(12),.dw(32),.MEM_INIT_FILE(HEX_FILE)) rom(clk_sys,~resetn,valid&&address[31:28]==0,1'b1,address[13:2],rom_data);
+        sprom_legacy #(.aw(12),.dw(32),.MEM_INIT_FILE(HEX_FILE)) rom(ROM_DOMAIN ? cpu_clk : clk_sys,~resetn,valid&&address[31:28]==0,1'b1,address[13:2],rom_data);
     end endgenerate
     picorv32 #(.COMPRESSED_ISA(1),.ENABLE_IRQ(1),.ENABLE_MUL(1),.ENABLE_DIV(1)) cpu(
         .clk(cpu_clk),.resetn(resetn),.trap(trap),.mem_valid(valid),.mem_instr(),
@@ -62,7 +62,7 @@ module pico_rom_probe #(parameter NEW_ROM=1, REAL_FIRMWARE=0, RAM_DOMAIN=0, VARI
     end
 endmodule
 
-module tb_pico_rom #(parameter REAL_FIRMWARE=0, COMPARE_RAM=0, VARIED_WAITS=1);
+module tb_pico_rom #(parameter REAL_FIRMWARE=0, COMPARE_RAM=0, COMPARE_ROM_CLOCK=0, VARIED_WAITS=1);
     reg clk_sys=0;
     always #5 clk_sys=~clk_sys;
     reg [3:0] divider=0;
@@ -72,8 +72,8 @@ module tb_pico_rom #(parameter REAL_FIRMWARE=0, COMPARE_RAM=0, VARIED_WAITS=1);
     wire [31:0] old_address,new_address,old_count,new_count;
     wire [67:0] old_tuple,new_tuple;
     localparam FILE=REAL_FIRMWARE?"firmware.hex":"probe.hex";
-    pico_rom_probe #(.NEW_ROM(COMPARE_RAM?1:0),.RAM_DOMAIN(COMPARE_RAM?1:0),.VARIED_WAITS(VARIED_WAITS),.REAL_FIRMWARE(REAL_FIRMWARE),.HEX_FILE(FILE)) old_cpu(clk_sys,cpu_clk,resetn,old_pass,old_trap,old_address,old_valid,old_count,old_tuple);
-    pico_rom_probe #(.NEW_ROM(1),.RAM_DOMAIN(COMPARE_RAM?2:0),.VARIED_WAITS(VARIED_WAITS),.REAL_FIRMWARE(REAL_FIRMWARE),.HEX_FILE(FILE)) new_cpu(clk_sys,cpu_clk,resetn,new_pass,new_trap,new_address,new_valid,new_count,new_tuple);
+    pico_rom_probe #(.NEW_ROM((COMPARE_RAM || COMPARE_ROM_CLOCK)?1:0),.RAM_DOMAIN(COMPARE_RAM?1:0),.VARIED_WAITS(VARIED_WAITS),.REAL_FIRMWARE(REAL_FIRMWARE),.HEX_FILE(FILE)) old_cpu(clk_sys,cpu_clk,resetn,old_pass,old_trap,old_address,old_valid,old_count,old_tuple);
+    pico_rom_probe #(.NEW_ROM(1),.RAM_DOMAIN(COMPARE_RAM?2:0),.ROM_DOMAIN(COMPARE_ROM_CLOCK),.VARIED_WAITS(VARIED_WAITS),.REAL_FIRMWARE(REAL_FIRMWARE),.HEX_FILE(FILE)) new_cpu(clk_sys,cpu_clk,resetn,new_pass,new_trap,new_address,new_valid,new_count,new_tuple);
     initial begin repeat(8) @(negedge cpu_clk);resetn=1;end
     integer cycles=0;
     always @(negedge cpu_clk) if(resetn) begin
@@ -82,7 +82,7 @@ module tb_pico_rom #(parameter REAL_FIRMWARE=0, COMPARE_RAM=0, VARIED_WAITS=1);
             $fatal(1,"CPU-visible ROM behavior diverged at cycle %0d",cycles);
         if(old_trap && !old_pass) $fatal(1,"CPU trapped before expected boot/probe result");
         if(old_pass && new_pass) begin
-            $display("PASS PicoRV32: real_firmware=%0d actual_ram_clock_comparison=%0d varied_waits=%0d cycles=%0d accepted_transactions=%0d",REAL_FIRMWARE,COMPARE_RAM,VARIED_WAITS,cycles,old_count);
+            $display("PASS PicoRV32: real_firmware=%0d actual_ram_clock_comparison=%0d rom_clock_comparison=%0d varied_waits=%0d cycles=%0d accepted_transactions=%0d",REAL_FIRMWARE,COMPARE_RAM,COMPARE_ROM_CLOCK,VARIED_WAITS,cycles,old_count);
             $finish;
         end
         if(cycles>2000000) $fatal(1,"CPU startup/probe timed out");

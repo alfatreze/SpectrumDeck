@@ -19,7 +19,8 @@ module tb_supervisor_mmio_cpu #(parameter REAL_FIRMWARE=0);
     `include "ready-under-test.svh"
     wire [31:0] rom_data,ram_data;
     wire [31:0] read_data=pico_address[31:28]==0?rom_data:pico_address[31:28]==1?ram_data:mmio_data;
-    sprom #(.aw(12),.dw(32),.MEM_INIT_FILE(REAL_FIRMWARE?"firmware.hex":"probe.hex")) rom(clk_sys,~pico_reset_n,pico_mem_valid&&pico_address[31:28]==0,1'b1,pico_address[13:2],rom_data);
+    `include "rom-clock-under-test.svh"
+    sprom #(.aw(12),.dw(32),.MEM_INIT_FILE(REAL_FIRMWARE?"firmware.hex":"probe.hex")) rom(`SUPERVISOR_ROM_CLOCK,~pico_reset_n,pico_mem_valid&&pico_address[31:28]==0,1'b1,pico_address[13:2],rom_data);
     for(genvar bank=0;bank<4;bank=bank+1)begin:ram
         spram #(.aw(12),.dw(8)) memory(clk_pico,~pico_reset_n,pico_mem_valid&&pico_address[31:28]==1,pico_mem_wstrb[bank],1'b1,pico_address[13:2],pico_mem_wr[bank*8+:8],ram_data[bank*8+:8]);
         initial for(integer i=0;i<4096;i=i+1)memory.mem[i]=0;

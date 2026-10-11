@@ -40,6 +40,10 @@ def main():
     cases = [
         ('rom-equivalence', 'tb_sprom', [], rom_sources + [str(ROOT / 'tests/tb_sprom.sv')]),
         ('cpu-fetch-and-data', 'tb_pico_rom', [], cpu_sources),
+        ('rom-clock-probe', 'tb_pico_rom', ['-Ptb_pico_rom.COMPARE_ROM_CLOCK=1'], cpu_sources),
+        ('rom-clock-firmware', 'tb_pico_rom', ['-Ptb_pico_rom.COMPARE_ROM_CLOCK=1', '-Ptb_pico_rom.REAL_FIRMWARE=1'], cpu_sources),
+        ('rom-clock-production-ready-probe', 'tb_pico_rom', ['-Ptb_pico_rom.COMPARE_ROM_CLOCK=1', '-Ptb_pico_rom.VARIED_WAITS=0'], cpu_sources),
+        ('rom-clock-production-ready-firmware', 'tb_pico_rom', ['-Ptb_pico_rom.COMPARE_ROM_CLOCK=1', '-Ptb_pico_rom.VARIED_WAITS=0', '-Ptb_pico_rom.REAL_FIRMWARE=1'], cpu_sources),
         ('actual-firmware-startup', 'tb_pico_rom', ['-Ptb_pico_rom.REAL_FIRMWARE=1'], cpu_sources),
         ('actual-ram-clock-probe', 'tb_pico_rom', ['-Ptb_pico_rom.COMPARE_RAM=1'], cpu_sources),
         ('actual-ram-clock-firmware', 'tb_pico_rom', ['-Ptb_pico_rom.COMPARE_RAM=1', '-Ptb_pico_rom.REAL_FIRMWARE=1'], cpu_sources),

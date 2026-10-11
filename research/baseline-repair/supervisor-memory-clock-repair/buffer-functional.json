@@ -1,0 +1,8 @@
+{
+  "result": "PASS bridge buffer size=0 error=0 bytes=0 blocks=0\nPASS bridge buffer size=1 error=0 bytes=1 blocks=1\nPASS bridge buffer size=3 error=0 bytes=3 blocks=1\nPASS bridge buffer size=4 error=0 bytes=4 blocks=1\nPASS bridge buffer size=1024 error=0 bytes=1024 blocks=1\nPASS bridge buffer size=1027 error=0 bytes=1027 blocks=2\nPASS bridge buffer size=2049 error=0 bytes=2049 blocks=3\nPASS bridge buffer size=1027 error=3 bytes=0 blocks=1\nPASS bridge buffer active reset cancellation\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_bridge_buffer.sv:73: $finish called at 3916640000 (1ps)",
+  "limits": [
+    "Functional simulation of actual RAM/FSM; not placed timing",
+    "Host writes complete before command completion; concurrent overwrite is unsupported",
+    "No APF end-to-end or Pocket qualification"
+  ]
+}

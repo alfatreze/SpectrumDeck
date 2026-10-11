@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: actual CPU enable and register selection evidence
+
+GHDL actual T80/T80pa test passes 20,001 edges, 5,992 arithmetic fetch samples and 1,127 flag changes under simultaneous enables, pauses, WAIT, BUSRQ, DIRSet and repeated reset. Temporary assertions verify no adjacent positive enables, F hold/restore selection and MCycle hold outside normal CEN. All seven source hashes match locally. Production VHDL unchanged; no new timing exception or fit. Recorded source-derived successor check separately from simulation and retained startup warnings. Evidence `research/baseline-repair/t80-enable-cadence/results.json`; path-specific limits in `docs/ENABLE_TIMING_PROOFS.md`. CPU reset candidate remains healthy in map, worker 787275; next retrieve mapped pin/reset reports, then continue narrow CPU/tape/u765 and I/O proofs.
+
 ## 11 October 2026: functional CPU release and qualified snapshot restoration
 
 Implemented a separate preserved three-stage CPU release chain from combined guest/APF and functional reset requests on clk_sys. T80pa now uses its final output. Snapshot loader holds restoration until this actual release, provides four accepting edges, and cancels a previous pending restore on a new download. Peripheral reset meanings and timing constraints remain intact.

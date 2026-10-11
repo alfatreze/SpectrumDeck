@@ -34,3 +34,11 @@ Persistence is a later diagnostic option: distinguish 0184 completion/readback, 
 ## Scheduling
 
 Prepare and simulate while the full PLL/OSD fit runs; do not compete for VM disk or start another Quartus process by default. Before mapping, recheck the existing 1 GiB capacity guard and preserve all current evidence. Full-core map measurements (roughly 18 minutes) are context, not a guaranteed runtime for a different target. Estimate diagnostic fit duration from its own map/resource results and prior VM measurements before launch. Assembly/deployment require its timing and safety gates; the hardware session requires an actual Pocket.
+
+## Extraction preparation (19:49 UTC check)
+
+`tools/prepare_companion_diagnostic_inventory.py` verifies all204 local frozen-candidate hashes and records planned source groups without copying/editing the candidate or generating a QSF. Evidence: `research/companion/diagnostic-target/extraction-inventory.json`. This is not a resolved build manifest. APF `common.v` supplies both synch_3 and bram_block_dp; retain its inherited terms. The OSD initializer is `src/fpga/keyboard.mif`, referenced relative to the Quartus project, rather than a file beside osdram.v.
+
+Two integration boundaries need implementation before calling the target buildable. First, catalog mount is incremental by callback count, but its callback is synchronous boolean: unavailable APF data currently becomes terminal SD_CAT_IO. Add an explicit pending-read continuation with preserved mount/record/CRC state and separately budgeted page/string reads; do not hide a blocking host operation inside the callback or treat pending as an error. Prove pending at header/payload/record/final-recheck, error after pending, timeout/cancel and immutable-generation changes. Second, native firmware uses guest MMIO and the filename RAM's portB is currently clk_sys; extraction needs a dedicated diagnostic entry point and a justified registered-memory/ownership contract, not a copy of the full firmware/core_top.
+
+Next host work: nonblocking catalog mount/read interface and backend fixtures; then diagnostic boot/MMIO/transport wiring, independent raster and source/constraint closure. Current 256x128 one-bit OSD storage must be mapped deliberately into the fixed logical screen; it is not a full320x240 buffer. No extra Quartus job launched.

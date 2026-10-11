@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: diagnostic extraction worksheet during healthy fit
+
+19:49 UTC check: fitter remains healthy in routing at54m46s; no timing/resource result yet. Added a read-only planned-input inventory tool; verified all204 frozen local inputs, records APF/generatedPLL/supervisor/OSD/library versus context-only groups, refuses source drift and existing output replacement. Evidence research/companion/diagnostic-target/extraction-inventory.json; changed-input negative guard passes. No candidate/QSF/SDC changes or new Quartus job. Preparation found concrete adapter gaps: synchronous boolean catalog reads cannot represent pending APF data, native firmware retains guest MMIO, filename RAM portB remains fast-domain, and OSD storage is256x128 rather than full320x240. Spec now records nonblocking continuation and extraction tests needed before a buildable diagnostic target. Ordinary related-clock timing and device gates remain.
+
 ## 11 October 2026: Claude audit reconciled with active PLL/OSD candidate
 
 Reviewed the supplied audit against current source, mapped report inventories, skill KB-032/035 and the live VM. Fitter822579 remains healthy at approximately50min/99.9%CPU;1066MiB available, no new job. The audit's principal supervisor PLL recommendation is already in the frozen204-input candidate. Keep that fit unchanged. No whole-supervisor asynchronous group, incidental video migration, seed sweep or negative-slack hardware calibration adopted. Same-PLL ordinary handoffs and independent T80/JT12/SAA issues require separate review.

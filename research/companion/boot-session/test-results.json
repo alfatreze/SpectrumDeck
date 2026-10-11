@@ -1,0 +1,12 @@
+{
+  "result": "boot lifecycle checks passed",
+  "sanitizers": "address,undefined",
+  "riscv32": "RV32I object compiled; no undefined runtime symbols",
+  "stackUsage": "src/companion/boot_session.c:22:sd_boot_init\t0\tstatic\nsrc/companion/boot_session.c:38:sd_boot_reset_enter\t0\tstatic\nsrc/companion/boot_session.c:46:sd_boot_reset_exit\t0\tstatic\nsrc/companion/boot_session.c:51:sd_boot_take_task\t0\tstatic\nsrc/companion/boot_session.c:58:sd_boot_tick\t0\tstatic\nsrc/companion/boot_session.c:67:sd_boot_complete\t0\tstatic\nsrc/companion/boot_session.c:85:sd_boot_launch\t0\tstatic\nsrc/companion/boot_session.c:91:sd_boot_retry\t0\tstatic\nsrc/companion/boot_session.c:96:sd_boot_guest_held\t0\tstatic\n",
+  "sourceSHA256": {
+    "src/companion/boot_session.c": "9f5f32745b54dbb99ed5203014805b09e8510b7118565e8c8ae286351e13607c",
+    "src/companion/boot_session.h": "ca044cd2ad83cc44a9383575b9c673bd95c81bd9e534500583e311506b631360",
+    "tests/boot_session_probe.c": "37d0eb6ff6cd279de957e62746af2ee8e46f3dfc443b8ee385fc70bf9cbd21fb"
+  },
+  "qualification": "Standalone decisions only; no APF transport, guest reset wiring or Pocket validation"
+}

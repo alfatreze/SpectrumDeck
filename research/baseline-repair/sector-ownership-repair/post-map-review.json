@@ -1,0 +1,467 @@
+{
+  "state": "map-and-clock-gate-completed",
+  "scope": "post-map estimates only; no fit qualification",
+  "candidateRoot": "/tmp/spectrumdeck-sector-ownership-20261011.04gd1c4f",
+  "clockCoverage": {
+    "no_clock": 0,
+    "multiple_clock": 0,
+    "generated_clock": 0,
+    "no_input_delay": 28,
+    "no_output_delay": 214
+  },
+  "minimumSlackNs": {
+    "command_box-hold": 11.127,
+    "command_box-setup": 7.292,
+    "controller-hold": -11.916,
+    "controller-setup": 30.335,
+    "download-capture-hold": 0.832,
+    "download-capture-setup": 0.29,
+    "download-consumers-hold": 0.139,
+    "download-consumers-setup": -0.75,
+    "hold-paths": -11.916,
+    "mmio-bank-hold": 0.079,
+    "mmio-bank-setup": 1.383,
+    "mmio-completion-hold": -4.951,
+    "mmio-completion-setup": 12.834,
+    "mmio-disk1793-bank-hold": 0.865,
+    "mmio-disk1793-bank-setup": 2.622,
+    "mmio-disk765-bank-hold": 0.318,
+    "mmio-disk765-bank-setup": 7.318,
+    "mmio-ready-hold": -5.009,
+    "mmio-ready-setup": 12.681,
+    "mmio-request-hold": 5.655,
+    "mmio-request-setup": -0.393,
+    "mmio-response-hold": -4.478,
+    "mmio-response-setup": 2.328,
+    "mmio-select-hold": 0.464,
+    "mmio-select-setup": 4.13,
+    "mmio-speed-bank-hold": 0.72,
+    "mmio-speed-bank-setup": 7.321,
+    "mmio-virtual_sd-bank-hold": 0.109,
+    "mmio-virtual_sd-bank-setup": 8.125,
+    "recovery-paths": 0.802,
+    "removal-paths": 1.578,
+    "rom-route-capture-hold": 6.325,
+    "rom-route-capture-setup": 0.29,
+    "rom-route-consumers-hold": 2.938,
+    "rom-route-consumers-setup": -0.24,
+    "saa-capture-hold": -0.009,
+    "saa-capture-setup": 1.297,
+    "saa-receiver-hold": 0.079,
+    "saa-receiver-setup": 0.706,
+    "sector-service-capture-hold": 0.537,
+    "sector-service-capture-setup": -0.892,
+    "sector-service-consumers-hold": 0.109,
+    "sector-service-consumers-setup": 4.747,
+    "setup-paths": -10.178,
+    "snapshot-header-hold": 0.819,
+    "snapshot-header-setup": 1.374,
+    "status_box-hold": -11.916,
+    "status_box-setup": 30.335,
+    "supervisor-input-hold": -4.478,
+    "supervisor-input-setup": -0.595,
+    "video-capture-hold": 73.423,
+    "video-capture-setup": 67.964,
+    "video-output-hold": 71.796,
+    "video-output-setup": 70.138
+  },
+  "reportSHA256": {
+    "ap_core.map.summary": "a713cba23050e3441aaa6e5b6a4bec02bf00f435801c62aa7ad9172e833b5f35",
+    "candidate-flow-status.json": "e913c37d708fd20fd39e82c21d06ad06da256e443645c733ae10e3b29adcfc0c",
+    "timing-audit-post-map/clock-transfers.rpt": "58f9813377129feabcaa648a78fd308f8afb427b7caa790e9dbb01b3af592536",
+    "timing-audit-post-map/clocks.rpt": "778663145d0f5ffad59aba119c07e4846af8287ab2e580962e021ae91b15aa3c",
+    "timing-audit-post-map/command_box-hold.rpt": "8ea5fe155ab04e6ff53a76764a7b4e00bdf583c12a1634ae4003ee2fbc5bbdf6",
+    "timing-audit-post-map/command_box-setup.rpt": "78fcfc2bffedeff2b38eaa8157c0d6de33c9e48baea4aeb1bfe6a3169d7e7ca1",
+    "timing-audit-post-map/constraints.rpt": "2dbe981d98655ae193f09c069d625b02a77e5c21f7970f4cb57c1843aaabeb64",
+    "timing-audit-post-map/controller-hold.rpt": "dd7ef503b5d82837a9e24737278a701100bb914eb29dac8620df7518e13f0497",
+    "timing-audit-post-map/controller-setup.rpt": "0990639da8009ae2d7912d93cca134bb9fe4ccaa42f897ac06c22ecf91d85dfd",
+    "timing-audit-post-map/coverage.rpt": "97fe15e24d556babfd8415e2d2ed8655f85a355323ff0c171bbaf31fb6a62e5e",
+    "timing-audit-post-map/download-capture-hold.rpt": "15de41c5644de927760ab2cfceaeb28d8069aad53151aec3efd315f89a070c2c",
+    "timing-audit-post-map/download-capture-setup.rpt": "c8c7c7dfaf3b7153fb33a5d16d2e89e9a8f1e429c29dab3176d4e28fc4a4ee28",
+    "timing-audit-post-map/download-consumers-hold.rpt": "8f0769fdc02434a3b4fa5e28019e9835dd57db103385cf80bc1997b94984ffb1",
+    "timing-audit-post-map/download-consumers-setup.rpt": "bf72c07f2f7f6d99284b08c1f14a228aec81b1af580f03e06d232086eae84197",
+    "timing-audit-post-map/hold-paths.rpt": "a39f567804bfd70bc351e96a33e53e8b58ad9ef276bc850a2d0e5096db423249",
+    "timing-audit-post-map/mmio-bank-hold.rpt": "95717c4d3131ab6bcd0c112b722e4fc975749a47bfb679bbc8e77eea6c1d9d59",
+    "timing-audit-post-map/mmio-bank-setup.rpt": "27acad9390542db75b286911a9f0b96209505d156970c778810d55b83f385797",
+    "timing-audit-post-map/mmio-completion-hold.rpt": "7724d4eb096a4252cfb9d73edf57d3f48877e73dc5c4c816e15004c0008aa93f",
+    "timing-audit-post-map/mmio-completion-setup.rpt": "96767204109808ed67da09b000d98f216aec698b4a9ae71e3ba2da3175c7188d",
+    "timing-audit-post-map/mmio-disk1793-bank-hold.rpt": "abe4d826e6b88f8af6713ed744536583b276a27e4110cc89fae270e4970a9dc8",
+    "timing-audit-post-map/mmio-disk1793-bank-setup.rpt": "24840948c3422523dd4b9174685be60ddf00ede6c3c0810cfe7fb89334dfbd61",
+    "timing-audit-post-map/mmio-disk1793-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+    "timing-audit-post-map/mmio-disk1793-setup.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+    "timing-audit-post-map/mmio-disk765-bank-hold.rpt": "c8e2275846d2808f65f7fdda5890b9aa4d1047bdb5a640c60e0785beb63d5dbd",
+    "timing-audit-post-map/mmio-disk765-bank-setup.rpt": "2423a553e6818042b9154f0bb330128604acabe20b4f71b9557fc890b790c353",
+    "timing-audit-post-map/mmio-disk765-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+    "timing-audit-post-map/mmio-disk765-setup.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+    "timing-audit-post-map/mmio-ready-hold.rpt": "8b325b2d1e0b1a2c75f0c0c3e29a847fa10509176f9d23141a21711aa2847798",
+    "timing-audit-post-map/mmio-ready-setup.rpt": "fcd329780b5aaded0095542652623aeda94b139b67ca118ccd4a1f8a761e96c1",
+    "timing-audit-post-map/mmio-request-hold.rpt": "b55b4d40a60827c3e8c0e119d4d1499a1e80a07b442ba0fd40737de654772224",
+    "timing-audit-post-map/mmio-request-setup.rpt": "346fca7d84ac321d816e73571ff2f3f4f07117ff28efa36dd3c87c845cd39192",
+    "timing-audit-post-map/mmio-response-hold.rpt": "e8741dbe06ebf3ef4412897ab23bd8c6628d71cb191ffe7dbacffa89003ce026",
+    "timing-audit-post-map/mmio-response-setup.rpt": "a70b89f5e18ae26cbab3afc139f938651e2c4ea1d7a7ebbea16fa3d6deaaed8d",
+    "timing-audit-post-map/mmio-select-hold.rpt": "eb17f45f5d1ae18cfe1753af42e8fdf41f4fa8edfe8927e923b11412128a8200",
+    "timing-audit-post-map/mmio-select-setup.rpt": "693709e7aedb5569038b0474f6f6aed42030a7fce1bd52f414d053651c06e391",
+    "timing-audit-post-map/mmio-speed-bank-hold.rpt": "9832b045586e3845bee0b155b68ed3487f8e2be7fc2dd9e117a4ea81a412ae87",
+    "timing-audit-post-map/mmio-speed-bank-setup.rpt": "fcef091ed70bde785f1d0fd6a56d2eb50dab90db7bbfe8b61c0b381bdcec7d4f",
+    "timing-audit-post-map/mmio-speed-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+    "timing-audit-post-map/mmio-speed-setup.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+    "timing-audit-post-map/mmio-virtual_sd-bank-hold.rpt": "2f3d884d39ff515f58a3cd8fc02a4ed8b2534328c43df28a3bb100ce3f7839e8",
+    "timing-audit-post-map/mmio-virtual_sd-bank-setup.rpt": "079f134f027ea2bf45a617e2dfe217a9bd300b825a90e1991ab03414436a8c9a",
+    "timing-audit-post-map/mmio-virtual_sd-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+    "timing-audit-post-map/mmio-virtual_sd-setup.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+    "timing-audit-post-map/recovery-paths.rpt": "d86afe58ac72749894b92893e8947990263a3ec04658c85edabe2b40b3b92bcb",
+    "timing-audit-post-map/removal-paths.rpt": "5e7477dcd865d09061307592265a6c2b514d6e39f2e197876849b7a014bb834c",
+    "timing-audit-post-map/rom-route-capture-hold.rpt": "2857efe5276c6c362413d829f214cb944d9f52419b69d889d5bf5c603482bd42",
+    "timing-audit-post-map/rom-route-capture-setup.rpt": "9d1f8e387984509da7e64a65a464f96895d8924324cc4a63b9e9fa23b96c8f79",
+    "timing-audit-post-map/rom-route-consumers-hold.rpt": "ce2e6f2fc0fa2d34a78dfb084b6b3240435c66ac25e6c3c0a2207ab2af9fa8a4",
+    "timing-audit-post-map/rom-route-consumers-setup.rpt": "1eeda99486c43620ee8ea6eb66873c997cc275f58b4f37768e5d685167ed8cc6",
+    "timing-audit-post-map/saa-capture-hold.rpt": "f14cfa130ca4fb42eae2b0e9dea6546f2e267fb95f83a0fbb6bffe7dd8348c66",
+    "timing-audit-post-map/saa-capture-setup.rpt": "4786089a2efffffde0322029b8c2bfe12bb890f8db00949afa3882136ed464a1",
+    "timing-audit-post-map/saa-receiver-hold.rpt": "1cc39b20960e1821f00656d2f7d248fd98d97148c3ba425e3a73ec541f13d875",
+    "timing-audit-post-map/saa-receiver-setup.rpt": "c682e24f5f215c603cb42137920a27a0ff16981f45c70f479fd44aba311006cb",
+    "timing-audit-post-map/sector-service-capture-hold.rpt": "32b703dcc31b0dd1cacf7e2f9a3d7346c0da646b957a5e03db17c5c45f83e05c",
+    "timing-audit-post-map/sector-service-capture-setup.rpt": "a34b7b9875932690de3b6e23c53e555316228b2e56f987223980e989313d511a",
+    "timing-audit-post-map/sector-service-consumers-hold.rpt": "51e4e5494b7f1b3c69237f3c0765a5cca3e7c9b15c4e654679f8fe579fc60184",
+    "timing-audit-post-map/sector-service-consumers-setup.rpt": "02febfee06bf70f116e410f9930c41365520d2d18a7462ad51ebc9a2a1ca81b2",
+    "timing-audit-post-map/setup-paths.rpt": "2f08a860e4293fb73efc14c48a33e32b4df04ec624e0024d54490ca9d5545075",
+    "timing-audit-post-map/snapshot-header-hold.rpt": "5fccb4909d905b6316d9ea3554f23cca66bc0cddd5d002a1e5a2df1dd4ce16f4",
+    "timing-audit-post-map/snapshot-header-setup.rpt": "0736a3e15669cf713d090756d9f3c727f7cbdea6b0674c19311982313e51250c",
+    "timing-audit-post-map/status_box-hold.rpt": "8ee0c8ba881636bdaaa9e47504aed324dd8f5bcfdb8229c7759edfbf97d6f1d2",
+    "timing-audit-post-map/status_box-setup.rpt": "786f9f6ef9df0dea232ca81eeae86952b7016cbd0a326d1b21a7c9d1951bb4a2",
+    "timing-audit-post-map/supervisor-input-hold.rpt": "0c322a1d573bff6b29eefa1250b427d123247be9da26f29ff47197967efe6baa",
+    "timing-audit-post-map/supervisor-input-setup.rpt": "24fe2708fef878137129e1d574996782b6112e06381968382b4d2a17ba94e14a",
+    "timing-audit-post-map/video-capture-hold.rpt": "7b57852bd923cbde2ed05a73a7f9b3a106ebcc61df61962a707a564287d51e6f",
+    "timing-audit-post-map/video-capture-setup.rpt": "736f2b2c3f78285a111e250d7c8736a801d211310c1fcbd238770002ef332284",
+    "timing-audit-post-map/video-output-hold.rpt": "3b4c90c6747dcf279bd3aacd4c44a879421de38245f7320acac29548d3b9c788",
+    "timing-audit-post-map/video-output-setup.rpt": "7602e65f62b952c595ccf9027906faa318ee89c3868f9194e49e370eff701293",
+    "mapped-ap_core.qsf": "dd2d74ee9f4ff130aead59b68eba852b6320ea44420f9906ea69e0437a4afb5e"
+  },
+  "limits": [
+    "MMIO baseline fitted reports do not qualify this revision",
+    "Post-map related-clock hold includes estimated clock routing",
+    "Legacy exceptions and active I/O remain under review",
+    "No assembly or deployment"
+  ],
+  "timingReports": {
+    "command_box-hold": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 11.127
+    },
+    "command_box-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 7.292
+    },
+    "controller-hold": {
+      "paths": 10,
+      "violatedPaths": 10,
+      "minimumSlackNs": -11.916
+    },
+    "controller-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 30.335
+    },
+    "download-capture-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.832
+    },
+    "download-capture-setup": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.29
+    },
+    "download-consumers-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.139
+    },
+    "download-consumers-setup": {
+      "paths": 20,
+      "violatedPaths": 20,
+      "minimumSlackNs": -0.75
+    },
+    "hold-paths": {
+      "paths": 20,
+      "violatedPaths": 20,
+      "minimumSlackNs": -11.916
+    },
+    "mmio-bank-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.079
+    },
+    "mmio-bank-setup": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 1.383
+    },
+    "mmio-completion-hold": {
+      "paths": 2,
+      "violatedPaths": 2,
+      "minimumSlackNs": -4.951
+    },
+    "mmio-completion-setup": {
+      "paths": 2,
+      "violatedPaths": 0,
+      "minimumSlackNs": 12.834
+    },
+    "mmio-disk1793-bank-hold": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.865
+    },
+    "mmio-disk1793-bank-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 2.622
+    },
+    "mmio-disk1793-hold": {
+      "paths": 0,
+      "violatedPaths": 0,
+      "minimumSlackNs": null
+    },
+    "mmio-disk1793-setup": {
+      "paths": 0,
+      "violatedPaths": 0,
+      "minimumSlackNs": null
+    },
+    "mmio-disk765-bank-hold": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.318
+    },
+    "mmio-disk765-bank-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 7.318
+    },
+    "mmio-disk765-hold": {
+      "paths": 0,
+      "violatedPaths": 0,
+      "minimumSlackNs": null
+    },
+    "mmio-disk765-setup": {
+      "paths": 0,
+      "violatedPaths": 0,
+      "minimumSlackNs": null
+    },
+    "mmio-ready-hold": {
+      "paths": 20,
+      "violatedPaths": 1,
+      "minimumSlackNs": -5.009
+    },
+    "mmio-ready-setup": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 12.681
+    },
+    "mmio-request-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 5.655
+    },
+    "mmio-request-setup": {
+      "paths": 20,
+      "violatedPaths": 20,
+      "minimumSlackNs": -0.393
+    },
+    "mmio-response-hold": {
+      "paths": 20,
+      "violatedPaths": 20,
+      "minimumSlackNs": -4.478
+    },
+    "mmio-response-setup": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 2.328
+    },
+    "mmio-select-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.464
+    },
+    "mmio-select-setup": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 4.13
+    },
+    "mmio-speed-bank-hold": {
+      "paths": 3,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.72
+    },
+    "mmio-speed-bank-setup": {
+      "paths": 3,
+      "violatedPaths": 0,
+      "minimumSlackNs": 7.321
+    },
+    "mmio-speed-hold": {
+      "paths": 0,
+      "violatedPaths": 0,
+      "minimumSlackNs": null
+    },
+    "mmio-speed-setup": {
+      "paths": 0,
+      "violatedPaths": 0,
+      "minimumSlackNs": null
+    },
+    "mmio-virtual_sd-bank-hold": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.109
+    },
+    "mmio-virtual_sd-bank-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 8.125
+    },
+    "mmio-virtual_sd-hold": {
+      "paths": 0,
+      "violatedPaths": 0,
+      "minimumSlackNs": null
+    },
+    "mmio-virtual_sd-setup": {
+      "paths": 0,
+      "violatedPaths": 0,
+      "minimumSlackNs": null
+    },
+    "recovery-paths": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.802
+    },
+    "removal-paths": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 1.578
+    },
+    "rom-route-capture-hold": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 6.325
+    },
+    "rom-route-capture-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.29
+    },
+    "rom-route-consumers-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 2.938
+    },
+    "rom-route-consumers-setup": {
+      "paths": 20,
+      "violatedPaths": 20,
+      "minimumSlackNs": -0.24
+    },
+    "saa-capture-hold": {
+      "paths": 10,
+      "violatedPaths": 1,
+      "minimumSlackNs": -0.009
+    },
+    "saa-capture-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 1.297
+    },
+    "saa-receiver-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.079
+    },
+    "saa-receiver-setup": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.706
+    },
+    "sector-service-capture-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.537
+    },
+    "sector-service-capture-setup": {
+      "paths": 20,
+      "violatedPaths": 20,
+      "minimumSlackNs": -0.892
+    },
+    "sector-service-consumers-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.109
+    },
+    "sector-service-consumers-setup": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 4.747
+    },
+    "setup-paths": {
+      "paths": 20,
+      "violatedPaths": 20,
+      "minimumSlackNs": -10.178
+    },
+    "snapshot-header-hold": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 0.819
+    },
+    "snapshot-header-setup": {
+      "paths": 20,
+      "violatedPaths": 0,
+      "minimumSlackNs": 1.374
+    },
+    "status_box-hold": {
+      "paths": 10,
+      "violatedPaths": 10,
+      "minimumSlackNs": -11.916
+    },
+    "status_box-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 30.335
+    },
+    "supervisor-input-hold": {
+      "paths": 20,
+      "violatedPaths": 20,
+      "minimumSlackNs": -4.478
+    },
+    "supervisor-input-setup": {
+      "paths": 20,
+      "violatedPaths": 20,
+      "minimumSlackNs": -0.595
+    },
+    "video-capture-hold": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 73.423
+    },
+    "video-capture-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 67.964
+    },
+    "video-output-hold": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 71.796
+    },
+    "video-output-setup": {
+      "paths": 10,
+      "violatedPaths": 0,
+      "minimumSlackNs": 70.138
+    }
+  },
+  "postMapInputVerification": {
+    "inputs": 193,
+    "unchanged": 192,
+    "changed": "src/fpga/ap_core.qsf",
+    "expectedSHA256": "f525c02e1c39790e415e20fdb61331aa5b074c2744c88ea82396050df1afd97b",
+    "actualSHA256": "dd2d74ee9f4ff130aead59b68eba852b6320ea44420f9906ea69e0437a4afb5e",
+    "semanticChange": "LAST_QUARTUS_VERSION 18.1.0 -> 25.1std.0; four I/O assignment line endings normalized; no optimization or logic changes",
+    "diff": "--- exported\n\n+++ mapped\n\n@@ -42,7 +42,7 @@\n\n # ========================\n set_global_assignment -name ORIGINAL_QUARTUS_VERSION 18.1.1\n set_global_assignment -name PROJECT_CREATION_TIME_DATE \"21:31:36  JANUARY 22, 2020\"\n-set_global_assignment -name LAST_QUARTUS_VERSION \"18.1.0 Lite Edition\"\n+set_global_assignment -name LAST_QUARTUS_VERSION \"25.1std.0 Lite Edition\"\n set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files\n set_global_assignment -name PRE_FLOW_SCRIPT_FILE \"quartus_sh:apf/build_id_gen.tcl\"\n set_global_assignment -name SMART_RECOMPILE ON"
+  },
+  "parser": "report_timing headline; negative Slack (VIOLATED) labels retained; empty paths separately recorded"
+}

@@ -1,0 +1,105 @@
+{
+  "state": "fit-completed-timing-review-pending",
+  "candidateRoot": "/tmp/spectrumdeck-mmio-response-20261011.owmmw6g6",
+  "fitElapsed": "01:41:15",
+  "errors": 0,
+  "warnings": 11,
+  "summary": {
+    "Fitter Status": "Successful - Sun Oct 11 02:45:09 2026",
+    "Quartus Prime Version": "25.1std.0 Build 1129 10/21/2025 SC Lite Edition",
+    "Revision Name": "ap_core",
+    "Top-level Entity Name": "apf_top",
+    "Family": "Cyclone V",
+    "Device": "5CEBA4F23C8",
+    "Timing Models": "Final",
+    "Logic utilization (in ALMs)": "14,006 / 18,480 ( 76 % )",
+    "Total registers": "15921",
+    "Total pins": "224 / 224 ( 100 % )",
+    "Total virtual pins": "0",
+    "Total block memory bits": "1,312,784 / 3,153,920 ( 42 % )",
+    "Total RAM Blocks": "168 / 308 ( 55 % )",
+    "Total DSP Blocks": "14 / 66 ( 21 % )",
+    "Total HSSI RX PCSs": "0",
+    "Total HSSI PMA RX Deserializers": "0",
+    "Total HSSI TX PCSs": "0",
+    "Total HSSI PMA TX Serializers": "0",
+    "Total PLLs": "2 / 4 ( 50 % )",
+    "Total DLLs": "0 / 4 ( 0 % )"
+  },
+  "physicalSynthesis": {
+    "registerRetiming": "On",
+    "registerDuplication": "On",
+    "combinationalPerformance": "On",
+    "effort": "Normal",
+    "registersRetimed": 291,
+    "evidenceLines": [
+      "; core_top:ic|Equal175~0_RTM03                                                                                                                            ; Retimed Register ; Physical Synthesis                                ; Timing optimization                    ;           ;                ;                                                                                                                                                                            ;                  ;                       ;",
+      "; core_top:ic|Equal175~1_OTERM342                                                                                                                         ; Retimed Register ; Physical Synthesis                                ; Timing optimization                    ;           ;                ;                                                                                                                                                                            ;                  ;                       ;",
+      "; core_top:ic|Equal175~1_RTM0344                                                                                                                          ; Retimed Register ; Physical Synthesis                                ; Timing optimization                    ;           ;                ;                                                                                                                                                                            ;                  ;                       ;"
+    ],
+    "countMethod": "291 Retimed Register entries in fitted netlist optimizations, matching the skill edition parser"
+  },
+  "verifiedInputCount": 188,
+  "archiveSHA256": {
+    "ap_core.fit.rpt": "b388316fd9049d4e2d55b572ec5ae361b5ea7f872b68fcf456060d7388adfa96",
+    "ap_core.fit.smsg": "17f4d158d5a254600dca8dec1249007f5a14b55a393303c3861a5f19aecb0866",
+    "ap_core.fit.summary": "2852aef3207933e9083bcd0680e3b850854040e272057ad634d1b1ca8614729a",
+    "verified-inputs.json": "d6a94882ef54994d7c78ff777882608f393061488b910952b4c6241b9a21e46c",
+    "ap_core.sta.rpt": "b4a9d39aab053af143858b66feffef7a59bdb31dcd3219494f1a6086dcbc708a",
+    "ap_core.sta.summary": "a0c634353d65572d2afabe1e0a9e72c9932a9565d9cde0b02a8368bc4cb60f8e"
+  },
+  "limits": [
+    "Fit success is not timing closure",
+    "Standard STA and baseline/strict four-corner audits remain running or pending",
+    "New sector-ownership RTL is absent from this fitted baseline",
+    "No assembly, deployment or Pocket validation"
+  ],
+  "remoteReportHashesVerified": true,
+  "standardSTA": {
+    "elapsed": "00:32:36",
+    "corners": {
+      "slow-1100mV-85C": {
+        "Setup": -0.306,
+        "Hold": -0.004,
+        "Recovery": 3.013,
+        "Removal": 0.788,
+        "Minimum Pulse Width": 0.744
+      },
+      "slow-1100mV-0C": {
+        "Setup": -0.249,
+        "Hold": 0.281,
+        "Recovery": 3.335,
+        "Removal": 0.717,
+        "Minimum Pulse Width": 0.744
+      },
+      "fast-1100mV-85C": {
+        "Setup": 4.423,
+        "Hold": 0.081,
+        "Recovery": 5.747,
+        "Removal": 0.268,
+        "Minimum Pulse Width": 0.744
+      },
+      "fast-1100mV-0C": {
+        "Setup": 4.848,
+        "Hold": 0.062,
+        "Recovery": 6.113,
+        "Removal": 0.233,
+        "Minimum Pulse Width": 0.744
+      }
+    },
+    "timingPass": false,
+    "scope": "standard constraints; endpoint/strict audits still required"
+  },
+  "auditDriverFailure": {
+    "state": "failed",
+    "completedStages": [
+      "fit",
+      "sta"
+    ],
+    "startedAtUTC": "2026-10-11T00:04:24.158898+00:00",
+    "qualification": "diagnostic fit and all-corner baseline/strict timing; no assembly or deployment",
+    "updatedAtUTC": "2026-10-11T02:18:41.418180+00:00",
+    "activeStage": "sta",
+    "error": "[Errno 2] No such file or directory: '/tmp/spectrumdeck-mmio-response-20261011.owmmw6g6/tools/run_strict_timing_audit.py'"
+  }
+}

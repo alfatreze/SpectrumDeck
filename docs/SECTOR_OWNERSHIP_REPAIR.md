@@ -1,5 +1,15 @@
 # Sector request ownership repair
 
+## Synthesis review — 11 October, 02:39 UTC
+
+The isolated map/post-map/clock-coverage flow completed. It reports 14,914 registers, 1,312,864 block-memory bits, 14 DSPs and 2 PLLs; ALM utilization is unavailable in the map summary and is not inferred from the fitted predecessor. Clock coverage has zero missing, multiple or invalid generated clocks. The 28 missing input-delay and 214 missing output-delay entries remain under interface review.
+
+Ownership capture estimates are −0.892 ns setup / +0.537 ns hold; consumer estimates are +4.747 ns setup / +0.109 ns hold. The worst capture is `ioctl_id_req[8]` on `ce_7mp` to ownership `pending[1]` on the related system PLL clock, with −5.940 ns estimated clock skew. Preserve ordinary timing and obtain fitted evidence; the mapped result is neither a pass nor proof that physical timing will fail by that exact amount. Global mapped estimates are −10.178 ns setup / −11.916 ns hold and also remain unqualified.
+
+Post-map input verification found 192 / 193 exported files unchanged. Quartus changed `ap_core.qsf` only in `LAST_QUARTUS_VERSION` (18.1.0 to 25.1std.0) and four I/O assignment line endings. Both hashes and the reviewed semantic diff are recorded in `research/baseline-repair/sector-ownership-repair/post-map-review.json`. No optimization/logic setting changed.
+
+Reports are archived under the ignored `completed-audit-20261011/` folder. Summary parsing uses the report headline because negative detailed rows label Slack as `Slack (VIOLATED)`; three parser regressions check negative, positive, empty and unknown-format behavior. No fit or assembly is queued for this revision until the recovered baseline/strict fitted audit identifies the remaining corrections.
+
 11 October 2026. Functional fixtures pass; the new revision is queued for isolated synthesis after the MMIO baseline fit/audits. No fitted timing or Pocket qualification is claimed.
 
 ## Finding

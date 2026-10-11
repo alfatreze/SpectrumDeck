@@ -1,5 +1,29 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: sector ownership mapped and fitted audits resumed
+
+Sector map/post-map/clock gates completed at 02:35:32 UTC. Ownership capture estimates are −0.892 ns setup / +0.537 ns hold; consumers +4.747 / +0.109 ns. Worst capture crosses related `ce_7mp` to system clock through slot identity, with −5.940 ns estimated clock skew. Clock coverage passes; active I/O delays remain unreviewed. Of 193 exported files, 192 match; QSF changes are only Quartus version metadata and four line endings. Archived reports and concise `post-map-review.json` preserve provenance; no fitted qualification is claimed.
+
+Recovered audit worker 782403 has begun baseline-all-corners against the completed MMIO fit. No new fit is started. Added fail-closed timing report headline parsing after an initial local summary missed negative detailed rows labeled `Slack (VIOLATED)`; the corrected summary includes all negative estimates and separate no-path results. Three parser tests pass. Future exports now include the strict helper and resume driver; the existing immutable candidates are unchanged. Next gate: all fitted baseline/strict endpoints, then a justified correction.
+
+## 11 October 2026: standard STA and audit tooling recovery
+
+Standard STA completed in 32m36s with 0 errors/3 warnings. Parsed all four corners: Slow 85C setup −0.306 / hold −0.004 ns; Slow 0C setup −0.249 / hold +0.281 ns; Fast 85C setup +4.423 / hold +0.081 ns; Fast 0C setup +4.848 / hold +0.062 ns. Recovery, removal and minimum pulse width are positive at every reported corner. Active I/O coverage and exception validity remain open; this is still a failing candidate.
+
+The fit/audit worker stopped after STA because the candidate export lacked `run_strict_timing_audit.py`. Preserved original failure and driver; added dependency preflight plus `--audits-only` recovery in a separate status/report directory. Uploaded only audit tooling, preserving the 188 fitted source hashes. Recovery worker 782403 is queued behind the now-running sector-ownership map/post-map flow, then runs baseline/strict four-corner audits using the existing fitted database. Added explicit CPU/tape/turbosound scopes to those diagnostics. Three host orchestration regressions pass: missing dependency fails before fit, recovery reuses fit/STA and preserves original status/SDC, incomplete STA is rejected. No second fit or assembly is started. Detailed paths and post-audit hash verification are pending.
+
+## 11 October 2026: MMIO baseline fit completed
+
+At the 01:54 UTC scheduled check the diagnostic fit had completed in 01:41:15 with 0 errors and 11 warnings. Fitted usage is 14,006 ALMs / 18,480 (76%), 168 / 308 RAM blocks (55%), 1,312,784 memory bits (42%), 14 DSPs and 2 PLLs. Archived fit report/summary hashes match the VM. The Analogue skill's edition parser confirms Lite 25.1std.0, performance retiming/duplication/combinational synthesis enabled, and 291 registers retimed. This supports the applicability of retiming on this exact edition/device/run, without asserting that it fixed timing.
+
+Standard STA remains active, then the worker runs baseline and strict audits at all four corners. Live STA output includes −0.004 ns hold on `ce_7mp`, so no timing pass is claimed. Source verification after the complete worker and detailed fitted paths remain required. The sector ownership map remains queued and is not part of this fitted baseline. No assembly/deployment or new fit was started. Concise evidence: `research/baseline-repair/mmio-response-repair/fit-review.json`; next step: retrieve finished STA and baseline/strict endpoint reports, then select a measured correction.
+
+## 11 October 2026: scheduled continuation and boot preparation
+
+User authorized 15-minute VM checks and continuation of the roadmap; future fit runs require an estimate and 30-minute checks. Heartbeat `spectrumdeck-vm-and-implementation` is active; immutable job identities and decision gates are in `VM_CONTINUATION.md`. At 01:39 UTC the MMIO fitter was active at 94 minutes, 99.9% CPU, with sector-ownership map still queued. No fitted result or new fit was available.
+
+Prepared `boot_session.c/.h` from the reviewed skill/APF boot contract. Asset tasks start only after Reset Exit, follow font/palette/catalog order and carry epoch/sequence identities. Missing catalog enters held recovery with explicit native boot; Play/native release requires independently verified guest prerequisites. Resets, stale results, deadlines and counter exhaustion fail closed. C sanitizer fixtures pass; freestanding RV32I compilation has no undefined runtime symbols. This is standalone firmware preparation, not an implemented APF backend or hardware guest hold. See `docs/BOOT_SESSION.md`; actual call-path/Pocket qualification remains open. No running candidate source was modified.
+
 ## 10 October 2026: M0 baseline repair and M1 ROM experiment started
 
 Working fork: workspace root, branch `spectrumdeck/baseline-repair`, upstream `https://github.com/dave18/OpenFPGA_ZX-Spectrum.git`, base commit `e1c5b61163b1cc8e4bc75421dc0a64921548ec5b`. This is a local development fork; no GitHub repository, PR or release has been published. Research snapshots and the original 18-file build archive remain unchanged.

@@ -4,6 +4,24 @@
   "scope": "source tree header evidence; absent upstream notices unresolved; not a combined-artifact license opinion",
   "files": [
     {
+      "path": "src/companion/boot_session.c",
+      "sha256": "9f5f32745b54dbb99ed5203014805b09e8510b7118565e8c8ae286351e13607c",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT",
+      "headerEvidence": [
+        "/* SPDX-License-Identifier: MIT */"
+      ]
+    },
+    {
+      "path": "src/companion/boot_session.h",
+      "sha256": "ca044cd2ad83cc44a9383575b9c673bd95c81bd9e534500583e311506b631360",
+      "inheritedAtPinnedCommit": false,
+      "classification": "MIT",
+      "headerEvidence": [
+        "/* SPDX-License-Identifier: MIT */"
+      ]
+    },
+    {
       "path": "src/companion/catalog_reader.c",
       "sha256": "d4da60ae563fe48b5f8bcc0405a36d4629f63ce0a9c6698c3ada3b9dfccee447",
       "inheritedAtPinnedCommit": false,

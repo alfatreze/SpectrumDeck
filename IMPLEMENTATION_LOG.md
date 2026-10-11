@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: PSRAM vendor and pin schedule reviewed
+
+Read/downloaded actual vendor datasheet after the web PDF fetch timed out. Unmodified 56MHz PSRAM observer passes 16 requests across both die selects/four byte masks, mutually exclusive CE and timed forced read pattern. Ideal-pin data setup/OE capture 35.714ns, operation 89.286ns and CE-high gap 17.857ns exceed corresponding async requirements; no write-readback/capacity/physical-skew qualification. Recorded vendor PDF/source hashes and limitations. Static clock/ignored WAIT are vendor-supported. No PSRAM RTL/SDC mutation. Actual buffered IOCTL ram_ready gate distinguishes this core from the skill KB-028 community loader-rate lead; integrated corrected-memory/FSM fixture remains next. SDRAM map continues unchanged.
+
 ## 11 October 2026: strict index audit and SDRAM correction
 
 Index strict/proposed audit completed 06:16:01, all 197 candidate inputs unchanged and 43 retrieved reports hash-verified. Strict lookup +0.973 ns and arithmetic +0.595 ns; index control remains −2.271 ns from tape_ready in an unplaced estimate. Data-only proposals give CPU +1.123 ns and disk +5.579 ns, hold/reset unchanged; no production MCP added. Summary `research/baseline-repair/tape-seek-repair/index-enabled-data-review.json`.

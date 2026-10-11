@@ -1,0 +1,293 @@
+{
+  "state": "pin-schedule-observation-passed",
+  "clockMHz": 56,
+  "sourceSHA256": {
+    "src/fpga/core/psram.sv": "199f9f329321eb04d6d73bb9c88b716261bcf4a40181e4a9f66ed0ebcf2a0402",
+    "tests/tb_psram_timing.sv": "bfd71d1cf96d7b8ed6743b82b4439766efa2d001d8103809eb378193661a9a93"
+  },
+  "vendorSource": "https://www.alliancememory.com/wp-content/uploads/AS1C8M16PL-70BIN_AllianceMemory_128M_LP-PSRAM-CellularRAM_x2stack_AS1C8M16PL-70BIN_August2018-v1.0.pdf",
+  "vendorRevision": "Rev1.0 August2018 pages5,30,32",
+  "operations": [
+    {
+      "startEdge": 6,
+      "writing": true,
+      "bank": 0,
+      "mask": [
+        0,
+        0
+      ],
+      "advHighEdge": 7,
+      "addressReleaseEdge": 8,
+      "dataStartEdge": 9,
+      "endEdge": 11,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "dataSetupNs": 35.714285714285715
+    },
+    {
+      "startEdge": 12,
+      "writing": false,
+      "bank": 0,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 13,
+      "addressReleaseEdge": 14,
+      "oeLowEdge": 15,
+      "endEdge": 17,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "oeToCaptureNs": 35.714285714285715
+    },
+    {
+      "startEdge": 18,
+      "writing": true,
+      "bank": 0,
+      "mask": [
+        0,
+        1
+      ],
+      "advHighEdge": 19,
+      "addressReleaseEdge": 20,
+      "dataStartEdge": 21,
+      "endEdge": 23,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "dataSetupNs": 35.714285714285715
+    },
+    {
+      "startEdge": 24,
+      "writing": false,
+      "bank": 0,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 25,
+      "addressReleaseEdge": 26,
+      "oeLowEdge": 27,
+      "endEdge": 29,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "oeToCaptureNs": 35.714285714285715
+    },
+    {
+      "startEdge": 30,
+      "writing": true,
+      "bank": 0,
+      "mask": [
+        1,
+        0
+      ],
+      "advHighEdge": 31,
+      "addressReleaseEdge": 32,
+      "dataStartEdge": 33,
+      "endEdge": 35,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "dataSetupNs": 35.714285714285715
+    },
+    {
+      "startEdge": 36,
+      "writing": false,
+      "bank": 0,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 37,
+      "addressReleaseEdge": 38,
+      "oeLowEdge": 39,
+      "endEdge": 41,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "oeToCaptureNs": 35.714285714285715
+    },
+    {
+      "startEdge": 42,
+      "writing": true,
+      "bank": 0,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 43,
+      "addressReleaseEdge": 44,
+      "dataStartEdge": 45,
+      "endEdge": 47,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "dataSetupNs": 35.714285714285715
+    },
+    {
+      "startEdge": 48,
+      "writing": false,
+      "bank": 0,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 49,
+      "addressReleaseEdge": 50,
+      "oeLowEdge": 51,
+      "endEdge": 53,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "oeToCaptureNs": 35.714285714285715
+    },
+    {
+      "startEdge": 54,
+      "writing": true,
+      "bank": 1,
+      "mask": [
+        0,
+        0
+      ],
+      "advHighEdge": 55,
+      "addressReleaseEdge": 56,
+      "dataStartEdge": 57,
+      "endEdge": 59,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "dataSetupNs": 35.714285714285715
+    },
+    {
+      "startEdge": 60,
+      "writing": false,
+      "bank": 1,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 61,
+      "addressReleaseEdge": 62,
+      "oeLowEdge": 63,
+      "endEdge": 65,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "oeToCaptureNs": 35.714285714285715
+    },
+    {
+      "startEdge": 66,
+      "writing": true,
+      "bank": 1,
+      "mask": [
+        0,
+        1
+      ],
+      "advHighEdge": 67,
+      "addressReleaseEdge": 68,
+      "dataStartEdge": 69,
+      "endEdge": 71,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "dataSetupNs": 35.714285714285715
+    },
+    {
+      "startEdge": 72,
+      "writing": false,
+      "bank": 1,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 73,
+      "addressReleaseEdge": 74,
+      "oeLowEdge": 75,
+      "endEdge": 77,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "oeToCaptureNs": 35.714285714285715
+    },
+    {
+      "startEdge": 78,
+      "writing": true,
+      "bank": 1,
+      "mask": [
+        1,
+        0
+      ],
+      "advHighEdge": 79,
+      "addressReleaseEdge": 80,
+      "dataStartEdge": 81,
+      "endEdge": 83,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "dataSetupNs": 35.714285714285715
+    },
+    {
+      "startEdge": 84,
+      "writing": false,
+      "bank": 1,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 85,
+      "addressReleaseEdge": 86,
+      "oeLowEdge": 87,
+      "endEdge": 89,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "oeToCaptureNs": 35.714285714285715
+    },
+    {
+      "startEdge": 90,
+      "writing": true,
+      "bank": 1,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 91,
+      "addressReleaseEdge": 92,
+      "dataStartEdge": 93,
+      "endEdge": 95,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "dataSetupNs": 35.714285714285715
+    },
+    {
+      "startEdge": 96,
+      "writing": false,
+      "bank": 1,
+      "mask": [
+        1,
+        1
+      ],
+      "advHighEdge": 97,
+      "addressReleaseEdge": 98,
+      "oeLowEdge": 99,
+      "endEdge": 101,
+      "selectedNs": 89.28571428571429,
+      "advPulseNs": 17.857142857142858,
+      "addressHoldNs": 17.857142857142858,
+      "oeToCaptureNs": 35.714285714285715
+    }
+  ],
+  "minimumCeHighGapNs": 17.857142857142858,
+  "limits": [
+    "Ideal pins at 56MHz only; no FPGA/board skew",
+    "Forced timed read pattern, no write readback or full capacity/retention model",
+    "Conservative 70ns read delay measured from ADV rising; actual waveform reference still requires visual review",
+    "No physical power-up delay or config-register sequence qualification",
+    "No Pocket hardware or fitted I/O closure"
+  ],
+  "vendorPdfSHA256": "14bc2c22184990fc4aa4a409b01649f0f561fcd3707c743299986ffdb62fc642"
+}

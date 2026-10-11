@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: 32 KiB fit capacity measured; setup timing fails
+
+Diagnostic fit3h13m03s/zeroerrors11warnings, standardSTAcompleted; baseline/strict all-corner audits active. Seven selective reports/all199mapped source hashes verified. SupervisoractualROM32M10K/fourRAMbanks8each=64; fullcore14,173ALMs77%,202RAMblocks66%,15,996regs/14DSP/2PLL;154retimedLite25.1std. Standardworst setup−8.239nsSlow85C; Slow0−7.768/Fast85−.414/Fast0+.867. Otherstandardhold/recovery/removal/pulse summariespositive; detailedendpoint/coveragegate remainsopen. Evidence fit-stage-review.json; noresourceadoption, newfit, assembly/deployment. Await actualfailure paths before repair.
+
 ## 11 October 2026: agg23 utility applicability reviewed
 
 Pinned `analogue-pocket-utils` at `78482d1b363606336f4535aa0adc2e957bc20558` and linked Chip32 simulator at `c358d70263383a133fcd303b19c3e559caf33c8b`. Byte comparisons confirm existing PSRAM/FIFO are exact upstream copies; audio is adapted. Recorded transport pacing/FIFO/reset limitations, incomplete Chip32 hardware opcodes, platform-banner versus renderer asset distinction and file-specific MIT attribution. Review is in `docs/AGG23_UTILITIES_REVIEW.md`, hashes in `research/agg23-utils/source-review.json`. No new RTL imported or upstream tests claimed. Keep supervisor architecture and frozen resource fit; prospective adoption follows transport and hardware gates.

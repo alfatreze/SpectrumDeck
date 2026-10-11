@@ -50,3 +50,44 @@ SDRAM map/clock audit completed 06:47:22 in 16m32s. All 82 retrieved report hash
 This is stronger than independent fixtures, but host/APF command completion is still supplied by the test, competing Spectrum/snapshot/tape masters are tied idle, and the memory scoreboard observes writes without full readback/retention/electrical behavior. No device or load-provider compatibility is inferred. The half-cycle/input/output clock checks and external I/O budget remain release gates.
 
 Qualified SDC recovery completed 07:02:04: nine report hashes verified, 197 candidate inputs unchanged, supplied SDC SHA256 equals the local source, all existing divider/video clock rows unchanged, SDRAM forwarded phase correct, capture setup/hold estimates unchanged. Initial mistaken copied proposal is retained separately and rejected; the guarded recovery is the acceptance evidence. This qualifies the clock definition against the mapped netlist only, not external memory timing or a release.
+
+## Coverage classification and constraint budget contract
+
+The qualified-clock report still lists 28 input and 214 output missing-delay entries. `tools/review_io_coverage.py` removes line/block comments while preserving string literals and source line positions. It classifies every reported port with source hashes and evidence: `research/baseline-repair/external-memory/io-source-classification.json`. In particular, commented cram0 and SDRAM tie-offs do **not** count as static assignments; the commented cartridge debug alternative does not count as active hardware.
+
+| Missing-delay entries | Input | Output | Required treatment |
+|---|---:|---:|---|
+| Active SDRAM data/commands | 16 | 36 | Vendor timing plus clock/data board propagation |
+| Forwarded SDRAM clock | 0 | 1 | Qualified generated clock; separately inspect physical waveform |
+| Active asynchronous PSRAM | 8 | 29 | Multiplexed address/data, OE/WE/ADV/CE schedule and turnaround |
+| Active APF SPI/one-wire | 4 | 4 | Preserve APF; distinguish external receive clock from locally driven transmit clock |
+| Active APF video/audio | 0 | 20 | DDR video and shifted forwarded clock, I2S receiver requirements |
+| Direct source constants/high impedance | 0 | 120 | Confirm mapped fan-in before any exact-port exclusion |
+| Constants through memory controller | 0 | 3 | SDRAM CKE=1; PSRAM CLK=0/CRE=0; confirm mapped realization |
+| Unresolved aux_sda | 0 | 1 | Declared/pass-through but no core assignment; retain unresolved until mapped/template review |
+
+Bidirectional ports appear in both directions: these 242 entries represent 215 distinct physical ports, not 242 independent signals. Static output status does not remove an active input requirement on an inout. The eight upper PSRAM DQ bits remain active outputs for multiplexed addresses even though only the lower eight bits have consumed input paths. Bank1 CE is conservatively retained in the active PSRAM group despite the current fixed bank selection.
+
+A read-only TimeQuest `get_fanins` probe enumerates all 215 exact port names and fails if any mapped port is absent or duplicated. This traverses netlist connectivity rather than relying on `get_timing_paths` returning no paths on unconstrained outputs. The installed Lite 25.1std help was consulted for this API. Fan-in counts/samples complement source evidence; neither zero fan-in nor a missing timing path proves an active interface safe. No exception is emitted by either tool.
+
+### SDRAM budget derivation for review
+
+Use the forwarded clock at FPGA port dram_clk as the reference. Let Cmin/Cmax be bounded clock flight time from that FPGA port to the SDRAM clock pin, Rmin/Rmax the data return flight from SDRAM DQ to FPGA DQ, and Wmin/Wmax the output data/control flight from FPGA to SDRAM. Include package effects consistently in those endpoints; record whether the fitted device timing model already includes them. Require explicit measured or published bounds and their provenance. No numeric board bound is supplied here.
+
+For CAS3 reads, external input delay bounds are:
+
+- maximum = Cmax + 5.5 ns (vendor tAC maximum) + Rmax;
+- minimum = Cmin + 2.5 ns (vendor tOH minimum) + Rmin.
+
+The normal one-period setup relationship must remain between the corresponding launch/capture edges. With ideal board pins only, the available interval is 8.928 − 5.5 = 3.428 ns before FPGA input setup and uncertainty. This is a budget illustration, not fitted slack. Minimum tOH preserves the hold check; do not replace it with zero or omit the minimum delay. Confirm the modeled edges against the CAS3 command/data pipeline, not merely the register clock name.
+
+For SDRAM data, mask and command/address outputs with vendor 2 ns setup and 1 ns hold:
+
+- maximum output delay = 2 ns + Wmax − Cmin;
+- minimum output delay = −1 ns + Wmin − Cmax.
+
+The negative hold term is intentional: the external receiver requires data to remain valid after its clock edge. Confirm these bounds separately for data/control groups if routing differs. Keep the FPGA-generated clock insertion delay in TimeQuest and avoid counting it again as board flight. Clock uncertainty must cover documented residual jitter/skew, without duplicating an uncertainty already included in C/R/W bounds. Both bidirectional directions and output enable/release timing require review.
+
+Do not generate production I/O SDC until those physical bounds and APF receiver contracts are available. A diagnostic fit can expose internal timing while external qualification remains open, but it cannot satisfy the release gate. PSRAM is asynchronous and must not be forced into this synchronous SDRAM formula. Its ADV address latch, read access, output-drive release and write strobes need explicit phase-specific min/max checks. Power-up intervals remain separate from steady-state pin timing.
+
+Mapped recovery completed 07:14:56 (49s): all 215 collections present, 197 source inputs unchanged, both selective report hashes verified. Every one of the 123 source-static output candidates has zero mapped fan-in. Upper PSRAM DQ explicitly has both cram_data and data_out_en drivers. Bridge SPI outputs retain APF data/enable drivers. aux_sda also has no mapped driver, while source classification remains conservative. bridge_spiss has no upstream driver because it is an input; that is not an exemption. cram0_a[21] and cram0_ce1_n are mapped constant under this core's fixed bank/address map, retained in the active-interface class so a later map change cannot silently inherit an exemption. Original invalid single-item get_fanins result was rejected and preserved; recovery uses guarded single-port collections. Summary: `research/baseline-repair/external-memory/io-mapped-classification-review.json`. No constraint changed.

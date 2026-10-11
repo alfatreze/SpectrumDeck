@@ -1,0 +1,2340 @@
+{
+  "state": "source-classification-only",
+  "qualification": "No exceptions, I/O budgets, physical timing or device acceptance",
+  "sourceSHA256": {
+    "src/fpga/core/core_top.sv": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
+    "src/fpga/core/psram.sv": "199f9f329321eb04d6d73bb9c88b716261bcf4a40181e4a9f66ed0ebcf2a0402",
+    "src/fpga/core/sdram.sv": "5cbda5b7c764e2cf098db059e32695dfae9c6504a974bc2049d0ed5ac8be3fc5",
+    "src/fpga/apf/apf_top.v": "6c24aa45a3dab52d8b86944cdd90330aa74cfdcd62e2d43e39d33d4791d173c7",
+    "src/fpga/apf/io_bridge_peripheral.v": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+    "src/fpga/apf/io_pad_controller.v": "70cda74af63d3baa53f87473e1d9e2d524ea305b299a3f832d6c1292771a305e"
+  },
+  "coverageSHA256": "4aeba68ccbf4cdf1e83e261263f5ea78b25ddf4658bca4c0446afb31ea9026f3",
+  "counts": {
+    "active-apf-protocol": 8,
+    "active-async-psram": 37,
+    "active-sdram": 52,
+    "source-static-or-undriven": 120,
+    "active-apf-video-audio": 20,
+    "unresolved": 1,
+    "active-forwarded-sdram-clock": 1,
+    "source-static-via-controller": 3
+  },
+  "ports": [
+    {
+      "port": "bridge_spiss",
+      "direction": "input",
+      "group": "bridge_spiss",
+      "classification": "active-apf-protocol",
+      "evidence": [
+        "src/fpga/apf/apf_top.v",
+        "src/fpga/apf/io_bridge_peripheral.v",
+        "src/fpga/apf/io_pad_controller.v"
+      ]
+    },
+    {
+      "port": "bridge_spimiso",
+      "direction": "input",
+      "group": "bridge_spimiso",
+      "classification": "active-apf-protocol",
+      "evidence": [
+        "src/fpga/apf/apf_top.v",
+        "src/fpga/apf/io_bridge_peripheral.v",
+        "src/fpga/apf/io_pad_controller.v"
+      ]
+    },
+    {
+      "port": "bridge_spimosi",
+      "direction": "input",
+      "group": "bridge_spimosi",
+      "classification": "active-apf-protocol",
+      "evidence": [
+        "src/fpga/apf/apf_top.v",
+        "src/fpga/apf/io_bridge_peripheral.v",
+        "src/fpga/apf/io_pad_controller.v"
+      ]
+    },
+    {
+      "port": "bridge_1wire",
+      "direction": "input",
+      "group": "bridge_1wire",
+      "classification": "active-apf-protocol",
+      "evidence": [
+        "src/fpga/apf/apf_top.v",
+        "src/fpga/apf/io_bridge_peripheral.v",
+        "src/fpga/apf/io_pad_controller.v"
+      ]
+    },
+    {
+      "port": "cram0_dq[5]",
+      "direction": "input",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[4]",
+      "direction": "input",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[3]",
+      "direction": "input",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[7]",
+      "direction": "input",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[2]",
+      "direction": "input",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[0]",
+      "direction": "input",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[6]",
+      "direction": "input",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[1]",
+      "direction": "input",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[6]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[14]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[7]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[15]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[2]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[10]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[0]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[8]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[3]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[11]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[1]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[9]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[5]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[13]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[4]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[12]",
+      "direction": "input",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "bridge_spiclk",
+      "direction": "output",
+      "group": "bridge_spiclk",
+      "classification": "active-apf-protocol",
+      "evidence": [
+        "src/fpga/apf/apf_top.v",
+        "src/fpga/apf/io_bridge_peripheral.v",
+        "src/fpga/apf/io_pad_controller.v"
+      ]
+    },
+    {
+      "port": "bridge_spimiso",
+      "direction": "output",
+      "group": "bridge_spimiso",
+      "classification": "active-apf-protocol",
+      "evidence": [
+        "src/fpga/apf/apf_top.v",
+        "src/fpga/apf/io_bridge_peripheral.v",
+        "src/fpga/apf/io_pad_controller.v"
+      ]
+    },
+    {
+      "port": "bridge_spimosi",
+      "direction": "output",
+      "group": "bridge_spimosi",
+      "classification": "active-apf-protocol",
+      "evidence": [
+        "src/fpga/apf/apf_top.v",
+        "src/fpga/apf/io_bridge_peripheral.v",
+        "src/fpga/apf/io_pad_controller.v"
+      ]
+    },
+    {
+      "port": "bridge_1wire",
+      "direction": "output",
+      "group": "bridge_1wire",
+      "classification": "active-apf-protocol",
+      "evidence": [
+        "src/fpga/apf/apf_top.v",
+        "src/fpga/apf/io_bridge_peripheral.v",
+        "src/fpga/apf/io_pad_controller.v"
+      ]
+    },
+    {
+      "port": "cram0_dq[5]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[4]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[3]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[7]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[2]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[0]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[6]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[1]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[6]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[14]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[7]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[15]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[2]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[10]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[0]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[8]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[3]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[11]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[1]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[9]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[5]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[13]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[4]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dq[12]",
+      "direction": "output",
+      "group": "dram_dq",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "cart_tran_pin30_dir",
+      "direction": "output",
+      "group": "cart_tran_pin30_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:247"
+      ],
+      "value": "1'bz"
+    },
+    {
+      "port": "dbg_tx",
+      "direction": "output",
+      "group": "dbg_tx",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:305"
+      ],
+      "value": "1'bZ"
+    },
+    {
+      "port": "user1",
+      "direction": "output",
+      "group": "user1",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:306"
+      ],
+      "value": "1'bZ"
+    },
+    {
+      "port": "vpll_feed",
+      "direction": "output",
+      "group": "vpll_feed",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:308"
+      ],
+      "value": "1'bZ"
+    },
+    {
+      "port": "aux_scl",
+      "direction": "output",
+      "group": "aux_scl",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:307"
+      ],
+      "value": "1'bZ"
+    },
+    {
+      "port": "scal_vid[0]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[1]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[2]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[3]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[4]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[5]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[6]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[7]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[8]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[9]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[10]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vid[11]",
+      "direction": "output",
+      "group": "scal_vid",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_clk",
+      "direction": "output",
+      "group": "scal_clk",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_de",
+      "direction": "output",
+      "group": "scal_de",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_skip",
+      "direction": "output",
+      "group": "scal_skip",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_vs",
+      "direction": "output",
+      "group": "scal_vs",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_hs",
+      "direction": "output",
+      "group": "scal_hs",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "cram0_dq[8]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[9]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[10]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[11]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[12]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[13]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[14]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_dq[15]",
+      "direction": "output",
+      "group": "cram0_dq",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cart_tran_bank2[0]",
+      "direction": "output",
+      "group": "cart_tran_bank2",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:240"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank2[1]",
+      "direction": "output",
+      "group": "cart_tran_bank2",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:240"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank2[2]",
+      "direction": "output",
+      "group": "cart_tran_bank2",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:240"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank2[3]",
+      "direction": "output",
+      "group": "cart_tran_bank2",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:240"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank2[4]",
+      "direction": "output",
+      "group": "cart_tran_bank2",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:240"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank2[5]",
+      "direction": "output",
+      "group": "cart_tran_bank2",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:240"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank2[6]",
+      "direction": "output",
+      "group": "cart_tran_bank2",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:240"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank2[7]",
+      "direction": "output",
+      "group": "cart_tran_bank2",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:240"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank3[0]",
+      "direction": "output",
+      "group": "cart_tran_bank3",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:238"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank3[1]",
+      "direction": "output",
+      "group": "cart_tran_bank3",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:238"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank3[2]",
+      "direction": "output",
+      "group": "cart_tran_bank3",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:238"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank3[3]",
+      "direction": "output",
+      "group": "cart_tran_bank3",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:238"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank3[4]",
+      "direction": "output",
+      "group": "cart_tran_bank3",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:238"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank3[5]",
+      "direction": "output",
+      "group": "cart_tran_bank3",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:238"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank3[6]",
+      "direction": "output",
+      "group": "cart_tran_bank3",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:238"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank3[7]",
+      "direction": "output",
+      "group": "cart_tran_bank3",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:238"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank1[0]",
+      "direction": "output",
+      "group": "cart_tran_bank1",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:242"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank1[1]",
+      "direction": "output",
+      "group": "cart_tran_bank1",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:242"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank1[2]",
+      "direction": "output",
+      "group": "cart_tran_bank1",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:242"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank1[3]",
+      "direction": "output",
+      "group": "cart_tran_bank1",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:242"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank1[4]",
+      "direction": "output",
+      "group": "cart_tran_bank1",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:242"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank1[5]",
+      "direction": "output",
+      "group": "cart_tran_bank1",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:242"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank1[6]",
+      "direction": "output",
+      "group": "cart_tran_bank1",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:242"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank1[7]",
+      "direction": "output",
+      "group": "cart_tran_bank1",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:242"
+      ],
+      "value": "8'hzz"
+    },
+    {
+      "port": "cart_tran_bank0[4]",
+      "direction": "output",
+      "group": "cart_tran_bank0",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:244"
+      ],
+      "value": "4'hf"
+    },
+    {
+      "port": "cart_tran_bank0[5]",
+      "direction": "output",
+      "group": "cart_tran_bank0",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:244"
+      ],
+      "value": "4'hf"
+    },
+    {
+      "port": "cart_tran_bank0[6]",
+      "direction": "output",
+      "group": "cart_tran_bank0",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:244"
+      ],
+      "value": "4'hf"
+    },
+    {
+      "port": "cart_tran_bank0[7]",
+      "direction": "output",
+      "group": "cart_tran_bank0",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:244"
+      ],
+      "value": "4'hf"
+    },
+    {
+      "port": "cart_tran_pin30",
+      "direction": "output",
+      "group": "cart_tran_pin30",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:246"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "cart_tran_pin31",
+      "direction": "output",
+      "group": "cart_tran_pin31",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:249"
+      ],
+      "value": "1'bz"
+    },
+    {
+      "port": "port_tran_si",
+      "direction": "output",
+      "group": "port_tran_si",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:256"
+      ],
+      "value": "1'bz"
+    },
+    {
+      "port": "port_tran_so",
+      "direction": "output",
+      "group": "port_tran_so",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:254"
+      ],
+      "value": "1'bz"
+    },
+    {
+      "port": "port_tran_sck",
+      "direction": "output",
+      "group": "port_tran_sck",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:258"
+      ],
+      "value": "1'bz"
+    },
+    {
+      "port": "port_tran_sd",
+      "direction": "output",
+      "group": "port_tran_sd",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:260"
+      ],
+      "value": "1'bz"
+    },
+    {
+      "port": "cram1_dq[0]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[1]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[2]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[3]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[4]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[5]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[6]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[7]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[8]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[9]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[10]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[11]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[12]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[13]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[14]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "cram1_dq[15]",
+      "direction": "output",
+      "group": "cram1_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:277"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[0]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[1]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[2]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[3]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[4]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[5]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[6]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[7]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[8]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[9]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[10]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[11]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[12]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[13]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[14]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "sram_dq[15]",
+      "direction": "output",
+      "group": "sram_dq",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:299"
+      ],
+      "value": "{16{1'bZ}}"
+    },
+    {
+      "port": "bist",
+      "direction": "output",
+      "group": "bist",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ],
+      "value": "1'bZ"
+    },
+    {
+      "port": "aux_sda",
+      "direction": "output",
+      "group": "aux_sda",
+      "classification": "unresolved",
+      "evidence": []
+    },
+    {
+      "port": "dram_a[0]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[1]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[2]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[3]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[4]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[5]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[6]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[7]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[8]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[9]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[10]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[11]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_a[12]",
+      "direction": "output",
+      "group": "dram_a",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_ba[0]",
+      "direction": "output",
+      "group": "dram_ba",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_ba[1]",
+      "direction": "output",
+      "group": "dram_ba",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dqm[0]",
+      "direction": "output",
+      "group": "dram_dqm",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_dqm[1]",
+      "direction": "output",
+      "group": "dram_dqm",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_ras_n",
+      "direction": "output",
+      "group": "dram_ras_n",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_cas_n",
+      "direction": "output",
+      "group": "dram_cas_n",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "dram_we_n",
+      "direction": "output",
+      "group": "dram_we_n",
+      "classification": "active-sdram",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "scal_audmclk",
+      "direction": "output",
+      "group": "scal_audmclk",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_auddac",
+      "direction": "output",
+      "group": "scal_auddac",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "scal_audlrck",
+      "direction": "output",
+      "group": "scal_audlrck",
+      "classification": "active-apf-video-audio",
+      "evidence": [
+        "src/fpga/apf/apf_top.v"
+      ]
+    },
+    {
+      "port": "cram0_a[16]",
+      "direction": "output",
+      "group": "cram0_a",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_a[17]",
+      "direction": "output",
+      "group": "cram0_a",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_a[18]",
+      "direction": "output",
+      "group": "cram0_a",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_a[19]",
+      "direction": "output",
+      "group": "cram0_a",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_a[20]",
+      "direction": "output",
+      "group": "cram0_a",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_adv_n",
+      "direction": "output",
+      "group": "cram0_adv_n",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_ce0_n",
+      "direction": "output",
+      "group": "cram0_ce0_n",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_oe_n",
+      "direction": "output",
+      "group": "cram0_oe_n",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_we_n",
+      "direction": "output",
+      "group": "cram0_we_n",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_ub_n",
+      "direction": "output",
+      "group": "cram0_ub_n",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_lb_n",
+      "direction": "output",
+      "group": "cram0_lb_n",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "dram_clk",
+      "direction": "output",
+      "group": "dram_clk",
+      "classification": "active-forwarded-sdram-clock",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ]
+    },
+    {
+      "port": "cart_tran_bank2_dir",
+      "direction": "output",
+      "group": "cart_tran_bank2_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:241"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "cart_tran_bank3_dir",
+      "direction": "output",
+      "group": "cart_tran_bank3_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:239"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "cart_tran_bank1_dir",
+      "direction": "output",
+      "group": "cart_tran_bank1_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:243"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "cart_tran_bank0_dir",
+      "direction": "output",
+      "group": "cart_tran_bank0_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:245"
+      ],
+      "value": "1'b1"
+    },
+    {
+      "port": "cart_pin30_pwroff_reset",
+      "direction": "output",
+      "group": "cart_pin30_pwroff_reset",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:248"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "cart_tran_pin31_dir",
+      "direction": "output",
+      "group": "cart_tran_pin31_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:250"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "port_ir_tx",
+      "direction": "output",
+      "group": "port_ir_tx",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:230"
+      ],
+      "value": "0"
+    },
+    {
+      "port": "port_ir_rx_disable",
+      "direction": "output",
+      "group": "port_ir_rx_disable",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:231"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "port_tran_si_dir",
+      "direction": "output",
+      "group": "port_tran_si_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:257"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "port_tran_so_dir",
+      "direction": "output",
+      "group": "port_tran_so_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:255"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "port_tran_sck_dir",
+      "direction": "output",
+      "group": "port_tran_sck_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:259"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "port_tran_sd_dir",
+      "direction": "output",
+      "group": "port_tran_sd_dir",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:261"
+      ],
+      "value": "1'b0"
+    },
+    {
+      "port": "cram0_a[21]",
+      "direction": "output",
+      "group": "cram0_a",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram0_clk",
+      "direction": "output",
+      "group": "cram0_clk",
+      "classification": "source-static-via-controller",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ],
+      "value": "0"
+    },
+    {
+      "port": "cram0_cre",
+      "direction": "output",
+      "group": "cram0_cre",
+      "classification": "source-static-via-controller",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ],
+      "value": "0"
+    },
+    {
+      "port": "cram0_ce1_n",
+      "direction": "output",
+      "group": "cram0_ce1_n",
+      "classification": "active-async-psram",
+      "evidence": [
+        "src/fpga/core/psram.sv"
+      ]
+    },
+    {
+      "port": "cram1_a[16]",
+      "direction": "output",
+      "group": "cram1_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:276"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "cram1_a[17]",
+      "direction": "output",
+      "group": "cram1_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:276"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "cram1_a[18]",
+      "direction": "output",
+      "group": "cram1_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:276"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "cram1_a[19]",
+      "direction": "output",
+      "group": "cram1_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:276"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "cram1_a[20]",
+      "direction": "output",
+      "group": "cram1_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:276"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "cram1_a[21]",
+      "direction": "output",
+      "group": "cram1_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:276"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "cram1_clk",
+      "direction": "output",
+      "group": "cram1_clk",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:278"
+      ],
+      "value": "0"
+    },
+    {
+      "port": "cram1_adv_n",
+      "direction": "output",
+      "group": "cram1_adv_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:279"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "cram1_cre",
+      "direction": "output",
+      "group": "cram1_cre",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:280"
+      ],
+      "value": "0"
+    },
+    {
+      "port": "cram1_ce0_n",
+      "direction": "output",
+      "group": "cram1_ce0_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:281"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "cram1_ce1_n",
+      "direction": "output",
+      "group": "cram1_ce1_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:282"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "cram1_oe_n",
+      "direction": "output",
+      "group": "cram1_oe_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:283"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "cram1_we_n",
+      "direction": "output",
+      "group": "cram1_we_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:284"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "cram1_ub_n",
+      "direction": "output",
+      "group": "cram1_ub_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:285"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "cram1_lb_n",
+      "direction": "output",
+      "group": "cram1_lb_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:286"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "dram_cke",
+      "direction": "output",
+      "group": "dram_cke",
+      "classification": "source-static-via-controller",
+      "evidence": [
+        "src/fpga/core/sdram.sv"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "sram_a[0]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[1]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[2]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[3]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[4]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[5]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[6]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[7]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[8]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[9]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[10]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[11]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[12]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[13]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[14]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[15]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_a[16]",
+      "direction": "output",
+      "group": "sram_a",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:298"
+      ],
+      "value": "'h0"
+    },
+    {
+      "port": "sram_oe_n",
+      "direction": "output",
+      "group": "sram_oe_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:300"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "sram_we_n",
+      "direction": "output",
+      "group": "sram_we_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:301"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "sram_ub_n",
+      "direction": "output",
+      "group": "sram_ub_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:302"
+      ],
+      "value": "1"
+    },
+    {
+      "port": "sram_lb_n",
+      "direction": "output",
+      "group": "sram_lb_n",
+      "classification": "source-static-or-undriven",
+      "evidence": [
+        "src/fpga/core/core_top.sv:303"
+      ],
+      "value": "1"
+    }
+  ]
+}

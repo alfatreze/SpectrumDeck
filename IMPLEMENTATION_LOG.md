@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: source and mapped I/O coverage classification
+
+Enumerated all missing-delay ports from qualified clock audit; source comment removal retains original line evidence and avoids treating commented memory tie-offs as active. 123 output entries have constant/high-Z source evidence; all 28 inputs remain active. One aux_sda output remains unresolved. Recorded explicit SDRAM min/max delay formulas with missing board bounds, not guessed SDC. Original fan-in query used item IDs rather than collections and failed closed on ignored filters; output preserved. Read-only exact215 mapped-port recovery audit worker796674 completed07:14:56; frozen197 inputs unchanged, both report hashes verified. All123 source-static outputs have zero mapped fan-in; upper PSRAM DQ remains active. aux_sda has no driver but no exclusion; input-only bridge_spiss correctly has zero upstream fan-in without waiving timing. Two PSRAM outputs optimized constant under current map stay conservatively active. No fit or exception. Symbolic SDRAM min/max budget equations recorded; physical bounds and remaining APF/PSRAM contracts stay open.
+
 ## 11 October 2026: SDRAM map reviewed and actual loader integration tested
 
 SDRAM map/clock gate completed 06:47:22 in 16m32s. All 82 report hashes verified, 197 source comparisons/QSF semantic diff confirm version metadata only. 14,992 regs, unchanged 1,312,864 memory bits/14 DSP/2 PLL. Sixteen falling and sixteen rising capture/data regs preserved; half-cycle estimates +3.493 setup/+4.368 hold, not fitted closure. Original DDIO discovery filter unmatched warning preserved. External clock probe completed 06:59:03, 197 inputs unchanged/seven report hashes verified; exact capture clock pins/source/output and forwarded waveform verified. Updated future audit guard and core-local generated clock, with explicit related-clock group membership.

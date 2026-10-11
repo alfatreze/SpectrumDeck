@@ -1,5 +1,11 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: Claude audit reconciled with active PLL/OSD candidate
+
+Reviewed the supplied audit against current source, mapped report inventories, skill KB-032/035 and the live VM. Fitter822579 remains healthy at approximately50min/99.9%CPU;1066MiB available, no new job. The audit's principal supervisor PLL recommendation is already in the frozen204-input candidate. Keep that fit unchanged. No whole-supervisor asynchronous group, incidental video migration, seed sweep or negative-slack hardware calibration adopted. Same-PLL ordinary handoffs and independent T80/JT12/SAA issues require separate review.
+
+Added docs/CLAUDE_AUDIT_REVIEW.md and docs/COMPANION_DIAGNOSTIC_TARGET.md: bounded companion-only APF/catalog/text target can validate services independently after its own timing/safety gates; it cannot qualify integrated guest isolation. Updated roadmap/current clock selection and persistence evidence limits. Full preset durability remains gated; a single-device64-byte Quit record is not a general fallback capacity or power-loss guarantee. Documentation-only changes; frozen RTL/SDC unchanged, no assembly/deployment. Continue current four-corner fit audit and prepare this diagnostic target per the revised plan.
+
 ## 11 October 2026: mapped clock ownership reconciled; OSD port repair specified
 
 17:23 UTC continuation: clock-fanout recovery completed16:54:57UTC; five files and203 sources verified, `clock-fanout-review.json`. Raw fanout is explicitly not ownership: clk_74a16579 keepers vs1822 declared registers crosses PLLs/data. Separate backward clock-pin graph trace worker819315 completed17:21:28UTC in63s, five files/203 unchanged sources verified. `tools/review_register_clock_sources.py` follows documented incoming edge IDs to nearest declared clock target; `tools/review_register_clock_inventory.py` checks complete inventory and exact scopes. Evidence `register-clock-review.json`, raw ignored under `build/register-clock-source-retrieved/`.

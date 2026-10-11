@@ -1,6 +1,12 @@
 # Supervisor clock recovery options
 
-11 October 2026. Investigation; no production clock changes or new Quartus run.
+11 October 2026. Historical options below; current selection is the dedicated PLL supervisor island in an isolated experimental candidate. Production defaults and frozen candidate inputs remain separate.
+
+## Current decision after audit review
+
+The 112/56/7 MHz PLL is generated, mapped and every functional supervisor clock scope reconciled. The combined OSD candidate is now in diagnostic fit (started 18:54:37 UTC), with 204 verified inputs. See [Claude audit review](CLAUDE_AUDIT_REVIEW.md) and `research/companion/supervisor-osd-port/`. Keep ordinary timing between related PLL clocks; do not introduce a whole-supervisor asynchronous group to remove skew. Retain guest/video divider cadence pending a separate justified equivalence experiment. OSD port A now uses the supervisor clock with an explicitly tested registered read/store protocol; port B remains on the pixel clock. Physical all-corner qualification is pending.
+
+The option descriptions and earlier disk gate below record investigation history; they are not the current job state. Consult `VM_CONTINUATION.md` before launching work.
 
 ## Measured issue
 

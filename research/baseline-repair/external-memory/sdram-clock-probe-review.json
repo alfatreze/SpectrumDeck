@@ -1,0 +1,21 @@
+{
+  "state": "completed-clock-probe-unqualified",
+  "unchangedInputs": 197,
+  "updatedAtUTC": "2026-10-11T06:59:04.085971+00:00",
+  "reportSHA256": {
+    "build/sdram-clock-probe/capture-transfer-setup.rpt": "f8e0ebd65bcbc768d0978d38feab4022d59a339ecb201e5fe75938fc3d97c6a1",
+    "build/sdram-clock-probe/timequest.log": "ea631ee74bf223bd48ebcd9909b952eddca2d06f18f04fc3dc7ae59b011d40ee",
+    "build/sdram-clock-probe/constraints.rpt": "237db0f633cb54920e31f17a31dac16bba245c2ea62e1156968a6a460d96ea89",
+    "build/sdram-clock-probe/capture-transfer-hold.rpt": "b272b1406671827b3dd36056c9b86460ccaa2af3be15baf0362a05f566cc7921",
+    "build/sdram-clock-probe/probe.tcl": "fa5701fda093af78bca760114390c2e6760d0be9cb091d9adce9a99f92acb46d",
+    "build/sdram-clock-probe/coverage.rpt": "4aeba68ccbf4cdf1e83e261263f5ea78b25ddf4658bca4c0446afb31ea9026f3",
+    "build/sdram-clock-probe/clocks.rpt": "b6c0d2b51cca086dff173e9fa6f28536e4ca633417ce0bbd87d08543dab5394c"
+  },
+  "verifiedReports": 7,
+  "hashMismatches": [],
+  "clockReportRow": "; spectrumdeck_sdram_probe                                                                          ; Generated ; 8.928   ; 112.01 MHz ; 4.464  ; 8.928   ;            ; 1         ; 1           ;       ;        ;           ;            ; true     ; ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk                   ; ic|ram|read_data[0]|clk                                                                              ; { dram_clk }                                                                                          ;",
+  "limits": [
+    "Diagnostic generated-clock only, no external I/O budget",
+    "Post-map default corner, no physical closure"
+  ]
+}

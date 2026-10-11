@@ -14,12 +14,19 @@ create_generated_clock -name {core_top:ic|pix_clk_90} \
  -source [get_pins {ic|pix_clk_90|clk}] -edges {9 25 41} \
  [get_pins {ic|pix_clk_90|q}]
 
+# The fixed SDRAM DDIO launches high=0/low=1 from this same system clock.
+# Exact source/output identities verified in the immutable SDRAM map probe.
+set sdram_clock_source [get_pins {ic|ram|read_data[0]|clk}]
+set sdram_clock_output [get_ports {dram_clk}]
+if {[get_collection_size $sdram_clock_source] != 1 || [get_collection_size $sdram_clock_output] != 1} { error "Missing SDRAM forwarded clock endpoints" }
+create_generated_clock -name spectrumdeck_sdram -source $sdram_clock_source -invert $sdram_clock_output
+
 # Keep all outputs derived from clk_74a related, including 112/56 MHz.
 # Independent board/bridge clock families remain asynchronous.
 # Quartus Lite SDC 1.5 requires explicit generated-clock family patterns.
 set_clock_groups -asynchronous \
  -group {bridge_spiclk} \
- -group {clk_74a ic|mp1|* core_top:ic|ce_7mp core_top:ic|pix_clk core_top:ic|pix_clk_90} \
+ -group {clk_74a ic|mp1|* core_top:ic|ce_7mp core_top:ic|pix_clk core_top:ic|pix_clk_90 spectrumdeck_sdram} \
  -group {clk_74b ic|audio_mixer|audio_pll|*}
 derive_clock_uncertainty
 

@@ -1,5 +1,13 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: SDRAM map reviewed and actual loader integration tested
+
+SDRAM map/clock gate completed 06:47:22 in 16m32s. All 82 report hashes verified, 197 source comparisons/QSF semantic diff confirm version metadata only. 14,992 regs, unchanged 1,312,864 memory bits/14 DSP/2 PLL. Sixteen falling and sixteen rising capture/data regs preserved; half-cycle estimates +3.493 setup/+4.368 hold, not fitted closure. Original DDIO discovery filter unmatched warning preserved. External clock probe completed 06:59:03, 197 inputs unchanged/seven report hashes verified; exact capture clock pins/source/output and forwarded waveform verified. Updated future audit guard and core-local generated clock, with explicit related-clock group membership.
+
+First qualified SDC copy accidentally renamed pix_clk_90 through a text replacement; review caught/rejected it before commit. Original outputs preserved; corrected recovery includes exact existing clock-name/waveform and ignored-filter guards, separate outputs, no frozen-source mutation. Recovery completed07:02:04; all9 report hashes/197 unchanged inputs verified, exact local SDC hash and all three existing clock rows match, capture timing unchanged. No active Quartus job remains; no fit.
+
+Actual extracted IOCTL FSM/dual-clock bridge RAM/core mux plus tuple and corrected SDRAM pass 3,589 physical byte writes through ROM/media routes, 1,024-byte blocks/tails, delayed initialization, 340 refreshes and completion drain. Removing ram_ready guard deliberately fails physical address scoreboard. Host/APF completions supplied, other guest masters tied idle, no full memory readback/physical/device claim. Evidence and reproducible test committed with source hashes. External I/O delays remain open.
+
 ## 11 October 2026: PSRAM vendor and pin schedule reviewed
 
 Read/downloaded actual vendor datasheet after the web PDF fetch timed out. Unmodified 56MHz PSRAM observer passes 16 requests across both die selects/four byte masks, mutually exclusive CE and timed forced read pattern. Ideal-pin data setup/OE capture 35.714ns, operation 89.286ns and CE-high gap 17.857ns exceed corresponding async requirements; no write-readback/capacity/physical-skew qualification. Recorded vendor PDF/source hashes and limitations. Static clock/ignored WAIT are vendor-supported. No PSRAM RTL/SDC mutation. Actual buffered IOCTL ram_ready gate distinguishes this core from the skill KB-028 community loader-rate lead; integrated corrected-memory/FSM fixture remains next. SDRAM map continues unchanged.

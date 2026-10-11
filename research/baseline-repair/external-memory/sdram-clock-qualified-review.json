@@ -1,0 +1,30 @@
+{
+  "state": "qualified-clock-audit-completed-not-release-qualified",
+  "updatedAtUTC": "2026-10-11T07:02:05.010958+00:00",
+  "unchangedInputs": 197,
+  "suppliedCoreSDCSHA256": "a435b3248a361276ab70bd8c2f850894eabb92cba7cc634defe4e0626bab59a0",
+  "verifiedClockRow": "; spectrumdeck_sdram                                                                                ; Generated ; 8.928   ; 112.01 MHz ; 4.464  ; 8.928   ;            ; 1         ; 1           ;       ;        ;           ;            ; true     ; ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk                   ; ic|ram|read_data[0]|clk                                                                              ; { dram_clk }                                                                                          ;",
+  "reportSHA256": {
+    "build/sdram-clock-qualified-recovery/capture-transfer-setup.rpt": "c6f1f974a335364026bfdf5d0d28e95996fef368d64b19cb1ae1e1ec28d7be9c",
+    "build/sdram-clock-qualified-recovery/qualified-core.sdc": "a435b3248a361276ab70bd8c2f850894eabb92cba7cc634defe4e0626bab59a0",
+    "build/sdram-clock-qualified-recovery/qualified-apf.sdc": "b90fe37639566380b1be509ac73c3913bba7d8f6a46eb77d2952c96e04064fc2",
+    "build/sdram-clock-qualified-recovery/timequest.log": "d0334037efe71ca957f81aa7d62969b0b377af20c2a7c136a77ed6a1a68e3dcd",
+    "build/sdram-clock-qualified-recovery/constraints.rpt": "e98d2882ebfc1b271ada20e3c94f51fd24f2dc82ec606bba7638f2ed08593f0d",
+    "build/sdram-clock-qualified-recovery/capture-transfer-hold.rpt": "7a751bb153be2e9d77f44620b798b6bd66ba3d2485bcbe73b7dbcb9ddcd6c86e",
+    "build/sdram-clock-qualified-recovery/probe.tcl": "fa6b0534372f13037732ce26496d9e53a7b165bf19fd3fbb111be2c2aaf75dbf",
+    "build/sdram-clock-qualified-recovery/coverage.rpt": "4aeba68ccbf4cdf1e83e261263f5ea78b25ddf4658bca4c0446afb31ea9026f3",
+    "build/sdram-clock-qualified-recovery/clocks.rpt": "3e5a52731c0a7a3fa2d08ff880abd462ecfc8430fe16c3e6b67262b534a2fdda"
+  },
+  "verifiedReports": 9,
+  "hashMismatches": [],
+  "existingClockRowsUnchanged": true,
+  "estimatedCaptureTransferSlackNs": {
+    "setup": 3.493,
+    "hold": 4.368
+  },
+  "limits": [
+    "Generated output-clock identity/phase only, missing I/O budgets remain",
+    "Default-corner unplaced, not fitted/device closure",
+    "Original mistaken proposal preserved and excluded"
+  ]
+}

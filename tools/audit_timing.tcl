@@ -122,8 +122,10 @@ set sdram_data [get_registers {ic|ram|data[*]}]
 if {[get_collection_size $sdram_capture] != 16 || [get_collection_size $sdram_data] != 16} {
     error "Expected two sixteen-bit SDRAM capture/data banks"
 }
-foreach_in_collection pin [get_pins {ic|ram|sdramclk_ddr|*|*}] {
-    puts "SPECTRUMDECK_SDRAM_DDIO_PIN [get_pin_info -name $pin]"
+set sdram_capture_clocks [get_pins {ic|ram|read_data[*]|clk}]
+if {[get_collection_size $sdram_capture_clocks] != 16} { error "Expected sixteen SDRAM capture clock pins" }
+foreach_in_collection pin $sdram_capture_clocks {
+    puts "SPECTRUMDECK_SDRAM_CAPTURE_CLOCK_PIN [get_pin_info -name $pin]"
 }
 foreach check {setup hold} {
     report_timing -$check -from $sdram_capture -to $sdram_data -npaths 20 -detail full_path -file $report_dir/sdram-capture-transfer-$check.rpt

@@ -1,0 +1,21 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-pll-map-20261011.qum7mdu_",
+  "pid": 813446,
+  "startedAtUTC": "2026-10-11T15:20:13.572246+00:00",
+  "command": [
+    "python3",
+    "/tmp/spectrumdeck-supervisor-pll-map-20261011.qum7mdu_/tools/run_candidate_flow.py",
+    "--quartus-bin",
+    "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin",
+    "--map-only"
+  ],
+  "archiveSHA256": "92190d4e1ae8671ecbbda964392d7f86e195fbe5a9a9958065fc0885cba9c40a",
+  "verifiedInputCount": 203,
+  "sourceCommit": "b164f7e87c902e179f063086703e5832ca00192a",
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "scope": "map/post-map only; no fit or assembly",
+  "statusPath": "build/quartus/candidate-flow-status.json"
+}

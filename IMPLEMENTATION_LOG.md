@@ -1,5 +1,14 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: preserved completed candidates and launched supervisor PLL map
+
+15:20 UTC continuation: **active supervisor PLL map-only worker 813446 / Quartus 813471**, root **`/tmp/spectrumdeck-supervisor-pll-map-20261011.qum7mdu_`**, started **2026-10-11T15:20:13.572246+00:00**. All 203 inputs verified; archive SHA256 `92190d4e1ae8671ecbbda964392d7f86e195fbe5a9a9958065fc0885cba9c40a`. Status **`build/quartus/candidate-flow-status.json`**, outer log `build/map-worker.log`; actual map running at 91.8% CPU after ten seconds.
+
+VM space recovered to 1331 MiB (1328 after launch) after complete host preservation of the older completed MMIO and bridge candidates. All files, directories, symlink targets and modes match the before/after inventories and final inventory immediately before removal of their VM copies; no process was using those roots. Full inputs, failures, reports and databases remain recoverable in `build/vm-preserved/`; concise archive hashes/counts are in `research/companion/supervisor-pll/vm-preservation-review.json`. The current fitted 32 KiB database remains on the VM. The existing 1 GiB guard passed.
+
+**Map-only estimate: 15–25 minutes**, documented before dispatch. The same 30-minute heartbeat now tracks this job. Next retrieve and hash reports/input vector, review the third PLL output and every migrated consumer, ordinary MMIO/SDRAM/TAP/sector/download handoffs, and strict SAA/CPU/memory endpoints. The generic clock audit alone does not qualify the new clock. No fit, assembly or deployment; fitting requires a reviewed map and a new measured estimate.
+
+
 ## 11 October 2026: integrated supervisor PLL export and bridge/loader preflight
 
 Preparednew203-inputimmutablecandidate fromseparateverified32KiBbase, generatedPLL/QIP andguardedfullsupervisorclockmigration; originalguest/video/SDC/productioninputs preserved. FreshbaseCRT/capacitychecks pass. Fourteenactualadapter/mailbox/reset/controller/video/SAA/snapshot/routecases, realbridgeRAMbuffer andsquarewaveIOCTL→SDRAM3589physicalbytewrites/readinessnegative pass;203synthesisinputhashesunchanged. Repairedtestextractorregion afterduplicateclockanchor failure andlegacyfixture13000-clockwait afterstartupreadinessfailure; preservedfailurehashes. Docs/evidence `docs/SUPERVISOR_PLL_CANDIDATE.md`, `research/companion/supervisor-pll/`, base separate`supervisor-pll-base/`. No mapped/fittedvendorPLL/timingclaim, VMlaunch/cleanup/assembly/deploy. Next mapspacegate/fullclockconsumercheck andremainingstrictendpointreview beforefit.

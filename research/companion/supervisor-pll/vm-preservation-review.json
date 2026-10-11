@@ -1,0 +1,41 @@
+{
+  "state": "verified-complete-preservation-and-space-recovery",
+  "candidates": [
+    {
+      "remoteRoot": "/tmp/spectrumdeck-mmio-response-20261011.owmmw6g6",
+      "archive": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/vm-preserved/spectrumdeck-mmio-response-20261011.owmmw6g6.tar.gz",
+      "archiveSHA256": "ffee8dde24fbab61158390f3e2004dbf00f6cfcb8719f6ba5027ab6c178a121c",
+      "verifiedAtUTC": "2026-10-11T15:19:00.410558+00:00",
+      "scope": "Complete recoverable candidate including inputs, failures, reports and databases",
+      "remoteRemoved": true,
+      "recoveredAtUTC": "2026-10-11T15:19:56.455262+00:00",
+      "recovery": {
+        "removed": "/tmp/spectrumdeck-mmio-response-20261011.owmmw6g6",
+        "freeMiB": 1179
+      },
+      "preservedEntries": 1379,
+      "preservedFiles": 1329,
+      "inventorySHA256": "66f390a26eea5ba9dbe4a787c370ff3989884b943d9cd8c2f7c56942ed2257ed",
+      "restore": "Create original remoteRoot and extract complete archive there; preserve permissions and symlinks."
+    },
+    {
+      "remoteRoot": "/tmp/spectrumdeck-bridge-repair-20261010.aBAr0R",
+      "archive": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/vm-preserved/spectrumdeck-bridge-repair-20261010.aBAr0R.tar.gz",
+      "archiveSHA256": "831849a428e1950219e8e130424ca9297cb9ed674da1ce1b7d0773335dc989a2",
+      "verifiedAtUTC": "2026-10-11T15:19:30.812694+00:00",
+      "scope": "Complete recoverable candidate including inputs, failures, reports and databases",
+      "remoteRemoved": true,
+      "recoveredAtUTC": "2026-10-11T15:20:01.804491+00:00",
+      "recovery": {
+        "removed": "/tmp/spectrumdeck-bridge-repair-20261010.aBAr0R",
+        "freeMiB": 1331
+      },
+      "preservedEntries": 1277,
+      "preservedFiles": 1168,
+      "inventorySHA256": "d44fec4e40647ac6d36c92463fdcd4159718a0a72ecc8fe441bf13212b7dd4bb",
+      "restore": "Create original remoteRoot and extract complete archive there; preserve permissions and symlinks."
+    }
+  ],
+  "currentFittedDatabasePreserved": "/tmp/spectrumdeck-memory32k-20261011.sfj5h898",
+  "archiveContents": "Every regular file, directory and symlink; sizes, SHA256, modes and link targets verified against two inventories before recovery. Full metadata inventories and archives retained locally under ignored build/vm-preserved."
+}

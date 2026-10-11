@@ -1,6 +1,6 @@
 # Integrated supervisor PLL diagnostic candidate
 
-11 October 2026. Prepared and functionally tested; not mapped or fitted.
+11 October 2026. Prepared and functionally tested; immutable map/post-map launched15:20UTC, not fitted.
 
 The new203-input export combines the verified32KiB resource experiment, CPU-domain MMIO capture, SDRAM relay and officially generated112/56/7MHz main PLL. The full supervisor island uses the third output; the guest enable divider and video presentation retain `ce_7mp`. Its QSF uses the generated PLL QIP and removes the old main-PLL simulation SIP. Core-local SDC remains byte-identical to the base. The former PLL source files remain unused export inputs for provenance; their QIP is no longer selected. Generated IP remains subject to Altera terms.
 
@@ -20,4 +20,6 @@ The test inputs/fixtures are copied outside the immutable synthesis manifest and
 
 Review actual PLL clock names, frequency/phase/duty and all migrated consumer clock pins after mapping. Keep APF bridge on clk_74a and guest/video clocks in their existing cadence; verify local reset release and all ordinary related-clock handoffs. Revisit strict SAA/CPU and SDRAM consumer endpoints before selecting a combined fit. No hierarchy-wide timing exception was added.
 
-The current VM has less than the launcher's1GiB minimum free space. Recover space only through complete verified host preservation of older completed project-owned candidates, or VM expansion; keep the current fitted database for endpoint review. No archival/deletion or guard bypass has occurred. Once that gate passes, map-only estimate15–25minutes from previous measured maps. Fit requires a new estimate after map/preflights, including latest3h13m fit plus about21m STA/audits and prior placement variability. No assembly or deployment until timing/safety/device gates pass.
+Older completed MMIO and bridge candidates have now been completely preserved on the host under ignored `build/vm-preserved`: every file hash/size, directory/file/link type, permission mode and symlink target was verified before recovering their VM copies. The current fitted database remains available. See `research/companion/supervisor-pll/vm-preservation-review.json` for archive hashes and restoration locations. VM free space rose from949MiB to1331MiB, passing the unchanged1GiB guard.
+
+The immutable203-input map/post-map worker813446 launched15:20:13UTC in `/tmp/spectrumdeck-supervisor-pll-map-20261011.qum7mdu_`; job identity is `research/companion/supervisor-pll/map-worker.json`. Its pre-launch estimate remains15–25minutes from prior measured maps. Review the new third PLL output and every migrated consumer separately from the generic legacy-clock gate. Fit requires a new estimate after map/preflights, including latest3h13m fit plus about21m STA/audits and prior placement variability. No assembly or deployment until timing/safety/device gates pass.

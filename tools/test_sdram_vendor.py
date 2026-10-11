@@ -20,7 +20,8 @@ def main():
         source=files[0].read_text()
         mutants={
             'cas2':("CAS_LATENCY         = 3'd3", "CAS_LATENCY         = 3'd2",'Wrong mode'),
-            'rising_capture':("{1'b1, read_data}","{1'b1, SDRAM_DQ}",'Read mismatch'),
+            'rising_capture':("{1'b1, read_transfer}","{1'b1, SDRAM_DQ}",'Read mismatch'),
+            'relay_without_ready_delay':('data_ready_delay[CAS_LATENCY+1] <= 1;', 'data_ready_delay[CAS_LATENCY] <= 1;', 'Read mismatch'),
             'two_edge_activate':('STATE_OPEN_1: state <= STATE_OPEN_2;','STATE_OPEN_1: state <= STATE_OPEN_3;','tRCD violation'),
             'deferred_idle_refresh':('if(refresh_count >= cycles_per_refresh)','if(refresh_count >= (cycles_per_refresh<<1))','Refresh interval exceeds'),
         }
@@ -33,5 +34,5 @@ def main():
             if not r.returncode or expected not in r.stdout+r.stderr:raise RuntimeError('Negative control not detected: '+name)
             negatives[name]={'detected':True,'expectedFailure':expected,'output':r.stdout+r.stderr}
     result={'state':'passed','sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files},'output':positive,'negativeControls':negatives,'limits':['Original bounded behavioral model, not vendor simulation IP','Ideal DDIO/pins; no PCB/FPGA propagation or electrical model','Four banks and bounded rows/columns; not full 64MB address qualification','No fitted I/O timing or actual Pocket qualification']}
-    (out/'results.json').write_text(json.dumps(result,indent=2)+'\n');print(positive);print('Detected four deliberate timing regressions')
+    (out/'results.json').write_text(json.dumps(result,indent=2)+'\n');print(positive);print('Detected '+str(len(negatives))+' deliberate timing regressions')
 if __name__=='__main__':main()

@@ -104,6 +104,11 @@ module tb_sdram_vendor;
     transaction(1,(b<<23)|(r<<1),8'h31+b+r);
     transaction(1,(b<<23)|(r<<1)|1,8'ha1+b+r);
     transaction(0,(b<<23)|(r<<1),8'h31+b+r);
+    // The relay keeps sampling idle pins; publication must hold the word
+    // used by the opposite-byte shortcut, even after the bus goes idle.
+    repeat(20) @(posedge clk);
+    #1;
+    if(dout!==8'h31+b+r) $fatal(1,"Published read changed while idle");
     before_reads=reads;
     transaction(0,(b<<23)|(r<<1)|1,8'ha1+b+r);
     if(reads!=before_reads) $fatal(1,"Same-word shortcut lost");
@@ -126,6 +131,15 @@ module tb_sdram_vendor;
   if(ready) $fatal(1,"Reset did not withdraw ready");
   init=0;wait(ready);#1;
   transaction(0,1,8'ha1);
+  // Reset again after input capture, while its relay/publication is pending.
+  @(posedge clk);#1;addr=25'h124004;rd=1;
+  wait({ras,cas,wren}==3'b101);
+  repeat(4) @(posedge clk);
+  #1;init=1;rd=0;
+  repeat(4) @(posedge clk);#1;
+  if(ready) $fatal(1,"Pending relay escaped reset");
+  init=0;wait(ready);#1;
+  transaction(0,0,8'hb3);
   if(refreshes<70 || reads<162 || writes!=176) $fatal(1,"Insufficient model coverage");
   $display("PASS vendor model: %0d reads %0d writes %0d refreshes",reads,writes,refreshes);
   $finish;

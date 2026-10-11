@@ -1437,7 +1437,7 @@
     },
     {
       "path": "src/fpga/core/sdram.sv",
-      "sha256": "5cbda5b7c764e2cf098db059e32695dfae9c6504a974bc2049d0ed5ac8be3fc5",
+      "sha256": "86d0846d65980f03d6c359b3a230e10891456206b7e8f8ff9e4fe30b8fce3bc3",
       "inheritedAtPinnedCommit": true,
       "classification": "GPL-3.0-or-later",
       "headerEvidence": [
@@ -1512,7 +1512,7 @@
     },
     {
       "path": "src/fpga/core/supervisor_mmio.sv",
-      "sha256": "a522a603d7a2ca1b5ae49e8ec95340f72b5a0b7bde3654785080356770431fd2",
+      "sha256": "d182e75b8a185b6e303fa0cc7e073e82bead4cdf902af0e64a2d970cb25569d0",
       "inheritedAtPinnedCommit": false,
       "classification": "MIT-original-SpectrumDeck",
       "headerEvidence": []

@@ -1,0 +1,17 @@
+{
+  "fittedPredecessorReport": "research/companion/memory32k/completed-fit-audit/build/resource-fit-review/baseline/slow-1100mV-85C/sdram-capture-transfer-setup.rpt",
+  "reportSHA256": "495ac4e8587ad241737a43f2a85bff7fa8c4a070690faac52dafed886920c73f",
+  "corner": "Slow 1100mV 85C",
+  "worstSetupNs": -1.5,
+  "relationshipNs": 4.464,
+  "clockSkewNs": -0.988,
+  "dataDelayNs": 4.846,
+  "routeDelayNs": 3.948,
+  "logicLevels": 0,
+  "physicalCapture": "DDIOINCELL_X43_Y45_N31",
+  "repair": "falling-edge full-cycle read_data to read_transfer, then half-cycle publication",
+  "addedRegisters": 16,
+  "addedReadLatencyClocks": 1,
+  "timingExceptionsAdded": false,
+  "mappedOrFittedRepair": false
+}

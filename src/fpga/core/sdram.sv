@@ -91,10 +91,17 @@ reg  [2:0] command;
 reg [24:0] save_addr;
 
 // SDRAM clock rises on clk's falling edge. Capture there, when CL3 data
-// from the previous SDRAM edge is guaranteed valid; transfer to clk afterwards.
+// from the previous SDRAM edge is guaranteed valid. Relay the captured word
+// one full falling-edge cycle later before the rising-edge publication stage.
+// This separates the input-register route from the half-cycle fabric transfer;
+// both stages retain ordinary setup/hold checks (no timing exception).
 // Physical I/O setup/hold and board delay still require fitted qualification.
 reg [15:0] read_data;
-always @(negedge clk) read_data <= SDRAM_DQ;
+reg [15:0] read_transfer;
+always @(negedge clk) begin
+   read_data <= SDRAM_DQ;
+   read_transfer <= read_data;
+end
 reg [15:0] data;
 assign dout = save_addr[0] ? data[15:8] : data[7:0];
 
@@ -109,7 +116,7 @@ typedef enum
 
 always @(posedge clk) begin
 	reg old_we, old_rd;
-	reg [CAS_LATENCY:0] data_ready_delay;
+	reg [CAS_LATENCY+1:0] data_ready_delay;
 
 	reg  [7:0] new_data;
 	reg        new_we;
@@ -122,9 +129,9 @@ always @(posedge clk) begin
 	command  <= CMD_NOP;
 	refresh_count  <= refresh_count+1'b1;
 
-	data_ready_delay <= {1'b0, data_ready_delay[CAS_LATENCY:1]};
+	data_ready_delay <= {1'b0, data_ready_delay[CAS_LATENCY+1:1]};
 
-	if(data_ready_delay[0]) {ready, data}  <= {1'b1, read_data};
+	if(data_ready_delay[0]) {ready, data}  <= {1'b1, read_transfer};
 
 	case(state)
 		STATE_STARTUP: begin
@@ -211,7 +218,7 @@ always @(posedge clk) begin
 			end
 			else begin				
 				command  <= CMD_READ;
-				data_ready_delay[CAS_LATENCY] <= 1;
+				data_ready_delay[CAS_LATENCY+1] <= 1;
 			state    <= STATE_IDLE_9;
 			end
 		end

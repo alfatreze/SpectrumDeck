@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: SDRAM full-cycle capture relay candidate verified
+
+Fitted failing SDRAM path has zero logic levels and 3.948 ns input-cell routing within a 4.464 ns half-cycle. Added sixteen-bit falling-edge relay; delayed read publication/ready by one controller cycle, preserving physical capture phase, held word/byte shortcut, commands and refresh. Ordinary audit guards all three banks and separately reports full-cycle/half-cycle setup and hold. Vendor fixture passes165reads/176writes/89refreshes, idle held data and reset at both capture/publication stages; five deliberate regressions detected, including missing completion delay. Actual extracted IOCTL→SDRAM passes3589physicalbytes and removed-ready negative. Evidence `research/baseline-repair/sdram-capture-relay/`, doc `docs/SDRAM_CAPTURE_RELAY_REPAIR.md`. Source license inventory refreshed; SDRAM remains GPL-3.0-or-later. No map/fit/physical qualification; frozen candidate unchanged. VM idle at13:57UTC,955MiB free below1GiB preflight; no disk cleanup or guard bypass. Remaining supervisor→fast failures share derived-clock skew and require clock-path review before more pipeline changes.
+
 ## 11 October 2026: CPU-domain MMIO capture candidate verified
 
 Fast response now remains in fast_data; CPU captures word/permission before publishing ready. Production ready wiring unchanged; ordinary timing retained, no exceptions. Functional Verilator fixtures pass202mapreads/207references, actualPico1900changingreads/1900writes andnativeearlystartup8390writes. CPU-edge publication assertion detects pinned predecessor; initial make-space compile failure preserved/recovered in temporary directory. Evidence mmio-cpu-capture/{functional-results,negative-control}.json and docs/MMIO_CPU_CAPTURE_REPAIR.md. Audit separatelyguards32fast/32CPU/1permission andreportscapture/selection/CPUconsumer paths. No mapped/fitted closure claimed; frozen32KiB inputs untouched.

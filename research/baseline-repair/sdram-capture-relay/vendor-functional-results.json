@@ -1,0 +1,45 @@
+{
+  "state": "passed",
+  "sourceSHA256": {
+    "src/fpga/core/sdram.sv": "86d0846d65980f03d6c359b3a230e10891456206b7e8f8ff9e4fe30b8fce3bc3",
+    "tests/tb_sdram_command_timing.sv": "bc98f29a4e1508f579190dde65c11ba08c5ac371dc27fcccdd81bec9d63c298e",
+    "tests/tb_sdram_vendor.sv": "418ba04ac3a0207b419461f63f080429fa3bc3417c3bba45aeed6ba99fa6d9f4"
+  },
+  "output": "PASS vendor model: 165 reads 176 writes 89 refreshes\n- tb_sdram_vendor.sv:145: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 1ms; walltime 0.043 s; speed 28.575 ms/s\n- Verilator: cpu 0.043 s on 1 threads; allocated 2 MB\n",
+  "negativeControls": {
+    "cas2": {
+      "detected": true,
+      "expectedFailure": "Wrong mode",
+      "output": "[201175000] %Fatal: tb_sdram_vendor.sv:51: Assertion failed in tb_sdram_vendor: Wrong mode\n%Error: tb_sdram_vendor.sv:51: Verilog $stop\nAborting...\n"
+    },
+    "rising_capture": {
+      "detected": true,
+      "expectedFailure": "Read mismatch",
+      "output": "[201832000] %Fatal: tb_sdram_vendor.sv:94: Assertion failed in tb_sdram_vendor.transaction: Read mismatch address=0000000 got=00 expected=31\n%Error: tb_sdram_vendor.sv:94: Verilog $stop\nAborting...\n"
+    },
+    "relay_without_ready_delay": {
+      "detected": true,
+      "expectedFailure": "Read mismatch",
+      "output": "[201823000] %Fatal: tb_sdram_vendor.sv:94: Assertion failed in tb_sdram_vendor.transaction: Read mismatch address=0000000 got=00 expected=31\n%Error: tb_sdram_vendor.sv:94: Verilog $stop\nAborting...\n"
+    },
+    "two_edge_activate": {
+      "detected": true,
+      "expectedFailure": "tRCD violation",
+      "output": "[201550000] %Fatal: tb_sdram_vendor.sv:61: Assertion failed in tb_sdram_vendor: tRCD violation\n%Error: tb_sdram_vendor.sv:61: Verilog $stop\nAborting...\n"
+    },
+    "deferred_idle_refresh": {
+      "detected": true,
+      "expectedFailure": "Refresh interval exceeds",
+      "output": "[254394000] %Fatal: tb_sdram_vendor.sv:46: Assertion failed in tb_sdram_vendor: Refresh interval exceeds 64ms/8192\n%Error: tb_sdram_vendor.sv:46: Verilog $stop\nAborting...\n"
+    }
+  },
+  "limits": [
+    "Original bounded behavioral model, not vendor simulation IP",
+    "Ideal DDIO/pins; no PCB/FPGA propagation or electrical model",
+    "Four banks and bounded rows/columns; not full 64MB address qualification",
+    "No fitted I/O timing or actual Pocket qualification"
+  ],
+  "verificationToolSHA256": {
+    "tools/test_sdram_vendor.py": "691e6a7277b64a5e86c6a883e8e0a7dc47cda9eca224b5723260b481b94e60c1"
+  }
+}

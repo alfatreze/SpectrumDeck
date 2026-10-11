@@ -1,0 +1,75 @@
+{
+  "state": "reviewed-no-clock-change",
+  "reports": {
+    "download-capture-setup": {
+      "path": "research/companion/memory32k/completed-fit-audit/build/resource-fit-review/baseline/slow-1100mV-85C/download-capture-setup.rpt",
+      "sha256": "e04b18c0c02a5e6054ee8a2bc0b57ff0e75a5c04b71b106dd164eebff947d3ba",
+      "worstPath": {
+        "slackNs": "-1.149",
+        "from": "core_top:ic|ioctl_addr[12]",
+        "to": "core_top:ic|ioctl_guest_port:guest_download_port|guest_addr[12]",
+        "launchClock": "core_top:ic|ce_7mp",
+        "latchClock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "8.928",
+        "clockSkewNs": "-6.255",
+        "dataDelayNs": "3.692"
+      }
+    },
+    "sector-service-capture-setup": {
+      "path": "research/companion/memory32k/completed-fit-audit/build/resource-fit-review/baseline/slow-1100mV-85C/sector-service-capture-setup.rpt",
+      "sha256": "ee2aba5119216649b2423cf4dfeb648428895290d60d94946d609157a109b32e",
+      "worstPath": {
+        "slackNs": "-0.952",
+        "from": "core_top:ic|ioctl_id_req[3]",
+        "to": "core_top:ic|sector_request_port:sector_requests|pending[1]",
+        "launchClock": "core_top:ic|ce_7mp",
+        "latchClock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "8.928",
+        "clockSkewNs": "-6.281",
+        "dataDelayNs": "3.469"
+      }
+    },
+    "rom-route-capture-setup": {
+      "path": "research/companion/memory32k/completed-fit-audit/build/resource-fit-review/baseline/slow-1100mV-85C/rom-route-capture-setup.rpt",
+      "sha256": "33f0a1d285c8b44eb87a29cdd23e706fe3c255b97cc62e8240616d004f22c9c2",
+      "worstPath": {
+        "slackNs": "-0.901",
+        "from": "core_top:ic|ioctl_id[15]",
+        "to": "core_top:ic|ioctl_guest_port:guest_download_port|guest_rom_load",
+        "launchClock": "core_top:ic|ce_7mp",
+        "latchClock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "8.928",
+        "clockSkewNs": "-6.243",
+        "dataDelayNs": "3.456"
+      }
+    },
+    "tape-seek-index-setup": {
+      "path": "research/companion/memory32k/completed-fit-audit/build/resource-fit-review/baseline/slow-1100mV-85C/tape-seek-index-setup.rpt",
+      "sha256": "51964bc812c78597a4368d2c670ba7ed6e089101206b5dfdc24c90cfc68c9031",
+      "worstPath": {
+        "slackNs": "-1.640",
+        "from": "core_top:ic|mod[0]",
+        "to": "core_top:ic|smart_tape:tape|tape:tape|seek_index[4]",
+        "launchClock": "core_top:ic|ce_7mp",
+        "latchClock": "ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "8.928",
+        "clockSkewNs": "-6.262",
+        "dataDelayNs": "4.176"
+      }
+    }
+  },
+  "sourceHashes": {
+    "src/fpga/core/core_top.sv": "3dbd2fe1b166fc52121e6b268dc03dd887294e69c529f611bef075b82a3f02c8",
+    "src/fpga/core/core_constraints.sdc": "a435b3248a361276ab70bd8c2f850894eabb92cba7cc634defe4e0626bab59a0",
+    "src/fpga/core/mf_pllbase/mf_pllbase_0002.v": "a8e8f72bc28fce2d1d3db32ee04cccdfe726980f819e77d5f773d61da6a05778"
+  },
+  "observedDividerToGlobalClockRouteNs": 3.098,
+  "globalClockControl": "CLKCTRL_G11",
+  "globalFanout": 3216,
+  "limits": [
+    "Existing source clock is already on a global network",
+    "Additional first-capture pipelines do not remove the first supervisor-to-fast setup path",
+    "No guessed timing exception or clock phase change adopted",
+    "Dedicated PLL output would require consumer inventory, cadence/phase tests, fresh map and fitted timing"
+  ]
+}

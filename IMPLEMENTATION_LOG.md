@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: strict reset review and scoped asynchronous clear exception
+
+Baseline/strict reset audit completed; strict consumer recovery +2.859 ns/removal +5.318 ns, setup +0.734 ns/hold +5.448 ns, all post-map estimates. Added only a three-pin clrn exception with a fail-closed count, then validated identical generated SDC against the frozen map. Qualified audit completed 04:55:58 UTC; chain data timing and CPU consumer margins unchanged, only intentional async input recovery/removal scopes empty. All 23+16 report hashes and candidate before/after hashes verified (QSF version metadata recorded). No active Quartus workers, fit or deployment. Tape reset/ready source review identifies a CE-bypassing update boundary, requiring readiness proof or staged navigation before exception use. Remaining CPU/u765/tape data and external I/O gates recorded in continuation.
+
 ## 11 October 2026: CPU reset map complete, strict reset audit started
 
 CPU-release map/post-map clock audit completed at 04:31:41 UTC, 16m38s total (911.53s map). Exactly three preserved reset-release stages and actual clrn pins found; 14,915 registers, 1,312,864 memory bits, 14 DSP and two PLL. QSF semantic difference is only LAST_QUARTUS_VERSION metadata; raw reports retained locally and summary versioned. Baseline input recovery −2.729 ns remains visible. Consumer recovery +11.787 ns is affected by legacy CPU Setup End 2, so no normally timed reset verdict is claimed.

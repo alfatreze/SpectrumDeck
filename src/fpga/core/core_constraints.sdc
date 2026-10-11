@@ -139,3 +139,9 @@ set mmio_release [get_registers {ic|mmio_response|fast_release|release_pipe*}]
 set mmio_reset_source [get_registers "ic|supervisor_release|release_pipe\[2\]"]
 if {[get_collection_size $mmio_release] != 3 || [get_collection_size $mmio_reset_source] != 1} { error "Missing MMIO fast reset release chain" }
 set_false_path -from $mmio_reset_source -to $mmio_release
+
+# Functional CPU reset asserts only these preserved asynchronous clear pins.
+# Never exempt release-chain data paths or final-stage CPU consumers.
+set cpu_reset_clear [get_pins {ic|cpu_functional_release|release_pipe*|clrn}]
+if {[get_collection_size $cpu_reset_clear] != 3} { error "Expected three functional CPU reset clear pins" }
+set_false_path -to $cpu_reset_clear

@@ -93,10 +93,10 @@
     }
   },
   "limits": [
-    "Post-map estimates only",
-    "Baseline CPU multicycles affect consumer recovery: setup end 2",
-    "Strict diagnostic reset audit active; final source/report verification pending",
-    "No new exception, fit, assembly or deployment"
+    "Default Slow 85C post-map estimates only, not fitted timing",
+    "Baseline/strict/qualified generated constraints compared; retained false paths and I/O gaps",
+    "All 197 before/after input hashes unchanged except documented QSF version metadata",
+    "No fit, assembly or deployment"
   ],
   "preservedResetPins": [
     "ic|cpu_functional_release|release_pipe[2]|d",
@@ -194,5 +194,228 @@
     "build/quartus/map-status.json": "101a8e61267e368a04961e158df6444687505461d6797346e4624e63dfbe4789",
     "src/fpga/ap_core.qsf": "dd2d74ee9f4ff130aead59b68eba852b6320ea44420f9906ea69e0437a4afb5e",
     "src/fpga/output_files/ap_core.map.summary": "3322cbde6ff3f14b99c02dc031a5247bb9081505b832b76fbd921ac1b5c63f98"
+  },
+  "strictResetAudit": {
+    "state": "completed",
+    "startedAtUTC": "2026-10-11T04:40:19.270933+00:00",
+    "qualification": "post-map estimates only; retained false paths and I/O gaps",
+    "verificationBefore": {
+      "verifiedFiles": 197,
+      "changedFiles": [
+        {
+          "path": "src/fpga/ap_core.qsf",
+          "before": "f525c02e1c39790e415e20fdb61331aa5b074c2744c88ea82396050df1afd97b",
+          "after": "dd2d74ee9f4ff130aead59b68eba852b6320ea44420f9906ea69e0437a4afb5e"
+        }
+      ]
+    },
+    "verificationAfter": {
+      "verifiedFiles": 197,
+      "changedFiles": [
+        {
+          "path": "src/fpga/ap_core.qsf",
+          "before": "f525c02e1c39790e415e20fdb61331aa5b074c2744c88ea82396050df1afd97b",
+          "after": "dd2d74ee9f4ff130aead59b68eba852b6320ea44420f9906ea69e0437a4afb5e"
+        }
+      ]
+    },
+    "reportSHA256": {
+      "build/cpu-reset-map-review/removed-multicycles.txt": "4b2da7643c250e6243d578a0afb2d6d3dcf0494550d427f4b03a0e1f39eef442",
+      "build/cpu-reset-map-review/strict-apf.sdc": "9fcc7844c1c2ed53f4391c92c28c6572993b2466bc34aaca81b0171a9820a144",
+      "build/cpu-reset-map-review/timequest.log": "7d8f70ee655733665aad587e09cb8c3d2e6d535517fded5622f61eb5b09588a1",
+      "build/cpu-reset-map-review/strict-user.sdc": "e616f49fec251540d7dd6fc50c36268c8dcc9bd748f78193fb4971598ff222e6",
+      "build/cpu-reset-map-review/review.tcl": "519cda9ad762ab6addc2b1e25b31650de6989e17c5bcda3b8223a1bcb94ae768",
+      "build/cpu-reset-map-review/strict/input-removal.rpt": "f3db473eab4a8ce549702d58d2a9f85dbb5103a86ae90d5aa1d43b3de5967a95",
+      "build/cpu-reset-map-review/strict/input-setup.rpt": "f175ba9d8fc652f2e6d20b6f6e01735a7dfcdfcea0a9d2c4b87cea7c8c3aa55a",
+      "build/cpu-reset-map-review/strict/consumers-removal.rpt": "5bb23af7d3d16d0f4b8377f2630c16975d813bf4f4f538152f52bd3cbf1d7578",
+      "build/cpu-reset-map-review/strict/input-recovery.rpt": "507b296e936b2178280d8bf67444d71645712215658bfbb4eae624b6243495d6",
+      "build/cpu-reset-map-review/strict/input-hold.rpt": "a53e15d17f9e26c1aba1e84bc1222b6af2bc04c2788e341b8c3a72da1e80f85d",
+      "build/cpu-reset-map-review/strict/consumers-hold.rpt": "171ecb7bdb09e5b269c4277d40ebb4291d8c89588ff5b2735bd0f4e8bc89df45",
+      "build/cpu-reset-map-review/strict/constraints.rpt": "3412b94c3b276b762926692bff2eda46d6ca8f8ea2ae557f2cdd65aa5620a5d6",
+      "build/cpu-reset-map-review/strict/consumers-setup.rpt": "6a5cf20d0f9354139030808c893ec621fbf791b39542d8badd20386e2b194167",
+      "build/cpu-reset-map-review/strict/consumers-recovery.rpt": "1aea90d8ddb38d3089bbf3f8fecf3e674c541c964bc239b41d5a9e0872989d2e",
+      "build/cpu-reset-map-review/baseline/input-removal.rpt": "7232df91076536db4e317e53349f12c6f6222c1b9f577d453547c2dfc00eb2e4",
+      "build/cpu-reset-map-review/baseline/input-setup.rpt": "ca676d251f3045a5c5c35bb90fe48c824b43a77a058e8b08ae1247acb095a7f9",
+      "build/cpu-reset-map-review/baseline/consumers-removal.rpt": "0d531725aa81d797584bd19d6185d0b4892375499c8bc519553f7cc6618ab1eb",
+      "build/cpu-reset-map-review/baseline/input-recovery.rpt": "87a08da52604cd389cc08e6e9caa825a7c037d7e1de62506d4a8da926f65bfe4",
+      "build/cpu-reset-map-review/baseline/input-hold.rpt": "6d7d1369f241211ac0e5103b3a01d6ef3419af0254ef748fa31595a3c1fab398",
+      "build/cpu-reset-map-review/baseline/consumers-hold.rpt": "1c899f16719ff458f657633e34cd404a47e1c8da8549c8302ee1330b9f57e3e3",
+      "build/cpu-reset-map-review/baseline/constraints.rpt": "2dbe981d98655ae193f09c069d625b02a77e5c21f7970f4cb57c1843aaabeb64",
+      "build/cpu-reset-map-review/baseline/consumers-setup.rpt": "356bfee077a64c176200d44af8ca1eed95e44959280314ab1b342a77aeca6af8",
+      "build/cpu-reset-map-review/baseline/consumers-recovery.rpt": "e4833659c4d38f09f66fce08fc3c322f6b8c13b8d72d4a91018bff4e797342bd"
+    },
+    "updatedAtUTC": "2026-10-11T04:41:45.032203+00:00",
+    "localReportHashesVerified": 23
+  },
+  "resetComparison": {
+    "baseline": {
+      "consumers-recovery": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 11.787
+      },
+      "input-recovery": {
+        "paths": 20,
+        "violations": 18,
+        "worstSlackNs": -2.729
+      },
+      "consumers-setup": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 9.662
+      },
+      "consumers-removal": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 5.318
+      },
+      "input-setup": {
+        "paths": 2,
+        "violations": 0,
+        "worstSlackNs": 8.185
+      },
+      "input-removal": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 2.613
+      },
+      "input-hold": {
+        "paths": 2,
+        "violations": 0,
+        "worstSlackNs": 0.049
+      },
+      "consumers-hold": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 5.448
+      }
+    },
+    "strict": {
+      "consumers-recovery": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 2.859
+      },
+      "input-recovery": {
+        "paths": 20,
+        "violations": 18,
+        "worstSlackNs": -2.729
+      },
+      "consumers-setup": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 0.734
+      },
+      "consumers-removal": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 5.318
+      },
+      "input-setup": {
+        "paths": 2,
+        "violations": 0,
+        "worstSlackNs": 8.185
+      },
+      "input-removal": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 2.613
+      },
+      "input-hold": {
+        "paths": 2,
+        "violations": 0,
+        "worstSlackNs": 0.049
+      },
+      "consumers-hold": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 5.448
+      }
+    }
+  },
+  "qualifiedResetAudit": {
+    "state": "completed",
+    "startedAtUTC": "2026-10-11T04:55:10.256905+00:00",
+    "qualification": "post-map estimates only; retained false paths and I/O gaps",
+    "verificationBefore": {
+      "verifiedFiles": 197,
+      "changedFiles": [
+        {
+          "path": "src/fpga/ap_core.qsf",
+          "before": "f525c02e1c39790e415e20fdb61331aa5b074c2744c88ea82396050df1afd97b",
+          "after": "dd2d74ee9f4ff130aead59b68eba852b6320ea44420f9906ea69e0437a4afb5e"
+        }
+      ]
+    },
+    "verificationAfter": {
+      "verifiedFiles": 197,
+      "changedFiles": [
+        {
+          "path": "src/fpga/ap_core.qsf",
+          "before": "f525c02e1c39790e415e20fdb61331aa5b074c2744c88ea82396050df1afd97b",
+          "after": "dd2d74ee9f4ff130aead59b68eba852b6320ea44420f9906ea69e0437a4afb5e"
+        }
+      ]
+    },
+    "reportSHA256": {
+      "build/cpu-reset-qualified-review/qualified-user.sdc": "71ce0a956bcc3df12248ea422fec0a22cd32de4176a7003132481094518e0c19",
+      "build/cpu-reset-qualified-review/removed-multicycles.txt": "4b2da7643c250e6243d578a0afb2d6d3dcf0494550d427f4b03a0e1f39eef442",
+      "build/cpu-reset-qualified-review/strict-apf.sdc": "2671bd443beb1979d0ddbdfe16f5fa4dae331500842c7f003efb4fff0bbcd39f",
+      "build/cpu-reset-qualified-review/qualified-apf.sdc": "2ddf88f6c5af246f444993ac1309b020f984a6a4b5b6b4e30866f0e1e535fb71",
+      "build/cpu-reset-qualified-review/timequest.log": "5ba39153e2c31305c0c01d28710a12058822f39b61d404725d29669ba3c2b312",
+      "build/cpu-reset-qualified-review/strict-user.sdc": "e616f49fec251540d7dd6fc50c36268c8dcc9bd748f78193fb4971598ff222e6",
+      "build/cpu-reset-qualified-review/review.tcl": "296efd1e89c9b7f14824116cdfcb30283cd404ed76223244b587c667bc4a3e05",
+      "build/cpu-reset-qualified-review/qualified/input-removal.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/cpu-reset-qualified-review/qualified/input-setup.rpt": "d32c4fc8feb054c7c88131326acefc8e3984f2d53db6fca1809f7cdac5afbd5b",
+      "build/cpu-reset-qualified-review/qualified/consumers-removal.rpt": "0e9ead3cfa2af76d3c2ff77558fe6684e9487c3311598142a264ea650f288210",
+      "build/cpu-reset-qualified-review/qualified/input-recovery.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "build/cpu-reset-qualified-review/qualified/input-hold.rpt": "a10ee866fd80f11b3384d8451316d4b2ad85199a1f052f042309b3c32dd4fe28",
+      "build/cpu-reset-qualified-review/qualified/consumers-hold.rpt": "81ff1eb0521a27d6302ffdfbcbdd8f44852d30572e59f66149cb8e2b8c979c87",
+      "build/cpu-reset-qualified-review/qualified/constraints.rpt": "7db7b2f6b875e67cef0b9a9012001e933941fd9c27edb9a0796436051861f403",
+      "build/cpu-reset-qualified-review/qualified/consumers-setup.rpt": "c957379c7054fe07f12460712d0be74afac7895e70a796fa9b0d6bef7d9d06d1",
+      "build/cpu-reset-qualified-review/qualified/consumers-recovery.rpt": "9c5c638df1231b17681e4f2d8655008b9a243dbb6569ec3962524f06435f60f0"
+    },
+    "updatedAtUTC": "2026-10-11T04:55:58.983300+00:00",
+    "localReportHashesVerified": 16,
+    "estimates": {
+      "consumers-recovery": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 2.859
+      },
+      "consumers-setup": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 0.734
+      },
+      "consumers-removal": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 5.318
+      },
+      "input-setup": {
+        "paths": 2,
+        "violations": 0,
+        "worstSlackNs": 8.185
+      },
+      "input-hold": {
+        "paths": 2,
+        "violations": 0,
+        "worstSlackNs": 0.049
+      },
+      "consumers-hold": {
+        "paths": 20,
+        "violations": 0,
+        "worstSlackNs": 5.448
+      },
+      "input-recovery": {
+        "paths": 0,
+        "reason": "Nothing to report after designated async clear-pin exception"
+      },
+      "input-removal": {
+        "paths": 0,
+        "reason": "Nothing to report after designated async clear-pin exception"
+      }
+    }
   }
 }

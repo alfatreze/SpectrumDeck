@@ -1,0 +1,15 @@
+{
+  "state": "passed",
+  "tests": [
+    {
+      "case": "all-corner-OSD-preparation",
+      "passed": true
+    },
+    {
+      "case": "changed-input-rejected",
+      "passed": true
+    }
+  ],
+  "driverSHA256": "e4a3815e6d1b7831006f50f1b49d2855a9179ad40ef5d290ad7f897373710c0f",
+  "limits": "Orchestration fixture and script-anchor preflight only; no Quartus/Tcl/netlist timing execution"
+}

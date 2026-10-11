@@ -1,0 +1,60 @@
+{
+  "decision": "diagnostic-fit-approved-with-open-gates",
+  "root": "/tmp/spectrumdeck-supervisor-osd-map-20261011.03zlfgns",
+  "inputCount": 204,
+  "evidence": [
+    "functional-review.json",
+    "regression-review.json",
+    "map-review.json",
+    "supplement-review.json",
+    "register-clock-review.json",
+    "fit-preflight.json"
+  ],
+  "estimate": {
+    "totalHours": [
+      3,
+      6
+    ],
+    "latestMeasuredFit": "3h13m03s",
+    "latestMeasuredSTAAudits": "approximately21min",
+    "priorFitRange": "1h41m\u20134h41m",
+    "currentMapElapsed": "17m44s, map965.76s",
+    "uncertainty": "Placement/routing variability; supplemental all-corner scopes add audit time; no guarantee of closure"
+  },
+  "resources": {
+    "mappedRegisters": 15177,
+    "deltaRegisters": 128,
+    "blockMemoryBits": 1575008,
+    "DSP": 14,
+    "PLL": 2,
+    "physicalRAMBlocks": "Not known until fit"
+  },
+  "clockQualification": {
+    "logicalRegisters": 17787,
+    "supervisor7MHz": 3522,
+    "OSDAdapter": 106,
+    "OSDPortA7MHz": 48,
+    "OSDPortBPixel": 16,
+    "APFOutsideMailbox74a": 852,
+    "unresolved": "Two unchanged internal PLL_RECONFIGFMAX_CAP_FF nodes; generic no_clock0"
+  },
+  "knownUnplacedGates": {
+    "OSDSlow0HoldNs": -0.052,
+    "strictCPUsetupSlow0Ns": -10.736,
+    "strictSoundSetupSlow85Ns": -3.446,
+    "strictSAASlow0SetupNs": -0.515,
+    "strictDiskSeekDefaultSetupNs": -3.197,
+    "strictTAPIndexDefaultSetupNs": -2.241,
+    "activeInputDelayGaps": 28,
+    "activeOutputDelayGaps": 214
+  },
+  "rationale": "CPU-port clock/return architecture changes are functionally verified and inferred correctly. Actual placement is needed to assess same-domain hold, physical RAM packing and remaining related-clock control paths. Do not pipeline/except unplaced paths merely to conceal estimates; no new constraint adopted. Fit is diagnostic, not an acceptance decision.",
+  "launchGuards": [
+    "All204 actual source hashes unchanged from reviewed map",
+    "Map/generic clock/strict-corner/actual clock inventories completed",
+    "At least1GiB VM free immediately before fit",
+    "No active unrelated Quartus jobs",
+    "No assembly or deployment"
+  ],
+  "driverSHA256": "e4a3815e6d1b7831006f50f1b49d2855a9179ad40ef5d290ad7f897373710c0f"
+}

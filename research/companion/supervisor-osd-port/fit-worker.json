@@ -1,0 +1,19 @@
+{
+  "root": "/tmp/spectrumdeck-supervisor-osd-map-20261011.03zlfgns",
+  "pid": 822556,
+  "quartusFitPID": 822579,
+  "startedAtUTC": "2026-10-11T18:54:37.449094+00:00",
+  "freeMiBBeforeLaunch": 1067,
+  "inputCount": 204,
+  "driverSHA256": "e4a3815e6d1b7831006f50f1b49d2855a9179ad40ef5d290ad7f897373710c0f",
+  "verifiedInputFileSHA256": "e32a29f72392969e40a8940aaab87c23b11d5fa3a7f486e0d9fa9106f129873a",
+  "estimateTotalHours": [
+    3,
+    6
+  ],
+  "scope": "Diagnostic fit/STA and baseline/strict all four corners with OSD/CPU/sound/SAA endpoints. No assembly or deployment.",
+  "statusPath": "build/resource-fit-review/status.json",
+  "logPath": "build/osd-fit-worker.log",
+  "driverPath": "/tmp/run_resource_fit.py",
+  "verifiedInputsPath": "/tmp/osd-fit-verified-inputs.json"
+}

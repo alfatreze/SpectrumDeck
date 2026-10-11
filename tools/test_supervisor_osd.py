@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exercise real PicoRV32 through extracted production OSD/ready/mux wiring."""
 from pathlib import Path
-import hashlib,json,shutil,subprocess,tempfile
+import hashlib,json,re,shutil,subprocess,tempfile
 from build_firmware import tool,write_hex,check_reset_vector
 ROOT=Path(__file__).resolve().parents[1]
 def validate_wiring(wiring):
@@ -31,6 +31,10 @@ def main():
  subprocess.run([objcopy,'--output-target=binary',str(out/'probe.elf'),str(out/'probe.bin')],check=True)
  write_hex(out/'probe.bin',out/'probe.hex');shutil.copy2(ROOT/'src/firmware/firmware.hex',out/'firmware.hex')
  sources=[ROOT/'src/fpga/core/supervisor_osd_port.sv',ROOT/'src/fpga/core/sprom.v',ROOT/'src/fpga/core/spram.v',ROOT/'src/fpga/core/picovr32/picorv32.v',ROOT/'tests/osdram_registered_model.sv',ROOT/'tests/tb_supervisor_osd_cpu.sv']
+ font=(ROOT/'src/firmware/charfontb.h').read_text()
+ glyphs=[[int(v,16) for v in re.findall(r'0x[0-9a-fA-F]+',m)] for m in re.findall(r'\{([^{}]+)\}',font)]
+ assert 139<len(glyphs)<=256 and all(len(g)==8 for g in glyphs)
+ (out/'border-expected.hex').write_text('\n'.join(f'{v:02x}' for c in (134,136,139,138) for v in glyphs[c])+'\n')
  results=[]
  # Small protocol cases and deliberate production-wiring corruptions.
  protocol_sources=[sources[0],sources[4],ROOT/'tests/tb_supervisor_osd_port.sv']
@@ -54,15 +58,16 @@ def main():
  else:raise AssertionError('Wrong clock guard failed')
  results.append({'mutation':'wrong-clock','result':'rejected by production clock ownership guard'})
  (out/'osd-wiring-under-test.svh').write_text(wiring)
- for native in (0,1):
+ for native,graphics in ((0,0),(1,0),(1,1)):
+  label=f"{native}-graphics{graphics}"
   with tempfile.TemporaryDirectory(prefix='spectrumdeck-osd-') as directory:
    temp=Path(directory)
    for p in sources+list(out.glob('*.svh'))+list(out.glob('*.hex')):shutil.copy2(p,temp/p.name)
-   with (out/f'compile-{native}.log').open('w') as log:
-    subprocess.run(['verilator','--binary','--timing','-j','4','-Wno-fatal','--top-module','tb_supervisor_osd_cpu',f'-GREAL_FIRMWARE={native}',*[p.name for p in sources]],cwd=temp,stdout=log,stderr=subprocess.STDOUT,check=True)
+   with (out/f'compile-{label}.log').open('w') as log:
+    subprocess.run(['verilator','--binary','--timing','-j','4','-Wno-fatal','--top-module','tb_supervisor_osd_cpu',f'-GREAL_FIRMWARE={native}',f'-GNATIVE_GRAPHICS={graphics}',*[p.name for p in sources]],cwd=temp,stdout=log,stderr=subprocess.STDOUT,check=True)
    run=subprocess.run([str(temp/'obj_dir/Vtb_supervisor_osd_cpu')],cwd=temp,capture_output=True,text=True,timeout=90)
-   (out/f'run-{native}.log').write_text(run.stdout+run.stderr)
+   (out/f'run-{label}.log').write_text(run.stdout+run.stderr)
    if run.returncode or 'PASS ' not in run.stdout:raise SystemExit(run.stdout+run.stderr)
    print(run.stdout.strip());results.append(run.stdout.strip())
- (out/'results.json').write_text(json.dumps({'tests':results,'sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources+[ROOT/'src/fpga/core/core_top.sv',ROOT/'src/fpga/core/osdram.v',ROOT/'tests/firmware_osd_probe.S',ROOT/'tests/tb_supervisor_osd_port.sv',Path(__file__)]},'limits':['Registered functional RAM model, not vendor simulation or fitted signoff','Native MMIO peripherals stubbed; startup only','No mixed-port collision or initializer qualification']},indent=2)+'\n')
+ (out/'results.json').write_text(json.dumps({'tests':results,'sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources+[ROOT/'src/fpga/core/core_top.sv',ROOT/'src/fpga/core/osdram.v',ROOT/'tests/firmware_osd_probe.S',ROOT/'tests/tb_supervisor_osd_port.sv',ROOT/'src/firmware/charfontb.h',ROOT/'src/firmware/main.c',ROOT/'src/firmware/firmware.hex',Path(__file__)]},'limits':['Registered functional RAM model, not vendor simulation or fitted signoff','Native MMIO peripherals stubbed; startup and first menu/corner glyph check only','No mixed-port collision or initializer qualification']},indent=2)+'\n')
 if __name__=='__main__':main()

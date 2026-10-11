@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fit an already reviewed immutable map; audit four corners, never assemble."""
-import argparse,hashlib,importlib.util,json,subprocess
+import argparse,hashlib,importlib.util,json,shutil,subprocess
 from pathlib import Path
 from datetime import datetime,timezone
 
@@ -8,6 +8,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--candidate-root',type=Path,required=True);p.add_argument('--quartus-bin',type=Path,required=True)
     p.add_argument('--verified-inputs',type=Path,required=True);p.add_argument('--prepare-only',action='store_true')
+    p.add_argument('--osd',action='store_true',help='Add OSD/guest/audio endpoint scopes to fitted corner reports')
     a=p.parse_args();root=a.candidate_root.resolve();out=root/'build/resource-fit-review'
     if (out/'status.json').exists():raise RuntimeError('Existing fit review must be preserved; choose a separate recovery workflow')
     out.mkdir(parents=True,exist_ok=True)
@@ -25,7 +26,10 @@ def main():
         if text.count(old)!=1:raise RuntimeError('Unexpected audit template anchor: '+old)
         return text.replace(old,new,1)
     def stage(name,command):
-        verify();status.update(state='running',activeStage=name);save()
+        verify()
+        if name=='fit' and shutil.disk_usage(root).free<1024**3:
+            raise RuntimeError('Fit launch requires at least 1GiB free; preserve/recover project data first')
+        status.update(state='running',activeStage=name);save()
         with (out/(name+'.log')).open('w') as stream:subprocess.run(command,cwd=root/'src/fpga',stdout=stream,stderr=subprocess.STDOUT,check=True)
         verify();status['completedStages'].append(name);save()
     save()
@@ -45,7 +49,23 @@ def main():
             if mode=='strict':script=replace_once(script,'\nread_sdc\n','\nread_sdc "'+str(strict/'strict-apf.sdc')+'"\n')
             script=replace_once(script,'update_timing_netlist\n','foreach model {slow fast} {\nforeach temperature {0 85} {\nset_operating_conditions -model $model -temperature $temperature -voltage 1100\nupdate_timing_netlist\n')
             script=replace_once(script,'set report_dir ../../build/timing-audit','set report_dir "'+str(out/mode)+'/$model-1100mV-${temperature}C"')
-            script=replace_once(script,'delete_timing_netlist\n','}\n}\ndelete_timing_netlist\n')
+            extra=''
+            if a.osd:
+                extra=r'''set osd [get_registers {ic|osd_cpu_port|*}]
+set guest [get_registers {ic|cpu|*}]
+set sound [get_registers {ic|turbosound|*}]
+set saa [get_registers {ic|saa1099|*}]
+set saa_bus [get_registers {ic|saa_write_port|local_*}]
+foreach {name nodes} [list osd $osd cpu $guest sound $sound saa $saa saa_bus $saa_bus] {
+ if {[get_collection_size $nodes]==0} {error "Missing fitted $name endpoints"}
+ puts "FITTED_ENDPOINT_COLLECTION $name [get_collection_size $nodes]"
+ foreach check {setup hold} {
+  report_timing -$check -from $nodes -npaths 20 -detail full_path -file "$report_dir/$name-output-$check.rpt"
+  report_timing -$check -to $nodes -npaths 20 -detail full_path -file "$report_dir/$name-input-$check.rpt"
+ }
+}
+'''
+            script=replace_once(script,'delete_timing_netlist\n',extra+'}\n}\ndelete_timing_netlist\n')
             path=out/(mode+'-all-corners.tcl');path.write_text(script);scripts.append((mode,path))
         status['generatedScriptSHA256']={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for _,p in scripts};save()
         if a.prepare_only:status.update(state='prepared',activeStage=None);return

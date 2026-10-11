@@ -1,0 +1,60 @@
+{
+  "state": "functional-preflight-passed-not-mapped",
+  "verifiedCandidateInputs": 203,
+  "candidateInputsUnchanged": true,
+  "testHashes": {
+    "tests/reference/snap_loader_original.sv": "0937fe9fda76107ecb0569c928db77809463fb7b4c44ace41132106fafb5620d",
+    "tests/tb_bridge_buffer.sv": "0724443be5de98264ac851c622e0cee0dd9a4d4fbdd7c80569d20b857526e811",
+    "tests/tb_bridge_mailboxes.sv": "ba3dae7f4742941f48b8deb4d53b5ba52be0b2dd03bac7f46a23a8f7d6c8b77b",
+    "tests/tb_cdc_mailbox.sv": "37f337ffe0e33e278bf6dafa82feb447744ca75b73b3d40197e1c59b0006ab37",
+    "tests/tb_controller_snapshot.sv": "afafd01e8237b785bbc0baf2820db3f571e94f2b5b02488744fca620e0999fcc",
+    "tests/tb_core_bridge_cmd.sv": "3b3bd9f16c9e06fe1a8536322625aa2c93dc6a88aa8624ad8ecc9943f86f2556",
+    "tests/tb_enable_cadence.sv": "9835ad9668510d9ca2249f07d68f2a9fed3cbf95235973eadf84f1b63f476a31",
+    "tests/tb_firmware_startup.sv": "8c2a1f6ce149d424f0426fd43e359c144a4c4c10cf7b2a0720d083d244d52a34",
+    "tests/tb_guest_cpu_reset.sv": "c25117af74f67afb70e64d6267714fe83e1c49ce7bfabcc299414b11429ae1f8",
+    "tests/tb_guest_reset.sv": "aed3406317427085a49332a514c46dc106daf9e843a12a464b382686fe8a2ba7",
+    "tests/tb_ioctl_guest_port.sv": "06742093c541101f937a193f0430052f1fe3efbc79b9ddb8061d064d07a2a384",
+    "tests/tb_ioctl_rom_route.sv": "4c2ec422d74cbeec1349d8f744220ea61fe31d139791187756bb9916d2fc4a0a",
+    "tests/tb_ioctl_sdram.sv": "6610373b19d9ad050eb7b07368c73bf081c701759a98abe03145403d6cf9aee2",
+    "tests/tb_ioctl_transfer.sv": "5e4beef87b172533fafab822c511207e54ec280140bf1b40daafc34a882e6e9d",
+    "tests/tb_pause_clock.sv": "cacbd8250881a9ae52101a6f4b28a97e576cdb92b7969ab7cfa6c4954c9281ed",
+    "tests/tb_pico_rom.sv": "ad022082756e2b97694affd072cc870dfe710ab4efc70ca9df76883ec34d0d2f",
+    "tests/tb_psram_timing.sv": "6960db0f94dab6589792b78dba902db9095a1bb957308200db176ecb85ca4948",
+    "tests/tb_saa_bus_port.sv": "999b51971bf983e0719cb5f0c79ce4c39ab5f8309715d7984f8c65c119c0a34a",
+    "tests/tb_sdram_command_timing.sv": "bc98f29a4e1508f579190dde65c11ba08c5ac371dc27fcccdd81bec9d63c298e",
+    "tests/tb_sdram_vendor.sv": "418ba04ac3a0207b419461f63f080429fa3bc3417c3bba45aeed6ba99fa6d9f4",
+    "tests/tb_sector_handshake_audit.sv": "581cf9ed06bc5a6925731687a868ebb6d71044484b9af61335b33581a329bb9d",
+    "tests/tb_sector_request_port.sv": "59113845ff63d78475a428eba7be7be3b25d4910f5c72434416b40cfe972dae9",
+    "tests/tb_snapshot_header.sv": "ad4748ab376515e64364ed3443aacebafa5719e8c9b68825099275634499dd3e",
+    "tests/tb_sprom.sv": "40c8cfe4ff47e5e8d4b68b55a4d0e5d94207a2d7d1119b7bda31981eb3de6942",
+    "tests/tb_supervisor_mmio.sv": "f330a5acaad36b46dd6f5a62d9af9932d5e0e3fe850161df97220a228b0f434a",
+    "tests/tb_supervisor_mmio_cpu.sv": "b88bcc06c3cb914cbafc6c280d97ffba82a670d99d9e2d169be94a5d8a95349d",
+    "tests/tb_tape_seek.sv": "8f36ddd5c2b775bf409491800abc78001a43694df0500c05055698925a71e4d4",
+    "tests/tb_tape_seek_equivalence.sv": "8855fc845217979ad7a83de607a6c5ae3322301756cd7851fdad9b64f4b212b6",
+    "tests/tb_track_time_rom.sv": "765f3bd16f923114c94bb637c470524c4b339a031d1b2eb2c56e3bea90de6719",
+    "tests/tb_u765_weak.sv": "d89588759cb27eaedc72183d63385f1b5f4ebde8a00ca656f06ef6643d21eea2",
+    "tests/tb_video_handoff.sv": "d525e9433622fcb9ae75847e2f7b1e693e253a39be5dfefbf4a3e811782cbe3d",
+    "tools/extract_ioctl_test.py": "ff12a01fba3144dfd3bcc05b93a2cf26d2c001f749a0279c3238b37aa746932e",
+    "tools/test_bridge_buffer.py": "d26eeacd012eafbc647bca0ae20e8283eb05114a38a8622f82ced5537c39ea2b",
+    "tools/test_bridge_mailboxes.py": "3f364348fddc2a89eda181253cf169b477741452316a3ebbe2285ee25bae601a",
+    "tools/test_ioctl_sdram.py": "14613079377f16637a6ee5faad063f6bc409fe13e3650d60ef47e8792880c9fb"
+  },
+  "recoveries": [
+    {
+      "issue": "IOCTL clock anchor also matched supervisor write blocks",
+      "repair": "Limit unique clock anchor to region following bridge_wstrb declaration",
+      "logSHA256": "2346230217fd24b1805933bba4ad58d9c91c81932649f515c3e80f9c37e74693"
+    },
+    {
+      "issue": "Legacy SDRAM fixture waited 13000 clocks, below corrected controller startup",
+      "repair": "Observe actual ready from both SDRAM controllers before transactions",
+      "logSHA256": "445857bae20a5732c041b8076d8c2ff4a0062653a99bac35f68679183ef856a4"
+    }
+  ],
+  "limits": [
+    "Extracted real production logic plus ideal injected clocks/APF responses",
+    "Vendor PLL HDL/top-level clock netlist not simulated or mapped",
+    "Fixture test sources stored outside immutable input manifest and separately hashed",
+    "No timing closure or Pocket deployment"
+  ]
+}

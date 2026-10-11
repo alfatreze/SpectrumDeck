@@ -90,12 +90,13 @@ module tb_ioctl_guest_port;
         new_mem_addr,new_mem_data,new_mem_wr,new_mem_rd,gr);
     wire [15:0] old_dq,new_dq;
     wire old_we_n,old_ras_n,old_cas_n,new_we_n,new_ras_n,new_cas_n;
+    wire old_memory_ready,new_memory_ready;
     sdram old_memory(.clk(fast_clk),.init(1'b0),.addr(old_mem_addr),.din(old_mem_data),
         .we(old_mem_wr),.rd(old_mem_rd),.SDRAM_DQ(old_dq),
-        .SDRAM_nWE(old_we_n),.SDRAM_nRAS(old_ras_n),.SDRAM_nCAS(old_cas_n));
+        .ready(old_memory_ready),.SDRAM_nWE(old_we_n),.SDRAM_nRAS(old_ras_n),.SDRAM_nCAS(old_cas_n));
     sdram new_memory(.clk(fast_clk),.init(1'b0),.addr(new_mem_addr),.din(new_mem_data),
         .we(new_mem_wr),.rd(new_mem_rd),.SDRAM_DQ(new_dq),
-        .SDRAM_nWE(new_we_n),.SDRAM_nRAS(new_ras_n),.SDRAM_nCAS(new_cas_n));
+        .ready(new_memory_ready),.SDRAM_nWE(new_we_n),.SDRAM_nRAS(new_ras_n),.SDRAM_nCAS(new_cas_n));
     integer old_writes=0,new_writes=0;
     reg check_memory=1;
     always @(posedge fast_clk) begin
@@ -177,7 +178,8 @@ module tb_ioctl_guest_port;
         end
     endtask
     initial begin
-        repeat(13000) @(posedge fast_clk); // real SDRAM power-up and refresh
+        wait(old_memory_ready && new_memory_ready); // actual startup completion
+        @(negedge fast_clk);
         run(0,16'h200,0,0);run(1,16'h200,0,0);
         run(1023,16'h200,0,0);run(1024,16'h100,2,0);
         run(1025,16'h100,4,0);run(1025,16'h100,8'h44,0);run(1025,16'h100,8'h81,0);

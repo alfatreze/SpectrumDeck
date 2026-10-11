@@ -6,6 +6,9 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     subprocess.run(['python3',str(ROOT/'tools/extract_ioctl_test.py')],check=True)
     core=(ROOT/'src/fpga/core/core_top.sv').read_text()
+    if 'wire clk_pico=clk_supervisor;' in core:clock_high_cycles=8
+    elif 'wire clk_pico=ce_7mp;' in core:clock_high_cycles=1
+    else:raise RuntimeError('Unknown supervisor clock alias')
     source=(ROOT/'build/bridge-mailbox-test/ioctl-under-test.svh').read_text()
     source=source.replace('module ioctl_under_test(input clk,','module ioctl_sdram_under_test(input clk, clk_sys, clk_74a, bridge_wr, ram_ready, input [31:0] bridge_addr, bridge_wr_data, input [15:0] ioctl_id_req, input')
     source=source.replace(" wire [15:0] ioctl_id_req=16'h100;",'')
@@ -37,7 +40,7 @@ def main():
         for p in files:shutil.copyfile(p,work/p.name)
         (work/'extracted.sv').write_text(source+'\n'+common[a:b]+'\n'+mux)
         log=[]
-        commands=[['verilator','--binary','--timing','-Wno-fatal','--top-module','tb_ioctl_sdram','--Mdir',str(work/'obj'),str(work/'extracted.sv'),*[p.name for p in files]],[str(work/'obj/Vtb_ioctl_sdram')]]
+        commands=[['verilator','--binary','--timing','-Wno-fatal','--top-module','tb_ioctl_sdram','-GHIGH_CYCLES='+str(clock_high_cycles),'--Mdir',str(work/'obj'),str(work/'extracted.sv'),*[p.name for p in files]],[str(work/'obj/Vtb_ioctl_sdram')]]
         for cmd in commands:
             r=subprocess.run(cmd,cwd=work,capture_output=True,text=True,timeout=120);log.append(r.stdout+r.stderr)
             (out/'run.log').write_text('\n'.join(log))
@@ -51,5 +54,6 @@ def main():
         negative=subprocess.run(commands[1],cwd=work,capture_output=True,text=True,timeout=30)
         if not negative.returncode or 'Physical write address mismatch' not in negative.stdout:raise RuntimeError('Removed-ready-guard regression not detected')
     r={'state':'passed','sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [*files,ROOT/'src/fpga/core/core_top.sv',ROOT/'src/fpga/apf/common.v']},'extractedSHA256':hashlib.sha256((source+'\n'+common[a:b]+'\n'+mux).encode()).hexdigest(),'output':positive,'negativeControl':{'removedRamReadyGuardDetected':True,'output':negative.stdout},'limits':['Actual extracted FSM/BRAM/mux and actual tuple/SDRAM RTL','Other guest memory masters tied idle; supplied APF completion/bridge-write stimuli','Physical WRITE scoreboard, not SDRAM readback/retention/electrical model','No fitted timing or actual Pocket qualification']}
+    r['supervisorClockModel']={'highParentCycles':clock_high_cycles,'periodParentCycles':16,'qualification':'Ideal related events, not generated vendor PLL propagation'}
     (out/'results.json').write_text(json.dumps(r,indent=2)+'\n');print(positive);print('Detected removed ram_ready guard')
 if __name__=='__main__':main()

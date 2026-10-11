@@ -3,7 +3,11 @@
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 s=(ROOT/'src/fpga/core/core_top.sv').read_text()
-a=s.index('always @(posedge ce_7mp or negedge pico_reset_n)');b=s.index('\nendmodule',a)
+anchors=[f'always @(posedge {clock} or negedge pico_reset_n)' for clock in ('ce_7mp','clk_pico')]
+region=s[s.index('reg bridge_wstrb;'):]
+matches=[anchor for anchor in anchors if anchor in region]
+if len(matches)!=1 or region.count(matches[0])!=1:raise RuntimeError('Expected one production IOCTL clock block')
+a=s.index(matches[0],s.index('reg bridge_wstrb;'));b=s.index('\nendmodule',a)
 block=s[a:b].rstrip()
 header='''module ioctl_under_test(input clk, pico_reset_n, ioctl_download_req,
  input [31:0] ioctl_size_req, input [47:0] requested_offset,
@@ -15,6 +19,7 @@ header='''module ioctl_under_test(input clk, pico_reset_n, ioctl_download_req,
  output reg [2:0] ioctl_error, output reg [4:0] ioctl_state,
  output reg [7:0] ioctl_dout);
  wire ce_7mp=clk;
+ wire clk_pico=clk;
  wire [31:0] ioctl_addr_l_req=requested_offset[31:0];
  wire [15:0] ioctl_addr_h_req=requested_offset[47:32];
  wire [15:0] ioctl_id_req=16'h100;

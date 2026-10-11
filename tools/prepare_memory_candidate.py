@@ -5,7 +5,7 @@ Production source and initializer are hashed before/after. The candidate retains
 all companion module code and allocates illustrative working state, but native
 main does not call those modules. Map results cannot qualify launcher behavior.
 """
-import hashlib, json, shutil, subprocess, tarfile, tempfile
+import argparse, hashlib, json, shutil, subprocess, tarfile, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from build_firmware import check_reset_vector, write_hex
@@ -14,6 +14,11 @@ from test_firmware_startup import run
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--label',default='memory32k')
+    args=parser.parse_args()
+    if not args.label or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789-' for c in args.label):parser.error('Use a lowercase alphanumeric/hyphen label')
+    if args.label!='memory32k' and (ROOT/'research/companion'/args.label/'preparation.json').exists():parser.error('Evidence label already exists; preserve earlier preparation')
     subprocess.run(['python3',str(ROOT/'tools/export_quartus_input.py')],check=True)
     base=json.loads((ROOT/'build/quartus-input-manifest.json').read_text())
     before=base['sourceSHA256']
@@ -93,7 +98,7 @@ unsigned char probe_control_buffer[16384];
     (candidate/'build/quartus-input-manifest.json').write_text(json.dumps(record,indent=2)+'\n')
     for name,digest in before.items():
         if sha(ROOT/name)!=digest:raise RuntimeError('Production input changed: '+name)
-    archive=ROOT/'build/memory32k-input.tar.gz'
+    archive=ROOT/'build'/(args.label+'-input.tar.gz')
     with tarfile.open(archive,'w:gz') as tf:
         for name in [*identity,'build/quartus-input-manifest.json']:tf.add(candidate/name,arcname=name,recursive=False)
     report={'candidate':str(candidate),'sourceCommit':base['upstreamCommit'],'archiveSHA256':sha(archive),
@@ -101,7 +106,7 @@ unsigned char probe_control_buffer[16384];
             'staticRAMBytes':symbols['_bss_end']-0x10000000,'ramBeforeStackBytes':symbols['__stacktop']-symbols['_bss_end'],
             'symbols':{k:v for k,v in symbols.items() if k.startswith('probe_') or k in ('_start','_bss_end','__stacktop','__stack_limit')},
             'tests':tests,'negativeControl':negative,'capacityGuard':guard.stderr,'limits':['Illustrative allocation, no companion call-path integration','Minimum 1KiB linker stack guard is not whole-program high-water','Map-only planned; no fitted timing or Pocket qualification']}
-    dest=ROOT/'research/companion/memory32k';dest.mkdir(parents=True,exist_ok=True)
+    dest=ROOT/'research/companion'/args.label;dest.mkdir(parents=True,exist_ok=True)
     (dest/'preparation.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({'candidate':str(candidate),'archive':str(archive),'binaryBytes':manifest['binaryBytes'],'staticRAMBytes':report['staticRAMBytes'],'inputCount':len(identity)},indent=2))
 if __name__=='__main__':main()

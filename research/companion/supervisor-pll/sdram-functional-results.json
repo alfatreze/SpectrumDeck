@@ -1,0 +1,28 @@
+{
+  "state": "passed",
+  "sourceSHA256": {
+    "src/fpga/core/sdram.sv": "86d0846d65980f03d6c359b3a230e10891456206b7e8f8ff9e4fe30b8fce3bc3",
+    "src/fpga/core/ioctl_guest_port.sv": "0b0e234c81454de3964491257ef1def33e9701569e019dd6e39920af3d3bec2a",
+    "tests/tb_sdram_command_timing.sv": "bc98f29a4e1508f579190dde65c11ba08c5ac371dc27fcccdd81bec9d63c298e",
+    "tests/tb_ioctl_sdram.sv": "6610373b19d9ad050eb7b07368c73bf081c701759a98abe03145403d6cf9aee2",
+    "src/fpga/core/core_top.sv": "31816bf9f18019cbd3ec9dc690ad78ecef7cb391796d174c25ae28d4dda8c46d",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e"
+  },
+  "extractedSHA256": "8ba828aca4d8fbb6ba937ce18928507884efca4622329d91d5034fc780ce0736",
+  "output": "PASS loaded 2049 bytes slot=0100\nPASS loaded 1537 bytes slot=0200\nPASS loaded 3 bytes slot=0100\nPASS IOCTL to SDRAM: 3589 physical bytes, 340 refreshes, init wait, tails, ROM/media routes, completion drain\n- tb_ioctl_sdram.sv:71: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 3ms; walltime 0.152 s; speed 18.272 ms/s\n- Verilator: cpu 0.150 s on 1 threads; allocated 2 MB\n",
+  "negativeControl": {
+    "removedRamReadyGuardDetected": true,
+    "output": "[201541000] %Fatal: tb_ioctl_sdram.sv:36: Assertion failed in tb_ioctl_sdram: Physical write address mismatch got=0400114 index=0\n%Error: tb_ioctl_sdram.sv:36: Verilog $stop\nAborting...\n"
+  },
+  "limits": [
+    "Actual extracted FSM/BRAM/mux and actual tuple/SDRAM RTL",
+    "Other guest memory masters tied idle; supplied APF completion/bridge-write stimuli",
+    "Physical WRITE scoreboard, not SDRAM readback/retention/electrical model",
+    "No fitted timing or actual Pocket qualification"
+  ],
+  "supervisorClockModel": {
+    "highParentCycles": 8,
+    "periodParentCycles": 16,
+    "qualification": "Ideal related events, not generated vendor PLL propagation"
+  }
+}

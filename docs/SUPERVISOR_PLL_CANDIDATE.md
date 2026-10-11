@@ -1,0 +1,23 @@
+# Integrated supervisor PLL diagnostic candidate
+
+11 October 2026. Prepared and functionally tested; not mapped or fitted.
+
+The new203-input export combines the verified32KiB resource experiment, CPU-domain MMIO capture, SDRAM relay and officially generated112/56/7MHz main PLL. The full supervisor island uses the third output; the guest enable divider and video presentation retain `ce_7mp`. Its QSF uses the generated PLL QIP and removes the old main-PLL simulation SIP. Core-local SDC remains byte-identical to the base. The former PLL source files remain unused export inputs for provenance; their QIP is no longer selected. Generated IP remains subject to Altera terms.
+
+`tools/prepare_memory_candidate.py --label supervisor-pll-base` creates separate archive/evidence paths and refuses reuse of an existing non-default evidence label. It compiled the21395-byte combined image, verified26808-byte static RAM allocation/stack-overlap rejection, and reran actual PicoRV32 cold/warm/interrupt CRT checks plus the truncated-RAM negative. This still allocates illustrative companion state; native main does not call the companion modules. Production remains16KiB.
+
+`tools/prepare_supervisor_pll_candidate.py` verifies every base input and generated PLL output before copying into a new directory. It applies guarded clock migration and QIP changes, writes a new archive/manifest and verifies the base again. Exact directories, archive/tool/source hashes are in `research/companion/supervisor-pll/preparation.json`; the earlier frozen VM candidates and memory preparation/archive are preserved.
+
+## Functional preflight
+
+Tests run against the candidate's actual extracted top-level IOCTL/memory/video adapters and candidate RTL. Fourteen mailbox/adapter/reset/controller/video/SAA/snapshot/ROM-route cases pass, including301coherent mailbox transfers,16reset cancellation points,100bridge commands and20actual APF read48 commands with short/final blocks and errors. Real dual-clock bridge RAM/buffer ordering passes. The integrated actual IOCTL→SDRAM fixture passes3589physical byte writes with the proposed50%supervisor waveform, startup readiness, ROM/media routing, tails and completion drain; removing its RAM-ready guard is detected.
+
+The runner initially exposed two fixture issues. After migration, the generic clk_pico anchor matched other supervisor write blocks, so extraction now requires one matching clock block after the bridge_wstrb declaration. A legacy SDRAM fixture's fixed13000-clock startup wait was shorter than the corrected controller's startup pause; it now waits for both actual controller-ready outputs. Earlier failures are preserved by log hash in `functional-preflight.json`. Neither was concealed by a timing exception or a production-controller change.
+
+The test inputs/fixtures are copied outside the immutable synthesis manifest and separately hashed. All203 synthesis inputs were verified unchanged after testing. These simulations inject clocks and APF responses; they do not execute the generated vendor PLL or simulate a placed top-level clock tree. Their timing, analog/metastability, physical board and actual Pocket limits remain explicit.
+
+## Remaining gates
+
+Review actual PLL clock names, frequency/phase/duty and all migrated consumer clock pins after mapping. Keep APF bridge on clk_74a and guest/video clocks in their existing cadence; verify local reset release and all ordinary related-clock handoffs. Revisit strict SAA/CPU and SDRAM consumer endpoints before selecting a combined fit. No hierarchy-wide timing exception was added.
+
+The current VM has less than the launcher's1GiB minimum free space. Recover space only through complete verified host preservation of older completed project-owned candidates, or VM expansion; keep the current fitted database for endpoint review. No archival/deletion or guard bypass has occurred. Once that gate passes, map-only estimate15–25minutes from previous measured maps. Fit requires a new estimate after map/preflights, including latest3h13m fit plus about21m STA/audits and prior placement variability. No assembly or deployment until timing/safety/device gates pass.

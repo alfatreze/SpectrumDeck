@@ -1,5 +1,9 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: integrated supervisor PLL export and bridge/loader preflight
+
+Preparednew203-inputimmutablecandidate fromseparateverified32KiBbase, generatedPLL/QIP andguardedfullsupervisorclockmigration; originalguest/video/SDC/productioninputs preserved. FreshbaseCRT/capacitychecks pass. Fourteenactualadapter/mailbox/reset/controller/video/SAA/snapshot/routecases, realbridgeRAMbuffer andsquarewaveIOCTL→SDRAM3589physicalbytewrites/readinessnegative pass;203synthesisinputhashesunchanged. Repairedtestextractorregion afterduplicateclockanchor failure andlegacyfixture13000-clockwait afterstartupreadinessfailure; preservedfailurehashes. Docs/evidence `docs/SUPERVISOR_PLL_CANDIDATE.md`, `research/companion/supervisor-pll/`, base separate`supervisor-pll-base/`. No mapped/fittedvendorPLL/timingclaim, VMlaunch/cleanup/assembly/deploy. Next mapspacegate/fullclockconsumercheck andremainingstrictendpointreview beforefit.
+
 ## 11 October 2026: supported PLL generation and isolated supervisor wiring draft
 
 InstalledLite25.1 generatoraccepts112/56/7MHz zero-phase50%Fractional-N normal/global for actual5CEBA4F23C8/speed8; completed14:49:05UTC, fivefileshashverified, generateddividefactors6/12/96. Actual-frequencydisplay0MHzplaceholders retained; no mapped/fittedproof. Isolatedguardedtopdraft migratesfullsupervisorclockisland preservingguest/video; no production/SDC changes. Ideal50%dutyphase0/6MMIO+actualPico pass202reads/207refs and1900CPUreads/1900writes each; nativesquarestartup8390writes/0reads passes andnarrowpulsecontrolrerun passes. Evidence `research/baseline-repair/supervisor-clock-review/`, updated `docs/SUPERVISOR_CLOCK_OPTIONS.md`; generatorrawvendoroutputs ignoredinbuild, AlteraIPtermsapply. No map/fit/cleanup/deploy; diskguard955MiBremains. Next distinctcompleteimmutableexport/QIP/audit+IOCTLbridge resettests andspace recoverywithoutlosingfrozencandidates.

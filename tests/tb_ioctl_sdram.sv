@@ -1,10 +1,10 @@
 `timescale 1ns/1ps
-module tb_ioctl_sdram;
+module tb_ioctl_sdram #(parameter integer HIGH_CYCLES=1);
  reg sys=0,pico=0,bridge=0;
  always #(1000.0/112/2) sys=~sys;
- // Match production divider: rising edges on every sixteenth sys rising edge.
+ // Related ideal clocks: narrow divider pulse or proposed PLL square wave.
  integer divide=0;
- always @(posedge sys) begin divide=(divide+1)%16;pico<=(divide==1);end
+ always @(posedge sys) begin divide=(divide+1)%16;pico<=(divide>=1 && divide<=HIGH_CYCLES);end
  always #(1000.0/74.25/2) bridge=~bridge;
  reg resetn=0,init=1,request=0,done=0,ack=0,bridge_wr=0;
  reg [31:0] size=0,bridge_addr=0,bridge_wr_data=0;

@@ -1,0 +1,65 @@
+{
+  "tests": [
+    {
+      "test": "tb_cdc_mailbox",
+      "result": "PASS mailbox: 301 coherent transfers, 16 reset cancellation points, stalled receiver and stopped destination clock\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_cdc_mailbox.sv:91: $finish called at 188657000 (1ps)"
+    },
+    {
+      "test": "tb_bridge_mailboxes",
+      "result": "PASS bridge adapter: 100 commands, 48-bit payload, held strobes, epoch rejection, coherent status and reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_bridge_mailboxes.sv:57: $finish called at 433100000 (1ps)"
+    },
+    {
+      "test": "tb_core_bridge_cmd",
+      "result": "PASS actual APF bridge: 20 read48 commands, short/final blocks, filename pointer, error/status/update, immediate completion and reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_core_bridge_cmd.sv:86: $finish called at 69296000 (1ps)"
+    },
+    {
+      "test": "tb_ioctl_transfer",
+      "result": "PASS actual IOCTL state machine: 0/1/1023/1024/1025 bytes, 48-bit carry, held capture ack, stalls, immediate completion, error stops data\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_ioctl_transfer.sv:69: $finish called at 156350000 (1ps)"
+    },
+    {
+      "test": "tb_track_time_rom",
+      "result": "PASS track-time ROM: all 256 divisors at three parameter values, original truncation/zero fallback, 2304 enabled-clock stalls\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_track_time_rom.sv:33: $finish called at 12800000 (1ps)"
+    },
+    {
+      "test": "tb_guest_reset",
+      "result": "PASS guest reset: three-edge release, 20 stopped-clock resets, actual MMC mount/selection consumer\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_guest_reset.sv:43: $finish called at 2036000 (1ps)"
+    },
+    {
+      "test": "tb_controller_snapshot",
+      "result": "PASS controller snapshots: 300 words/chords/tap releases, <120-edge delivery, stopped-clock convergence and reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_controller_snapshot.sv:53: $finish called at 6868869000 (1ps)"
+    },
+    {
+      "test": "tb_ioctl_guest_port",
+      "result": "PASS actual IOCTL + guest port + SDRAM + Z80/SNA decoders: 16:1 clocks, byte/block boundaries, coherent routing, old/new memory writes, held-write waits, final size/error/reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_ioctl_guest_port.sv:199: $finish called at 4548965000 (1ps)"
+    },
+    {
+      "test": "tb_video_handoff",
+      "result": "PASS video handoff: 10000 pixel captures / 19998 DDR halves, RGB+DE+HS+VS and blanking slot equivalence\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_video_handoff.sv:49: $finish called at 1600000000 (1ps)"
+    },
+    {
+      "test": "tb_saa_bus_port",
+      "result": "PASS SAA bus: phase=3, 321 selected writes / 2192 audio-edge traces, all registers, short/held/deselected writes and reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_saa_bus_port.sv:67: $finish called at 44483000 (1ps)"
+    },
+    {
+      "test": "tb_snapshot_header",
+      "result": "PASS snapshot header: 504163 cycle comparisons / 123745 bytes, 256 lengths, overflow/aliases, full Z80/SNA 48K, RLE and ready stalls\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_snapshot_header.sv:97: $finish called at 5041630000 (1ps)"
+    },
+    {
+      "test": "tb_ioctl_rom_route",
+      "result": "PASS ROM route: 134161 mux comparisons, all 65536 IDs active/inactive, 1029 ROM cycles, route transitions/offset carries/held writes/reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_ioctl_rom_route.sv:58: $finish called at 1341615000 (1ps)"
+    },
+    {
+      "test": "tb_saa_bus_port-phase-5",
+      "result": "PASS SAA bus: phase=5, 321 selected writes / 2192 audio-edge traces, all registers, short/held/deselected writes and reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_saa_bus_port.sv:67: $finish called at 44485000 (1ps)"
+    },
+    {
+      "test": "tb_saa_bus_port-phase-9",
+      "result": "PASS SAA bus: phase=9, 321 selected writes / 2192 audio-edge traces, all registers, short/held/deselected writes and reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/spectrumdeck-supervisor-pll-ovf3wl7m/tests/tb_saa_bus_port.sv:67: $finish called at 44489000 (1ps)"
+    }
+  ],
+  "limits": [
+    "No analog metastability simulation",
+    "No fitted timing or Pocket validation",
+    "Both mailbox domains must assert reset together"
+  ]
+}

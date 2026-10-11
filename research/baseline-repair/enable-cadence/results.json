@@ -1,0 +1,16 @@
+{
+  "sourceSHA256": "c2195ebabfed0c1bf3fad6db0145c394521821d63cb07ccf3deebc2155870aaf",
+  "legalMasks": [
+    1,
+    3,
+    7,
+    15,
+    31
+  ],
+  "exhaustiveAdjacentTransitions": 6400,
+  "simulation": "PASS production enable cadence: 6400 adjacent input combinations, 32 selector combinations, 12801 edges, 1241 enabled samples\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_enable_cadence.sv:39: $finish called at 128321000 (1ps)",
+  "limits": [
+    "Enable cadence only; no controller arithmetic or guest CPU simulation",
+    "No timing exception authorized; sensitization, reset, hold edges and synthesized collections remain separate proofs"
+  ]
+}

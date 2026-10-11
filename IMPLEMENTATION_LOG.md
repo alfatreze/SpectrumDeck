@@ -1,5 +1,11 @@
 # SpectrumDeck — execution log
 
+## 11 October 2026: enable cadence and functional-reset sequencing review
+
+At 03:39 UTC the memory-clock candidate remains in synthesis. Added a bounded production-RTL cadence check: all 6,400 legal adjacent mask/CPU-enable/phase pairs and 32 speed/tape selector inputs pass, demonstrating no adjacent u765/tape/WD enables. This is cadence evidence only; no exception applied and controller/path/hold proofs remain required.
+
+Actual T80 review identifies snapshot DIRSet ahead of ClkEn, so MCycle-to-F needs a sensitization proof rather than a blanket gated-register claim. Actual tape rewind path combines block-list lookup and subtraction; its other address updates are ungated. Functional CPU reset requests bypass the existing APF guest-release chain. The snapshot loader holds REGSet through four edges after raw reset release, leaving only one restore edge after a proposed three-stage CPU chain. Preserve restore until observed CPU release before implementing that correction; a chain-only patch could lose a snapshot when another reset remains active. Rationale in `docs/GUEST_CPU_RESET_REVIEW.md`; frozen candidates unchanged.
+
 ## 11 October 2026: complete fitted diagnosis and supervisor memory correction
 
 Recovered baseline/strict four-corner audit completed at 03:21:04 UTC with final source/tool checks passed. The fitted MMIO scopes pass both constraint modes, but overall timing fails. Strict setup minima are CPU −6.193 ns and tape −5.079 ns; Slow 85C reset recovery also fails −0.068 ns on supervisor Fn[11] -> T80 reset pins. These reset violations were retained in the complete review rather than being inferred from baseline recovery. See `docs/FITTED_MMIO_TIMING_REVIEW.md` and `fitted-all-corner-review.json`.

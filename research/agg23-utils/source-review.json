@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-11",
+  "utilsCommit": "78482d1b363606336f4535aa0adc2e957bc20558",
+  "chip32SimCommit": "c358d70263383a133fcd303b19c3e559caf33c8b",
+  "method": "Read-only upstream source inspection and local byte/hash comparison; no upstream simulations or hardware tests executed.",
+  "comparisons": [
+    {
+      "file": "src/fpga/core/psram.sv",
+      "upstreamPath": "ip/mem/psram.sv",
+      "exactMatch": true,
+      "localSHA256": "199f9f329321eb04d6d73bb9c88b716261bcf4a40181e4a9f66ed0ebcf2a0402",
+      "upstreamSHA256": "199f9f329321eb04d6d73bb9c88b716261bcf4a40181e4a9f66ed0ebcf2a0402"
+    },
+    {
+      "file": "src/fpga/core/sync_fifo.sv",
+      "upstreamPath": "ip/sync_fifo.sv",
+      "exactMatch": true,
+      "localSHA256": "c5b46682f8c50bac18ca4a8ceb5f91aa3fc08d5d54c0cff2057220b750fd24d0",
+      "upstreamSHA256": "c5b46682f8c50bac18ca4a8ceb5f91aa3fc08d5d54c0cff2057220b750fd24d0"
+    },
+    {
+      "file": "src/fpga/core/sound_i2s.sv",
+      "upstreamPath": "ip/sound_i2s.sv",
+      "exactMatch": false,
+      "localSHA256": "2d619fc60374b25243b0f3fec7ced9b497260238567257afed21fe320c7761ec",
+      "upstreamSHA256": "0f308425cacb0e1955b94c5e145fe4c2a761e184f46c542fc7f935daa98587be"
+    }
+  ],
+  "productionRTLChanged": false,
+  "frozenCandidateChanged": false
+}

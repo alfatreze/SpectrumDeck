@@ -77,6 +77,7 @@ The project is experimental. Host fixtures and diagnostics exist, but the full o
 - Source: [analogue-pocket-utils](https://github.com/agg23/analogue-pocket-utils).
 - Used: imported `sync_fifo.sv`, `sound_i2s.sv`, `psram.sv` and associated Pocket utility techniques identified by their headers. The upstream README also credits memory-timing adaptations.
 - License: **MIT** where the imported file says so, copyright Adam Gastineau 2022. Other unattributed timing adaptations are not automatically assigned this license.
+- Pinned upstream comparison and recommendations for additional utilities: [agg23 utilities review](docs/AGG23_UTILITIES_REVIEW.md). PSRAM and FIFO match the reviewed upstream revision exactly; audio is adapted. Linked image-processing and Chip32 simulation tools are prospective references, not newly incorporated dependencies.
 
 ### OpenGateware audio mixer
 

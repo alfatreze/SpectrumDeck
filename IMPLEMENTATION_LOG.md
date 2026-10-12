@@ -714,3 +714,5 @@ Prepared204-inputcandidate fromhash-verifiedfrozenbase;exactfourRTLchanges, cloc
 12 October13:25UTC: arithmeticmapcompleted20m08s,96report/204inputhashesverified,15173regs/unchanged1575008bits14DSP2PLL/sixmemoryrows/PLLwaveforms. Guardedqueue917288nowendpointSTA thenclocktrace; noQoR/closureclaimyet. Independentactualu765head16seededbranches+2nativeREAD_IDpass, resetfirstCEheadholds,sourceCE6400cases reviewed. Nohdsconstraintproposal/fit/deployadopted. Logs/evidence/nextscopereviewsupdated.
 
 12 October13:33UTC heartbeat: WZendpointhealthy; queuedguardedread-only headDATA proposal918206 aftercompleteWZendpoint/clockreview. Actualpriorstate6/head1scope, strict/proposedfourcorners/control-outputordinary checks; noSDCadoption/fit. Worker/script hashes recorded.
+
+12 October14:01UTC:582reports/204inputshashverified, arithmeticworstWZ-.731→-.080ns mapped/PCallcornerspositive; current64GS RAMclocks traced56MHz/commonclockscopesretained. Headproposalpairpositivebutotherheadinput/output remainnegative. Read-only fittedhead919661 launched14:19:58UTC oldfitroot, nofitrerun/sourceexception. Remainingactualcarry/control/address/CDC/IOgates recorded.

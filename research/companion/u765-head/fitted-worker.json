@@ -1,0 +1,8 @@
+{
+  "pid": 919661,
+  "root": "/tmp/spectrumdeck-instruction-bus-map-20261012.y303rxrv",
+  "startedAtUTC": "2026-10-12T14:19:58.457773+00:00",
+  "status": "build/u765-head-fitted-fitted-proposal-review/status.json",
+  "log": "build/head-fitted-worker.log",
+  "scope": "Read-only reference fitted state/head data proposal, no fit/source adoption"
+}

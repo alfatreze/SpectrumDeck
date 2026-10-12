@@ -11,6 +11,7 @@ def main():
  parser.add_argument('--output',type=Path,default=ROOT/'research/companion/supervisor-pll-qip-recovery/register-clock-review.json')
  parser.add_argument('--osd',action='store_true',help='Qualify the new 204-input OSD candidate against its actual inventory')
  parser.add_argument('--psg-read-return',action='store_true',help='Review exact PSG map delta against retrieved instruction-bus trace; includes actual renamed target length nodes')
+ parser.add_argument('--wz-displacement',action='store_true',help='Reconcile exact arithmetic-candidate inventory delta; removed RAM proxy nodes remain a review limit')
  args=parser.parse_args();raw=args.raw;status=json.loads((raw/'status.json').read_text())
  input_count=204 if args.osd else 203
  assert status['state']=='completed' and status['unchangedInputs']==input_count
@@ -40,15 +41,16 @@ def main():
   def osd_b(n):return '|osdram:osdram|' in n and ('PORTBDATAOUT' in n or '~portb_' in n or '_reg_b[' in n)
   scope('OSD RAM port B',osd_b,'core_top:ic|pix_clk',16)
   scope('OSD RAM port A',lambda n:'|osdram:osdram|' in n and not osd_b(n),cpu,48)
- domain=Counter(items.values());assert domain[cpu]==(3525 if args.psg_read_return else (3522 if args.osd else 3366)) and domain['core_top:ic|ce_7mp']==32 and domain['core_top:ic|pix_clk']==75 and domain['core_top:ic|pix_clk_90']==2
+ domain=Counter(items.values());assert domain[cpu]==(3523 if args.wz_displacement else (3525 if args.psg_read_return else (3522 if args.osd else 3366))) and domain['core_top:ic|ce_7mp']==32 and domain['core_top:ic|pix_clk']==75 and domain['core_top:ic|pix_clk_90']==2
  delta={}
- if args.psg_read_return:
+ if args.psg_read_return or args.wz_displacement:
   assert args.osd
   sound=fast.replace('general[0]','general[1]')
   scope('Main CPU',lambda n:'|T80pa:cpu|' in n and '|gs:' not in n,fast,367)
   scope('GS CPU',lambda n:'|T80pa:cpu|' in n and '|gs:' in n,sound,361)
   scope('PSG read returns',lambda n:'|psg_read_return[' in n,sound,16)
   prior=ROOT/'build/instruction-supplement-retrieved/build/register-clock-source-review/register-clock-sources.txt'
+  if args.wz_displacement:prior=ROOT/'build/psg-supplement-retrieved/build/psg-register-clock-source-review/register-clock-sources.txt'
   old={}
   for l in prior.read_text().splitlines():
    if l.startswith('REGISTER_CLOCK '):
@@ -57,9 +59,27 @@ def main():
   expected_returns={f'core_top:ic|turbosound:turbosound|jt03:ym2203_{chip}|jt12_top:u_jt12|psg_read_return[{bit}]':sound for chip in (0,1) for bit in range(8)}
   expected_added={**expected_returns,**{f'core_top:ic|target_dataslot_length[{bit}]':cpu for bit in (31,26,24,19,18,15)}}
   expected_removed={f'core_top:ic|target_dataslot_length[{bit}]':cpu for bit in (29,28,20)}
+  if args.wz_displacement:
+   expected_added={f'core_top:ic|target_dataslot_length[{bit}]':cpu for bit in (30,27)}
+   expected_removed={f'core_top:ic|target_dataslot_length[{bit}]':cpu for bit in (31,24,21,18)}
+   expected_removed['core_top:ic|u765:u765|i_srt[0]']=fast
+   for bit in range(8):expected_removed[f'core_top:ic|gs:gs|dpram:mem|altsyncram:altsyncram_component|altsyncram_k7q2:auto_generated|ram_block1a{bit}~porta_we_reg']=sound
   assert added==expected_added and removed==expected_removed
   assert all(items[n]==c for n,c in old.items() if n in items)
   delta={'added':added,'removed':removed,'unchangedConsumerClocks':len(set(old)&set(items)),'priorTraceSHA256':hashlib.sha256(prior.read_bytes()).hexdigest(),'qualification':'Exact mapped node delta:16 new PSG return bits and six added/three removed target_dataslot_length representative nodes, all7MHz. Target source unchanged; mapped inventory is not an equivalence proof.'}
  review={'state':'mapped-register-clock-sources-reviewed','totalTimingNetlistRegisters':len(items),'domainCounts':dict(domain),'qualifiedScopes':scopes,'unresolvedNodes':missing,'multipleClockNodes':0,'reportSHA256':status['reportSHA256'],'unchangedInputs':input_count,'actualInventoryDelta':delta,'qualification':'Nearest declared clock-target trace for mapped logical registers.All qualified supervisor scopes use thirdPLL output,32 retained ce_7mp keepers preserve guest/video cadence. Two unresolved nodes are internal PLL_RECONFIGFMAX_CAP_FF; global check_timing no_clock is0. This inventory adds no exception and does not prove physical timing or qualify external I/O. Timing-netlist logical register count differs from synthesis register resource count.'}
+ if args.wz_displacement:
+  banks={}
+  for line in (raw/'register-clock-sources.txt').read_text().splitlines():
+   if line.startswith('PIN_TRACE ') and '|gs:gs|dpram:mem|' in line:
+    match=re.search(r'ram_block1a(\d+)\|clk0',line)
+    if match:
+     assert 'general[1].gpll~PLL_OUTPUT_COUNTER|divclk' in line
+     banks.setdefault(int(match[1]),line)
+  assert set(banks)==set(range(64))
+  review['GSPhysicalRAMClockPins']={'bankIds':sorted(banks),'clock':sound,'tracedPins':[banks[i] for i in sorted(banks)]}
+  review['actualInventoryDelta']['qualification']='Exact common clocks unchanged; two new/four removed target-length representatives, i_srt0 lost fanout and eight removed GS WE proxy names. All64 current RAMclk0pins trace56MHz; clock ownership does not qualify all write/control/device semantics.'
+  review['pendingRepresentationReview']='Current64GS RAMclocks qualified; removedWE timing proxy names are not missing RAMclock pins. Map reports i_srt0 lost fanout. Physicalwrite/control/device qualification remains.'
+
  args.output.write_text(json.dumps(review,indent=2)+'\n');print(json.dumps({'scopes':scopes,'registers':len(items),'unresolved':missing},indent=2))
 if __name__=='__main__':main()

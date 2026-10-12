@@ -67,7 +67,7 @@ def main():
     parser.add_argument('--cpu-data-proposal', action='store_true', help='Diagnose only narrow IR/MCycle data pairs in a separate analyzer session; never adopt them')
     parser.add_argument('--fitted', action='store_true', help='Use the completed fitted database and separate outputs after original four-corner audits')
     args = parser.parse_args()
-    if args.cpu_data_proposal or args.fitted:raise RuntimeError('Head analyzer supports post-map state/head pair only')
+    if args.cpu_data_proposal:raise RuntimeError('Head analyzer does not change CPU constraints')
     root = args.candidate_root.resolve()
     name = 'u765-head-map-proposal-review'
     if args.fitted:

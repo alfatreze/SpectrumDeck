@@ -117,6 +117,20 @@ void sd_catalog_page_begin(sd_catalog_page_read *, sd_catalog *, sd_catalog_poll
 sd_catalog_result sd_catalog_page_step(sd_catalog_page_read *, uint32_t read_budget);
 void sd_catalog_page_cancel(sd_catalog_page_read *);
 
+/* One caller owns cache/state/output until terminal. Output must be distinct
+ * from cache.page. Hits poll the publication header before returning rows;
+ * misses run the bounded page continuation. Cancel/error invalidate cache. */
+typedef struct {
+    sd_catalog_page_read page;
+    sd_catalog_page_cache *cache;
+    bool hit;
+    sd_catalog_result result;
+} sd_catalog_cached_page_read;
+void sd_catalog_cached_page_begin(sd_catalog_cached_page_read *, sd_catalog *, sd_catalog_poll_read_fn,
+                                  sd_catalog_page_cache *, uint32_t first, sd_catalog_page *);
+sd_catalog_result sd_catalog_cached_page_step(sd_catalog_cached_page_read *, uint32_t read_budget);
+void sd_catalog_cached_page_cancel(sd_catalog_cached_page_read *);
+
 sd_catalog_result sd_catalog_open(sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
 sd_catalog_result sd_catalog_get_page(sd_catalog *, uint32_t, sd_catalog_page *);
 sd_catalog_result sd_catalog_get_release(sd_catalog *, uint32_t, sd_catalog_release *);

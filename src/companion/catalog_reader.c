@@ -487,3 +487,53 @@ sd_catalog_result sd_catalog_page_step(sd_catalog_page_read *p,uint32_t budget) 
     }
     return p->result;
 }
+
+static sd_catalog_result cached_finish(sd_catalog_cached_page_read *r,sd_catalog_result result) {
+    r->result=result;
+    if(result!=SD_CAT_OK) {
+        if(r->cache)r->cache->valid=false;
+        page_finish(&r->page,result);
+    }
+    return result;
+}
+void sd_catalog_cached_page_begin(sd_catalog_cached_page_read *r,sd_catalog *c,sd_catalog_poll_read_fn read,
+                                  sd_catalog_page_cache *cache,uint32_t first,sd_catalog_page *out) {
+    *r=(sd_catalog_cached_page_read){.cache=cache,.result=SD_CAT_PENDING};
+    sd_catalog_page_begin(&r->page,c,read,first,out);
+    if(!cache || out==&cache->page) {cached_finish(r,SD_CAT_INVALID);return;}
+    if(r->page.result!=SD_CAT_PENDING) {cached_finish(r,r->page.result);return;}
+    r->hit=cache->valid && cache->page.first==first && cache->page.count==r->page.total &&
+           equal(cache->header,r->page.snapshot.header,64);
+    if(!r->hit)cache->valid=false;
+}
+void sd_catalog_cached_page_cancel(sd_catalog_cached_page_read *r) {
+    if(r->result==SD_CAT_PENDING) {
+        sd_catalog_page_cancel(&r->page);cached_finish(r,SD_CAT_CANCELED);
+    }
+}
+sd_catalog_result sd_catalog_cached_page_step(sd_catalog_cached_page_read *r,uint32_t budget) {
+    if(r->result!=SD_CAT_PENDING)return r->result;
+    if(!budget)return SD_CAT_PENDING;
+    sd_catalog_page_read *p=&r->page;
+    if(!r->hit) {
+        sd_catalog_result result=sd_catalog_page_step(p,budget);
+        if(result==SD_CAT_PENDING)return result;
+        if(result!=SD_CAT_OK)return cached_finish(r,result);
+        r->cache->page=*p->out;
+        for(unsigned i=0;i<64;i++)r->cache->header[i]=p->snapshot.header[i];
+        r->cache->valid=true;r->result=SD_CAT_OK;return SD_CAT_OK;
+    }
+    if(!page_current(p) || !r->cache->valid || r->cache->page.first!=p->first ||
+       r->cache->page.count!=p->total || !equal(r->cache->header,p->snapshot.header,64))
+        return cached_finish(r,SD_CAT_CHANGED);
+    uint8_t header[64];
+    sd_catalog_result result=p->poll_read(p->snapshot.context,0,header,64);
+    if(!page_current(p) || !r->cache->valid || r->cache->page.first!=p->first ||
+       r->cache->page.count!=p->total || !equal(r->cache->header,p->snapshot.header,64))
+        return cached_finish(r,SD_CAT_CHANGED);
+    if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+    if(result!=SD_CAT_OK)return cached_finish(r,SD_CAT_IO);
+    if(!equal(header,p->snapshot.header,64)) {p->catalog->valid=false;return cached_finish(r,SD_CAT_CHANGED);}
+    *p->out=r->cache->page;p->result=SD_CAT_OK;p->phase=P_FINISHED;r->result=SD_CAT_OK;
+    return SD_CAT_OK;
+}

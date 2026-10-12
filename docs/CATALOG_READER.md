@@ -56,3 +56,6 @@ The caller owns the state, catalog and output buffer for the full operation. Par
 One caller exclusively owns cache, state and output until completion; output must be distinct from `cache.page`. The cache requires the same immutable publication/payload contract as the reader. Local cancellation does not drain APF transport. The synchronous cached accessor remains available for synchronous backends.
 
 `tools/test_catalog_async_cache.py` passes ASan/UBSan for header-only delayed hits, bounded misses, per-read I/O/generation/cancel, invalidation/remount while pending, changed row count, distinct-output guard, tail pages and empty catalogs. All deferred page/release/string/mount and10,000-title/80-malformed regressions pass. RV32I cache-step frame80 bytes plus nested page/string/backend frames; cache and output stay caller-owned. Evidence: `research/companion/catalog-reader/async-cache-results.json`. These are host/compiler tests, not firmware/APF/Pocket qualification. Next is the real single-command APF transport adapter with buffer ownership, deadlines, cancellation and drain.
+
+
+Transport coordinator and the concrete missing hardware hooks are documented in [CATALOG_TRANSPORT.md](CATALOG_TRANSPORT.md). It is modeled/host tested, not a production APF binding.

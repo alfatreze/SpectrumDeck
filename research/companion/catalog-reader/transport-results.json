@@ -1,0 +1,21 @@
+{
+  "state": "passed",
+  "result": "PASS transport: 256 payload sizes, owned buffer/one command, delayed ack/drain, error/short/copy failure, timeout rollover, cancel/late completion, contention and bounds",
+  "parserIntegration": "PASS actual catalog string continuation over modeled owned transport: exact payload, 3 commands, cancellation then late drain",
+  "sourceSHA256": {
+    "src/companion/catalog_transport.c": "76a202e2c4f703be85983c3d3ac7cedf836bb2e4a2c9d9faa08d86bc0d783974",
+    "src/companion/catalog_transport.h": "9cb78e30ccfba803189378cdb2f70ad117776ff6c8fc1cf61d2c5a980d081aa5",
+    "tests/catalog_transport_probe.c": "7a0e792c2e7de738eb35f5014a43913ee1d3985b4d9c2f2be0eb4294c13bfccd",
+    "tools/test_catalog_transport.py": "5f831604ce5faec1bfc4db6f7c59100041353759ea94f02448967dd500ba8280",
+    "src/companion/catalog_reader.c": "ecce16cef5e4be5c5869ab82152840d5ba791591736b68723f50e9076724654f",
+    "src/companion/catalog_reader.h": "4a22b5b28e3abc709aa4342bd59dbed2ae53f9e31d7fda28a22370bf1ac329d2",
+    "tests/catalog_transport_catalog_probe.c": "4698f9bf46fbe7b3ad5961b5ac4feb59c1932420b26ef3b48b1ff28decb23898"
+  },
+  "rv32StackUsage": "src/companion/catalog_transport.c:4:sd_catalog_transport_init\t32\tstatic\nsrc/companion/catalog_transport.c:11:sd_catalog_transport_ready\t0\tstatic\nsrc/companion/catalog_transport.c:16:sd_catalog_transport_cancel\t0\tstatic\nsrc/companion/catalog_transport.c:21:sd_catalog_transport_service\t32\tstatic\nsrc/companion/catalog_transport.c:48:sd_catalog_transport_poll\t16\tstatic\n",
+  "sourceReviewSHA256": {
+    "src/firmware/host.h": "0c6e99c4c28ebcab29c905dd29e39c5337467c1a28b4df0136e94beacb03f518",
+    "src/fpga/core/core_top.sv": "69cd98a0d12850f26ee35cdcc266a4861938166535488f04a2a7a5aa586a0711",
+    "docs/CATALOG_TRANSPORT.md": "a250d65eefa29f03aaefd5d22d8089d2beb0d0862a00bc9b19c1efbab120145a"
+  },
+  "qualification": "Host ASan/UBSan and RV32I compile only. Bounded coordinator with modeled transport hooks; actual APF/MMIO buffer, byte-count and idle binding remains missing and requires RTL/interface qualification. Partial output unpublished until OK; cancel alone does not drain; service retains ownership until observed idle."
+}

@@ -1,0 +1,6 @@
+{
+  "pid": 917288,
+  "root": "/tmp/spectrumdeck-wz-displacement-map-20261012.0k5mejke",
+  "startedAtUTC": "2026-10-12T13:11:25.585522+00:00",
+  "scope": "Read-only WZ/PC and PSG/raw CPU baseline/strict/qualified-disk-data four-corner endpoints then every-register clock trace; starts only after successful map"
+}

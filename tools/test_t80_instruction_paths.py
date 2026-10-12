@@ -54,11 +54,33 @@ def main():
     p.add_argument('--ghdl',default='ghdl');p.add_argument('--runtime-root',type=Path)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--direct-reset-negative',action='store_true',help='Require a capture-age counterexample when the integrated reset release is bypassed')
+    p.add_argument('--capture-groups',action='store_true',help='Also inspect WZ normal updates and actual register-file writes, including reset-active edges')
     a=p.parse_args()
     out=a.output.resolve()
     if out.exists():raise RuntimeError('Preserve earlier instruction-path test')
     out.mkdir(parents=True);copies=out/'observed';copies.mkdir()
     names=['T80_Pack','T80_ALU','T80_MCode','T80_Reg','T80','T80pa']
+    observer = OBSERVER
+    if a.capture_groups:
+        body = (ROOT/'src/fpga/core/T80/T80.vhd').read_text()
+        register_file = (ROOT/'src/fpga/core/T80/T80_Reg.vhd').read_text()
+        for contract in ['CEN => ClkEn', 'WEH => RegWEH', 'WEL => RegWEL', 'DIRSet => DIRSet']:
+            if contract.replace(' ', '') not in body.replace(' ', '').replace('\t', ''):
+                raise RuntimeError('Register-file connection changed: '+contract)
+        if "elsif CEN = '1' then" not in register_file or register_file.count("if DIRSet = '1' then") != 1:
+            raise RuntimeError('Register-file capture priority changed')
+        observer = observer.replace('variable flags_samples,', 'variable reg_writes, reset_reg_writes : integer:=0;\n        variable flags_samples,')
+        anchor = "        if restoring then restores:=restores+1;end if;"
+        observer = observer.replace(anchor, '''        -- WZ normal updates share the main reset/DIRSet/ClkEn branch.
+        -- RegsH/L have their own DIRSet/CEN branch without a RESET_n port.
+        if DIRSet='0' and ClkEn='1' and (RegWEH='1' or RegWEL='1') then
+            reg_writes:=reg_writes+1;
+            if RESET_n='0' then reset_reg_writes:=reset_reg_writes+1;end if;
+            assert IR'last_event >= 19 ns report "IR too recent for actual register-file write" severity failure;
+            assert MCycle'last_event >= 19 ns report "MCycle too recent for actual register-file write" severity failure;
+        end if;
+''' + anchor)
+        observer = observer.replace('            report "IR_PATH_COVERAGE', '            report "CPU_CAPTURE_GROUPS register_writes="&integer\'image(reg_writes)&" reset_register_writes="&integer\'image(reset_reg_writes);\n            assert reg_writes>100 report "Register-file write coverage missing" severity failure;\n            report "IR_PATH_COVERAGE')
     originals=[ROOT/'src/fpga/core/T80'/f'{n}.vhd' for n in names]+[ROOT/'tests/tb_t80_instruction_paths.vhd']
     sources=[]
     for original in originals:
@@ -66,7 +88,7 @@ def main():
         if original.stem=='T80':
             anchor='\nbegin\n'
             if text.count(anchor)!=1:raise RuntimeError('CPU observer anchor changed')
-            text=text.replace(anchor,anchor+OBSERVER)
+            text=text.replace(anchor,anchor+observer)
         if original.stem=='tb_t80_instruction_paths' and a.direct_reset_negative:
             anchor='resetn<=release_pipe(2);'
             if text.count(anchor)!=1:raise RuntimeError('Reset-model anchor changed')
@@ -78,8 +100,9 @@ def main():
         env['GHDL_PREFIX']=str(a.runtime_root/'usr/lib/ghdl/mcode')
     result={'state':'running','sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in originals},
             'directResetNegative':a.direct_reset_negative,
+            'captureGroups':a.capture_groups,
             'observedSourceSHA256':{Path(p).name:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in sources},
-            'observerSHA256':hashlib.sha256(OBSERVER.encode()).hexdigest(),
+            'observerSHA256':hashlib.sha256(observer.encode()).hexdigest(),
             'limits':['Actual CPU source with test-only observer and modeled integrated reset release',
                       'Ideal simulation, not formal sensitization or gate hazard/metastability proof',
                       'No timing exception, production HDL or guest cadence change']}

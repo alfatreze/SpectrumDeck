@@ -1,0 +1,15 @@
+{
+  "workerPID": 903446,
+  "startedAtUTC": "2026-10-12T07:33:04.017206+00:00",
+  "root": "/tmp/spectrumdeck-instruction-bus-map-20261012.y303rxrv",
+  "status": "build/resource-fit-review/status.json",
+  "log": "build/instruction-fit-worker.log",
+  "verifiedInputs": 204,
+  "freeMiBBefore": 25488,
+  "otherQuartusJobsBefore": [],
+  "estimateHours": [
+    2,
+    6
+  ],
+  "scope": "Diagnostic fit/STA and baseline/strict fourcorners; CPUproposal notadopted; no assembly/deployment"
+}

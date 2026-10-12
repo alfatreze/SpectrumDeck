@@ -1,0 +1,28 @@
+{
+  "state": "diagnostic-fit-prelaunch",
+  "estimateHours": [
+    2,
+    6
+  ],
+  "basis": {
+    "latestFit": "1h27m35s",
+    "priorFits": "1h41m\u20134h41m",
+    "priorAudit": "about21minutes (scope-dependent)",
+    "currentMap": "19m38s",
+    "registers": 15157,
+    "memoryBits": 1575008,
+    "DSP": 14,
+    "PLL": 2
+  },
+  "reviewedInputs": 204,
+  "evidence": [
+    "map-review.json",
+    "supplement-review.json",
+    "register-clock-review.json",
+    "functional-review.json",
+    "default-compatibility-review.json",
+    "cpu-data-proposal-review.json"
+  ],
+  "driverSHA256": "e4a3815e6d1b7831006f50f1b49d2855a9179ad40ef5d290ad7f897373710c0f",
+  "qualification": "Physical diagnostic of frozen split-bus/u765 candidate only. CPU data proposals not adopted. All baseline/strict corners and endpoints reviewed after fit; source-preserved timing failures are gates, no assembly/deployment."
+}

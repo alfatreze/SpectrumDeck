@@ -1,0 +1,10 @@
+{
+  "pid": 912190,
+  "startedAtUTC": "2026-10-12T11:25:06.292365+00:00",
+  "root": "/tmp/spectrumdeck-psg-read-return-map-20261012.1xsaobpj",
+  "driver": "/tmp/spectrumdeck-psg-clock-sources.py",
+  "driverSHA256": "22c021f6a24ce2a536d33dbecdeebb844b185f7533206b570c2f5ccf6a9b0c25",
+  "baseDriver": "tools/review_register_clock_sources.py",
+  "changes": "Dependency status/output directory only; installed-supported backward clock trace unchanged",
+  "qualification": "Queued read-only trace, results require consumer reconciliation"
+}

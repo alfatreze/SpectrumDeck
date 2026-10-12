@@ -1,6 +1,6 @@
 # PSG source-clock read return
 
-12 October 2026. Experimental candidate is mapping; no production change,
+12 October 2026. Experimental candidate completed map and is undergoing read-only endpoint/clock audits; no production change,
 fit, assembly or hardware qualification.
 
 The physical read failure is YM2149 address/data at56MHz→T80DI_Reg at112MHz,

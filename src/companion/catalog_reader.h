@@ -9,7 +9,7 @@
  * APF file transport is an adapter to this interface, not implemented here. */
 typedef bool (*sd_catalog_read_fn)(void *, uint32_t, void *, uint32_t);
 typedef enum { SD_CAT_OK, SD_CAT_IO, SD_CAT_INVALID, SD_CAT_RANGE, SD_CAT_CHANGED, SD_CAT_PENDING, SD_CAT_CANCELED } sd_catalog_result;
-/* Mount-only polling backend: OK copies exactly n bytes now; PENDING retains
+/* Polling backend: OK copies exactly n bytes now; PENDING retains
  * the same offset/length request, not the temporary out pointer. Any other
  * result is an I/O failure. Caller owns transport timeout, cancel and drain. */
 typedef sd_catalog_result (*sd_catalog_poll_read_fn)(void *, uint32_t, void *, uint32_t);
@@ -57,10 +57,29 @@ typedef struct {
 } sd_catalog_mount;
 void sd_catalog_mount_begin(sd_catalog_mount *, sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
 /* Page/release access remains synchronous and returns IO on this mount's
- * absent synchronous backend. This does not implement async page/string I/O. */
+ * absent synchronous backend. Deferred strings have a separate operation. */
 void sd_catalog_mount_begin_async(sd_catalog_mount *, sd_catalog *, sd_catalog_poll_read_fn, void *, uint32_t);
 sd_catalog_result sd_catalog_mount_step(sd_catalog_mount *, uint32_t read_budget);
 void sd_catalog_mount_cancel(sd_catalog_mount *);
+
+/* Bounded deferred string continuation. Caller-owned catalog/output/state
+ * outlive the operation. Partial output is unpublished until OK; errors and
+ * cancel clear it. Transport owns pending request deadlines and drain. */
+typedef struct {
+    sd_catalog *catalog;
+    sd_catalog_poll_read_fn poll_read;
+    void *context;
+    char *out;
+    uint32_t capacity, relative, maximum, position, length;
+    uint32_t codepoint, minimum, remaining;
+    uint32_t file_bytes, string_offset, string_bytes;
+    uint8_t header[64], phase;
+    sd_catalog_result result;
+} sd_catalog_string_read;
+void sd_catalog_string_begin(sd_catalog_string_read *, sd_catalog *, sd_catalog_poll_read_fn,
+                             uint32_t relative, uint32_t maximum, char *, uint32_t capacity);
+sd_catalog_result sd_catalog_string_step(sd_catalog_string_read *, uint32_t read_budget);
+void sd_catalog_string_cancel(sd_catalog_string_read *);
 
 sd_catalog_result sd_catalog_open(sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
 sd_catalog_result sd_catalog_get_page(sd_catalog *, uint32_t, sd_catalog_page *);

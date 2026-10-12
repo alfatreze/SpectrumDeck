@@ -186,6 +186,83 @@ sd_catalog_result sd_catalog_open(sd_catalog *c,sd_catalog_read_fn read,void *co
     do { result=sd_catalog_mount_step(&mount,32); } while(result==SD_CAT_PENDING);
     return result;
 }
+enum { S_HEADER, S_PREVIOUS, S_BYTES, S_RECHECK, S_FINISHED };
+static sd_catalog_result string_finish(sd_catalog_string_read *s,sd_catalog_result result) {
+    s->phase=S_FINISHED;s->result=result;
+    if(result!=SD_CAT_OK) {s->length=0;if(s->out && s->capacity)s->out[0]=0;}
+    return result;
+}
+void sd_catalog_string_begin(sd_catalog_string_read *s,sd_catalog *c,sd_catalog_poll_read_fn read,
+                             uint32_t relative,uint32_t maximum,char *out,uint32_t capacity) {
+    *s=(sd_catalog_string_read){.catalog=c,.poll_read=read,.out=out,.capacity=capacity,
+        .relative=relative,.maximum=maximum,.result=SD_CAT_PENDING};
+    if(out && capacity)out[0]=0;
+    if(!c || !c->valid || !read || maximum>4096 || relative>=c->string_bytes ||
+       (out && !capacity) || c->string_offset>c->file_bytes || c->string_bytes>c->file_bytes-c->string_offset) {
+        string_finish(s,SD_CAT_INVALID);return;
+    }
+    s->context=c->context;s->file_bytes=c->file_bytes;
+    s->string_offset=c->string_offset;s->string_bytes=c->string_bytes;
+    for(unsigned i=0;i<64;i++)s->header[i]=c->header[i];
+}
+void sd_catalog_string_cancel(sd_catalog_string_read *s) {
+    if(s->phase!=S_FINISHED)string_finish(s,SD_CAT_CANCELED);
+}
+sd_catalog_result sd_catalog_string_step(sd_catalog_string_read *s,uint32_t budget) {
+    uint8_t work[64];
+    if(s->phase==S_FINISHED)return s->result;
+    if(!s->catalog->valid || !equal(s->header,s->catalog->header,64))return string_finish(s,SD_CAT_CHANGED);
+    while(budget && s->phase!=S_FINISHED) {
+        uint32_t offset=0,n=64;
+        if(s->phase==S_PREVIOUS) {offset=s->string_offset+s->relative-1;n=1;}
+        if(s->phase==S_BYTES) {
+            if(s->position>s->maximum || s->position>=s->string_bytes-s->relative)return string_finish(s,SD_CAT_INVALID);
+            offset=s->string_offset+s->relative+s->position;
+            n=s->string_bytes-s->relative-s->position;
+            if(n>64)n=64;
+            if(n>s->maximum+1-s->position)n=s->maximum+1-s->position;
+        }
+        if(offset>s->file_bytes || n>s->file_bytes-offset)return string_finish(s,SD_CAT_INVALID);
+        budget--;
+        sd_catalog_result result=s->poll_read(s->context,offset,work,n);
+        if(!s->catalog->valid || !equal(s->header,s->catalog->header,64))return string_finish(s,SD_CAT_CHANGED);
+        if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+        if(result!=SD_CAT_OK)return string_finish(s,SD_CAT_IO);
+        if(s->phase==S_HEADER || s->phase==S_RECHECK) {
+            if(!equal(work,s->header,64)) {s->catalog->valid=false;return string_finish(s,SD_CAT_CHANGED);}
+            if(s->phase==S_RECHECK) {s->length=s->position;return string_finish(s,SD_CAT_OK);}
+            s->phase=s->relative?S_PREVIOUS:S_BYTES;continue;
+        }
+        if(s->phase==S_PREVIOUS) {
+            if(work[0])return string_finish(s,SD_CAT_INVALID);
+            s->phase=S_BYTES;continue;
+        }
+        for(uint32_t i=0;i<n;i++,s->position++) {
+            uint8_t b=work[i];
+            if(!b) {
+                if(s->remaining || (s->out && s->position>=s->capacity))return string_finish(s,SD_CAT_INVALID);
+                if(s->out)s->out[s->position]=0;
+                s->phase=S_RECHECK;break;
+            }
+            if(s->out) {
+                if(s->position>=s->capacity-1)return string_finish(s,SD_CAT_INVALID);
+                s->out[s->position]=(char)b;
+            }
+            if(s->remaining) {
+                if((b&0xc0)!=0x80)return string_finish(s,SD_CAT_INVALID);
+                s->codepoint=(s->codepoint<<6)|(b&63);
+                if(--s->remaining==0 && (s->codepoint<s->minimum || s->codepoint>0x10ffff ||
+                   (s->codepoint>=0xd800 && s->codepoint<=0xdfff)))return string_finish(s,SD_CAT_INVALID);
+            } else if(b>=0x80) {
+                if(b>=0xc2 && b<=0xdf) {s->codepoint=b&31;s->remaining=1;s->minimum=0x80;}
+                else if(b>=0xe0 && b<=0xef) {s->codepoint=b&15;s->remaining=2;s->minimum=0x800;}
+                else if(b>=0xf0 && b<=0xf4) {s->codepoint=b&7;s->remaining=3;s->minimum=0x10000;}
+                else return string_finish(s,SD_CAT_INVALID);
+            }
+        }
+    }
+    return s->result;
+}
 sd_catalog_result sd_catalog_get_page(sd_catalog *c,uint32_t first,sd_catalog_page *page) {
     *page=(sd_catalog_page){0};
     sd_catalog_result result=unchanged(c);if(result!=SD_CAT_OK)return result;

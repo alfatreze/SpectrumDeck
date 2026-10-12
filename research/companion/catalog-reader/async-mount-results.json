@@ -21,8 +21,8 @@
     }
   ],
   "sourceSHA256": {
-    "src/companion/catalog_reader.c": "49c3de6610c644769859d679543ae5fce4ea5ffaaafefbc07790e753315ba59a",
-    "src/companion/catalog_reader.h": "25013794977d134aa2f3dd2b25499b60b01c9fd8fff4ed74dabd865b8b874fdb",
+    "src/companion/catalog_reader.c": "36b43a9e1355736ec59abaa810f0d6e8b2d45bb333245c2e3b44b7acb7369720",
+    "src/companion/catalog_reader.h": "0443a40fcce698e702b5cf6344dcff98ae19d202cbcde44056dd97be20fb2495",
     "tests/catalog_async_mount_probe.c": "d27788e2315e1258b3226d32e2dc95b2453484bfcf51375e5d6b6fc08b19673c",
     "tools/test_catalog_async_mount.py": "962382cf8d800243cb11e26fe6a5fd5afb9fa28ca671c42570932098a1b65bde"
   }

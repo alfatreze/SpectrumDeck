@@ -33,3 +33,12 @@ Next: implement and test a companion-owned command/payload interface in the inde
 All start/completion/release/status inputs are currently in clk_74a. CPU RAM reads are registered on cpu_clk, and software must only use them after the future coherent completion/status crossing establishes ownership. Local cancel must request release and continue drain, not reset the occupied module. Reset is only for a proven drained APF lifetime. `command_drained` is a required external proof signal, not derived from a guessed idle register or target_done alone. The current controller has no production MMIO or real command/mailbox connection.
 
 Evidence `payload-buffer-results.json` records actual BRAM extraction hashes and256-length simulation. These tests are not full APF/device or physical memory/timing qualification. Next: real command mailbox/FSM composition, coherent status/length/error and release crossing, explicit legacy disk/ROM exclusion, then guarded MMIO read-port binding.
+
+
+## Actual command/mailbox composition evidence
+
+`tools/test_companion_bridge_payload.py` combines the unchanged `core_bridge_cmd`, `bridge_mailboxes`, `cdc_mailbox`, reset release, template BRAM and the payload controller. The fixture decodes the actual198-bit command packet, reserves the payload on command_valid acceptance and verifies read48 parameters, payload byte order and count across12 commands/six lengths with separately observed busy and immediate completion. Previous completion is cleared by the real new-command acceptance. The unused datatable is stubbed; host APF responses and writes are emulated.
+
+The `--stale-epoch-negative` fixture reserves capture before command acceptance with an unqualified old completion level; it fails with “stale command completion captured”. This provides a concrete counterexample for bypassing the accepted-command epoch. The missing original synch_3 dependency was recorded before exact extraction from unchanged common.v. Source/extracted-common/generated-fixture hashes and original negative output are retained.
+
+The fixture observes internal command_valid/tstate/queue for test composition; those signals are not newly exported production interfaces. Its local drain observation requires actual FSM idle/queue cleared plus the emulated host finished, and is not a proof of arbitrary host late-write/reset behavior. Supervisor completion/length/release CDC, command arbitration, guarded MMIO and physical/device qualification remain required. Evidence: bridge-payload-results.json and bridge-payload-negative-results.json.

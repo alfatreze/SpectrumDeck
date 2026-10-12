@@ -1,0 +1,17 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-bridge-payload-stale-negative/fixture-at-run.sv:83: stale command completion captured\n       Time: 4970000  Scope: tb_companion_bridge_payload",
+  "sourceSHA256": {
+    "src/fpga/core/companion_payload_buffer.sv": "170e73e647a76b4f4fbecd09922151ac86740ebc18de6f9ec33e25fc87120e1b",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "tests/tb_companion_bridge_payload.sv": "ab460401f3e4058c1aecbfe5e4d9ef81fd55e436db9da9bcba6f67fd28a8cfeb",
+    "tools/test_companion_bridge_payload.py": "bb0d632bfb9d08c0018cab812df1823e77cb7988b25522880f11fdc753b83ad5",
+    "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51"
+  },
+  "extractedCommonSHA256": "5eec0fc996a6f3261e24326aabfc4b410f79ee34ad9bb12509e307f377227cdc",
+  "generatedFixtureSHA256": "1531522a94f72500d3cb00ce9945afe638c728de0886b069af7e9b6c05d91dd8",
+  "qualification": "Actual command FSM and mailboxes with payload RAM, test-only hierarchy observation/local drain and emulated host. No production arbitration/status crossing/MMIO/host-idle binding, resource packing, timing or Pocket qualification. Datatable unused/stubbed; no real header/filesystem/device test. Test base0x60000000 is synthetic, not an allocated production companion window."
+}

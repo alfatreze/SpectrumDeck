@@ -1,0 +1,31 @@
+{
+  "state": "passed-default-compatibility",
+  "archiveSHA256": "4c0bab33e508a620dfd41d78a99a71b5dddf3f637622d3162bec39be4fac95d2",
+  "cpuSourceSHA256": {
+    "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+    "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+    "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+    "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+    "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+    "src/fpga/core/T80/T80pa.vhd": "e67354e5fed26f92730cfd2f6842bcb795aa384db8f796f28610e2bd7251098b"
+  },
+  "compiledWrapperSHA256": "616ec76a16aeb5e6f33073b0d4c59ac5b9903a82e0cce5b31e0f4d83173465fd",
+  "toolSHA256": "3e3e0ea4c7cd82821c89fafdab5dba653ed1fbc0bf9957717ba9fc1b79acee84",
+  "cases": {
+    "ports": {
+      "state": "passed",
+      "recordSHA256": "e4b82eafbee1392f0fd29ab3d255cf42dc260515bcbc69b76ba18c041ed21984",
+      "coverage": [
+        "INSTRUCTION_BUS_COMPARED edges=39770 port_reads=600"
+      ]
+    },
+    "interrupt": {
+      "state": "passed",
+      "recordSHA256": "f145655ba5ac4ddcc57bc98d65b4854ca11063b682d2b5aa222e2696116c322f",
+      "coverage": [
+        "INSTRUCTION_BUS_COMPARED edges=28860 port_reads=0"
+      ]
+    }
+  },
+  "qualification": "Same experimental wrapper with new generic and input omitted; full visible register/address/write-data/control comparison against original T80 in ideal VHDL fixtures. Does not qualify actual GS integration, mixed-language binding or hardware."
+}

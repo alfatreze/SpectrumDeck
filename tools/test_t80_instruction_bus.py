@@ -11,7 +11,9 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--ghdl',default='ghdl')
     p.add_argument('--runtime-root',type=Path);p.add_argument('--output',type=Path,required=True)
-    p.add_argument('--fixture',choices=['instruction','ports','interrupt'],default='ports');a=p.parse_args()
+    p.add_argument('--fixture',choices=['instruction','ports','interrupt'],default='ports')
+    p.add_argument('--legacy-default',action='store_true',help='Omit the new generic and input to compare legacy callers against the original wrapper')
+    a=p.parse_args()
     out=a.output.resolve()
     if out.exists():raise RuntimeError('Preserve existing guard comparison')
     out.mkdir(parents=True);copies=out/'sources';copies.mkdir()
@@ -54,6 +56,8 @@ def main():
     guarded=guarded.replace('M1_n=>m1','M1_n=>guarded_bus(0)').replace('MREQ_n=>mreq','MREQ_n=>guarded_bus(1)').replace('IORQ_n=>iorq','IORQ_n=>guarded_bus(2)').replace('RD_n=>rd','RD_n=>guarded_bus(3)').replace('WR_n=>wr','WR_n=>guarded_bus(4)').replace('RFSH_n=>rfsh','RFSH_n=>guarded_bus(5)').replace('HALT_n=>halt','HALT_n=>guarded_bus(6)').replace('BUSAK_n=>busack','BUSAK_n=>guarded_bus(7)')
     guarded=guarded.replace('A=>address','A=>guarded_address').replace('DO=>dout','DO=>guarded_dout').replace('REG=>registers','REG=>guarded_registers')
     guarded=guarded.replace('DI=>di','DI=>di,INSTRUCTION_DI=>instruction_bus')
+    if a.legacy_default:
+        guarded=guarded.replace(' generic map(InstructionBus=>1)','').replace(',INSTRUCTION_DI=>instruction_bus','')
     checker='''
  comparison: process
   variable checked, port_reads : integer:=0;
@@ -82,7 +86,8 @@ def main():
     if a.runtime_root:
         env['LD_LIBRARY_PATH']=str(a.runtime_root/'usr/lib/x86_64-linux-gnu');env['GHDL_PREFIX']=str(a.runtime_root/'usr/lib/ghdl/mcode')
     result={'state':'running','sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in original},
-            'fixture':a.fixture,'fixtureSHA256':hashlib.sha256(fixture_path.read_bytes()).hexdigest(),
+            'fixture':a.fixture,'wrapperMode':'legacy-default-omitted-input' if a.legacy_default else 'separate-instruction-bus',
+            'fixtureSHA256':hashlib.sha256(fixture_path.read_bytes()).hexdigest(),
             'generatedSHA256':{Path(n).name:hashlib.sha256(Path(n).read_bytes()).hexdigest() for n in sources},
             'qualification':'Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification'}
     logs=[]

@@ -27,3 +27,7 @@ Nibble variant goldens completed and source/generated hashes verified; isolated 
 ## Nibble map tradeoff
 
 The fourcorner mapped WZ setup is now positive (minimum+.167ns), but PC Slow0 setup is−.286ns versuspreviouslow9minimum+1.008ns. DetailedPC path isDIReg4→Add11/sd_add_disp/PCmux→PC15/11,8.949ns; WZdata8.496ns. All556reports/204inputs verified; actualclocks/memoryretained. This rejects treating all-three nibble arithmetic as a net accepted correction. An isolated hybrid goldentest now keeps prior PC low9 and uses nibbleonlyforWZ. Bothhelpers arecombinational; source/priority/control unchanged. Mapping may merge/share them, so require measuredcombinedQoR. No physical timing acceptance orfit yet.
+
+## Hybrid result and stop condition
+
+Hybrid returns PC Slow0 setup to+.142ns, but WZ worsens to−.499ns (Slow85−.069). Full556reports/204inputs verified; clocks andmemoryqualified. It is not selected over prior low9 comparison (WZ−.080, PCmin+1.008). Stop arithmetic-only variations here: helper equivalence doesnotpreservewhole-cone sharing/mux synthesis. Next source-specific ordinaryhandoff/control proof or physical evidence must justify a further correction. All mapped attempts retained; nofit orCPU timingexception adopted.

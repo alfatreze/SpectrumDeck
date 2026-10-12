@@ -1,0 +1,211 @@
+{
+  "state": "isolated-hypothesis-golden-compared",
+  "cases": {
+    "ports-runtime": {
+      "state": "passed",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01"
+      },
+      "fixture": "ports",
+      "wrapperMode": "omit-M1-input-capture",
+      "staleDataNegative": false,
+      "fixtureSHA256": "3e0fd6d8b66a28180c6281a3365914f2063dd1d660bd585884db47662da18593",
+      "generatedSHA256": {
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01",
+        "T80pa_instruction_bus.vhd": "c07e51a8edcb3c5423837dcb56f0aee367b8dd98552d6c5b164922fb4b4c9b88",
+        "tb_t80_instruction_bus.vhd": "be2d0d1aa8478007b96dee89b3a70ab255ca9611870cd51110247b079ffd4fa9"
+      },
+      "qualification": "Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification",
+      "output": "/tmp/spectrumdeck-m1-input-proof-20261012/ports-runtime/sources/T80_MCode.vhd:163:16:warning: declaration of \"f\" hides port \"f\" [-Whide]\n\n\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n/tmp/spectrumdeck-m1-input-proof-20261012/ports-runtime/sources/tb_t80_instruction_bus.vhd:62:4:@399006ns:(report note): INSTRUCTION_BUS_COMPARED edges=39770 port_reads=600\n/tmp/spectrumdeck-m1-input-proof-20261012/ports-runtime/sources/tb_t80_instruction_bus.vhd:88:3:@400016ns:(report note): PASS actual T80 instruction bus: 40001 edges, arithmetic fetch samples=7655 flag changes=416; simultaneous enables, pause, WAIT, BUSRQ, DIRSet and repeated reset\nsimulation stopped @400016ns\n"
+    },
+    "instruction-runtime": {
+      "state": "passed",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01"
+      },
+      "fixture": "instruction",
+      "wrapperMode": "omit-M1-input-capture",
+      "staleDataNegative": false,
+      "fixtureSHA256": "c8cb8141fd642e89873249378a7c6dc14d446e4e84bd0afff1b9da7bfe85d26a",
+      "generatedSHA256": {
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01",
+        "T80pa_instruction_bus.vhd": "c07e51a8edcb3c5423837dcb56f0aee367b8dd98552d6c5b164922fb4b4c9b88",
+        "tb_t80_instruction_bus.vhd": "6c74de841171a61052ca792d03cd80116b08b9934d27382219d27556954fc232"
+      },
+      "qualification": "Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification",
+      "output": "/tmp/spectrumdeck-m1-input-proof-20261012/instruction-runtime/sources/T80_MCode.vhd:163:16:warning: declaration of \"f\" hides port \"f\" [-Whide]\n\n\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n/tmp/spectrumdeck-m1-input-proof-20261012/instruction-runtime/sources/tb_t80_instruction_bus.vhd:60:4:@399006ns:(report note): INSTRUCTION_BUS_COMPARED edges=39770 port_reads=0\n/tmp/spectrumdeck-m1-input-proof-20261012/instruction-runtime/sources/tb_t80_instruction_bus.vhd:85:3:@400016ns:(report note): PASS actual T80 instruction bus: 40001 edges, arithmetic fetch samples=6749 flag changes=357; simultaneous enables, pause, WAIT, BUSRQ, DIRSet and repeated reset\nsimulation stopped @400016ns\n"
+    },
+    "interrupt-runtime": {
+      "state": "passed",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01"
+      },
+      "fixture": "interrupt",
+      "wrapperMode": "omit-M1-input-capture",
+      "staleDataNegative": false,
+      "fixtureSHA256": "a412babca03fe90d0ba5e97815008999209c96d7a0373a7433c094728f753cc6",
+      "generatedSHA256": {
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01",
+        "T80pa_instruction_bus.vhd": "c07e51a8edcb3c5423837dcb56f0aee367b8dd98552d6c5b164922fb4b4c9b88",
+        "tb_t80_instruction_bus.vhd": "e60e1cab9660676fdd2da787bd76718711ac1c9e106a4f06b1b058b793694e09"
+      },
+      "qualification": "Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification",
+      "output": "/tmp/spectrumdeck-m1-input-proof-20261012/interrupt-runtime/sources/T80_MCode.vhd:163:16:warning: declaration of \"f\" hides port \"f\" [-Whide]\n\n\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n/tmp/spectrumdeck-m1-input-proof-20261012/interrupt-runtime/sources/tb_t80_instruction_bus.vhd:53:4:@300006ns:(report note): INSTRUCTION_BUS_COMPARED edges=28860 port_reads=0\n/tmp/spectrumdeck-m1-input-proof-20261012/interrupt-runtime/sources/tb_t80_instruction_bus.vhd:76:3:@337920ns:(report note): PASS actual T80 instruction bus stimulus: 256 IM2 resets/restores, changing PSG, WAIT\nsimulation stopped @337920ns\n"
+    },
+    "stale-runtime": {
+      "state": "expected-stale-data-counterexample",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01"
+      },
+      "fixture": "ports",
+      "wrapperMode": "omit-M1-input-capture",
+      "staleDataNegative": true,
+      "fixtureSHA256": "3e0fd6d8b66a28180c6281a3365914f2063dd1d660bd585884db47662da18593",
+      "generatedSHA256": {
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01",
+        "T80pa_instruction_bus.vhd": "dad423d7036a0d54dbb51de8a28284771b6c83ec35f1c322c1fe199970053209",
+        "tb_t80_instruction_bus.vhd": "be2d0d1aa8478007b96dee89b3a70ab255ca9611870cd51110247b079ffd4fa9"
+      },
+      "qualification": "Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification",
+      "output": "/tmp/spectrumdeck-m1-input-proof-20261012/stale-runtime/sources/T80_MCode.vhd:163:16:warning: declaration of \"f\" hides port \"f\" [-Whide]\n\n\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n/tmp/spectrumdeck-m1-input-proof-20261012/stale-runtime/sources/tb_t80_instruction_bus.vhd:54:4:@426ns:(assertion failure): Split bus changed visible register image\n/tmp/spectrumdeck-vhdl-tools/runtime/usr/bin/ghdl-mcode:error: assertion failed\nin process .tb_t80_instruction_bus(test).comparison\n  from: process work.tb_t80_instruction_bus(test).comparison at tb_t80_instruction_bus.vhd:55\n/tmp/spectrumdeck-vhdl-tools/runtime/usr/bin/ghdl-mcode:error: simulation failed\n"
+    },
+    "age-runtime": {
+      "state": "failed",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01"
+      },
+      "fixture": "ports",
+      "wrapperMode": "omit-M1-input-capture",
+      "staleDataNegative": false,
+      "captureAge": true,
+      "fixtureSHA256": "3e0fd6d8b66a28180c6281a3365914f2063dd1d660bd585884db47662da18593",
+      "generatedSHA256": {
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01",
+        "T80pa_instruction_bus.vhd": "080d71f2d814473517c603a5f53d9cffa806871015e3ec4763cd25827038ea59",
+        "tb_t80_instruction_bus.vhd": "be2d0d1aa8478007b96dee89b3a70ab255ca9611870cd51110247b079ffd4fa9"
+      },
+      "qualification": "Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification",
+      "error": "Golden CPU comparison failed",
+      "output": "/tmp/spectrumdeck-m1-input-proof-20261012/age-runtime/sources/T80_MCode.vhd:163:16:warning: declaration of \"f\" hides port \"f\" [-Whide]\n\n\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n/tmp/spectrumdeck-m1-input-proof-20261012/age-runtime/sources/T80pa_instruction_bus.vhd:122:17:@351665ns:(assertion failure): Ordinary captured address younger than two fast edges\n/tmp/spectrumdeck-vhdl-tools/runtime/usr/bin/ghdl-mcode:error: assertion failed\nin process .tb_t80_instruction_bus(test).comparison_cpu@t80pa_instruction_bus(rtl).capture_age_observer\n  from: process work.t80pa_instruction_bus(rtl).capture_age_observer at T80pa_instruction_bus.vhd:125\n/tmp/spectrumdeck-vhdl-tools/runtime/usr/bin/ghdl-mcode:error: simulation failed\n"
+    },
+    "age-diagnostic": {
+      "state": "failed",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01"
+      },
+      "fixture": "ports",
+      "wrapperMode": "omit-M1-input-capture",
+      "staleDataNegative": false,
+      "captureAge": true,
+      "fixtureSHA256": "3e0fd6d8b66a28180c6281a3365914f2063dd1d660bd585884db47662da18593",
+      "generatedSHA256": {
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01",
+        "T80pa_instruction_bus.vhd": "89491ecdd29a1a4fcd90cdfbaa869851e340a1aa5f7b23e0666396b1cd646f67",
+        "tb_t80_instruction_bus.vhd": "be2d0d1aa8478007b96dee89b3a70ab255ca9611870cd51110247b079ffd4fa9"
+      },
+      "qualification": "Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification",
+      "error": "Golden CPU comparison failed",
+      "output": "/tmp/spectrumdeck-m1-input-proof-20261012/age-diagnostic/sources/T80_MCode.vhd:163:16:warning: declaration of \"f\" hides port \"f\" [-Whide]\n\n\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:1776:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/synopsys/std_logic_arith.vhdl:255:20:@0ms:(assertion warning): There is an 'U'|'X'|'W'|'Z'|'-' in an arithmetic operand, the result will be 'X'(es).\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:1873:7:@0ms:(assertion warning): NUMERIC_STD.\"=\": metavalue detected, returning FALSE\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n../../src/ieee2008/numeric_std-body.vhdl:3036:7:@0ms:(assertion warning): NUMERIC_STD.TO_INTEGER: metavalue detected, returning 0\n/tmp/spectrumdeck-m1-input-proof-20261012/age-diagnostic/sources/T80pa_instruction_bus.vhd:122:17:@351665ns:(assertion failure): Ordinary captured address younger than two fast edges age=10000000 fs MCycle=2 TState=3 DIRSet='0' WAIT='1' A=0000\n/tmp/spectrumdeck-vhdl-tools/runtime/usr/bin/ghdl-mcode:error: assertion failed\nin process .tb_t80_instruction_bus(test).comparison_cpu@t80pa_instruction_bus(rtl).capture_age_observer\n  from: process work.t80pa_instruction_bus(rtl).capture_age_observer at T80pa_instruction_bus.vhd:122\n/tmp/spectrumdeck-vhdl-tools/runtime/usr/bin/ghdl-mcode:error: simulation failed\n"
+    }
+  },
+  "initialRuntimeFailure": {
+    "state": "failed",
+    "sourceSHA256": {
+      "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+      "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+      "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+      "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+      "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+      "src/fpga/core/T80/T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01"
+    },
+    "fixture": "ports",
+    "wrapperMode": "omit-M1-input-capture",
+    "staleDataNegative": false,
+    "fixtureSHA256": "3e0fd6d8b66a28180c6281a3365914f2063dd1d660bd585884db47662da18593",
+    "generatedSHA256": {
+      "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+      "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+      "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+      "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+      "T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+      "T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01",
+      "T80pa_instruction_bus.vhd": "c07e51a8edcb3c5423837dcb56f0aee367b8dd98552d6c5b164922fb4b4c9b88",
+      "tb_t80_instruction_bus.vhd": "be2d0d1aa8478007b96dee89b3a70ab255ca9611870cd51110247b079ffd4fa9"
+    },
+    "qualification": "Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification",
+    "error": "[Errno 2] No such file or directory: 'ghdl'",
+    "output": ""
+  },
+  "qualification": "Temporary capture omits MCycle1 only; frozen source hash matches PSG candidate. Existing arithmetic/ports/IM2 fixtures, idealVHDL not complete opcode/interrupt/NMI/restore/data-use sensitization or hardware. No production source, constraint, map or fit change.",
+  "captureAgeCounterexample": {
+    "timeNs": 351665,
+    "addressAgeNs": 10,
+    "MCycle": 2,
+    "TState": 3,
+    "DIRSet": "0",
+    "WAIT": "1",
+    "address": "0000",
+    "consequence": "Non-M1 suppression alone cannot qualify an unrestricted two-cycle address data pair. Inspect previous restore/reset/enable history and actual integrated contract. No constraint or source adoption."
+  },
+  "driverSHA256": "cc7350a265d71f1b2db137856f7bc6871a135e97a89e1b3a4f370f8889159064"
+}

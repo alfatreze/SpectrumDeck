@@ -1,0 +1,18 @@
+{
+  "state": "passed",
+  "recordSHA256": "985f87098072dc026e3f31973b32f253a0bebe60d2f4f7e143e5d274977f834c",
+  "sourceSHA256": {
+    "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+    "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+    "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+    "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+    "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+    "src/fpga/core/T80/T80pa.vhd": "e67354e5fed26f92730cfd2f6842bcb795aa384db8f796f28610e2bd7251098b",
+    "tests/tb_t80_instruction_paths.vhd": "c8cb8141fd642e89873249378a7c6dc14d446e4e84bd0afff1b9da7bfe85d26a"
+  },
+  "observerSHA256": "4100dd604e31aee9c0a8020ea0941a8e5b062d664a32d546291975f0f9bad971",
+  "coverage": [
+    "IR_PATH_COVERAGE flags=12441 incdec=202 restores=6009 reset=172"
+  ],
+  "qualification": "IR and MCycle ages checked at normal flag captures, actual source hash matches fitted CPU; ideal simulation, no adopted CPU constraint"
+}

@@ -1,6 +1,6 @@
 # SpectrumDeck — implementation roadmap
 
-Latest (11 October,21:19UTC): all four fitted baseline/strict audits are complete and hash-verified. Supervisor/OSD/SDRAM reported scopes pass; baseline u765 setup fails-.767ns, strict T80 IR→flags fails-6.308ns and PSG→CPU read handoff fails-3.316ns. Read-only endpoint/proposed disk-data diagnostic827513 is active; no production exception adopted. See fitted-corner-review.json and `VM_CONTINUATION.md`. No assembly/deployment. VM space remains below1GiB guard for another map/fit; independent diagnostic preparation continues.
+Latest (12 October,01:23UTC): a golden-tested separate main instruction/vector bus candidate is in map-only review, worker848873. It removes ordinary PSG data from the raw fetch/vector cone structurally, retains the peripheral-data latch, and includes the qualified disk-data pair. No CPU hierarchy exception or PSG false path added. CPU group proof and active I/O timing remain before fit/hardware gates. See [instruction bus review](docs/INSTRUCTION_BUS_REVIEW.md) and `VM_CONTINUATION.md`.
 
 Started 10 October 2026. Authoritative architecture: [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md). Interface/interaction contract: [UI_SPEC.md](design/UI_SPEC.md).
 

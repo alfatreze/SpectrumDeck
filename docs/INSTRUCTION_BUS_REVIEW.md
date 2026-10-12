@@ -1,0 +1,27 @@
+# Separate instruction/vector bus investigation
+
+12 October 2026. Golden CPU tests passed; immutable map candidate started. No fit, assembly or device qualification.
+
+## Measured issue and selected correction
+
+The fitted strict PSG path is YM2149 address→T80WZ[7] with11.534ns data delay against8.928ns, failing-3.316ns. Source review found its raw DInst consumer: WZ's IM2 vector byte capture. This is not evidence that the peripheral-data latch was retimed away. T80pa supplies DInst from the live CPU input while ordinary data uses its existing DI_Reg latch.
+
+Production cpu_din prioritizes memory (including tape replacement), then port_ff whenever io_rd is false. io_rd requires IORQ/RD asserted and M1 deasserted. Actual IM2 raw-vector captures have M1 low, so ordinary PSG reads cannot supply that raw byte. The source-guarded CPU test observes228 vector samples in256 reset/restore/WAIT scenarios; eight independent bus-level cases establish the priority implication. Deliberately bypassing the bus gate produces the expected incorrect-vector counterexample. Other modes, analog gate hazards and live YM transport are not thereby qualified.
+
+The selected structural experiment gives the main CPU a separate raw instruction/vector bus: memory/tape while MREQ is asserted, otherwise port_ff. The full peripheral-data mux and DI_Reg latch are unchanged. T80pa's new integer InstructionBus option defaults to0, retaining the legacy DI input for other users (including GS); main core opts into1 with INSTRUCTION_DI. No added register, CPU cadence, reset or latency is introduced. The map must confirm cross-language generic/default elaboration and actual cones; a separate default/GS hardware regression remains a release check.
+
+## Golden evidence and rejected experiment
+
+Three comparisons use identical original T80 bodies and compare the full visible register image, address, write data and bus controls on every active edge. Production-compatible arithmetic/reset/restore/WAIT/BUSRQ comparison passes39770edges. Port/indexed-opcode fixture passes39770edges with600 actual port-read samples. Interrupt fixture passes28860edges and256 IM2 reset/restore sequences. Compiled wrapper hashes and all original CPU hashes are recorded in research/companion/instruction-bus/functional-review.json.
+
+Two fixture failures are retained. The first port simulation passed, but its driver checked an obsolete completion marker; the corrected driver passes separately. The legacy arithmetic fixture drove ROM on an inactive MREQ, unlike production; it mismatched during arbitrary restore activity. The production-compatible mux fixture then passes. Those are not hidden CPU compatibility claims.
+
+A separate reset-gating experiment changed write-bus data at20016ns in a stricter golden comparison. Its earlier reserved-label compile failure and subsequent mismatch are preserved. That experiment is not adopted or copied into this candidate. The original T80 body hash remains unchanged.
+
+## Candidate and next gate
+
+Host candidate preparation verifies204 frozen base inputs and exactly three changes: T80pa.vhd, main core_top.sv, and core_constraints.sdc. The only added constraint is the already source/controller/cadence/four-corner qualified u765 byte-count→seek DATA pair. No CPU proposal or PSG false-path exception is loaded. All original licenses/headers remain; this is an isolated experiment, not a production change.
+
+VM root `/tmp/spectrumdeck-instruction-bus-map-20261012.y303rxrv`, worker848873, started01:23:04UTC. Map/post-map estimate15–25minutes based on prior measured18minute maps. See preparation.json/map-worker.json. On completion verify report/source hashes, actual main/GS generic bindings, ROM/RAM/OSD resources and clocks, absence of PSG launch paths into raw instruction/vector consumers, ordinary PSG→DI_Reg and memory→CPU paths, and baseline/strict/qualified-data diagnostics. Successful map is not physical closure.
+
+The previous instruction-only data proposal passes its narrow scopes but leaves MCycle→F setup-6.034/-5.834ns in slow corners. Actual MCycle capture-age observation passes the same40001edge reset/restore/WAIT fixture. Do not widen a CPU hierarchy exception: classify producers and real capture predicates by group, preserving reset and ordinary peripheral-data timing. That proof work and active I/O delay coverage remain before another fit.

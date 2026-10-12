@@ -1,0 +1,74 @@
+{
+  "state": "passed-three-golden-fixtures",
+  "cpuSourceSHA256": {
+    "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+    "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+    "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+    "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+    "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+    "src/fpga/core/T80/T80pa.vhd": "e67354e5fed26f92730cfd2f6842bcb795aa384db8f796f28610e2bd7251098b"
+  },
+  "compiledWrapper": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/instruction-bus-tests-retrieved/spectrumdeck-t80-instruction-bus-20261012/build/ports-marker-recovery/sources/T80pa_instruction_bus.vhd",
+  "compiledWrapperSHA256": "616ec76a16aeb5e6f33073b0d4c59ac5b9903a82e0cce5b31e0f4d83173465fd",
+  "cases": {
+    "ports": {
+      "state": "failed",
+      "recordSHA256": "820a792f16d538ced5bf7851946221efdac8cd6310739338d43b74201f9c01c8",
+      "coverage": [
+        "INSTRUCTION_BUS_COMPARED edges=39770 port_reads=600"
+      ],
+      "failures": [],
+      "error": "Missing completion"
+    },
+    "instruction": {
+      "state": "failed",
+      "recordSHA256": "139ff8a2cba8a4eab4e72a91222ea1ab9e8ee06ac9ac7e12ef4e89009abb0e27",
+      "coverage": [],
+      "failures": [
+        "Split bus changed visible register image"
+      ],
+      "error": "Golden CPU comparison failed"
+    },
+    "interrupt": {
+      "state": "passed",
+      "recordSHA256": "35ad53dd26b66d0c5350c789d3acf3197ac866e3527087cb84e58dcc67b1fd80",
+      "coverage": [
+        "INSTRUCTION_BUS_COMPARED edges=28860 port_reads=0"
+      ],
+      "failures": [],
+      "error": null
+    },
+    "ports-marker-recovery": {
+      "state": "passed",
+      "recordSHA256": "1358f9005a4071d7688e64a924f167d1f6cfc8ba2e45d1f902fd9986ae1e0768",
+      "coverage": [
+        "INSTRUCTION_BUS_COMPARED edges=39770 port_reads=600"
+      ],
+      "failures": [],
+      "error": null
+    },
+    "instruction-mux-recovery": {
+      "state": "passed",
+      "recordSHA256": "ebfc37a3609e7b9f6d595738281cce80f655b168d0294d3c656121f6d65a9c15",
+      "coverage": [
+        "INSTRUCTION_BUS_COMPARED edges=39770 port_reads=0"
+      ],
+      "failures": [],
+      "error": null
+    }
+  },
+  "rejectedResetGating": {
+    "recordSHA256": "b7d37dc1ead242960bef63302d6454762c254362a907b6e6fc0f5a3c7e31afc3",
+    "counterexample": "Guard changed write data at20016ns; not adopted"
+  },
+  "interruptMuxProof": {
+    "recordSHA256": "38c0e00bb3b91c1641947215a14c7c62004cf3dec4e4c5d4000f03481b2a2a7d",
+    "coverage": [
+      "IM2_MUX_COVERAGE samples=228"
+    ],
+    "negativeState": "expected-vector-mux-counterexample",
+    "sourceContractSHA256": "a6228f8a211c2c710e9d5d6c0aa3d8c0d8ebbffc6bba65e0ad811316cb614144"
+  },
+  "archiveSHA256": "ac64ccb782f1cabe4bdb375ccfd752ea950184f01cafed0787241ed877f2f602",
+  "qualification": "Source-identical CPUs, wrapper-only separate raw instruction bus; architecture/bus comparisons pass sampled port/indexed-opcode/reset/restore/IRQ cases. Original unrealistic arithmetic-bus mismatch and stale marker preserved. No map/fit/device qualification."
+}

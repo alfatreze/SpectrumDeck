@@ -24,6 +24,7 @@ OBSERVER='''
         if normal_flags then
             flags_samples:=flags_samples+1;
             assert IR'last_event >= 19 ns report "IR too recent for normal flags capture" severity failure;
+            assert MCycle'last_event >= 19 ns report "MCycle too recent for normal flags capture" severity failure;
         end if;
         if capture_incdec then
             incdec_samples:=incdec_samples+1;

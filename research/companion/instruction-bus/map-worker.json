@@ -1,0 +1,14 @@
+{
+  "root": "/tmp/spectrumdeck-instruction-bus-map-20261012.y303rxrv",
+  "pid": 848873,
+  "startedAtUTC": "2026-10-12T01:23:04.844995+00:00",
+  "archiveSHA256": "801659fc8336b339d81cffb1d7de1b180b8c4e7be5953cc3d91e29bc86fbe279",
+  "verifiedInputCount": 204,
+  "freeMiBBeforeLaunch": 26218,
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "scope": "map/post-map only; no fit or assembly",
+  "statusPath": "build/quartus/candidate-flow-status.json"
+}

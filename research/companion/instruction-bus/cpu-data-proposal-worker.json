@@ -1,0 +1,8 @@
+{
+  "workerPID": 901374,
+  "startedAtUTC": "2026-10-12T06:33:57.250703+00:00",
+  "root": "/tmp/spectrumdeck-instruction-bus-map-20261012.y303rxrv",
+  "status": "build/instruction-cpu-data-proposal-review/status.json",
+  "log": "build/instruction-cpu-data-proposal-worker.log",
+  "qualification": "Unplaced four-corner IR\u2192F/IncDecZ and MCycle\u2192F data-only proposal, analyzer only, no production adoption/fit/assembly"
+}

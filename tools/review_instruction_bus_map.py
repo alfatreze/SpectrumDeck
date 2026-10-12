@@ -82,9 +82,10 @@ def main():
     parser.add_argument('--quartus-bin', type=Path, required=True)
     parser.add_argument('--reference-qsf', type=Path, required=True)
     parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--cpu-data-proposal', action='store_true', help='Diagnose only narrow IR/MCycle data pairs in a separate analyzer session; never adopt them')
     args = parser.parse_args()
     root = args.candidate_root.resolve()
-    out = root / 'build/instruction-bus-map-review'
+    out = root / ('build/instruction-cpu-data-proposal-review' if args.cpu_data_proposal else 'build/instruction-bus-map-review')
     if out.exists():
         raise RuntimeError('Preserve existing instruction audit')
     flow = json.loads((root / 'build/quartus/candidate-flow-status.json').read_text())
@@ -118,11 +119,28 @@ def main():
     base = (out / 'strict-apf.sdc').read_text()
     (out / 'qualified-apf.sdc').write_text(base.replace(str(out / 'strict-user.sdc'), str(qualified)))
     script = out / 'audit.tcl'
-    script.write_text(TCL.replace('OUTPUT', str(out)))
+    text = TCL
+    if args.cpu_data_proposal:
+        text = text.replace('foreach mode {baseline strict qualified-disk-data}', 'foreach mode {proposed-cpu-data}')
+        anchor = ' foreach_in_collection pin $di {puts "DI_DATA_PIN [get_pin_info -name $pin]"}\n'
+        if text.count(anchor) != 1:
+            raise RuntimeError('CPU proposal anchor changed')
+        text = text.replace(anchor, anchor + ''' set incdec [get_pins {ic|cpu|u0|IncDecZ*|d}]
+ if {[get_collection_size $incdec]!=1} {error "Changed IncDecZ data scope"}
+ foreach {source target} [list $ir_regs $flags $ir_regs $incdec $cycles $flags] {
+  set_multicycle_path 2 -setup -from $source -to $target
+  set_multicycle_path 1 -hold -from $source -to $target
+ }
+''')
+        anchor = '    report_timing -$check -from $cycles -to $flags'
+        if text.count(anchor) != 1:
+            raise RuntimeError('CPU report anchor changed')
+        text = text.replace(anchor, '    report_timing -$check -from $ir_regs -to $incdec -npaths 20 -detail full_path -file "$dir/ir-incdec-$check.rpt"\n' + anchor)
+    script.write_text(text.replace('OUTPUT', str(out)))
     record = {'state': 'prepared', 'startedAtUTC': datetime.now(timezone.utc).isoformat(),
               'inputSHA256': actual, 'qsfMetadataChanges': delta, 'strictInputs': strict,
               'scriptSHA256': sha(script), 'driverSHA256': sha(Path(__file__)),
-              'qualification': 'Unplaced diagnostics; zero reported PSG raw paths alone is not a complete combinational cone proof. No CPU exception, fit or deployment.'}
+              'qualification': ('Unplaced CPU data-only proposal; IR→F/IncDecZ and MCycle→F two-cycle setup/one-cycle hold only in this analyzer session. No production adoption, fit or deployment.' if args.cpu_data_proposal else 'Unplaced diagnostics; zero reported PSG raw paths alone is not a complete combinational cone proof. No CPU exception, fit or deployment.')}
     def save():
         (out / 'status.json').write_text(json.dumps(record, indent=2) + '\n')
     save()

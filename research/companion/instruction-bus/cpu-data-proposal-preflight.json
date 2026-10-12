@@ -1,0 +1,10 @@
+{
+  "state": "passed-prepare-only",
+  "driverSHA256": "a9ab742e840c57a6df1fb3cae0876a2ae934b99376ea17104ea5a94e52b52a77",
+  "pairs": [
+    "IR\u2192F DATA",
+    "IR\u2192IncDecZ DATA",
+    "MCycle\u2192F DATA"
+  ],
+  "qualification": "Analyzer-only proposal; original producer/capture age proofs retained; no production exception or fit. Installed TimeQuest scope and remaining endpoints pending."
+}

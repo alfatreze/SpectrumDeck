@@ -1,0 +1,16 @@
+{
+  "workerPID": 910523,
+  "root": "/tmp/spectrumdeck-psg-read-return-map-20261012.1xsaobpj",
+  "startedAtUTC": "2026-10-12T10:53:17.030287+00:00",
+  "inputCount": 204,
+  "archiveSHA256": "460707dd4842c28bbb5e94a99fb199bb086fff6ab0394a91f72da0b6bf025b59",
+  "freeMiBBefore": 25140,
+  "otherQuartusJobsBefore": [],
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "status": "build/quartus/candidate-flow-status.json",
+  "log": "build/map-worker.log",
+  "scope": "Map/post-map only, no fit/assembly/deployment"
+}

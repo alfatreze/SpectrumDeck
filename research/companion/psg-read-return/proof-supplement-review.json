@@ -1,0 +1,7 @@
+{
+  "state": "map-launch-proof-snapshot-preserved",
+  "mapLaunchProof": "functional-review-at-map-launch.json",
+  "mapLaunchProofSHA256": "22ec48f3d2a4f52b49f9d41db3ef1a711689c3ef7ae37e54b22d174aaa69474b",
+  "currentExtendedProofSHA256": "dc2516fbe70d4ebc80516b69ec305b509578e71d3a3e18603ba29d2aacb2c059",
+  "change": "Only final deadline-managed driver metadata and an additional expected stale-read counterexample appended after candidate preparation; compiled positive sound/CPU source hashes unchanged. Candidate archive/input vector is unchanged."
+}

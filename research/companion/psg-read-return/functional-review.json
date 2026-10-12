@@ -1,0 +1,182 @@
+{
+  "state": "passed-real-cpu-sound-cosimulation",
+  "sourceSHA256": {
+    "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+    "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+    "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+    "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+    "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+    "src/fpga/core/T80/T80pa.vhd": "e26cd2c27c362119e6f3039725d0212ad096420a2c30c378d0febef42cc62e01",
+    "src/fpga/core/jt12/jt03.v": "b1ccc265b9be7f872998eaa04f325b1e8cc886680a0c83c87f3df7565b8c08a4",
+    "src/fpga/core/jt12/jt12_top.v": "028340c897daf960070e27a163a47371063fe7b36cc0b0f1c7a675e92d61b11a",
+    "src/fpga/core/jt12/jt03_acc.v": "600fe9f04436b2b448f3323b56e8291fd56b76a4f6b4b8693e3292f54b5232f8",
+    "src/fpga/core/jt12/jt12_single_acc.v": "9ece634845fb1f3b926164ff8a48b63b646029ff39cd6d537f10856e5f42f405",
+    "src/fpga/core/jt12/jt12_eg.v": "796eb97be63aa872a97a2493f72695f3d928e5da93a57344216d8cb8f368044c",
+    "src/fpga/core/jt12/jt12_eg_cnt.v": "b2497772f74f1aaead043bbf7b172f29ae737867d4e07dad4973be8258df8a86",
+    "src/fpga/core/jt12/jt12_eg_comb.v": "1ca6e221ef0e222d2ea4d6aecff5426901d17b7863bcfa147a9630847b85a76f",
+    "src/fpga/core/jt12/jt12_eg_step.v": "77af630259cee627739e5bfd2f31fb37d421cf2342323baf109a4d0f8f546569",
+    "src/fpga/core/jt12/jt12_eg_pure.v": "23a12e8fcc946ae8d967f52566e60c1da1b5d68245d9a80ecae548c9de461cef",
+    "src/fpga/core/jt12/jt12_eg_final.v": "100cd049e409adfb47e4fd4f648c16e63d5222f5c8d7baec1e894a22e076f151",
+    "src/fpga/core/jt12/jt12_eg_ctrl.v": "c1852331bb0bacc6a659bec6434820f6768d14e4c7fb9ab5c490bc700d207e39",
+    "src/fpga/core/jt12/jt12_exprom.v": "f6b85707238960c27813cd014c99fa07d93df6b2f82c8f4175c29837d460174b",
+    "src/fpga/core/jt12/jt12_kon.v": "44a48c8a3a60567915aa17d6ab9401e6de67a098bfcdf2f9d54b5c03bbdf9a96",
+    "src/fpga/core/jt12/jt12_lfo.v": "10c0ca1b6a86fe05035fbb46cf78199e39d37219162b78693b4aafee1e245707",
+    "src/fpga/core/jt12/jt12_limitamp.v": "a5e080cf6d46f4da0c308eeb251272876d80798d461a6bfbe0b70617f8e8c021",
+    "src/fpga/core/jt12/jt12_mmr.v": "795619133c507de4e1764c3401dd67dfec7589874023e54a3f0a81b4b038cdde",
+    "src/fpga/core/jt12/jt12_div.v": "fa7fbd2bcd902435e5c600a285fdeed064e2c569bbb13ee6322d547d2464b7f7",
+    "src/fpga/core/jt12/jt12_mod.v": "501b0a432811c80dde05eff77c05f8f1924c3ce6567372212712392c883358a4",
+    "src/fpga/core/jt12/jt12_op.v": "49b5cec3a2205fc273a7092cbcfbc2cb454553d79d64c030c24958a7740a0460",
+    "src/fpga/core/jt12/jt12_csr.v": "13b6610207d459e491fbfadd9df408b8fcf395433cbdbe65dbd1e0af06e89cc0",
+    "src/fpga/core/jt12/jt12_pg.v": "5d37fab9ba7b7f7c4e039cb7da9c95a8af4b2a8422bcb70d5a7a31fdc0f05e98",
+    "src/fpga/core/jt12/jt12_pg_inc.v": "5c766037c4138062ce2e2b5a6c9442d6fc9b4c9338739ac9e8ae2ee8be0ded9c",
+    "src/fpga/core/jt12/jt12_pg_dt.v": "ea54be76a10628d35263a75140e4f028cbaf54abb9d0721f2d3f18bece90f6e3",
+    "src/fpga/core/jt12/jt12_pg_sum.v": "2a3380d612622749d2e0b12c1a57b2842b2a9d16b456842d4db4ac50049fe8d5",
+    "src/fpga/core/jt12/jt12_pg_comb.v": "5aac7ff07533fd1764c6f23efeea653c4c2a0019b177aa6f7fca5676f12000bd",
+    "src/fpga/core/jt12/jt12_pm.v": "c12d7ab83c02c71fa0f0cf59e5a5c69bfe9e9483f482f1c7b71de9e3af0756e6",
+    "src/fpga/core/jt12/jt12_logsin.v": "372d99205ac743b16bbafe937a8c3b5b4dbed104c336f44f74a45800e52c74e0",
+    "src/fpga/core/jt12/jt12_reg.v": "91ca04b125ba25ef303ba5025e3a7543c1b044f0cfbdc3dbc8bbcfc5db053cbe",
+    "src/fpga/core/jt12/jt12_sh.v": "d5e66f58f0b364a079874c38f9251917dc17031e300ad433b19921fedf93f057",
+    "src/fpga/core/jt12/jt12_sh_rst.v": "fc385eb6e89d759d1f8a364b05c926425cd9f78a25f1d73d383e09c648c4e0aa",
+    "src/fpga/core/jt12/jt12_sh24.v": "8d5be6c6b674bd5cb20a04b0ebdfb66c32e2d84a622f37d9a3bcee416c762123",
+    "src/fpga/core/jt12/jt12_sumch.v": "d05f5bbf348031c9fb414363dc0e105adbc8453828dbef49939a15be4de793b8",
+    "src/fpga/core/jt12/jt12_timers.v": "2e067d3781d4256e8f04d77df85fa19e4a8293ac427f8a410fbf9de2bacbcda5",
+    "src/fpga/core/ym2149.sv": "ad7efd513ad5494d0ebf528320c0cfa8e04ebd4b83cc3857ee656c2b6660b916",
+    "src/fpga/core/turbosound.sv": "3ea41ac048efc1a8f6c527256d928a6f556408b67419062f2a7605ef8ab039be"
+  },
+  "compiledSound": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/psg-read-proof-retrieved/reset/sound",
+  "compiledSoundSHA256": {
+    "jt12_mmr.v": "795619133c507de4e1764c3401dd67dfec7589874023e54a3f0a81b4b038cdde",
+    "jt03_acc.v": "600fe9f04436b2b448f3323b56e8291fd56b76a4f6b4b8693e3292f54b5232f8",
+    "jt12_sh.v": "d5e66f58f0b364a079874c38f9251917dc17031e300ad433b19921fedf93f057",
+    "jt12_pg.v": "5d37fab9ba7b7f7c4e039cb7da9c95a8af4b2a8422bcb70d5a7a31fdc0f05e98",
+    "jt12_pm.v": "7eafb00c103ccaa53a07dcf1ed481377ba69aea7da87b5028653f8944931ec8a",
+    "jt12_eg_final.v": "100cd049e409adfb47e4fd4f648c16e63d5222f5c8d7baec1e894a22e076f151",
+    "jt12_op.v": "49b5cec3a2205fc273a7092cbcfbc2cb454553d79d64c030c24958a7740a0460",
+    "jt12_reg.v": "91ca04b125ba25ef303ba5025e3a7543c1b044f0cfbdc3dbc8bbcfc5db053cbe",
+    "jt12_csr.v": "13b6610207d459e491fbfadd9df408b8fcf395433cbdbe65dbd1e0af06e89cc0",
+    "jt12_eg_step.v": "77af630259cee627739e5bfd2f31fb37d421cf2342323baf109a4d0f8f546569",
+    "jt12_limitamp.v": "a5e080cf6d46f4da0c308eeb251272876d80798d461a6bfbe0b70617f8e8c021",
+    "jt12_pg_dt.v": "ea54be76a10628d35263a75140e4f028cbaf54abb9d0721f2d3f18bece90f6e3",
+    "jt12_eg_cnt.v": "b2497772f74f1aaead043bbf7b172f29ae737867d4e07dad4973be8258df8a86",
+    "jt12_timers.v": "c2b5063af72fdd928d9a4333422ca6187281c0e08577c09fc01f8dbe26fd2893",
+    "ym2149.sv": "ad7efd513ad5494d0ebf528320c0cfa8e04ebd4b83cc3857ee656c2b6660b916",
+    "jt12_sh24.v": "8d5be6c6b674bd5cb20a04b0ebdfb66c32e2d84a622f37d9a3bcee416c762123",
+    "jt12_lfo.v": "10c0ca1b6a86fe05035fbb46cf78199e39d37219162b78693b4aafee1e245707",
+    "jt12_eg.v": "796eb97be63aa872a97a2493f72695f3d928e5da93a57344216d8cb8f368044c",
+    "jt12_top.v": "d89f94b46035e4e08c67db6239059ee4c79d489afcd31100748aac1db9fa6b0d",
+    "turbosound.sv": "7f3a95424c8781f5066b4e7e9b93778511fdea22429f91aa6ecd096892de8417",
+    "jt12_exprom.v": "f6b85707238960c27813cd014c99fa07d93df6b2f82c8f4175c29837d460174b",
+    "jt12_pg_sum.v": "2a3380d612622749d2e0b12c1a57b2842b2a9d16b456842d4db4ac50049fe8d5",
+    "jt12_pg_inc.v": "5c766037c4138062ce2e2b5a6c9442d6fc9b4c9338739ac9e8ae2ee8be0ded9c",
+    "jt12_eg_ctrl.v": "c1852331bb0bacc6a659bec6434820f6768d14e4c7fb9ab5c490bc700d207e39",
+    "jt12_eg_pure.v": "23a12e8fcc946ae8d967f52566e60c1da1b5d68245d9a80ecae548c9de461cef",
+    "jt03.v": "a6b28af0404282c3bf31457a8ce8f0d7da465d325dd649b07f8a080e2061ad3a",
+    "jt12_kon.v": "44a48c8a3a60567915aa17d6ab9401e6de67a098bfcdf2f9d54b5c03bbdf9a96",
+    "jt12_div.v": "59e54e02fcab3e9ef5d63145d2e5232aede0f5b350699e2b90f4a3af54501539",
+    "jt12_eg_comb.v": "1ca6e221ef0e222d2ea4d6aecff5426901d17b7863bcfa147a9630847b85a76f",
+    "jt12_pg_comb.v": "5aac7ff07533fd1764c6f23efeea653c4c2a0019b177aa6f7fca5676f12000bd",
+    "jt12_single_acc.v": "9ece634845fb1f3b926164ff8a48b63b646029ff39cd6d537f10856e5f42f405",
+    "jt12_sumch.v": "d05f5bbf348031c9fb414363dc0e105adbc8453828dbef49939a15be4de793b8",
+    "jt12_mod.v": "501b0a432811c80dde05eff77c05f8f1924c3ce6567372212712392c883358a4",
+    "jt12_logsin.v": "372d99205ac743b16bbafe937a8c3b5b4dbed104c336f44f74a45800e52c74e0",
+    "jt12_sh_rst.v": "fc385eb6e89d759d1f8a364b05c926425cd9f78a25f1d73d383e09c648c4e0aa"
+  },
+  "cases": {
+    "initial": {
+      "state": "passed",
+      "cases": [
+        {
+          "phase": 0,
+          "state": "passed",
+          "elapsedSeconds": 70.91468437504955
+        },
+        {
+          "phase": 1,
+          "state": "passed",
+          "elapsedSeconds": 71.10047808289528
+        }
+      ],
+      "resultsSHA256": "629269b9156cf668d5c378d9ad33eff694eec87ad4a9f873efad989da8c1a83c",
+      "coverage": [
+        "PSG_MODEL edges=16001 reads=109 phase=0",
+        "PSG_MODEL edges=16001 reads=109 phase=1"
+      ]
+    },
+    "coverage": {
+      "state": "passed",
+      "cases": [
+        {
+          "phase": 0,
+          "state": "passed",
+          "elapsedSeconds": 82.95943175000139
+        },
+        {
+          "phase": 1,
+          "state": "passed",
+          "elapsedSeconds": 73.67609745799564
+        }
+      ],
+      "resultsSHA256": "260de2814e1f507643024a06d2e9f71b802540c0668db133b21ec66e7131b2e9",
+      "coverage": [
+        "PSG_MODEL edges=16001 reads=109 writes=108 read_mask=4294967295 write_mask=4294967295 phase=0",
+        "PSG_MODEL edges=16001 reads=109 writes=108 read_mask=4294967295 write_mask=4294967295 phase=1"
+      ]
+    },
+    "negative": {
+      "state": "expected-stale-read-counterexample",
+      "cases": [
+        {
+          "phase": 0,
+          "state": "expected-stale-read-counterexample",
+          "elapsedSeconds": 6.7496960000135005
+        }
+      ],
+      "resultsSHA256": "0a4f8c5a9c3594f415fe9d1f3efd483cf4a424ecef815de75a0e7408dd0eafd5",
+      "coverage": [
+        "PSG_MODEL edges=444 reads=1 writes=1 read_mask=1 write_mask=1 phase=0"
+      ]
+    },
+    "reset": {
+      "state": "passed",
+      "cases": [
+        {
+          "phase": 0,
+          "state": "passed",
+          "elapsedSeconds": 73.39754579192959
+        },
+        {
+          "phase": 1,
+          "state": "passed",
+          "elapsedSeconds": 73.19588283309713
+        }
+      ],
+      "resultsSHA256": "6b4e1746120030d5104ffcca1585ca304b97cf5b73a906d9985b9d0678ec60d6",
+      "coverage": [
+        "PSG_MODEL edges=16001 reads=109 writes=108 read_mask=4294967295 write_mask=4294967295 phase=0",
+        "PSG_MODEL edges=16001 reads=109 writes=108 read_mask=4294967295 write_mask=4294967295 phase=1"
+      ]
+    },
+    "negative-final": {
+      "state": "expected-stale-read-counterexample",
+      "cases": [
+        {
+          "phase": 0,
+          "state": "expected-stale-read-counterexample",
+          "elapsedSeconds": 5.888061709003523
+        }
+      ],
+      "resultsSHA256": "cf3667b75ecafbba4c861c61eb960fa507d0ae08704478f7d3675fb70fcb2841",
+      "qualification": "Final deadline-managed orchestration and updated reset fixture still observe stale-read counterexample; positive RTL/fixture unchanged from reset proof."
+    }
+  },
+  "driverSHA256": "57c0291436f35d01cd01b79b217e25b436f5e5b1fe06137045288347023f7dd7",
+  "fixtureSHA256": "5563dfe5f0ddcfcb8176e92f2f94c99ae7a1465855df7e74e2544f74193ea610",
+  "limits": [
+    "Actual split-bus T80 plus full Turbosound/JT03/JT12/YM2149 RTL; ideal 2:1 clocks over both edge alignments",
+    "16001edges/109selectedreads/108writes per phase, all16registers on bothchips; WAIT/syntheticpause/restore/reset and source reset-on0066",
+    "Only PSG read byte registered; FM status bypass unchanged but dynamic FM/GPIO/device behavior not qualified",
+    "Test-only unused jt12_div default set3; actual tested instance explicitly overrides num_ch",
+    "First GHDL export unavailable; original legacy parameter and spaced-make failures preserved; no production input or constraint change"
+  ],
+  "finalDriverSHA256": "56953653f1f945a7b975992eb2ff3c7f22b666a615a36907ab84d0c19e752686"
+}

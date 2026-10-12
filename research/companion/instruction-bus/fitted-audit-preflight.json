@@ -1,0 +1,7 @@
+{
+  "state": "passed",
+  "incompleteFitGuard": "rejected",
+  "prepareOnlyInputs": 204,
+  "database": "fitted",
+  "qualification": "Host generation/dependency guards only. Installed fitted scope execution remains pending."
+}

@@ -1,0 +1,9 @@
+{
+  "workerPID": 906976,
+  "startedAtUTC": "2026-10-12T09:33:26.682685+00:00",
+  "root": "/tmp/spectrumdeck-instruction-bus-map-20261012.y303rxrv",
+  "status": "build/instruction-fitted-audit-queue-status.json",
+  "auditStatus": "build/instruction-bus-fitted-review/status.json",
+  "log": "build/instruction-fitted-audit-worker.log",
+  "scope": "Wait for original fit/audits then read-only fitted instruction/peripheral three-mode four-corner diagnostic; no CPUproposal or assembly"
+}

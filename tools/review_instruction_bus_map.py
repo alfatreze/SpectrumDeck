@@ -83,14 +83,22 @@ def main():
     parser.add_argument('--reference-qsf', type=Path, required=True)
     parser.add_argument('--prepare-only', action='store_true')
     parser.add_argument('--cpu-data-proposal', action='store_true', help='Diagnose only narrow IR/MCycle data pairs in a separate analyzer session; never adopt them')
+    parser.add_argument('--fitted', action='store_true', help='Use the completed fitted database and separate outputs after original four-corner audits')
     args = parser.parse_args()
     root = args.candidate_root.resolve()
-    out = root / ('build/instruction-cpu-data-proposal-review' if args.cpu_data_proposal else 'build/instruction-bus-map-review')
+    name = 'instruction-cpu-data-proposal-review' if args.cpu_data_proposal else 'instruction-bus-map-review'
+    if args.fitted:
+        name = name.replace('-map-', '-fitted-').replace('-proposal-', '-fitted-proposal-')
+    out = root / 'build' / name
     if out.exists():
         raise RuntimeError('Preserve existing instruction audit')
     flow = json.loads((root / 'build/quartus/candidate-flow-status.json').read_text())
     if flow['state'] != 'completed' or flow['scope'] != 'map-only':
         raise RuntimeError('Completed map and generic clock gate required')
+    if args.fitted:
+        fitted = json.loads((root / 'build/resource-fit-review/status.json').read_text())
+        if fitted['state'] != 'completed' or not {'fit', 'sta', 'baseline-all-corners', 'strict-all-corners'} <= set(fitted['completedStages']):
+            raise RuntimeError('Completed fit and original four-corner audits required')
     expected = json.loads((root / 'build/quartus-input-manifest.json').read_text())['sourceSHA256']
     if len(expected) != 204:
         raise RuntimeError('Reconcile candidate input count')
@@ -119,7 +127,7 @@ def main():
     base = (out / 'strict-apf.sdc').read_text()
     (out / 'qualified-apf.sdc').write_text(base.replace(str(out / 'strict-user.sdc'), str(qualified)))
     script = out / 'audit.tcl'
-    text = TCL
+    text = TCL.replace('create_timing_netlist -post_map', 'create_timing_netlist') if args.fitted else TCL
     if args.cpu_data_proposal:
         text = text.replace('foreach mode {baseline strict qualified-disk-data}', 'foreach mode {proposed-cpu-data}')
         anchor = ' foreach_in_collection pin $di {puts "DI_DATA_PIN [get_pin_info -name $pin]"}\n'
@@ -140,7 +148,8 @@ def main():
     record = {'state': 'prepared', 'startedAtUTC': datetime.now(timezone.utc).isoformat(),
               'inputSHA256': actual, 'qsfMetadataChanges': delta, 'strictInputs': strict,
               'scriptSHA256': sha(script), 'driverSHA256': sha(Path(__file__)),
-              'qualification': ('Unplaced CPU data-only proposal; IR→F/IncDecZ and MCycle→F two-cycle setup/one-cycle hold only in this analyzer session. No production adoption, fit or deployment.' if args.cpu_data_proposal else 'Unplaced diagnostics; zero reported PSG raw paths alone is not a complete combinational cone proof. No CPU exception, fit or deployment.')}
+              'database': 'fitted' if args.fitted else 'post-map',
+              'qualification': (('Fitted' if args.fitted else 'Unplaced') + (' CPU data-only proposal; IR→F/IncDecZ and MCycle→F two-cycle setup/one-cycle hold only in this analyzer session. No production adoption or deployment.' if args.cpu_data_proposal else ' diagnostics; zero reported PSG raw paths alone is not a complete combinational cone proof. No CPU exception or deployment.'))}
     def save():
         (out / 'status.json').write_text(json.dumps(record, indent=2) + '\n')
     save()

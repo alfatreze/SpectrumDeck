@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only four-corner CPU path diagnosis and narrow u765 data proposal.
+"""Read-only four-corner CPU path diagnosis and scoped data proposals.
 
 The proposed multicycle exists only in this analyzer session. No source SDC,
 fit, assembly or deployment is changed. Reset and all other paths stay timed.
@@ -14,7 +14,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--candidate-root',type=Path,required=True)
     p.add_argument('--quartus-bin',type=Path,required=True)
-    a=p.parse_args();r=a.candidate_root.resolve();out=r/'build/fitted-enabled-endpoint-review'
+    p.add_argument('--instruction-proposal',action='store_true',help='Also diagnose IR-to-flags/IncDecZ data-only pairs; never adopt them')
+    a=p.parse_args();r=a.candidate_root.resolve();out=r/('build/fitted-instruction-proposal-review' if a.instruction_proposal else 'build/fitted-enabled-endpoint-review')
     if out.exists():raise RuntimeError('Preserve earlier endpoint review')
     previous=json.loads((r/'build/resource-fit-review-recovery/status.json').read_text())
     if previous['state']!='completed':raise RuntimeError('Four-corner recovery incomplete')
@@ -25,13 +26,13 @@ def main():
     verify();out.mkdir()
     status={'state':'running','startedAtUTC':datetime.now(timezone.utc).isoformat(),
             'inputSHA256':hashes,'driverSHA256':sha(Path(__file__)),
-            'qualification':'Fitted strict diagnostics plus proposed byte-count-to-seek DATA pins only; no adopted exception or full closure'}
+            'qualification':'Fitted strict/scoped data proposals only; instruction proposal is an investigation, not an adopted exception or full closure'}
     def save():(out/'status.json').write_text(json.dumps(status,indent=2)+'\n')
     save()
     script=r'''package require ::quartus::project
 package require ::quartus::sta
 project_open ap_core
-foreach mode {strict proposed-disk-data} {
+foreach mode {MODES} {
  create_timing_netlist
  read_sdc "STRICT_SDC"
  set bytes [get_registers {ic|u765|i_bytes_to_read*}]
@@ -39,6 +40,7 @@ foreach mode {strict proposed-disk-data} {
  set ir [get_registers {ic|cpu|u0|IR[*]}]
  set flags [get_pins {ic|cpu|u0|F[*]|d}]
  set incdec [get_registers {ic|cpu|u0|IncDecZ*}]
+ set incdec_data [get_pins {ic|cpu|u0|IncDecZ*|d}]
  if {[get_collection_size $bytes]!=16 || [get_collection_size $seek]!=32} {error "Unexpected fitted disk data scope"}
  foreach {name nodes} [list ir $ir flags $flags incdec $incdec] {
   if {[get_collection_size $nodes]==0} {error "Missing fitted CPU scope: $name"}
@@ -46,9 +48,21 @@ foreach mode {strict proposed-disk-data} {
  }
  foreach_in_collection n $bytes {puts "FITTED_DISK_SOURCE [get_register_info -name $n]"}
  foreach_in_collection n $seek {puts "FITTED_DISK_DATA_PIN [get_pin_info -name $n]"}
- if {$mode eq "proposed-disk-data"} {
+ if {$mode ne "strict"} {
   set_multicycle_path 2 -setup -from $bytes -to $seek
   set_multicycle_path 1 -hold -from $bytes -to $seek
+ }
+ if {$mode eq "proposed-ir-data"} {
+  if {[get_collection_size $ir]!=8 || [get_collection_size $flags]!=8 || [get_collection_size $incdec_data]!=1} {
+   error "Requalify changed instruction data scope"
+  }
+  foreach_in_collection n $ir {puts "FITTED_IR_SOURCE [get_register_info -name $n]"}
+  foreach_in_collection n $flags {puts "FITTED_FLAG_DATA_PIN [get_pin_info -name $n]"}
+  foreach_in_collection n $incdec_data {puts "FITTED_INCDEC_DATA_PIN [get_pin_info -name $n]"}
+  set_multicycle_path 2 -setup -from $ir -to $flags
+  set_multicycle_path 1 -hold -from $ir -to $flags
+  set_multicycle_path 2 -setup -from $ir -to $incdec_data
+  set_multicycle_path 1 -hold -from $ir -to $incdec_data
  }
  foreach model {slow fast} {
   foreach temperature {0 85} {
@@ -72,7 +86,7 @@ foreach mode {strict proposed-disk-data} {
  delete_timing_netlist
 }
 project_close
-'''.replace('STRICT_SDC',str(r/'build/resource-fit-review/strict-inputs/strict-apf.sdc')).replace('OUTPUT',str(out))
+'''.replace('MODES','strict proposed-disk-data proposed-ir-data' if a.instruction_proposal else 'strict proposed-disk-data').replace('STRICT_SDC',str(r/'build/resource-fit-review/strict-inputs/strict-apf.sdc')).replace('OUTPUT',str(out))
     path=out/'audit.tcl';path.write_text(script);status['scriptSHA256']=sha(path);save()
     try:
         with (out/'audit.log').open('w') as log:

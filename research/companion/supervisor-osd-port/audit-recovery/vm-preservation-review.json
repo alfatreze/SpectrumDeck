@@ -1,0 +1,17 @@
+{
+  "state": "complete-host-archive-verified",
+  "archive": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/vm-preserved/osd-followup-20261011/candidates.tar.gz",
+  "archiveSHA256": "9fbb1c46d15f3b46a01733680955b4d2c19520c7a549534d1b7711795035ea07",
+  "inventorySHA256": "c2e5884945fbe4e649c881322e8c248c575a7ec0bc615f42dd1983fcad83f03a",
+  "roots": [
+    "spectrumdeck-cpu-release-20261011.eK5ua6rG",
+    "spectrumdeck-tape-seek-20261011.zj9nlofk",
+    "spectrumdeck-tape-index-20261011.zor_gvot",
+    "spectrumdeck-supervisor-qip-recovery-map-20261011.1rvsf4nf",
+    "spectrumdeck-sector-ownership-20261011.04gd1c4f"
+  ],
+  "files": 4093,
+  "bytes": 333270157,
+  "entries": 4306,
+  "qualification": "All regular files, directory entries and symlinks matched VM inventory. No VM copy removed; disk capacity has independently changed and no cleanup needed."
+}

@@ -1,0 +1,9 @@
+{
+  "worker": 846231,
+  "startedAtUTC": "2026-10-12T00:43:52.797116+00:00",
+  "candidate": "/tmp/spectrumdeck-supervisor-osd-map-20261011.03zlfgns",
+  "status": "build/fitted-instruction-proposal-review/status.json",
+  "log": "build/fitted-instruction-proposal-worker.log",
+  "driverSHA256": "ca797ccbcfcf7d25f18fdd9094e263e2f2e10c5cbc57c56e68212c9f61dea0e7",
+  "qualification": "Read-only strict/disk/IRdata diagnostic, no adopted CPUexception orfit"
+}

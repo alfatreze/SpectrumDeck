@@ -1,0 +1,123 @@
+{
+  "state": "instruction-capture-simulation-passed-with-reset-negative",
+  "cases": {
+    "result": {
+      "state": "failed",
+      "recordSHA256": "6ee823dfcaa180975fddc2dd28dc002f2ef09bec940c2b07120fa289c6d79b60",
+      "observerSHA256": "5e984ad39b7d2df3ddd0f2c65bcd9e807ef4fe02ad5d83730a1e2a21d75437e7",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e67354e5fed26f92730cfd2f6842bcb795aa384db8f796f28610e2bd7251098b",
+        "tests/tb_t80_instruction_paths.vhd": "3a3d221f8d0d9dd20a9b3a9201c7273b33b6e1a3a93f06c97ef96a26748beb60"
+      },
+      "coverage": [],
+      "assertions": [
+        "Instruction-path coverage missing"
+      ],
+      "completion": [],
+      "observedSourceSHA256": {
+        "tb_t80_instruction_paths.vhd": "3a3d221f8d0d9dd20a9b3a9201c7273b33b6e1a3a93f06c97ef96a26748beb60",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80.vhd": "66409ea7b10c7a024e7d4bb1ee202efe6f02b7861f3228d44d4dbc058ec2ea88",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80pa.vhd": "9100e7e610eea0fe18be6bc81b147da9ed4e53bdd7684586ecbdc98ea33e4a26",
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d"
+      }
+    },
+    "coverage-review": {
+      "state": "failed",
+      "recordSHA256": "c5ad2e8bea0db72e8d7f926599424592d1936eb0654a197ffe5486710083046f",
+      "observerSHA256": "d9882276bfb1bfa1d9d674aca89ce8cba6dcaa9c3c501ba58264e6b1a50e5a99",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e67354e5fed26f92730cfd2f6842bcb795aa384db8f796f28610e2bd7251098b",
+        "tests/tb_t80_instruction_paths.vhd": "3a3d221f8d0d9dd20a9b3a9201c7273b33b6e1a3a93f06c97ef96a26748beb60"
+      },
+      "coverage": [
+        "IR_PATH_COVERAGE flags=7056 incdec=45 restores=10064 reset=172"
+      ],
+      "assertions": [
+        "Instruction-path coverage missing"
+      ],
+      "completion": [],
+      "observedSourceSHA256": {
+        "tb_t80_instruction_paths.vhd": "3a3d221f8d0d9dd20a9b3a9201c7273b33b6e1a3a93f06c97ef96a26748beb60",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80.vhd": "ca14557e445df46522b33275365fb3ac0b7a4db631e8c2dd435cc46ad2eb7b41",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80pa.vhd": "9100e7e610eea0fe18be6bc81b147da9ed4e53bdd7684586ecbdc98ea33e4a26",
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d"
+      }
+    },
+    "expanded-execution": {
+      "state": "passed",
+      "recordSHA256": "70087f1a3adf933c8a449948374d7b0e1fefe1e74fd2de1f240c11e55645c209",
+      "observerSHA256": "d9882276bfb1bfa1d9d674aca89ce8cba6dcaa9c3c501ba58264e6b1a50e5a99",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e67354e5fed26f92730cfd2f6842bcb795aa384db8f796f28610e2bd7251098b",
+        "tests/tb_t80_instruction_paths.vhd": "c8cb8141fd642e89873249378a7c6dc14d446e4e84bd0afff1b9da7bfe85d26a"
+      },
+      "coverage": [
+        "IR_PATH_COVERAGE flags=12441 incdec=202 restores=6009 reset=172"
+      ],
+      "assertions": [],
+      "completion": [
+        "PASS actual T80 instruction paths: 40001 edges, arithmetic fetch samples=6715 flag changes=321; simultaneous enables, pause, WAIT, BUSRQ, DIRSet and repeated reset"
+      ],
+      "observedSourceSHA256": {
+        "tb_t80_instruction_paths.vhd": "c8cb8141fd642e89873249378a7c6dc14d446e4e84bd0afff1b9da7bfe85d26a",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80.vhd": "ca14557e445df46522b33275365fb3ac0b7a4db631e8c2dd435cc46ad2eb7b41",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80pa.vhd": "9100e7e610eea0fe18be6bc81b147da9ed4e53bdd7684586ecbdc98ea33e4a26",
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d"
+      }
+    },
+    "direct-reset-negative": {
+      "state": "expected-reset-age-counterexample",
+      "recordSHA256": "c43bdd6327e7a80b00cb4fcc07528b0734420cc2775787955c68932693d5d5dc",
+      "observerSHA256": "d9882276bfb1bfa1d9d674aca89ce8cba6dcaa9c3c501ba58264e6b1a50e5a99",
+      "sourceSHA256": {
+        "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+        "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+        "src/fpga/core/T80/T80pa.vhd": "e67354e5fed26f92730cfd2f6842bcb795aa384db8f796f28610e2bd7251098b",
+        "tests/tb_t80_instruction_paths.vhd": "c8cb8141fd642e89873249378a7c6dc14d446e4e84bd0afff1b9da7bfe85d26a"
+      },
+      "coverage": [],
+      "assertions": [
+        "IR too recent for normal flags capture"
+      ],
+      "completion": [],
+      "observedSourceSHA256": {
+        "tb_t80_instruction_paths.vhd": "255444252a4e231d1835b238baf8ee12c5e3012ed0fa015f411f2cad9e638c58",
+        "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+        "T80.vhd": "ca14557e445df46522b33275365fb3ac0b7a4db631e8c2dd435cc46ad2eb7b41",
+        "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+        "T80pa.vhd": "9100e7e610eea0fe18be6bc81b147da9ed4e53bdd7684586ecbdc98ea33e4a26",
+        "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+        "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d"
+      }
+    }
+  },
+  "archiveSHA256": "6430d58d1cc7a3823e9069633c904d669a5d83d74e9cf9acb7e8e330877dfea9",
+  "qualification": "Actual unchanged fitted T80 sources, modeled three-edge reset release; ideal 10ns clock source age observations. Two initial coverage failures retained; expanded execution covers202IncDecZ samples. Not formal, gate hazard, all mode or hardware qualification; no CPU constraint adopted."
+}

@@ -1,0 +1,17 @@
+{
+  "sourceSHA256": "56a7e9427cfcb9a0639f94243a41f492440faf7a792c766776f2d82c0eb5d0e2",
+  "legalMasks": [
+    1,
+    3,
+    7,
+    15,
+    31
+  ],
+  "exhaustiveAdjacentTransitions": 6400,
+  "simulation": "PASS production enable cadence: 6400 adjacent input combinations, 32 selector combinations, 12801 edges, 1241 enabled samples\n/var/folders/r7/_cdvwm1n01l09spvj411jc_c0000gn/T/spectrumdeck-fitted-u765-cadence-rvpib02g/tests/tb_enable_cadence.sv:39: $finish called at 128321000 (1ps)",
+  "limits": [
+    "Enable cadence only; no controller arithmetic or guest CPU simulation",
+    "No timing exception authorized; sensitization, reset, hold edges and synthesized collections remain separate proofs"
+  ],
+  "qualification": "Extracted actual frozen PLL/OSD candidate enable block; no frozen source mutation; controller proof and fitted data-pin audit are separate evidence"
+}

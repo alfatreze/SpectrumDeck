@@ -56,12 +56,13 @@ def main():
     parser.add_argument('--quartus-bin', type=Path, required=True)
     parser.add_argument('--reference-qsf', type=Path, required=True)
     parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--output-arcs', action='store_true', help='Report complete paths through actual RAM dataout pins, retaining launch and capture edges')
     parser.add_argument('--cpu-data-proposal', action='store_true', help='Diagnose only narrow IR/MCycle data pairs in a separate analyzer session; never adopt them')
     parser.add_argument('--fitted', action='store_true', help='Use the completed fitted database and separate outputs after original four-corner audits')
     args = parser.parse_args()
     if args.cpu_data_proposal:raise RuntimeError('Head analyzer does not change CPU constraints')
     root = args.candidate_root.resolve()
-    name = 'u765-fullword-ram-arc-hierarchical-review'
+    name = 'u765-fullword-ram-output-review' if args.output_arcs else 'u765-fullword-ram-arc-hierarchical-review'
     if args.fitted:
         name = name.replace('-map-', '-fitted-').replace('-proposal-', '-fitted-proposal-')
     out = root / 'build' / name
@@ -119,6 +120,19 @@ def main():
         if text.count(anchor) != 1:
             raise RuntimeError('CPU report anchor changed')
         text = text.replace(anchor, '    report_timing -$check -from $ir_regs -to $incdec -npaths 20 -detail full_path -file "$dir/ir-incdec-$check.rpt"\n' + anchor)
+    if args.output_arcs:
+        text = text.replace('foreach model {slow fast}', r'''set outputs [get_pins -compatibility_mode {*image_track_offsets_rtl_0*portadataout*}]
+set tag_output [get_pins {ic|u765|image_track_offsets_rtl_0|auto_generated|ram_block1a16|portadataout[0]}]
+set enables [get_registers {ic|u765|image_track_offsets_rtl_0|auto_generated|*~porta_we_reg}]
+set addresses [get_registers {ic|u765|image_track_offsets_rtl_0|auto_generated|*~porta_address_reg0}]
+set fdc [get_registers {ic|u765|*}]
+if {[get_collection_size $outputs]!=17 || [get_collection_size $tag_output]!=1 || [get_collection_size $enables]!=17 || [get_collection_size $addresses]!=17} {error "Changed actual RAM output/tag/control scopes"}
+foreach_in_collection pin $outputs {puts "RAM_OUTPUT_PIN [get_pin_info -name $pin]"}
+foreach model {slow fast}''')
+        text = text.replace('   report_timing -$check -from $ram -to $head -npaths 40 -detail full_path -file "$dir/ram-proxy-head-$check.rpt"', r'''   report_timing -$check -through $tag_output -to $head -npaths 40 -detail full_path -file "$dir/ram-tag-through-head-$check.rpt"
+   report_timing -$check -through $outputs -to $fdc -npaths 60 -detail full_path -file "$dir/ram-output-through-fdc-$check.rpt"
+   report_timing -$check -to $enables -npaths 40 -detail full_path -file "$dir/write-enable-first-capture-$check.rpt"
+   report_timing -$check -to $addresses -npaths 40 -detail full_path -file "$dir/address-first-capture-$check.rpt"''')
     script.write_text(text.replace('OUTPUT', str(out)))
     record = {'state': 'prepared', 'startedAtUTC': datetime.now(timezone.utc).isoformat(),
               'inputSHA256': actual, 'qsfMetadataChanges': delta, 'strictInputs': strict,

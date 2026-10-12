@@ -1,0 +1,8 @@
+{
+  "root": "/tmp/spectrumdeck-u765-fullword-map-20261012.vgki6khe",
+  "launchShell": 933334,
+  "status": "build/u765-fullword-ram-output-review/status.json",
+  "log": "build/fullword-ram-output-worker.log",
+  "driver": "/tmp/review_u765_fullword_ram_outputs.py",
+  "qualification": "Read-only strict four corners through17actualdataout pins/1tagbit16 tohead/FDC, ordinaryenable17/address17capture guards. APIs confirmed installed long_help. No production exception or source mutation."
+}

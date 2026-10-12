@@ -284,6 +284,20 @@ sd_catalog_result sd_catalog_get_page(sd_catalog *c,uint32_t first,sd_catalog_pa
     }
     page->count=(uint8_t)count;return SD_CAT_OK;
 }
+static bool release_path(const char *path) {
+    const char *start=path,*segment=start;
+    for(const char *p=start;;p++) {
+        unsigned char b=(unsigned char)*p;
+        if(b && (b<32 || b==127 || b=='\\' || b==':'))return false;
+        if(!b || b=='/') {
+            size_t n=(size_t)(p-segment);
+            if(!n || (n==1 && segment[0]=='.') || (n==2 && segment[0]=='.' && segment[1]=='.'))return false;
+            if(!b)break;
+            segment=p+1;
+        }
+    }
+    return true;
+}
 sd_catalog_result sd_catalog_get_release(sd_catalog *c,uint32_t index,sd_catalog_release *release) {
     *release=(sd_catalog_release){0};
     sd_catalog_result result=unchanged(c);if(result!=SD_CAT_OK)return result;
@@ -293,17 +307,7 @@ sd_catalog_result sd_catalog_get_release(sd_catalog *c,uint32_t index,sd_catalog
     if(!release_fields(record))return SD_CAT_INVALID;
     result=string_at(c,u32(record+32),255,release->path,sizeof(release->path),0);
     if(result!=SD_CAT_OK)return result;
-    const char *start=release->path,*segment=start;
-    for(const char *p=start;;p++) {
-        unsigned char b=(unsigned char)*p;
-        if(b && (b<32 || b==127 || b=='\\' || b==':'))return SD_CAT_INVALID;
-        if(!b || b=='/') {
-            size_t n=(size_t)(p-segment);
-            if(!n || (n==1 && segment[0]=='.') || (n==2 && segment[0]=='.' && segment[1]=='.'))return SD_CAT_INVALID;
-            if(!b)break;
-            segment=p+1;
-        }
-    }
+    if(!release_path(release->path))return SD_CAT_INVALID;
     result=string_at(c,u32(record+68),4096,0,0,0);if(result!=SD_CAT_OK)return result;
     for(unsigned i=0;i<32;i++)release->sha256[i]=record[i];
     release->bytes=u32(record+36);release->format=u16(record+40);release->model=u16(record+42);
@@ -325,4 +329,79 @@ sd_catalog_result sd_catalog_cached_page(sd_catalog *c,sd_catalog_page_cache *ca
         cache->valid=true;
     }
     return result;
+}
+
+enum { R_HEADER, R_RECORD, R_PATH, R_INFO, R_RECHECK, R_FINISHED };
+static sd_catalog_result release_finish(sd_catalog_release_read *r,sd_catalog_result result) {
+    r->phase=R_FINISHED;r->result=result;
+    if(result!=SD_CAT_OK && r->out)*r->out=(sd_catalog_release){0};
+    return result;
+}
+void sd_catalog_release_begin(sd_catalog_release_read *r,sd_catalog *c,sd_catalog_poll_read_fn read,
+                              uint32_t index,sd_catalog_release *out) {
+    *r=(sd_catalog_release_read){.catalog=c,.poll_read=read,.out=out,.index=index,.result=SD_CAT_PENDING};
+    if(out)*out=(sd_catalog_release){0};
+    if(!c || !c->valid || !read || !out) {release_finish(r,SD_CAT_INVALID);return;}
+    if(index>=c->releases) {release_finish(r,SD_CAT_RANGE);return;}
+    uint64_t offset=(uint64_t)c->release_offset+(uint64_t)index*c->release_stride;
+    if(c->release_stride<80 || offset>c->file_bytes || 80>c->file_bytes-offset) {
+        release_finish(r,SD_CAT_INVALID);return;
+    }
+    r->context=c->context;r->file_bytes=c->file_bytes;r->release_offset=c->release_offset;
+    r->release_stride=c->release_stride;r->releases=c->releases;
+    r->string_offset=c->string_offset;r->string_bytes=c->string_bytes;
+    for(unsigned i=0;i<64;i++)r->header[i]=c->header[i];
+}
+void sd_catalog_release_cancel(sd_catalog_release_read *r) {
+    if(r->phase!=R_FINISHED) {sd_catalog_string_cancel(&r->string);release_finish(r,SD_CAT_CANCELED);}
+}
+static bool release_current(const sd_catalog_release_read *r) {
+    const sd_catalog *c=r->catalog;
+    return c->valid && c->context==r->context && c->file_bytes==r->file_bytes &&
+           c->release_offset==r->release_offset && c->release_stride==r->release_stride &&
+           c->releases==r->releases && c->string_offset==r->string_offset &&
+           c->string_bytes==r->string_bytes && equal(c->header,r->header,64);
+}
+sd_catalog_result sd_catalog_release_step(sd_catalog_release_read *r,uint32_t budget) {
+    uint8_t work[80];
+    if(r->phase==R_FINISHED)return r->result;
+    while(budget && r->phase!=R_FINISHED) {
+        sd_catalog *c=r->catalog;
+        if(!release_current(r))return release_finish(r,SD_CAT_CHANGED);
+        budget--;
+        sd_catalog_result result;
+        if(r->phase==R_PATH || r->phase==R_INFO) {
+            result=sd_catalog_string_step(&r->string,1);
+            if(!release_current(r))return release_finish(r,SD_CAT_CHANGED);
+            if(result==SD_CAT_PENDING)continue;
+            if(result!=SD_CAT_OK)return release_finish(r,result);
+            if(r->phase==R_PATH) {
+                if(!release_path(r->out->path))return release_finish(r,SD_CAT_INVALID);
+                sd_catalog_string_begin(&r->string,c,r->poll_read,u32(r->record+68),4096,0,0);
+                r->phase=R_INFO;
+            } else r->phase=R_RECHECK;
+            continue;
+        }
+        uint32_t offset=r->phase==R_RECORD?r->release_offset+r->index*r->release_stride:0;
+        uint32_t n=r->phase==R_RECORD?80:64;
+        result=r->poll_read(r->context,offset,work,n);
+        if(!release_current(r))return release_finish(r,SD_CAT_CHANGED);
+        if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+        if(result!=SD_CAT_OK)return release_finish(r,SD_CAT_IO);
+        if(r->phase==R_RECORD) {
+            if(!release_fields(work))return release_finish(r,SD_CAT_INVALID);
+            for(unsigned i=0;i<80;i++)r->record[i]=work[i];
+            sd_catalog_string_begin(&r->string,c,r->poll_read,u32(work+32),255,r->out->path,sizeof(r->out->path));
+            r->phase=R_PATH;
+        } else {
+            if(!equal(work,r->header,64)) {c->valid=false;return release_finish(r,SD_CAT_CHANGED);}
+            if(r->phase==R_HEADER)r->phase=R_RECORD;
+            else {
+                for(unsigned i=0;i<32;i++)r->out->sha256[i]=r->record[i];
+                r->out->bytes=u32(r->record+36);r->out->format=u16(r->record+40);r->out->model=u16(r->record+42);
+                return release_finish(r,SD_CAT_OK);
+            }
+        }
+    }
+    return r->result;
 }

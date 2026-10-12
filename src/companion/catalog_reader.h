@@ -56,8 +56,8 @@ typedef struct {
     sd_catalog_result result;
 } sd_catalog_mount;
 void sd_catalog_mount_begin(sd_catalog_mount *, sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
-/* Page/release access remains synchronous and returns IO on this mount's
- * absent synchronous backend. Deferred strings have a separate operation. */
+/* Synchronous accessors require a synchronous backend; deferred access uses
+ * the explicit continuation operations below. */
 void sd_catalog_mount_begin_async(sd_catalog_mount *, sd_catalog *, sd_catalog_poll_read_fn, void *, uint32_t);
 sd_catalog_result sd_catalog_mount_step(sd_catalog_mount *, uint32_t read_budget);
 void sd_catalog_mount_cancel(sd_catalog_mount *);
@@ -80,6 +80,25 @@ void sd_catalog_string_begin(sd_catalog_string_read *, sd_catalog *, sd_catalog_
                              uint32_t relative, uint32_t maximum, char *, uint32_t capacity);
 sd_catalog_result sd_catalog_string_step(sd_catalog_string_read *, uint32_t read_budget);
 void sd_catalog_string_cancel(sd_catalog_string_read *);
+
+/* Deferred release read. Partial output is unpublished until OK and cleared
+ * on error/cancel. One step makes at most read_budget backend calls; caller
+ * owns outstanding APF requests, deadline and drain before starting another. */
+typedef struct {
+    sd_catalog *catalog;
+    sd_catalog_poll_read_fn poll_read;
+    void *context;
+    sd_catalog_release *out;
+    sd_catalog_string_read string;
+    uint32_t index, file_bytes, release_offset, releases, string_offset, string_bytes;
+    uint16_t release_stride;
+    uint8_t header[64], record[80], phase;
+    sd_catalog_result result;
+} sd_catalog_release_read;
+void sd_catalog_release_begin(sd_catalog_release_read *, sd_catalog *, sd_catalog_poll_read_fn,
+                              uint32_t index, sd_catalog_release *);
+sd_catalog_result sd_catalog_release_step(sd_catalog_release_read *, uint32_t read_budget);
+void sd_catalog_release_cancel(sd_catalog_release_read *);
 
 sd_catalog_result sd_catalog_open(sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
 sd_catalog_result sd_catalog_get_page(sd_catalog *, uint32_t, sd_catalog_page *);

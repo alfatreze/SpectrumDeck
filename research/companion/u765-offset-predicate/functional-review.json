@@ -1,0 +1,91 @@
+{
+  "state": "passed-written-row-prototype-with-metadata-lifetime-gate",
+  "cases": {
+    "port": {
+      "state": "passed",
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_offset_predicate.sv": "bf1897e85014e33507b45702edb1f6d94f29ba327714a80a0659ae94ff2f6e53"
+      },
+      "transformedSHA256": "3e79443d6e71d20993bf1f7244ab2dbfd4a0e336809a1b26bd4f12ade1b3a609",
+      "output": "PASS offset data/predicate writes=66560 reads=66560 addresses=1024 reset-read checks=2048\n- /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_u765_offset_predicate.sv:26: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 1us; walltime 0.047 s; speed 28.663 us/s\n- Verilator: cpu 0.047 s on 1 threads; allocated 2 MB\n",
+      "qualification": "Actual transformed RTL array/write-through/response; internally seeded write controls, initialized-written rows only. No legal DSK/APF/whole-FDC/four-state/power-up/vendor memory or physical timing qualification."
+    },
+    "negative": {
+      "state": "expected-stale-tag-counterexample",
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_offset_predicate.sv": "bf1897e85014e33507b45702edb1f6d94f29ba327714a80a0659ae94ff2f6e53"
+      },
+      "transformedSHA256": "3cbe5064fa86af1262644c0138e7e48a082e0ea0868b862d7aeeecf4731ac952",
+      "output": "[36] %Fatal: tb_u765_offset_predicate.sv:12: Assertion failed in tb_u765_offset_predicate.check: Offset response data/tag latency mismatch address=1 wr=1 data=0001 got=0001 flag=0\n%Error: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_u765_offset_predicate.sv:12: Verilog $stop\nAborting...\n",
+      "qualification": "Actual transformed RTL array/write-through/response; internally seeded write controls, initialized-written rows only. No legal DSK/APF/whole-FDC/four-state/power-up/vendor memory or physical timing qualification."
+    },
+    "head": {
+      "state": "passed",
+      "predicateExperiment": true,
+      "generatedSHA256": {
+        "u765.sv": "9d08d4dcf282814e5f23f4d70b1bde4487f974afb55fd201f6f35e4e175b79cb",
+        "track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tb_u765_head_ram_response.sv": "06e092aa84aa59d135ef15a24f260b5b3ce67cd5c769becaed97cea48a23535d"
+      },
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_head_ram_response.sv": "c71295805307e28b658b939eca95e1c48d38f0c93a2848276d96966551cd0c0f"
+      },
+      "output": "RAM response first consumption cases=2 at next parent edge\nreal READ_ID packets=2\nPASS 16 actual u765 head-write cases, CE-off hold/reset/adjacent first post-reset capture\n- /var/folders/r7/_cdvwm1n01l09spvj411jc_c0000gn/T/spectrumdeck-u765-head-qylagj7e/tb_u765_head_ram_response.sv:75: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 1ns; walltime 0.000 s; speed 7.621 us/s\n- Verilator: cpu 0.000 s on 1 threads; allocated 2 MB\n",
+      "reviewedAssignmentLines": {
+        "hds": [
+          593,
+          914,
+          1019,
+          1055,
+          1126,
+          1143,
+          1169,
+          1173
+        ]
+      },
+      "limits": [
+        "Actual u765 controller and RAM/track ROM; test-only block naming",
+        "Every head-write assignment sensitized with seeded state; not full command/DSK ingestion or timing proof",
+        "Cadence, synthesized collections, hold relationships and fitted timing require separate review"
+      ]
+    }
+  },
+  "prototypeSHA256": "3e79443d6e71d20993bf1f7244ab2dbfd4a0e336809a1b26bd4f12ade1b3a609",
+  "toolSHA256": {
+    "tools/prepare_u765_offset_predicate.py": "b2f277617dc5c4aad511b9d67f9f67d923b279e7c8ba1ce01445099877d4b96b",
+    "tools/test_u765_offset_predicate.py": "9a8b3d07b2c34c741d5ed3b2d027cb031dacb3cc16ad2fdab412fc0b6cb64143",
+    "tools/test_u765_head.py": "181225abbf2610049dbb883b3a5977d5076021ffc614e21723bb242beef1113f"
+  },
+  "sourceSHA256": {
+    "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+    "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9"
+  },
+  "contract": "Store correlated (nonzero,offset16) as17-bit row; write-through/read response updates flag and word in same parent clock. Replace exactlytwo zero predicates; retain allotheroffset arithmetic/data/reset/CE/priority/firmware/constraints.",
+  "coverage": {
+    "writes": 66560,
+    "reads": 66560,
+    "addresses": 1024,
+    "resetReadChecks": 2048,
+    "headWriterCases": 16,
+    "nativeREADIDPackets": 2,
+    "firstConsumptionCases": 2,
+    "negative": "Stale tag0 withdata1 detected atwrite-through"
+  },
+  "sourceOwnershipReview": [
+    "Image scan starts under COMMAND_IDLE/sd_busy/scan_lock guards and prevents new commands while either scan state is active",
+    "image_ready is cleared on mount; published at end-of-track-header scanning. Actual complete written-row ownership still needs proof across both drive banks, remount/reset and malformed zero-track cases",
+    "Cold/unwritten table contents are unspecified; do not infer correlation of unknown word/tag from two-state simulation"
+  ],
+  "nextSteps": [
+    "Execute actual image-scan/header/buffer/ack wiring with both drive banks and normal/malformed/remount/reset flows; prove consumed address rows were written before acceptance",
+    "Before immutable map, review fallback semantics for unwritten/malformed rows and real whole-controller equivalence",
+    "Map17-bit storage/predicate path only after contract qualification; audit inferredpacking, ordinarywrite-tagsetup/readlatency/clock/hold plusallremaininghead/controlpaths"
+  ],
+  "qualification": "Isolated experiment, no production source mutation/newexception/map/fit/deployment. Definedinitialized-row Verilator semantics only; no vendorM10K/physical/cold-powerup/fullDSK/APF/device qualification."
+}

@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--candidate-root', type=Path, required=True)
     parser.add_argument('--quartus-bin', type=Path, required=True)
     parser.add_argument('--osd', action='store_true', help='Include new CPU-owned OSD adapter endpoints')
+    parser.add_argument('--instruction-bus-review', action='store_true', help='Use the verified instruction-bus review strict inputs instead of the older enabled-data review')
     args = parser.parse_args()
     root = args.candidate_root.resolve()
     out = root / 'build/supervisor-map-endpoint-review'
@@ -26,10 +27,11 @@ def main():
     flow = json.loads((root / 'build/quartus/candidate-flow-status.json').read_text())
     if flow['state'] != 'completed' or flow['scope'] != 'map-only':
         raise RuntimeError('Completed mapped candidate required')
-    strict_status = json.loads((root / 'build/enabled-data-map-review/status.json').read_text())
+    strict_dir = root / ('build/instruction-bus-map-review' if args.instruction_bus_review else 'build/enabled-data-map-review')
+    strict_status = json.loads((strict_dir / 'status.json').read_text())
     if strict_status['state'] != 'completed':
         raise RuntimeError('Completed strict-input preparation required')
-    expected = strict_status['inputHashesBefore']
+    expected = strict_status['inputSHA256' if args.instruction_bus_review else 'inputHashesBefore']
 
     def verify():
         actual = {name: sha(root / name) for name in expected}
@@ -76,7 +78,7 @@ def main():
     anchor = '   file mkdir $dir\n'
     assert script.count(anchor) == 1
     script = script.replace(anchor, anchor + inventory)
-    script = script.replace('STRICT', str(root / 'build/enabled-data-map-review/strict-apf.sdc')).replace('OUTPUT', str(out))
+    script = script.replace('STRICT', str(strict_dir / 'strict-apf.sdc')).replace('OUTPUT', str(out))
     tcl = out / 'audit.tcl'
     tcl.write_text(script)
     record = {'state': 'running', 'startedAtUTC': datetime.now(timezone.utc).isoformat(),

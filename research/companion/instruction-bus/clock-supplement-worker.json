@@ -1,0 +1,8 @@
+{
+  "workerPID": 899973,
+  "startedAtUTC": "2026-10-12T06:01:23.677153+00:00",
+  "root": "/tmp/spectrumdeck-instruction-bus-map-20261012.y303rxrv",
+  "status": "build/instruction-clock-supplement-status.json",
+  "log": "build/instruction-clock-supplement-worker.log",
+  "scope": "Read-only endpoints then every-register clock tracing; no fit/assembly"
+}

@@ -1,0 +1,7 @@
+{
+  "state": "passed",
+  "prepareOnlyInputs": 204,
+  "qualifiedDiskOnly": true,
+  "unreviewedQsfNegative": "rejected",
+  "qualification": "Host generation/manifest guards only. Installed TimeQuest execution and collections pending."
+}

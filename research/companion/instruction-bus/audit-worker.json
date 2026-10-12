@@ -1,0 +1,9 @@
+{
+  "workerPID": 849983,
+  "startedAtUTC": "2026-10-12T01:39:34.512022+00:00",
+  "root": "/tmp/spectrumdeck-instruction-bus-map-20261012.y303rxrv",
+  "worker": "/tmp/spectrumdeck-instruction-audit-queue-20261012.py",
+  "status": "build/instruction-audit-queue-status.json",
+  "auditStatus": "build/instruction-bus-map-review/status.json",
+  "scope": "Wait for successful map/generic clock gate then read-only three-mode four-corner endpoint audit; no fit/assembly"
+}

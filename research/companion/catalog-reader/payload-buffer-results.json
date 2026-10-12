@@ -1,0 +1,12 @@
+{
+  "state": "passed",
+  "result": "PASS payload: 256 lengths/duplicate writes/CPU byte order, start ownership, late overwrite, short/error, same-edge completion, acknowledged idle drain\ntests/tb_companion_payload_buffer.sv:63: $finish called at 1262856000 (1ps)",
+  "sourceSHA256": {
+    "src/fpga/core/companion_payload_buffer.sv": "170e73e647a76b4f4fbecd09922151ac86740ebc18de6f9ec33e25fc87120e1b",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "tests/tb_companion_payload_buffer.sv": "d843bb2868959a7fac697d2d1f8152b58a9685c9ef92dbda5123b28ede57167d",
+    "tools/test_companion_payload_buffer.py": "4f673c5a89d2dba80c48e088ec747c8dc6e0c9f31d17ba3d9e5c767aa3fbeb91"
+  },
+  "extractedRAMSHA256": "721b73fbaadb68d40db344fd7d5c714ccc97825361e8142858c8badff05d96a7",
+  "qualification": "Isolated new payload controller with actual template registered dual-clock BRAM; ideal clocks/explicit command inputs. No real command FSM/mailbox arbitration/status crossing/MMIO/idle binding, resource packing, timing or Pocket qualification. Test base0x60000000 is synthetic, not an allocated production companion window."
+}

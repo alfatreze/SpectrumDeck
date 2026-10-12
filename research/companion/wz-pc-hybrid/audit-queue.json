@@ -1,0 +1,10 @@
+{
+  "workerPID": 924148,
+  "root": "/tmp/spectrumdeck-wz-pc-hybrid-map-20261012.nz_zu5rg",
+  "startedAtUTC": "2026-10-12T16:04:25.155261+00:00",
+  "status": "build/hybrid-review-queue-status.json",
+  "log": "build/hybrid-review-queue-worker.log",
+  "driver": "/tmp/spectrumdeck-hybrid-map-review-queue.py",
+  "driverSHA256": "35ca53e38581f5c215c7693e1f2408f257431756ed4e68421d37c5d071aca591",
+  "scope": "Wait for map success then read-only WZ/PC/input/PSG/rawCPU/disk baseline-strict-qualified fourcorners and every-register backward clock tracing"
+}

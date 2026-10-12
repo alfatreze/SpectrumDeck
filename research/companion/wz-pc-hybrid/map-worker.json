@@ -1,0 +1,16 @@
+{
+  "root": "/tmp/spectrumdeck-wz-pc-hybrid-map-20261012.nz_zu5rg",
+  "startedAtUTC": "2026-10-12T16:03:35.916995+00:00",
+  "inputCount": 204,
+  "archiveSHA256": "1905265867505774e5cf688afb29ee3869ae0f7eb9a4e4cd6eadba42e7290e56",
+  "freeMiBBefore": 24581,
+  "otherQuartusJobsBefore": [],
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "status": "build/quartus/candidate-flow-status.json",
+  "log": "build/map-worker.log",
+  "scope": "map/post-map only; no fit/assembly/deployment",
+  "workerPID": 923993
+}

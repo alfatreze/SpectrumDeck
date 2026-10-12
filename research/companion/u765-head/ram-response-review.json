@@ -1,0 +1,60 @@
+{
+  "state": "passed-source-reload-ram-first-consumption-and-stale-counterexample",
+  "sourceSHA256": {
+    "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+    "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+    "tests/tb_u765_head_ram_response.sv": "c71295805307e28b658b939eca95e1c48d38f0c93a2848276d96966551cd0c0f"
+  },
+  "toolSHA256": "d9d580e13652d5a556a7a624fe820411a436cbef187e2f3db77a3502afcd8312",
+  "positive": {
+    "state": "passed",
+    "sourceSHA256": {
+      "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+      "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+      "tests/tb_u765_head_ram_response.sv": "c71295805307e28b658b939eca95e1c48d38f0c93a2848276d96966551cd0c0f"
+    },
+    "output": "RAM response first consumption cases=2 at next parent edge\nreal READ_ID packets=2\nPASS 16 actual u765 head-write cases, CE-off hold/reset/adjacent first post-reset capture\n- /var/folders/r7/_cdvwm1n01l09spvj411jc_c0000gn/T/spectrumdeck-u765-head-ls5mlda4/tb_u765_head_ram_response.sv:75: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 1ns; walltime 0.000 s; speed 15.477 us/s\n- Verilator: cpu 0.000 s on 1 threads; allocated 2 MB\n",
+    "reviewedAssignmentLines": {
+      "hds": [
+        593,
+        914,
+        1019,
+        1055,
+        1126,
+        1143,
+        1169,
+        1173
+      ]
+    },
+    "limits": [
+      "Actual u765 controller and RAM/track ROM; test-only block naming",
+      "Every head-write assignment sensitized with seeded state; not full command/DSK ingestion or timing proof",
+      "Cadence, synthesized collections, hold relationships and fitted timing require separate review"
+    ]
+  },
+  "negative": {
+    "state": "expected-stale-response-counterexample",
+    "sourceSHA256": {
+      "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+      "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+      "tests/tb_u765_head_ram_response.sv": "c71295805307e28b658b939eca95e1c48d38f0c93a2848276d96966551cd0c0f"
+    },
+    "output": "[956] %Fatal: tb_u765_head_ram_response.sv:71: Assertion failed in tb_u765_head.unnamedblk4: RAM fresh zero response was not consumed at next edge\n%Error: /var/folders/r7/_cdvwm1n01l09spvj411jc_c0000gn/T/spectrumdeck-u765-head-0oubly26/tb_u765_head_ram_response.sv:71: Verilog $stop\nAborting...\n",
+    "qualification": "Test-only stale RAM-response injection; production RAM/clock behavior unchanged"
+  },
+  "contract": "Actual COMMAND_RELOAD_TRACKINFO enabled edge changes address/clears head/asserts buff_wait; next parent edge with CE off updates actual synchronous RAM response and clears buff_wait; next enabled edge uses fresh zero/nonzero response to restore old_hds or enter RELOAD_TRACKINFO2. Thus RAM output first consumption can be one parent clock, despite separated CE state edges.",
+  "qualification": [
+    "Actual u765 RTL RAM always block/address/head/wait logic with test-only block naming, 16 prior seeded head writes and two native READ_ID packets retained",
+    "Reload starting state/metadata/PCN are seeded; not full DSK mounting, scan concurrency, drive1/APF/device or vendor memory timing qualification",
+    "Ideal clock is expressed as parent edges; simulator units are not physical112MHz timing",
+    "Do not extend state-head DATA proposal to RAM or all disk endpoints; investigate source address/consumer groups or a behavior-preserving registered predicate separately"
+  ],
+  "preparationFailures": [
+    "Initial test-helper injection had a Python quote SyntaxError; corrected before any simulation output or HDL mutation",
+    "Earlier write-response-only fixture passes but was replaced with actual source reload-address/buff_wait flow; exact original fixture preserved in build/u765-ram-response-proof/fixture-at-first-run.sv"
+  ],
+  "nextSteps": [
+    "Inspect fitted RAM clock-to-q/routing and zero predicate mux against actual reload first-consumption edge",
+    "Review legal scan/write/reload exclusion and reset/head-to-state captures before further correction or exception"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "pid": 918206,
+  "root": "/tmp/spectrumdeck-wz-displacement-map-20261012.0k5mejke",
+  "startedAtUTC": "2026-10-12T13:33:49.859046+00:00",
+  "scope": "Read-only strict/proposed state-to-head DATA pair after arithmetic endpoints and clock trace",
+  "driver": "/tmp/review_u765_head_map.py",
+  "driverSHA256": "b38d70537ac4f881581cfc1861f1279defdeb86a16cee3e4189a4807a49f2058",
+  "expectedStateBits": 6,
+  "expectedHeadDataPins": 1,
+  "collectionEvidence": "Prior PSG every-register trace has state[0..5] and hds; new actual collections must pass guard, then nodes/hold/corners reviewed before any adoption",
+  "qualification": "Supported timing APIs, no production constraint or fit; queue aborts if dependency fails"
+}

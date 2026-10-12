@@ -100,6 +100,23 @@ void sd_catalog_release_begin(sd_catalog_release_read *, sd_catalog *, sd_catalo
 sd_catalog_result sd_catalog_release_step(sd_catalog_release_read *, uint32_t read_budget);
 void sd_catalog_release_cancel(sd_catalog_release_read *);
 
+/* Deferred five-row page. Caller publishes rows only after OK; count stays
+ * zero while pending. Errors/cancel clear output. No catalog-sized storage. */
+typedef struct {
+    sd_catalog *catalog;
+    sd_catalog snapshot;
+    sd_catalog_poll_read_fn poll_read;
+    sd_catalog_page *out;
+    sd_catalog_string_read string;
+    uint32_t first, row, total;
+    uint8_t record[64], phase;
+    sd_catalog_result result;
+} sd_catalog_page_read;
+void sd_catalog_page_begin(sd_catalog_page_read *, sd_catalog *, sd_catalog_poll_read_fn,
+                           uint32_t first, sd_catalog_page *);
+sd_catalog_result sd_catalog_page_step(sd_catalog_page_read *, uint32_t read_budget);
+void sd_catalog_page_cancel(sd_catalog_page_read *);
+
 sd_catalog_result sd_catalog_open(sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
 sd_catalog_result sd_catalog_get_page(sd_catalog *, uint32_t, sd_catalog_page *);
 sd_catalog_result sd_catalog_get_release(sd_catalog *, uint32_t, sd_catalog_release *);

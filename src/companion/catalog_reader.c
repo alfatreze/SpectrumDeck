@@ -405,3 +405,85 @@ sd_catalog_result sd_catalog_release_step(sd_catalog_release_read *r,uint32_t bu
     }
     return r->result;
 }
+
+enum { P_HEADER, P_RECORD, P_TITLE, P_ALTERNATE, P_DESCRIPTION, P_RECHECK, P_FINISHED };
+static sd_catalog_result page_finish(sd_catalog_page_read *p,sd_catalog_result result) {
+    p->phase=P_FINISHED;p->result=result;
+    if(result!=SD_CAT_OK && p->out)*p->out=(sd_catalog_page){0};
+    return result;
+}
+static bool page_current(const sd_catalog_page_read *p) {
+    const sd_catalog *c=p->catalog,*s=&p->snapshot;
+    return c->valid && c->context==s->context && c->file_bytes==s->file_bytes &&
+           c->game_offset==s->game_offset && c->game_stride==s->game_stride &&
+           c->games==s->games && c->releases==s->releases &&
+           c->string_offset==s->string_offset && c->string_bytes==s->string_bytes &&
+           equal(c->header,s->header,64);
+}
+void sd_catalog_page_begin(sd_catalog_page_read *p,sd_catalog *c,sd_catalog_poll_read_fn read,
+                           uint32_t first,sd_catalog_page *out) {
+    *p=(sd_catalog_page_read){.catalog=c,.poll_read=read,.out=out,.first=first,.result=SD_CAT_PENDING};
+    if(out)*out=(sd_catalog_page){0};
+    if(!c || !c->valid || !read || !out) {page_finish(p,SD_CAT_INVALID);return;}
+    if(first>c->games || (first==c->games && c->games)) {page_finish(p,SD_CAT_RANGE);return;}
+    p->snapshot=*c;p->total=c->games-first;
+    if(p->total>SD_CATALOG_PAGE_ROWS)p->total=SD_CATALOG_PAGE_ROWS;
+    if(p->total) {
+        uint64_t last=(uint64_t)c->game_offset+(uint64_t)(first+p->total-1)*c->game_stride;
+        if(c->game_stride<64 || last>c->file_bytes || 64>c->file_bytes-last) {
+            page_finish(p,SD_CAT_INVALID);return;
+        }
+    }
+}
+void sd_catalog_page_cancel(sd_catalog_page_read *p) {
+    if(p->phase!=P_FINISHED) {sd_catalog_string_cancel(&p->string);page_finish(p,SD_CAT_CANCELED);}
+}
+sd_catalog_result sd_catalog_page_step(sd_catalog_page_read *p,uint32_t budget) {
+    uint8_t work[64];
+    if(p->phase==P_FINISHED)return p->result;
+    while(budget && p->phase!=P_FINISHED) {
+        if(!page_current(p))return page_finish(p,SD_CAT_CHANGED);
+        budget--;
+        sd_catalog_result result;
+        if(p->phase==P_TITLE || p->phase==P_ALTERNATE || p->phase==P_DESCRIPTION) {
+            result=sd_catalog_string_step(&p->string,1);
+            if(!page_current(p))return page_finish(p,SD_CAT_CHANGED);
+            if(result==SD_CAT_PENDING)continue;
+            if(result!=SD_CAT_OK)return page_finish(p,result);
+            if(p->phase==P_TITLE) {
+                if(!p->string.length)return page_finish(p,SD_CAT_INVALID);
+                sd_catalog_string_begin(&p->string,p->catalog,p->poll_read,u32(p->record+20),4096,0,0);
+                p->phase=P_ALTERNATE;
+            } else if(p->phase==P_ALTERNATE) {
+                sd_catalog_string_begin(&p->string,p->catalog,p->poll_read,u32(p->record+24),4096,0,0);
+                p->phase=P_DESCRIPTION;
+            } else {
+                if(p->string.length!=u32(p->record+52))return page_finish(p,SD_CAT_INVALID);
+                sd_catalog_game *row=&p->out->rows[p->row];
+                row->first_release=u32(p->record+28);row->releases=u16(p->record+32);
+                row->default_release=u16(p->record+44);row->art_offset=u32(p->record+36);
+                row->art_bytes=u32(p->record+40);row->collection_mask=u32(p->record+48);
+                p->row++;p->phase=p->row<p->total?P_RECORD:P_RECHECK;
+            }
+            continue;
+        }
+        uint32_t offset=p->phase==P_RECORD?p->snapshot.game_offset+(p->first+p->row)*p->snapshot.game_stride:0;
+        result=p->poll_read(p->snapshot.context,offset,work,64);
+        if(!page_current(p))return page_finish(p,SD_CAT_CHANGED);
+        if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+        if(result!=SD_CAT_OK)return page_finish(p,SD_CAT_IO);
+        if(p->phase==P_RECORD) {
+            if(!game_fields(&p->snapshot,work,0))return page_finish(p,SD_CAT_INVALID);
+            for(unsigned i=0;i<64;i++)p->record[i]=work[i];
+            for(unsigned i=0;i<16;i++)p->out->rows[p->row].id[i]=work[i];
+            sd_catalog_string_begin(&p->string,p->catalog,p->poll_read,u32(work+16),255,
+                                    p->out->rows[p->row].title,sizeof(p->out->rows[p->row].title));
+            p->phase=P_TITLE;
+        } else {
+            if(!equal(work,p->snapshot.header,64)) {p->catalog->valid=false;return page_finish(p,SD_CAT_CHANGED);}
+            if(p->phase==P_HEADER)p->phase=p->total?P_RECORD:P_RECHECK;
+            else {p->out->first=p->first;p->out->count=(uint8_t)p->total;return page_finish(p,SD_CAT_OK);}
+        }
+    }
+    return p->result;
+}

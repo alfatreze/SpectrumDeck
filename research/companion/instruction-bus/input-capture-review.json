@@ -1,0 +1,27 @@
+{
+  "state": "passed-phase-observation",
+  "recordSHA256": "89800c41886dac94ac34e8d61bee207dd1407a37ab5aee1de7b0907bc7e53de4",
+  "sourceSHA256": {
+    "src/fpga/core/T80/T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+    "src/fpga/core/T80/T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+    "src/fpga/core/T80/T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+    "src/fpga/core/T80/T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+    "src/fpga/core/T80/T80.vhd": "83de4caf52a83b507388f904a72e3b8e96b13f2022dac265e12f605d82d85fc8",
+    "src/fpga/core/T80/T80pa.vhd": "e67354e5fed26f92730cfd2f6842bcb795aa384db8f796f28610e2bd7251098b",
+    "tests/tb_t80_instruction_paths.vhd": "c8cb8141fd642e89873249378a7c6dc14d446e4e84bd0afff1b9da7bfe85d26a"
+  },
+  "generatedSHA256": {
+    "T80_Pack.vhd": "646954fa24baa028c3b349cc20ed87e79aee3fcc0f82de3426df59d7c0cd268c",
+    "T80_ALU.vhd": "823a062b8be873505ac16e627351a5105101243a11483bf8f2446214893b739e",
+    "T80_MCode.vhd": "78454892dea4cb2ea7ded844329d590160435d340b58e3bd39452645c513f45d",
+    "T80_Reg.vhd": "b40f92eb96fc55fa0adc8ca1bbb20d99133ae1dfe3728b146e37ee00ef588783",
+    "T80.vhd": "112fb7343f1bdaa4b0698be54facb407a3ac689cfe4a7570ad4a245174ee2e2d",
+    "T80pa.vhd": "bcaafdad00a17df96bb0e795ba6e87cb5dd03e141d44fb73a41c209d6b9729a9",
+    "tb_t80_instruction_paths.vhd": "c8cb8141fd642e89873249378a7c6dc14d446e4e84bd0afff1b9da7bfe85d26a"
+  },
+  "coverage": [
+    "CPU_INPUT_CAPTURES ordinary=2141 m1=1586 recent_m1=1043",
+    "IR_PATH_COVERAGE flags=12441 incdec=202 restores=6009 reset=172"
+  ],
+  "qualification": "40001ideal edges;2141non-M1 DI_Reg captures have A age>=19ns in this fixture.1586M1 captures include1043recent addresses. Thus no blanket A\u2192DI_Reg multicycle follows. Original wrapper input phase unchanged in splitbus candidate; no actualYM producer-age, fulltitle/phase/opcode or hardware proof."
+}

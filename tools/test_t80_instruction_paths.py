@@ -55,6 +55,7 @@ def main():
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--direct-reset-negative',action='store_true',help='Require a capture-age counterexample when the integrated reset release is bypassed')
     p.add_argument('--capture-groups',action='store_true',help='Also inspect WZ normal updates and actual register-file writes, including reset-active edges')
+    p.add_argument('--input-captures',action='store_true',help='Observe address age at the actual peripheral/memory DI_Reg capture predicate')
     a=p.parse_args()
     out=a.output.resolve()
     if out.exists():raise RuntimeError('Preserve earlier instruction-path test')
@@ -89,6 +90,31 @@ def main():
             anchor='\nbegin\n'
             if text.count(anchor)!=1:raise RuntimeError('CPU observer anchor changed')
             text=text.replace(anchor,anchor+observer)
+        if original.stem=='T80pa' and a.input_captures:
+            anchor='\nbegin\n'
+            if text.count(anchor)!=1:raise RuntimeError('Wrapper input observer anchor changed')
+            text=text.replace(anchor,anchor+'''
+    input_capture_check: process
+        variable ordinary, m1_samples, recent_m1 : integer:=0;
+    begin
+        wait until rising_edge(CLK);
+        if RESET_n='1' and not (CEN_p='1' and CEN_pol='0') and
+           CEN_n='1' and CEN_pol='1' and TState="011" and BUSAK='1' then
+            if MCycle="001" then
+                m1_samples:=m1_samples+1;
+                if A'last_event<19 ns then recent_m1:=recent_m1+1;end if;
+            else
+                ordinary:=ordinary+1;
+                assert A'last_event>=19 ns report "Address too recent for ordinary DI_Reg capture" severity failure;
+            end if;
+        end if;
+        if now>399 us then
+            report "CPU_INPUT_CAPTURES ordinary="&integer'image(ordinary)&" m1="&integer'image(m1_samples)&" recent_m1="&integer'image(recent_m1);
+            assert ordinary>100 and m1_samples>100 report "Input-capture coverage missing" severity failure;
+            wait;
+        end if;
+    end process;
+''')
         if original.stem=='tb_t80_instruction_paths' and a.direct_reset_negative:
             anchor='resetn<=release_pipe(2);'
             if text.count(anchor)!=1:raise RuntimeError('Reset-model anchor changed')
@@ -101,6 +127,7 @@ def main():
     result={'state':'running','sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in originals},
             'directResetNegative':a.direct_reset_negative,
             'captureGroups':a.capture_groups,
+            'inputCaptures':a.input_captures,
             'observedSourceSHA256':{Path(p).name:hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in sources},
             'observerSHA256':hashlib.sha256(observer.encode()).hexdigest(),
             'limits':['Actual CPU source with test-only observer and modeled integrated reset release',

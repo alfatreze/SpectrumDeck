@@ -17,3 +17,23 @@ The extended port fixture with actual wrapper age observer fails at351665ns: an 
 Source T80 assigns A from DIR(79:64) in the DIRSet branch outside the normal ClkEn branch, while wrapperDI_Reg capture has noDIRSet exclusion. The first post-restore/control capture must be classified with the actual integrated snapshot/enable contract. Do not alter restored write-data/cadence or mask this failure with a blanket exception. Diagnostic observer records age/MCycle/TState/DIRSet/WAIT/address; it changes no logic.
 
 Detailed counterexample:351665ns, Aage10ns,MCycle2,TState3,DIRSet0,WAIT1,A0000. This is an actual ordinary capture, not a skippedM1 event. CurrentDIRSet is deasserted; diagnose previousrestore/reset/enable history before attributing the cause. Source restore bypass is a lead, not established rootcause. No hypothesis adopted.
+
+## History identifies the restore producer
+
+Passive trace confirms previous351655ns DIRSet1/P1/N1/POL0/MCycle2/TState3/AFFFF. T80 restores A0000 outside ClkEn; next351665ns DIRSet0/POL1 captures that ten-nanosecond-old address. The synthetic one-edge restore is the demonstrated cause of this counterexample.
+
+Frozen core/snapshot-loader hashes verified: loader asserts REGSet after download, keeps it while combined CPU reset is active, and decrements hold3 only after cpu_reset_ready; this retains four receiving restore edges. Snapshot reset is included in CPU reset and the reset-release pipeline is three edges. The source contract is stronger than arbitrary one-edge midcycle DIRSet stress. A separate qualified-window model is being tested against the same actual CPUs, with the counterexample preserved. This model is not full Verilog-loader/VHDL-CPU co-simulation or a proof of every warm/reset/clock/pause ordering. Ordinary restore data timing remains separately constrained.
+
+## Held restore-window model
+
+The separate modeled ready/hold3 sequence passes actualCPUgolden comparisons39770edges/1065port-read samples. All1857observed non-M1 capture address ages are at least19ns;1656M1 captures omitted, including1581young addresses. Random CEN/WAIT/BUSRQ controls remain, restore is held through modeledreset and four receivingedges instead of arbitrarymidcyclepulses. This is conditional support for the ordinary capture contract, not permission to ignore the preserved one-edge restore failure or classify all warm/APF/snapshot transitions as safe. Replay productionloader vectors with guest enables running and every relevant release/hold phase before any constraint adoption.
+
+An additional actual T80 observer measures DI age at direct LDZ/LDW TState3 WZ captures. This is independent of address producer age: a return byte can be captured with a mature address and still be consumed by WZ at the immediately following fast edge. No two-cycle DIReg→CPU exception follows from address-side evidence.
+
+## Direct WZ data consumption is one fast edge
+
+The initial port program lacked100directWZevents; that coverageguardfailure is preserved. A targeted ordinaryIN/alternatingJP program toggles highaddress bytes and exercises directLDZ/LDW loads. The initial60second timeout is retained; a bounded120second rerun passed, with owned-process timeout output now preserved.
+
+Goldencomparison39770edges/3121port-read samples passes. ActualCPU observers record961directWZcaptures each;639/642 changed-data ages are below19ns, minimum10ns (one modeledfastperiod).1962ordinary addresscaptures allage>=19ns withthequalifiedrestoremodel;1732M1captures omitted including1694youngaddresses. No simulation delay or data-path timing was changed to obtain this result.
+
+Consequently, the ordinaryDIReg→WZ path cannot be covered by a general two-cycle data exception. This remains a genuine one-edge designrequirement, independent of heldaddress/IR/MCycle contracts. Repair should shorten the actualdata cone/mux priority with behavior-preserving RTL/fitter evidence; isolate and test each WZ writer's priority before restructuring. Address-side proof may use a stronger validrestore contract, but requires actual integrated sequence coverage first. No CPU source or SDC change has been adopted and no map/fit/assembly launched.

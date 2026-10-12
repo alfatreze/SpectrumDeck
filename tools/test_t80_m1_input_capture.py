@@ -10,12 +10,17 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--ghdl',default='ghdl')
+    p.add_argument('--timeout-seconds',type=int,default=60)
     p.add_argument('--runtime-root',type=Path);p.add_argument('--output',type=Path,required=True)
     p.add_argument('--fixture',choices=['instruction','ports','interrupt'],default='ports')
     p.add_argument('--legacy-default',action='store_true',help='Omit the new generic and input to compare legacy callers against the original wrapper')
     p.add_argument('--source-root',type=Path,required=True)
     p.add_argument('--stale-data-negative',action='store_true')
     p.add_argument('--capture-age',action='store_true')
+    p.add_argument('--capture-history',action='store_true')
+    p.add_argument('--input-consumer-age',action='store_true')
+    p.add_argument('--wz-program',action='store_true',help='Exercise direct LDZ/LDW with alternating jump high bytes and ordinary port reads')
+    p.add_argument('--qualified-restore',action='store_true',help='Model restore held through reset and four receiving edges; not full loader co-simulation')
     a=p.parse_args()
     out=a.output.resolve()
     if out.exists():raise RuntimeError('Preserve existing guard comparison')
@@ -23,7 +28,31 @@ def main():
     original=[a.source_root/'src/fpga/core/T80'/f'{n}.vhd' for n in ['T80_Pack','T80_ALU','T80_MCode','T80_Reg','T80','T80pa']]
     sources=[]
     for path in original:
-        q=copies/path.name;q.write_bytes(path.read_bytes());sources.append(str(q))
+        q=copies/path.name
+        text=path.read_text()
+        if path.stem=='T80' and a.input_consumer_age:
+            observer="""
+    input_consumer_observer: process
+        variable captures, young : integer:=0;
+        variable minimum : time:=1 sec;
+        variable age : time;
+    begin
+        wait until rising_edge(CLK_n);
+        if RESET_n='1' and DIRSet='0' and ClkEn='1' and TState=3 and (LDZ='1' or LDW='1') then
+            captures:=captures+1;age:=DI'last_event;
+            if age<minimum then minimum:=age;end if;
+            if age<19 ns then young:=young+1;end if;
+        end if;
+        if now>399 us then
+            assert captures>100 report "Missing direct WZ input consumer coverage" severity failure;
+            report "DI_WZ_CONSUMER_AGE captures="&integer'image(captures)&" young="&integer'image(young)&" minimum="&time'image(minimum);
+            wait;
+        end if;
+    end process;
+"""
+            if text.count('\nbegin\n')!=1:raise RuntimeError('CPU architecture anchor changed')
+            text=text.replace('\nbegin\n','\nbegin\n'+observer)
+        q.write_text(text);sources.append(str(q))
     wrapper=(a.source_root/'src/fpga/core/T80/T80pa.vhd').read_text()
     wrapper=re.sub(r'\bT80pa\b','T80pa_instruction_bus',wrapper)
     anchor="if TState = \"011\" and BUSAK = '1' then"
@@ -54,11 +83,20 @@ def main():
         end if;
     end process;
 """
+        if a.capture_history:
+            observer=observer.replace("        if RESET_n='1'", """        if now>=351500 ns and now<=351680 ns then
+            report "CAPTURE_HISTORY time="&time'image(now)&" RESET="&std_logic'image(RESET_n)&" DIR="&std_logic'image(DIRSet)&" P="&std_logic'image(CEN_p)&" N="&std_logic'image(CEN_n)&" POL="&std_logic'image(CEN_pol)&" MC="&integer'image(to_integer(unsigned(MCycle)))&" TS="&integer'image(to_integer(unsigned(TState)))&" A="&to_hstring(A)&" age="&time'image(A'last_event);
+        end if;
+        if RESET_n='1'""")
         if wrapper.count('\nbegin\n')!=1:raise RuntimeError('Wrapper architecture anchor changed')
         wrapper=wrapper.replace('\nbegin\n','\nbegin\n'+observer)
     q=copies/'T80pa_instruction_bus.vhd';q.write_text(wrapper);sources.append(str(q))
     fixture_path=ROOT/'tests'/('tb_t80_port_reads.vhd' if a.fixture=='ports' else 'tb_t80_interrupt_mux.vhd' if a.fixture=='interrupt' else 'tb_t80_instruction_paths.vhd')
     fixture=fixture_path.read_text()
+    if a.wz_program:
+        if a.fixture!='ports':raise RuntimeError('WZ program requires port fixture')
+        fixture,count=re.subn(r' constant rom :[^\n]+;', ' constant rom : mem_image(0 to 260):=(0=>x"01",1=>x"fd",2=>x"ff",3=>x"ed",4=>x"78",5=>x"c3",6=>x"00",7=>x"01",256=>x"ed",257=>x"78",258=>x"c3",259=>x"00",260=>x"00",others=>x"00");',fixture)
+        if count!=1:raise RuntimeError('ROM fixture anchor changed')
     fixture=re.sub(r'tb_t80_(?:instruction_paths|port_reads|interrupt_mux)','tb_t80_instruction_bus',fixture)
     if a.fixture=='instruction':
         # The legacy arithmetic fixture drives ROM even when MREQ is inactive.
@@ -99,13 +137,27 @@ def main():
     if a.fixture=='interrupt':checker=checker.replace('399 us','300 us').replace('30000','25000')
     if a.fixture=='ports':checker=checker.replace('assert checked>30000', 'assert port_reads>100 report "Port-read coverage missing" severity failure;\n   assert checked>30000')
     fixture=fixture[:end]+guarded+checker+fixture[end:]
+    if a.qualified_restore:
+        if a.fixture!='ports':raise RuntimeError('Qualified restore currently uses the extended port stimulus')
+        fixture=re.sub(r"dirset<=([^;]+);", "", fixture)
+        fixture=fixture.replace(' stimulus: process', """
+ qualified_restore: process(clk)
+  variable hold : integer range 0 to 3:=3;
+ begin
+  if rising_edge(clk) then
+   if resetn='0' then hold:=3;dirset<='1';
+   elsif hold>0 then hold:=hold-1;dirset<='1';
+   else dirset<='0';end if;
+  end if;
+ end process;
+ stimulus: process""")
     fixture=re.sub(r'PASS actual T80 (?:instruction paths|port reads|interrupt mux)','PASS actual T80 instruction bus',fixture)
     q=copies/'tb_t80_instruction_bus.vhd';q.write_text(fixture);sources.append(str(q))
     env=dict(os.environ)
     if a.runtime_root:
         env['LD_LIBRARY_PATH']=str(a.runtime_root/'usr/lib/x86_64-linux-gnu');env['GHDL_PREFIX']=str(a.runtime_root/'usr/lib/ghdl/mcode')
     result={'state':'running','sourceSHA256':{str(p.relative_to(a.source_root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in original},
-            'fixture':a.fixture,'wrapperMode':'omit-M1-input-capture','staleDataNegative':a.stale_data_negative,'captureAge':a.capture_age,
+            'fixture':a.fixture,'wrapperMode':'omit-M1-input-capture','staleDataNegative':a.stale_data_negative,'captureAge':a.capture_age,'captureHistory':a.capture_history,'qualifiedRestoreModel':a.qualified_restore,'inputConsumerAge':a.input_consumer_age,'WZProgram':a.wz_program,
             'fixtureSHA256':hashlib.sha256(fixture_path.read_bytes()).hexdigest(),
             'generatedSHA256':{Path(n).name:hashlib.sha256(Path(n).read_bytes()).hexdigest() for n in sources},
             'qualification':'Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification'}
@@ -113,7 +165,7 @@ def main():
     try:
         for command in [[a.ghdl,'-a','--std=08','-fsynopsys',*sources],[a.ghdl,'-e','--std=08','-fsynopsys','tb_t80_instruction_bus'],
                         [a.ghdl,'-r','--std=08','-fsynopsys','tb_t80_instruction_bus','--assert-level=error','--stop-time=500us']]:
-            run=subprocess.run(command,cwd=out,env=env,capture_output=True,text=True,timeout=60);logs.append(run.stdout+run.stderr)
+            run=subprocess.run(command,cwd=out,env=env,capture_output=True,text=True,timeout=a.timeout_seconds);logs.append(run.stdout+run.stderr)
             if run.returncode:
                 if a.stale_data_negative and 'Split bus changed' in run.stdout+run.stderr:
                     result['state']='expected-stale-data-counterexample';break
@@ -123,6 +175,9 @@ def main():
             return
         if 'PASS actual T80 instruction bus' not in ''.join(logs):raise RuntimeError('Missing completion')
         result['state']='passed'
+    except subprocess.TimeoutExpired as e:
+        logs.append((e.stdout or b'').decode(errors='replace') if isinstance(e.stdout,bytes) else (e.stdout or ''))
+        result.update(state='failed',error=str(e),failureType='owned-simulation-timeout');raise
     except Exception as e:result.update(state='failed',error=str(e));raise
     finally:
         result['output']='\n'.join(logs);(out/'run.log').write_text(result['output']);(out/'results.json').write_text(json.dumps(result,indent=2)+'\n')

@@ -19,3 +19,7 @@ Immutablemap926941 nowmeasures17-bitRAMpacking andordinarywrite/read/head paths;
 The first prototype failed the resource goal:1024×17 table bits became17408discrete registers, total32596registers, and offsetRAM disappeared. All670reports/204inputsverified; nofit. Separate partial-fieldread assignments are a suspected inference-pattern issue, not a proven compiler cause.
 
 The isolated recovery usesonefull17-bit response register and full-wordRAMread, with wirealiases fordata/predicate. Same-latency port/scanner/native/remount/reset/zero-rejection tests and staletagnegative pass. A freshmap928928 nowmustshow17408inferredRAMbits beforeordinaryendpoint/clock/headaudits proceed. Actualpacking, write-firstcapture/read-head andphysicaltiming remainunqualified. No production orSDCchange.
+
+## Full-word RAM inference recovered
+
+Map928928 completed18:41:28UTC;97reports/204inputs verified. AUTO single-port1024×17memory17408bits isnowinferred; total15173registers/1576032blockbits, comparedwith32596registers infailedsplit-fieldcandidate. SixsupervisorRAM/ROM/OSDrows retained. Timing/clock/head audits are running. This is synthesis RAM inference, not actualfittedM10Kpacking orphysicalclosure; ordinarytag-writefirstcapture/read-head/control paths andallcornerhold/setup stillrequire review.

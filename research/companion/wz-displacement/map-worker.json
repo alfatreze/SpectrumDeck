@@ -1,0 +1,16 @@
+{
+  "workerPID": 916859,
+  "root": "/tmp/spectrumdeck-wz-displacement-map-20261012.0k5mejke",
+  "startedAtUTC": "2026-10-12T13:05:20.018678+00:00",
+  "inputCount": 204,
+  "archiveSHA256": "2d7a40e0d44777b8e21b11d6f9adab74ac867f49d53aa4ea0f793bc1a726d40e",
+  "freeMiBBefore": 24979,
+  "otherQuartusJobsBefore": [],
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "status": "build/quartus/candidate-flow-status.json",
+  "log": "build/map-worker.log",
+  "scope": "map/post-map only; no fit/assembly/deployment"
+}

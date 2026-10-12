@@ -19,6 +19,7 @@ def main():
     p.add_argument('--capture-age',action='store_true')
     p.add_argument('--capture-history',action='store_true')
     p.add_argument('--input-consumer-age',action='store_true')
+    p.add_argument('--byte-displacement',action='store_true',help='Compare only the combinational displacement decomposition, retaining M1 captures')
     p.add_argument('--wz-program',action='store_true',help='Exercise direct LDZ/LDW with alternating jump high bytes and ordinary port reads')
     p.add_argument('--qualified-restore',action='store_true',help='Model restore held through reset and four receiving edges; not full loader co-simulation')
     a=p.parse_args()
@@ -55,9 +56,17 @@ def main():
         q.write_text(text);sources.append(str(q))
     wrapper=(a.source_root/'src/fpga/core/T80/T80pa.vhd').read_text()
     wrapper=re.sub(r'\bT80pa\b','T80pa_instruction_bus',wrapper)
+    if a.byte_displacement:
+        from prepare_t80_displacement import transform
+        body=transform((copies/'T80.vhd').read_text())
+        q=copies/'T80_wz_adder.vhd';q.write_text(body);sources.append(str(q))
+        if wrapper.count('u0 : T80')!=1:raise RuntimeError('CPU instance changed')
+        wrapper=wrapper.replace('u0 : T80','u0 : entity work.T80_wz_adder')
+
     anchor="if TState = \"011\" and BUSAK = '1' then"
     if wrapper.count(anchor)!=1:raise RuntimeError('Input capture predicate changed')
-    wrapper=wrapper.replace(anchor,anchor.replace(' then',' and MCycle /= "001" then'))
+    if not a.byte_displacement:
+        wrapper=wrapper.replace(anchor,anchor.replace(' then',' and MCycle /= "001" then'))
     if a.stale_data_negative:
         wrapper=wrapper.replace('DI_Reg <= DI;', 'DI_Reg <= x"00";')
     if a.capture_age:
@@ -157,7 +166,7 @@ def main():
     if a.runtime_root:
         env['LD_LIBRARY_PATH']=str(a.runtime_root/'usr/lib/x86_64-linux-gnu');env['GHDL_PREFIX']=str(a.runtime_root/'usr/lib/ghdl/mcode')
     result={'state':'running','sourceSHA256':{str(p.relative_to(a.source_root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in original},
-            'fixture':a.fixture,'wrapperMode':'omit-M1-input-capture','staleDataNegative':a.stale_data_negative,'captureAge':a.capture_age,'captureHistory':a.capture_history,'qualifiedRestoreModel':a.qualified_restore,'inputConsumerAge':a.input_consumer_age,'WZProgram':a.wz_program,
+            'fixture':a.fixture,'wrapperMode':'byte-displacement-only' if a.byte_displacement else 'omit-M1-input-capture','staleDataNegative':a.stale_data_negative,'captureAge':a.capture_age,'captureHistory':a.capture_history,'qualifiedRestoreModel':a.qualified_restore,'inputConsumerAge':a.input_consumer_age,'WZProgram':a.wz_program,
             'fixtureSHA256':hashlib.sha256(fixture_path.read_bytes()).hexdigest(),
             'generatedSHA256':{Path(n).name:hashlib.sha256(Path(n).read_bytes()).hexdigest() for n in sources},
             'qualification':'Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification'}

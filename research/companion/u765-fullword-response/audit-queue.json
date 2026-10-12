@@ -1,0 +1,9 @@
+{
+  "workerPID": 929116,
+  "root": "/tmp/spectrumdeck-u765-fullword-map-20261012.vgki6khe",
+  "status": "build/fullword-review-queue-status.json",
+  "log": "build/fullword-review-queue-worker.log",
+  "driver": "/tmp/spectrumdeck-fullword-map-review-queue.py",
+  "resourceGate": "ActualoffsetRAMsummary aggregate17408bits; preservefailureifmissing/mismatched, stopbeforeadditionalSTA",
+  "scope": "Thenbaseline/strict/qualified WZ/PC/inputs/CPU/PSG/disk/globalfourcorners, everyclocktrace andheadstrict/proposeddiagnostic; noexceptionsadopted"
+}

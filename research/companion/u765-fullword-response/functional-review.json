@@ -1,0 +1,75 @@
+{
+  "state": "passed-full-word-response-functional-goldens",
+  "cases": {
+    "port": {
+      "state": "passed",
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_offset_predicate.sv": "bf1897e85014e33507b45702edb1f6d94f29ba327714a80a0659ae94ff2f6e53"
+      },
+      "singleResponse": true,
+      "transformedSHA256": "329247d697960919cf973d8b1e61f89fc4d0519b94b7049f666fb00ad0f8e0e3",
+      "output": "PASS offset data/predicate writes=66560 reads=66560 addresses=1024 reset-read checks=2048\n- /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_u765_offset_predicate.sv:26: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 1us; walltime 0.054 s; speed 24.938 us/s\n- Verilator: cpu 0.053 s on 1 threads; allocated 2 MB\n",
+      "qualification": "Actual transformed RTL array/write-through/response; internally seeded write controls, initialized-written rows only. No legal DSK/APF/whole-FDC/four-state/power-up/vendor memory or physical timing qualification."
+    },
+    "scanner": {
+      "state": "passed",
+      "singleResponse": true,
+      "rejectZeroTracks": true,
+      "rejectionTest": false,
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_metadata_scan.sv": "849f1ac202ab7e995c2590e2b365e86cd24b4c098d0777937e286f61edd2aaac"
+      },
+      "generatedSHA256": {
+        "u765.sv": "2e4bc5937ec2c669e48715428c1b84e34c02cc1615b2341dbf76c16ba1f06d04",
+        "u765_candidate.sv": "3aeea8e177cc4bddbcf5ab9ed87b076c11bfc63c34a661e1d6954ee69c355b47"
+      },
+      "output": "PASS actual scan golden writes=80 consumes=22 requests=14 checked=10000 bothdrives/remount/reset\n- /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_u765_metadata_scan.sv:103: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 100ns; walltime 0.006 s; speed 15.530 us/s\n- Verilator: cpu 0.006 s on 1 threads; allocated 2 MB\n",
+      "qualification": "Actual RTL scanner/dual-port buffer and CE ack shift, externally supplied SD bytes. Initial adversarial table contents only; no scan-state/table writes seeded. Ideal transport, not full DSK/platform/physical memory qualification."
+    },
+    "zeroRejection": {
+      "state": "passed",
+      "singleResponse": true,
+      "rejectZeroTracks": true,
+      "rejectionTest": true,
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_metadata_scan.sv": "849f1ac202ab7e995c2590e2b365e86cd24b4c098d0777937e286f61edd2aaac"
+      },
+      "generatedSHA256": {
+        "u765.sv": "2e4bc5937ec2c669e48715428c1b84e34c02cc1615b2341dbf76c16ba1f06d04",
+        "u765_candidate.sv": "3aeea8e177cc4bddbcf5ab9ed87b076c11bfc63c34a661e1d6954ee69c355b47"
+      },
+      "output": "PASS zero-track image rejected before offset lookup; native READ_ID returns not-ready\n- /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_u765_metadata_scan.sv:89: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 8ns; walltime 0.002 s; speed 4.622 us/s\n- Verilator: cpu 0.002 s on 1 threads; allocated 2 MB\n",
+      "qualification": "Actual RTL scanner/dual-port buffer and CE ack shift, externally supplied SD bytes. Initial adversarial table contents only; no scan-state/table writes seeded. Ideal transport, not full DSK/platform/physical memory qualification."
+    },
+    "negative": {
+      "state": "expected-stale-tag-counterexample",
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_offset_predicate.sv": "bf1897e85014e33507b45702edb1f6d94f29ba327714a80a0659ae94ff2f6e53"
+      },
+      "singleResponse": true,
+      "transformedSHA256": "4369a767fa06d2d41106b4810f9b2ccc78beb6d99c7064574ebf8e49c693c59e",
+      "output": "[36] %Fatal: tb_u765_offset_predicate.sv:12: Assertion failed in tb_u765_offset_predicate.check: Offset response data/tag latency mismatch address=1 wr=1 data=0001 got=0001 flag=0\n%Error: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_u765_offset_predicate.sv:12: Verilog $stop\nAborting...\n",
+      "qualification": "Actual transformed RTL array/write-through/response; internally seeded write controls, initialized-written rows only. No legal DSK/APF/whole-FDC/four-state/power-up/vendor memory or physical timing qualification."
+    }
+  },
+  "sourceSHA256": {
+    "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+    "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9"
+  },
+  "prototypeSHA256": "bdcc5a363cca9a6f66b24b46210d6b26f19d94cf5641aa245f5e0c43a3b4e443",
+  "toolSHA256": {
+    "tools/prepare_u765_offset_predicate.py": "001a56638ce437107d300c2fe994cc4e26fe9d975282f3a6794c95a9ae5e3155",
+    "tools/test_u765_metadata_scan.py": "eed3f64a8202da1724e2c70c590a13958b8306b647d5e76b46b5d5b0ec92c36a",
+    "tools/test_u765_offset_predicate.py": "7860fbfb9dea75cf51623e49b989c6e3af2077c5b08a0a0cc1a1cf2b900f2516"
+  },
+  "contract": "One full17-bit synchronous response register andfullwordRAMread, withwirealiases foroffset/predicate; no extra cycle. Zero-track rejection retained.",
+  "qualification": "Writtenrows andfinite2-cylinderSDheader/transportgoldens; no4state/fullDSK/device/vendorRAM/physicaltiming qualification. Must demonstrateRAMinference afterprevioussplitfieldfailure."
+}

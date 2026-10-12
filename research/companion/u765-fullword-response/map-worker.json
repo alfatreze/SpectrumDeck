@@ -1,0 +1,16 @@
+{
+  "root": "/tmp/spectrumdeck-u765-fullword-map-20261012.vgki6khe",
+  "startedAtUTC": "2026-10-12T18:23:19.829524+00:00",
+  "inputCount": 204,
+  "archiveSHA256": "662bb9dbe0a5a0e9d60e296d396498e0243edd99f961697ccec51c6c2ca9f1e5",
+  "freeMiBBefore": 24189,
+  "otherQuartusJobsBefore": [],
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "status": "build/quartus/candidate-flow-status.json",
+  "log": "build/map-worker.log",
+  "scope": "map/post-map only; no fit/assembly/deployment",
+  "workerPID": 928928
+}

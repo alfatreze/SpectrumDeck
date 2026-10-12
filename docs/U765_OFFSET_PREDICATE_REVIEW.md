@@ -13,3 +13,9 @@ After lifetime and whole-controller equivalence pass, an immutable map must veri
 Actual scanner/buffer/ack golden coversbothdrivebanks, standard single-side and extended two-side empty/nonempty offsets, native SEEK to last cylinder/READ_ID, remount and reset during scan:80writes/22ownedconsumptions/14SDrequests/10000parentclocks. Poisoned untouched rows aretracked asunwritten. Originalzero-trackheader permitsanunwrittenlookup; candidate readiness publication nowrejects zero-trackimages, andnativeREAD_ID returnsnot-readywithouttableuse. Valid-imageoutputs remain golden-equal. Source-generated minimalheader/trackinfo payload andidealtransport, finite2-cylinder tests; notfullDSK/magic-validation/4state/Pocketqualification.
 
 Immutablemap926941 nowmeasures17-bitRAMpacking andordinarywrite/read/head paths; all204inputsverified, onlyu765 changesfromretainedlow9base. No extra sequentialcycle ornewclock/CE/constraint. Beforefit require actualmappedresources/clockidentity andallremainingordinaryhead/controlconsumer diagnostics; proposedstate/headDATA pair remainsdiagnostic. Evidence acquisition-review.json andpreparation.json.
+
+## Split-field inference failure and full-word recovery
+
+The first prototype failed the resource goal:1024×17 table bits became17408discrete registers, total32596registers, and offsetRAM disappeared. All670reports/204inputsverified; nofit. Separate partial-fieldread assignments are a suspected inference-pattern issue, not a proven compiler cause.
+
+The isolated recovery usesonefull17-bit response register and full-wordRAMread, with wirealiases fordata/predicate. Same-latency port/scanner/native/remount/reset/zero-rejection tests and staletagnegative pass. A freshmap928928 nowmustshow17408inferredRAMbits beforeordinaryendpoint/clock/headaudits proceed. Actualpacking, write-firstcapture/read-head andphysicaltiming remainunqualified. No production orSDCchange.

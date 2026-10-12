@@ -1,0 +1,82 @@
+{
+  "state": "passed-acquisition-goldens-with-zero-track-rejection",
+  "cases": {
+    "scanner": {
+      "state": "passed",
+      "rejectZeroTracks": true,
+      "rejectionTest": false,
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_metadata_scan.sv": "849f1ac202ab7e995c2590e2b365e86cd24b4c098d0777937e286f61edd2aaac"
+      },
+      "generatedSHA256": {
+        "u765.sv": "2e4bc5937ec2c669e48715428c1b84e34c02cc1615b2341dbf76c16ba1f06d04",
+        "u765_candidate.sv": "bf1805efdf2e09d6a08382f0d3627ac7ebd2d82d6fd2d194ec909dc3f16dc3c5"
+      },
+      "output": "PASS actual scan golden writes=80 consumes=22 requests=14 checked=10000 bothdrives/remount/reset\n- /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_u765_metadata_scan.sv:103: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 100ns; walltime 0.011 s; speed 8.834 us/s\n- Verilator: cpu 0.011 s on 1 threads; allocated 2 MB\n",
+      "qualification": "Actual RTL scanner/dual-port buffer and CE ack shift, externally supplied SD bytes. Initial adversarial table contents only; no scan-state/table writes seeded. Ideal transport, not full DSK/platform/physical memory qualification."
+    },
+    "zeroTrackOriginal": {
+      "state": "expected-unwritten-zero-track-counterexample",
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_metadata_scan.sv": "66339495ef5a17c3d9861ff4b01f26c359ed7c8be4fa909c5d07a8b36ae5bac2"
+      },
+      "generatedSHA256": {
+        "u765.sv": "2e4bc5937ec2c669e48715428c1b84e34c02cc1615b2341dbf76c16ba1f06d04",
+        "u765_candidate.sv": "5145c4aa53af3c8c1035a377139ef28d79e4fb98f28d68e60aa530ec7ee8eb50"
+      },
+      "output": "[7835] %Fatal: tb_u765_metadata_scan.sv:43: Assertion failed in tb_u765_metadata_scan: UNWRITTEN_METADATA_CONSUMED row=0 state=50\n%Error: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_u765_metadata_scan.sv:43: Verilog $stop\nAborting...\n",
+      "qualification": "Actual RTL scanner/dual-port buffer and CE ack shift, externally supplied SD bytes. Initial adversarial table contents only; no scan-state/table writes seeded. Ideal transport, not full DSK/platform/physical memory qualification."
+    },
+    "zeroTrackRejection": {
+      "state": "passed",
+      "rejectZeroTracks": true,
+      "rejectionTest": true,
+      "sourceSHA256": {
+        "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+        "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9",
+        "tests/tb_u765_metadata_scan.sv": "dcd444dcdf3018cae747cae3a34d03a0c89b820c57d48de2a2875daa08144b8e"
+      },
+      "generatedSHA256": {
+        "u765.sv": "2e4bc5937ec2c669e48715428c1b84e34c02cc1615b2341dbf76c16ba1f06d04",
+        "u765_candidate.sv": "bf1805efdf2e09d6a08382f0d3627ac7ebd2d82d6fd2d194ec909dc3f16dc3c5"
+      },
+      "output": "PASS zero-track image rejected before offset lookup; native READ_ID returns not-ready\n- /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_u765_metadata_scan.sv:89: Verilog $finish\n- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05\n- Verilator: $finish at 8ns; walltime 0.001 s; speed 8.114 us/s\n- Verilator: cpu 0.001 s on 1 threads; allocated 2 MB\n",
+      "qualification": "Actual RTL scanner/dual-port buffer and CE ack shift, externally supplied SD bytes. Initial adversarial table contents only; no scan-state/table writes seeded. Ideal transport, not full DSK/platform/physical memory qualification."
+    }
+  },
+  "priorPortAndHeadProofSHA256": "5806f76be34adefd83d82118b576c0c3c50a79edf1327f0d0ebf24e2348ff576",
+  "sourceSHA256": {
+    "src/fpga/core/u765.sv": "e361671be3696c427647df0fc268be645a48ca85dba21bbd57d7d8fed01428d3",
+    "src/fpga/core/track_time_rom.sv": "3fb4c64afd4b58cef349b2a022b3b2d924f31445412c5329d62c0d1953d5a2d9"
+  },
+  "prototypeSHA256": "6860638114c43bb96feedc2d38a709e034f7d9975f0c2a7cd8452417ad2899c3",
+  "coverage": {
+    "nativeHeaderWrites": 80,
+    "ownedOffsetConsumptions": 22,
+    "SDRequests": 14,
+    "goldenCheckedParentClocks": 10000,
+    "portValueWritesReads": 66560,
+    "driveBanks": 2,
+    "images": [
+      "standard single-side",
+      "extended two-side with empty/nonempty entries"
+    ],
+    "flows": [
+      "incoming SD ack/data actual buffer writes",
+      "native SEEK to last cylinder",
+      "native READ_ID/results drain",
+      "remount",
+      "reset during scanner/transport"
+    ],
+    "counterexample": "Original zero-track header publishesready then reads unwritten row0; validatedcandidate rejectsready andREAD_ID returnsnot-ready withoutlookup"
+  },
+  "qualification": "Source-generated header and trackinfo payload, ideal SD transport; poison uninitialized table only, no scanner-state or offset acquisition seeded. Finite two-cylinder/both-bank protocol evidence, not full DSK/title/4state/platform/vendor-memory/physical timing qualification. Malformed zero-track behavior intentionally corrected.",
+  "toolSHA256": {
+    "tools/prepare_u765_offset_predicate.py": "dd2124503e2de0b422608883cda282e4ebc822892c19457888464a4bae50cbb7",
+    "tools/test_u765_metadata_scan.py": "49807ea7bab975c6a4ed5246906cb067f026febd520116eff8f6faf2c0e57e27"
+  }
+}

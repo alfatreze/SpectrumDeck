@@ -1,0 +1,16 @@
+{
+  "root": "/tmp/spectrumdeck-u765-offset-predicate-map-20261012.h_6m3n6f",
+  "startedAtUTC": "2026-10-12T17:33:50.393699+00:00",
+  "inputCount": 204,
+  "archiveSHA256": "c31a8897508f90df2c4651da4f82b5f32735b846655f97b90780d61f1be3f83a",
+  "freeMiBBefore": 24403,
+  "otherQuartusJobsBefore": [],
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "status": "build/quartus/candidate-flow-status.json",
+  "log": "build/map-worker.log",
+  "scope": "map/post-map only; no fit/assembly/deployment",
+  "workerPID": 926941
+}

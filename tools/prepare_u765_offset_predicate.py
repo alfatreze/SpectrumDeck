@@ -4,7 +4,7 @@
 Same synchronous RAM read/write bypass latency. Preserve inherited u765 headers.
 Only entries written through this port are qualified; power-up contents unknown.
 """
-def transform(text):
+def transform(text, *, reject_zero_tracks=False):
     pairs={
         'logic [15:0] image_track_offsets[1024];':'logic [16:0] image_track_offsets[1024]; // bit16 is the correlated nonzero tag',
         'reg   [15:0] image_track_offsets_out, image_track_offsets_in;':'reg   [15:0] image_track_offsets_out, image_track_offsets_in;\nreg image_track_offset_present;',
@@ -17,4 +17,8 @@ def transform(text):
     for old,new in pairs.items():
         if text.count(old)!=1:raise RuntimeError('Changed offset predicate scope: '+old)
         text=text.replace(old,new)
+    if reject_zero_tracks:
+        old="image_ready[i_current_drive] <= 1;"
+        if text.count(old)!=1:raise RuntimeError("Changed image readiness publication scope")
+        text=text.replace(old,"image_ready[i_current_drive] <= |image_tracks[i_current_drive]; // reject empty metadata table")
     return text

@@ -42,8 +42,9 @@ NIBBLE_FUNCTION = FUNCTION.replace(
         end if;"""
 )
 
-def transform(text, *, nibble_carry=False):
+def transform(text, *, nibble_carry=False, pc_low9=False):
     import re
+    if pc_low9 and not nibble_carry:raise RuntimeError("Separate PC helper requires nibble WZ experiment")
     replacements = {
         'PC <= unsigned(signed(PC) + signed(DI_Reg));': 'PC <= unsigned(sd_add_disp(std_logic_vector(PC), DI_Reg));',
         'WZ <= std_logic_vector(signed(PC) + signed(DI_Reg));': 'WZ <= sd_add_disp(std_logic_vector(PC), DI_Reg);',
@@ -53,5 +54,9 @@ def transform(text, *, nibble_carry=False):
         if text.count(old)!=1:raise RuntimeError('Changed displacement assignment scope: '+old)
         text=text.replace(old,new)
     if text.count('\nbegin\n')!=1:raise RuntimeError('Changed CPU architecture scope')
-    text=text.replace('\nbegin\n',(NIBBLE_FUNCTION if nibble_carry else FUNCTION)+'\nbegin\n')
+    functions=NIBBLE_FUNCTION if nibble_carry else FUNCTION
+    if pc_low9:
+        text=text.replace('PC <= unsigned(sd_add_disp(std_logic_vector(PC), DI_Reg));','PC <= unsigned(sd_add_disp_pc(std_logic_vector(PC), DI_Reg));')
+        functions+=FUNCTION.replace('function sd_add_disp(', 'function sd_add_disp_pc(')
+    text=text.replace('\nbegin\n',functions+'\nbegin\n')
     return re.sub(r'\bT80\b','T80_wz_adder',text)

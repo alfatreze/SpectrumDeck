@@ -23,3 +23,7 @@ Next use the remainingactualAdd9 path tochoose furtherlowercarry/select optimiza
 Experimental follow-up: low-byte carry-select prototype precomputes upper-nibble sum with/without lower-nibble carry. It remains combinational, opt-in test only; actualVHDL matrix and CPU goldens queued as worker920535. Default low9 implementation/currentimmutablemap preserved. No measured QoR or hardware acceptance for this prototype; Quartus may merge its arithmetic.
 
 Nibble variant goldens completed and source/generated hashes verified; isolated map921293 now measures whether Quartus retains the decomposition. See research/companion/wz-nibble-carry/functional-review.json and map-worker.json. The low9 candidate remains unchanged for comparison. No physical closure or new fit.
+
+## Nibble map tradeoff
+
+The fourcorner mapped WZ setup is now positive (minimum+.167ns), but PC Slow0 setup is−.286ns versuspreviouslow9minimum+1.008ns. DetailedPC path isDIReg4→Add11/sd_add_disp/PCmux→PC15/11,8.949ns; WZdata8.496ns. All556reports/204inputs verified; actualclocks/memoryretained. This rejects treating all-three nibble arithmetic as a net accepted correction. An isolated hybrid goldentest now keeps prior PC low9 and uses nibbleonlyforWZ. Bothhelpers arecombinational; source/priority/control unchanged. Mapping may merge/share them, so require measuredcombinedQoR. No physical timing acceptance orfit yet.

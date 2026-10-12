@@ -1,0 +1,17 @@
+{
+  "state": "running-simulation-only",
+  "workerPID": 923032,
+  "root": "/tmp/spectrumdeck-wz-pc-hybrid-proof-20261012",
+  "status": "status.json",
+  "log": "worker.log",
+  "runner": "/tmp/spectrumdeck-run-hybrid-proof.py",
+  "runnerSHA256": "3d91ab7b4af19bf2e5e846658abe5a6c23bdf47bd6ee64d47d87dc7ff2ad4a5c",
+  "sourceRoot": "/tmp/spectrumdeck-psg-read-return-map-20261012.1xsaobpj",
+  "options": [
+    "--byte-displacement",
+    "--nibble-carry",
+    "--pc-low9"
+  ],
+  "qualification": "WZ nibble plus prior PC low9 combinational helpers; golden comparison only. No production/Frozen source adoption/map/fit/exception.",
+  "startedAtUTC": "2026-10-12T15:36:09.853714+00:00"
+}

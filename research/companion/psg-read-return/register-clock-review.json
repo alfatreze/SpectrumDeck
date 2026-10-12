@@ -1,0 +1,126 @@
+{
+  "state": "mapped-register-clock-sources-reviewed",
+  "totalTimingNetlistRegisters": 17786,
+  "domainCounts": {
+    "ic|mp1|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk": 5772,
+    "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 3525,
+    "clk_74a": 1821,
+    "bridge_spiclk": 19,
+    "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk": 5587,
+    "core_top:ic|pix_clk": 75,
+    "core_top:ic|ce_7mp": 32,
+    "core_top:ic|pix_clk_90": 2,
+    "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk": 912,
+    "ic|audio_mixer|audio_pll|mf_audio_pll_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk": 39,
+    "": 2
+  },
+  "qualifiedScopes": {
+    "Pico CPU": {
+      "count": 1565,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Pico ROM ports": {
+      "count": 64,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Pico RAM banks": {
+      "count": 300,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Supervisor reset release": {
+      "count": 3,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "MMIO CPU response": {
+      "count": 32,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Ready": {
+      "count": 1,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "APF bridge excluding dual-domain mailboxes": {
+      "count": 852,
+      "clock": "clk_74a"
+    },
+    "Controller sampled buttons": {
+      "count": 16,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Guest CPU reset release": {
+      "count": 3,
+      "clock": "ic|mp1|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "OSD adapter": {
+      "count": 106,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "OSD RAM port B": {
+      "count": 16,
+      "clock": "core_top:ic|pix_clk"
+    },
+    "OSD RAM port A": {
+      "count": 48,
+      "clock": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "Main CPU": {
+      "count": 367,
+      "clock": "ic|mp1|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "GS CPU": {
+      "count": 361,
+      "clock": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "PSG read returns": {
+      "count": 16,
+      "clock": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk"
+    }
+  },
+  "unresolvedNodes": [
+    "core_top:ic|audio_mixer:audio_mixer|mf_audio_pll:audio_pll|mf_audio_pll_0002:mf_audio_pll_inst|altera_pll:altera_pll_i|general[0].gpll~PLL_RECONFIGFMAX_CAP_FF",
+    "core_top:ic|spectrumdeck_main_pll:mp1|altera_pll:altera_pll_i|general[0].gpll~PLL_RECONFIGFMAX_CAP_FF"
+  ],
+  "multipleClockNodes": 0,
+  "reportSHA256": {
+    "build/psg-register-clock-source-review/register-clock-sources.txt": "53843e40ba05f3d6c1b0b0c279ee0fa3ec2d331c633fbc359076f0c8d1c67ea5",
+    "build/psg-register-clock-source-review/audit.log": "6b479bedc9fc1bc6253c8f8956b88b42cd866abc02e8e08ce8d2351f53991183",
+    "build/psg-register-clock-source-review/trace.tcl": "2f5c6d65aebd76feb43c5ca1ff9cc03e126b2b032fc4a282d85f37e2cc693eed",
+    "build/psg-register-clock-source-review/clocks.rpt": "54b9cf463743e36502ee5c68a1386a4b6af4e65f863924948b0583f38da56463"
+  },
+  "unchangedInputs": 204,
+  "actualInventoryDelta": {
+    "added": {
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|psg_read_return[6]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|psg_read_return[6]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|psg_read_return[5]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|psg_read_return[5]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|psg_read_return[3]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|psg_read_return[3]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|psg_read_return[4]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|psg_read_return[4]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|psg_read_return[0]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|psg_read_return[0]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|psg_read_return[1]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|psg_read_return[1]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|psg_read_return[2]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|psg_read_return[2]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_1|jt12_top:u_jt12|psg_read_return[7]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|turbosound:turbosound|jt03:ym2203_0|jt12_top:u_jt12|psg_read_return[7]": "ic|mp1|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|target_dataslot_length[31]": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|target_dataslot_length[26]": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|target_dataslot_length[24]": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|target_dataslot_length[19]": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|target_dataslot_length[18]": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|target_dataslot_length[15]": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "removed": {
+      "core_top:ic|target_dataslot_length[29]": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|target_dataslot_length[28]": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "core_top:ic|target_dataslot_length[20]": "ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk"
+    },
+    "unchangedConsumerClocks": 17764,
+    "priorTraceSHA256": "f89ce93a9be52d6004bbb70e9779bc5f294d2a6ccdff967f084bda07014b0721",
+    "qualification": "Exact mapped node delta:16 new PSG return bits and six added/three removed target_dataslot_length representative nodes, all7MHz. Target source unchanged; mapped inventory is not an equivalence proof."
+  },
+  "qualification": "Nearest declared clock-target trace for mapped logical registers.All qualified supervisor scopes use thirdPLL output,32 retained ce_7mp keepers preserve guest/video cadence. Two unresolved nodes are internal PLL_RECONFIGFMAX_CAP_FF; global check_timing no_clock is0. This inventory adds no exception and does not prove physical timing or qualify external I/O. Timing-netlist logical register count differs from synthesis register resource count."
+}

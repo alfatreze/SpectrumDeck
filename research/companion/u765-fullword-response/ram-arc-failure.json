@@ -1,0 +1,17 @@
+{
+  "state": "preserved-pin-filter-failure",
+  "reason": "17 data/51 RAM proxies/1head guards passed; simplified hierarchical get_pins filter matched no RAM pins. Original failure retained. Recovery filters actual names from get_pins *; no source or constraint changes.",
+  "files": {
+    "build/fullword-ram-arc-failure/audit.log": "7f815f675756391610136f9c319b9fd1bc1c19ec4d8a06a0f782a0d41ccede85",
+    "build/fullword-ram-arc-failure/audit.tcl": "0414c23277c2ce34d880b7b3ab49184366bb380293d3a11116004d7d7cf565f6",
+    "build/fullword-ram-arc-failure/status.json": "542557a0c62b042583253977b811f872863d0a2e3ce3c9bba2005e445213d8f4"
+  },
+  "secondFailure": {
+    "reason": "get_pins * is top hierarchy only per installed long_help. Actual all_register scopes passed. Documented get_pins -hierarchical * now used.",
+    "files": {
+      "build/fullword-ram-arc-recovery-failure/audit.log": "524c145006e20c2f19e928d0a8a936e2a9da2d9f21a6ebe6de4c67c549b3ef6a",
+      "build/fullword-ram-arc-recovery-failure/audit.tcl": "44eb6fb89fb9dc3fd45d397fedfc179d99017892c7520319f9f9e25ad5a7f083",
+      "build/fullword-ram-arc-recovery-failure/status.json": "fe2cb9efec3de9f61f18d0207325317f14f108c469214d38b1b959dd5d5ecf0f"
+    }
+  }
+}

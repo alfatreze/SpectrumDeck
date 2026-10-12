@@ -1,0 +1,9 @@
+{
+  "root": "/tmp/spectrumdeck-u765-fullword-map-20261012.vgki6khe",
+  "originalWorker": 931061,
+  "recoveryLaunchShell": 931885,
+  "status": "build/u765-fullword-ram-arc-hierarchical-review/status.json",
+  "log": "build/fullword-ram-arc-hierarchical-worker.log",
+  "driver": "/tmp/review_u765_fullword_ram_arcs_hierarchical.py",
+  "qualification": "Analyzer-only strict ordinary write first-capture timing and actual get_pins -hierarchical * inventory, option confirmed by installed get_pins -long_help. Both original hierarchy-filter failures preserved. Empty proxy reports do not qualify RAM output arcs."
+}

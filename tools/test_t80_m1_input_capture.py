@@ -20,9 +20,11 @@ def main():
     p.add_argument('--capture-history',action='store_true')
     p.add_argument('--input-consumer-age',action='store_true')
     p.add_argument('--byte-displacement',action='store_true',help='Compare only the combinational displacement decomposition, retaining M1 captures')
+    p.add_argument('--nibble-carry',action='store_true',help='Test experimental low-byte carry select with --byte-displacement')
     p.add_argument('--wz-program',action='store_true',help='Exercise direct LDZ/LDW with alternating jump high bytes and ordinary port reads')
     p.add_argument('--qualified-restore',action='store_true',help='Model restore held through reset and four receiving edges; not full loader co-simulation')
     a=p.parse_args()
+    if a.nibble_carry and not a.byte_displacement:raise RuntimeError("Nibble variant requires displacement-only comparison")
     out=a.output.resolve()
     if out.exists():raise RuntimeError('Preserve existing guard comparison')
     out.mkdir(parents=True);copies=out/'sources';copies.mkdir()
@@ -58,7 +60,7 @@ def main():
     wrapper=re.sub(r'\bT80pa\b','T80pa_instruction_bus',wrapper)
     if a.byte_displacement:
         from prepare_t80_displacement import transform
-        body=transform((copies/'T80.vhd').read_text())
+        body=transform((copies/'T80.vhd').read_text(),nibble_carry=a.nibble_carry)
         q=copies/'T80_wz_adder.vhd';q.write_text(body);sources.append(str(q))
         if wrapper.count('u0 : T80')!=1:raise RuntimeError('CPU instance changed')
         wrapper=wrapper.replace('u0 : T80','u0 : entity work.T80_wz_adder')
@@ -166,7 +168,7 @@ def main():
     if a.runtime_root:
         env['LD_LIBRARY_PATH']=str(a.runtime_root/'usr/lib/x86_64-linux-gnu');env['GHDL_PREFIX']=str(a.runtime_root/'usr/lib/ghdl/mcode')
     result={'state':'running','sourceSHA256':{str(p.relative_to(a.source_root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in original},
-            'fixture':a.fixture,'wrapperMode':'byte-displacement-only' if a.byte_displacement else 'omit-M1-input-capture','staleDataNegative':a.stale_data_negative,'captureAge':a.capture_age,'captureHistory':a.capture_history,'qualifiedRestoreModel':a.qualified_restore,'inputConsumerAge':a.input_consumer_age,'WZProgram':a.wz_program,
+            'nibbleCarry':a.nibble_carry,'fixture':a.fixture,'wrapperMode':'byte-displacement-only' if a.byte_displacement else 'omit-M1-input-capture','staleDataNegative':a.stale_data_negative,'captureAge':a.capture_age,'captureHistory':a.capture_history,'qualifiedRestoreModel':a.qualified_restore,'inputConsumerAge':a.input_consumer_age,'WZProgram':a.wz_program,
             'fixtureSHA256':hashlib.sha256(fixture_path.read_bytes()).hexdigest(),
             'generatedSHA256':{Path(n).name:hashlib.sha256(Path(n).read_bytes()).hexdigest() for n in sources},
             'qualification':'Temporary experimental CPU only; ideal edge-by-edge architecture/bus comparison, not complete title/interrupt/mode/hardware qualification'}

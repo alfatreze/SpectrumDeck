@@ -19,3 +19,5 @@ Onmapcompletion retrieve/hashreports/204inputvector, onlyQSFversionmetadata revi
 17775logicalclock registers reconcile;allcommon consumer clocks unchanged, main367/GS361/Pico/OSD/APF andPSG16return scopes retained. Current64GS RAMclock0pins explicitly trace to56MHz. EightpriorWEproxy names disappear, i_srt[0] reportedlostfanout andtargetlengthrepresentatives change; register aliases cannotbe interpretedas addedclockdomains. Physicalwrite/control semantics andI/O/devicegates remain. Nofitqueued.
 
 Next use the remainingactualAdd9 path tochoose furtherlowercarry/select optimization orphysicaldiagnostic fit onlyafter reviewedsource/proofs/manifest andmeasuredestimate. Do notreplace actualone-edge input consumption witha dataexception. CPUcontrol/address/snapshot proof remainsindependent.
+
+Experimental follow-up: low-byte carry-select prototype precomputes upper-nibble sum with/without lower-nibble carry. It remains combinational, opt-in test only; actualVHDL matrix and CPU goldens queued as worker920535. Default low9 implementation/currentimmutablemap preserved. No measured QoR or hardware acceptance for this prototype; Quartus may merge its arithmetic.

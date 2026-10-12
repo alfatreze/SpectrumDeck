@@ -1,0 +1,14 @@
+{
+  "state": "running-simulation-only",
+  "root": "/tmp/spectrumdeck-nibble-carry-proof-20261012",
+  "workerPID": 920535,
+  "status": "/tmp/spectrumdeck-nibble-carry-proof-20261012/status.json",
+  "log": "/tmp/spectrumdeck-nibble-carry-proof-20261012/worker.log",
+  "sourceRoot": "/tmp/spectrumdeck-psg-read-return-map-20261012.1xsaobpj",
+  "runner": "/tmp/spectrumdeck-run-nibble-proof.py",
+  "runnerSHA256": "63b0feec0d50cf282812541d40a394b7b123db91eb2a9b51e91b124bd23f9df6",
+  "toolArchive": "/tmp/spectrumdeck-nibble-proof-tools-recovery.tar.gz",
+  "toolArchiveSHA256": "21468264b3fb341cf985c7d9ac03ae9c81b62ba7f84676840925a8f3a68d39c3",
+  "scope": "397312 actual VHDL defined-binary arithmetic cases, actual frozen CPU ports/indexed-JR and IRQ/IM2 goldens. No map/fit/source/constraint adoption.",
+  "preparationFailure": "Initial transfer archive preparation expected nonexistent fixture filenames; partial archive preserved, actual existing fixture paths used in separately named recovery archive."
+}

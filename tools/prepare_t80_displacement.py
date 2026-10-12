@@ -25,7 +25,24 @@ FUNCTION = '''
     end function;
 '''
 
-def transform(text):
+# Experimental low-byte carry-select variant. Both upper-nibble sums are
+# independent of the lower-nibble carry; no extra sequential stage.
+NIBBLE_FUNCTION = FUNCTION.replace(
+    'variable low_sum : unsigned(8 downto 0);',
+    'variable low_sum : unsigned(8 downto 0);\n        variable nibble_low, nibble_high0, nibble_high1 : unsigned(4 downto 0);'
+).replace(
+    "low_sum := ('0' & unsigned(base(7 downto 0))) + ('0' & unsigned(displacement));",
+    """nibble_low := ('0' & unsigned(base(3 downto 0))) + ('0' & unsigned(displacement(3 downto 0)));
+        nibble_high0 := ('0' & unsigned(base(7 downto 4))) + ('0' & unsigned(displacement(7 downto 4)));
+        nibble_high1 := nibble_high0 + 1;
+        if nibble_low(4) = '1' then
+            low_sum := nibble_high1 & nibble_low(3 downto 0);
+        else
+            low_sum := nibble_high0 & nibble_low(3 downto 0);
+        end if;"""
+)
+
+def transform(text, *, nibble_carry=False):
     import re
     replacements = {
         'PC <= unsigned(signed(PC) + signed(DI_Reg));': 'PC <= unsigned(sd_add_disp(std_logic_vector(PC), DI_Reg));',
@@ -36,5 +53,5 @@ def transform(text):
         if text.count(old)!=1:raise RuntimeError('Changed displacement assignment scope: '+old)
         text=text.replace(old,new)
     if text.count('\nbegin\n')!=1:raise RuntimeError('Changed CPU architecture scope')
-    text=text.replace('\nbegin\n',FUNCTION+'\nbegin\n')
+    text=text.replace('\nbegin\n',(NIBBLE_FUNCTION if nibble_carry else FUNCTION)+'\nbegin\n')
     return re.sub(r'\bT80\b','T80_wz_adder',text)

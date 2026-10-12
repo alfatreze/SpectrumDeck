@@ -21,3 +21,5 @@ Onmapcompletion retrieve/hashreports/204inputvector, onlyQSFversionmetadata revi
 Next use the remainingactualAdd9 path tochoose furtherlowercarry/select optimization orphysicaldiagnostic fit onlyafter reviewedsource/proofs/manifest andmeasuredestimate. Do notreplace actualone-edge input consumption witha dataexception. CPUcontrol/address/snapshot proof remainsindependent.
 
 Experimental follow-up: low-byte carry-select prototype precomputes upper-nibble sum with/without lower-nibble carry. It remains combinational, opt-in test only; actualVHDL matrix and CPU goldens queued as worker920535. Default low9 implementation/currentimmutablemap preserved. No measured QoR or hardware acceptance for this prototype; Quartus may merge its arithmetic.
+
+Nibble variant goldens completed and source/generated hashes verified; isolated map921293 now measures whether Quartus retains the decomposition. See research/companion/wz-nibble-carry/functional-review.json and map-worker.json. The low9 candidate remains unchanged for comparison. No physical closure or new fit.

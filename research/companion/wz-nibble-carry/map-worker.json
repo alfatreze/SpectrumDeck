@@ -1,0 +1,16 @@
+{
+  "root": "/tmp/spectrumdeck-wz-nibble-carry-map-20261012.lr0euf7b",
+  "startedAtUTC": "2026-10-12T14:57:18.937684+00:00",
+  "workerPID": 921293,
+  "inputCount": 204,
+  "archiveSHA256": "6b250441604019080df3b49c6f8d0a09056808017e9eab17cbb6de4d9397c4f7",
+  "freeMiBBefore": 24753,
+  "otherQuartusJobsBefore": [],
+  "estimateMinutes": [
+    15,
+    25
+  ],
+  "scope": "map/post-map only; no fit/assembly/deployment",
+  "status": "build/quartus/candidate-flow-status.json",
+  "log": "build/map-worker.log"
+}

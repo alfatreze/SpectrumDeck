@@ -1,0 +1,9 @@
+{
+  "workerPID": 921514,
+  "launchShellPID": 921513,
+  "root": "/tmp/spectrumdeck-wz-nibble-carry-map-20261012.lr0euf7b",
+  "startedAtUTC": "2026-10-12T14:58:33.129115+00:00",
+  "status": "build/nibble-review-queue-status.json",
+  "log": "build/nibble-review-queue-worker.log",
+  "scope": "Wait for successful map, then read-only four-corner endpoints and every-register clock trace; no fitted timing or constraints adoption"
+}

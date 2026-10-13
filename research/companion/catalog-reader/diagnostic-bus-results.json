@@ -1,0 +1,13 @@
+{
+  "state": "passed",
+  "result": "PASS diagnostic bus:staging/control/status/ticket/copy-wait/time/ABI/held dedup/alignment/strobes/decode guards\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-diagnostic-bus-test/fixture-at-run.sv:40: $finish called at 2210000 (1ps)",
+  "sourceSHA256": {
+    "src/fpga/core/companion_diagnostic_bus.sv": "49de5698fbc6a0b83a86416fc1b20cfcf3ab1e48e4eee51b75c855c8dd19307b",
+    "tests/tb_companion_diagnostic_bus.sv": "83846d37f2b09b8efa90eed70cf2db38ac623c05c2dd029c8f039e1e2e1e9c6e",
+    "tools/test_companion_diagnostic_bus.py": "2b86a24a738ccade16a3248ad0cb48d29a67f4805c72409ca96f623f6d7656db",
+    "src/companion/diagnostic_transport_registers.h": "09dd76183f70e5741e30e02188d445ee4a4f0ac4101ffc217fae5599a0d268e7"
+  },
+  "fixtureSHA256": "83846d37f2b09b8efa90eed70cf2db38ac623c05c2dd029c8f039e1e2e1e9c6e",
+  "generatedBusSHA256": "49de5698fbc6a0b83a86416fc1b20cfcf3ab1e48e4eee51b75c855c8dd19307b",
+  "qualification": "Relative diagnostic bus ABI with externally supplied selection, held valid/ready and modeled frontend/copy/time. No absolute production address allocation, actual Pico/APF bus composition/C callbacks/firmware/physical timing/device qualification. CPU must deassert valid after ready; no dropped pending request/reset recovery claim."
+}

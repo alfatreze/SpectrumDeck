@@ -1,0 +1,39 @@
+{
+  "state": "passed",
+  "result": "PASS actual Pico diagnostic bus:RV32I staged submit/status/guarded copy/ack/cancel/time/ABI, held requests once\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-diagnostic-bus-cpu-test/fixture-at-run.sv:30: $finish called at 2085000 (1ps)",
+  "sourceSHA256": {
+    "src/fpga/core/companion_diagnostic_bus.sv": "49de5698fbc6a0b83a86416fc1b20cfcf3ab1e48e4eee51b75c855c8dd19307b",
+    "src/fpga/core/picovr32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "tests/tb_companion_diagnostic_bus_cpu.sv": "4a870cbd20bec2e14293a3731c83f97130554b27001d7f59f4e4961113cf583e",
+    "tests/firmware_diagnostic_bus_probe.S": "bf2f4e558513f5a08248c95fa78ecd38e1f8d06c436dd7c1de60500f0ead0995",
+    "src/firmware/system.ld": "b1868a8dfc852249a36808af3ed272299c51ced8ffb858cc33c282b8d18e1253",
+    "tools/test_companion_diagnostic_bus_cpu.py": "5acd8f9c87c2eceb6fd8da417b7263127d566f9a0655d671514996ac4ce815c2",
+    "tools/build_firmware.py": "100695620f9da5b9ac70925bb1b1cd8b30dedff665f6e3baeefa94627de3fa38",
+    "src/companion/diagnostic_transport_registers.h": "09dd76183f70e5741e30e02188d445ee4a4f0ac4101ffc217fae5599a0d268e7"
+  },
+  "probeBytes": 208,
+  "generatedSHA256": {
+    "fixture-at-run.sv": "4a870cbd20bec2e14293a3731c83f97130554b27001d7f59f4e4961113cf583e",
+    "probe.elf": "3cfdf762c66e32b7c8729da2698c74b3f9eb4e45f8747d08720519ebe9d61bd7",
+    "probe.bin": "0968cb497fa22143778ce5d8ed713f2fb3b657b718f71dbb3fc721a1eadc3d8e",
+    "probe.hex": "6f44c8d71d8ecae8320fedea117235111f117e9bf352504c99765c65cfe58eb7"
+  },
+  "initialFixtureFailure": {
+    "reason": "Incorrect COMPRESSED_ISA parameter name in first fixture; corrected after reading actual Pico source.",
+    "SHA256": {
+      "initial-parameter-failure-fixture-at-run.sv": "bef17fd41591a33553871bcb784b9486a310ceecf3142c1f4a195a471be4288a",
+      "initial-parameter-failure-compile.log": "611c3af53758f7b0787004ffd0d56af6a9eab75c31a9bb5f331580d5a9ec2bc9"
+    }
+  },
+  "tools": {
+    "clang": "/opt/homebrew/Cellar/llvm/23.1.1_1/bin/clang-23",
+    "lld": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld",
+    "objcopy": "/opt/homebrew/opt/llvm/bin/llvm-objcopy",
+    "nm": "/opt/homebrew/opt/llvm/bin/llvm-nm"
+  },
+  "initialToolFailure": {
+    "reason": "Automatic clang resolution chose Apple clang without working RISC-V assembly support; recovered using installed Homebrew LLVM as existing firmware tools do.",
+    "SHA256": "a4bffe890afab259bf15d824bca764562641804b6cf9672d78e986ea418f2057"
+  },
+  "qualification": "Actual PicoRV32 RV32I assembly probe with ideal combinational test ROM and relative bus decode at synthetic0x50000000. Frontend/result/copy/time inputs modeled. Establishes held valid/ready request behavior only, not actual APF/Pico/C coordinator/production MMIO, synchronous ROM/firmware boot, physical clock/CDC/timing/device qualification."
+}

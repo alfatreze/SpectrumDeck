@@ -1,0 +1,44 @@
+{
+  "state": "expected-counterexample",
+  "result": "WARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/src/fpga/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nFATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-presentation-cpu-negative/fixture-at-run.sv:37: CPU presentation observer failed deadbeef\n       Time: 1533000  Scope: tb_companion_presentation_cpu",
+  "busGuardResult": null,
+  "sourceSHA256": {
+    "src/fpga/core/companion_presentation_bus.sv": "114c4bdb86528f8714e8442985c053cc861ca16a8da58ce94374cf008cae9d7b",
+    "src/fpga/core/companion_diagnostic_pad.sv": "38fa100d2a2de4e89f33ae4876ddb16b77aa6c8f76b6d22a02b3530ccae1ba7b",
+    "src/fpga/core/companion_diagnostic_display.sv": "f578704e6211c4491417c563862c5f9838689265ecfe81eca47a1f2140718bb8",
+    "src/fpga/core/companion_diagnostic_raster.sv": "55f6210bdb1dafdb6d3fee00890dec0b328f639fb57a7bc98004ad81ddd32956",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/picovr32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "src/fpga/core/sprom.v": "79121d178cba7eabb9b80c7cac9299d6d11915c627d06b2614a011c5a72c5e2d",
+    "tests/tb_companion_presentation_cpu.sv": "29f50a24faf7df331a44d97c0976a2960a372002659ee20d214305cfc3172809",
+    "tests/firmware_presentation_probe.S": "1081ef61a99e17fe9f9a038ea7b9606d5a0226cefb23137158188782ebc76ef7",
+    "src/firmware/system.ld": "b1868a8dfc852249a36808af3ed272299c51ced8ffb858cc33c282b8d18e1253",
+    "src/companion/diagnostic_presentation_registers.h": "3e1a6421d5df07fc44cce0984bc60fb236e53edae30191828398bcaacbe8ab83",
+    "tools/test_companion_presentation_cpu.py": "e273790d50172cc7822d06f669c5e4f27caa021c381ec70c58cb05b48bf6f421",
+    "tools/test_companion_diagnostic_display.py": "e46105a4a94e7b8d161020889564bfa19fa3d86e8f5a13e29c2f3282ca20d340",
+    "tools/font_atlas.py": "1a842c7e183e64ae7a5321c52742646f6efb3f1b46253ff282ae9d921809c04a",
+    "tools/build_firmware.py": "100695620f9da5b9ac70925bb1b1cd8b30dedff665f6e3baeefa94627de3fa38",
+    "assets/fonts/spectrumdeck-v1/tamzen-12-regular.bin": "e04240c0ed2373d9f21dc1f84f33715e21ac9f7a73c298c225c1769ab7c1ad7f",
+    "assets/fonts/spectrumdeck-v1/Tamzen-LICENSE.txt": "a968208958611502ff494de85aa5cf1b1dd6c8b5bc9561a6f793dc4a36d2619e",
+    "tests/tb_companion_presentation_bus.sv": "ae70068468500848bbeea38f400d35f55eb1e697ddcb256d9cd186854f9b4c71"
+  },
+  "probeBytes": 216,
+  "generatedSHA256": {
+    "pad-at-run.sv": "8a1be44386f2518952e9299e055698ccc092cd579f3e1aa2586e5969859cc81a",
+    "fixture-at-run.sv": "29f50a24faf7df331a44d97c0976a2960a372002659ee20d214305cfc3172809",
+    "font.hex": "7f2d2514e8d1b2787da3cb870b6637a97e1df8fc98f5e2ae296254e25ee61f43",
+    "probe.elf": "efe5acf246abd8030697a12661d8ae5cb1a4b6684c04849349549377384d0451",
+    "probe.bin": "676cb56296fb438e5abb7bfdf1fea06306d5b425b9fcf2765b4c87b0b846723e",
+    "probe.hex": "16b4943132c748683100131307f6e6bf85809cc693da28a29ef4e882cf0b7daf"
+  },
+  "frames": {},
+  "tools": {
+    "/opt/homebrew/opt/llvm/bin/clang": "8daf964b5d524b4754d4300f370d9956a1de8f3815ce5828bb8fd8ad087b0b78",
+    "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld": "0a10dc77a07272e55f2d5f0408ede64783de5c205c8e39c9962d18c13fa5404e",
+    "/opt/homebrew/opt/llvm/bin/llvm-objcopy": "644cbead306bd7092397fb9101c0421abda038f5f2124efe84949c41bb6648db",
+    "/opt/homebrew/opt/llvm/bin/llvm-nm": "e2f93949db145a7b0a3f1efaf08f87c0bfa211e58e0d5831f468dff87b39d56a",
+    "/opt/homebrew/bin/iverilog": "5df81b269e1ff2c965dd00ad5a8071ca17717f416003b3661a18b2dde430e73c",
+    "/opt/homebrew/bin/vvp": "1a9bdf1f40102f64f015514f5069f99a5dd9f9f38de343743ef4c169fb358392"
+  },
+  "qualification": "Actual Pico RV32I assembly probe/synchronous original sprom, synthetic50000100 presentation decode, complete typed modeled APF receiver word through actual32bit CDC, registered bus and actual status mailbox/raster/glyph read. Three complete frames independently checked. No linked C/application/APF transport/pad electrical receiver/fulltop/device or physical reset/CDC/PLL/timing/packing qualification. Joint reset and stable/coherent APF pad word contract required; taps while stopped/coalesced are not preserved."
+}

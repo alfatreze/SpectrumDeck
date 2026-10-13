@@ -58,3 +58,6 @@ During the instruction-bus diagnostic fit, bounded deferred string reads were im
 
 
 13 October08:30Lisbon: standalone status display/raster with registered glyph latency and coherent frame-boundary publication now passes three complete pixel-oracle frames; host input policy binds actual application mount/cancel. See DIAGNOSTIC_DISPLAY.md. CPU/pad/presentation/fulltop composition and rendered catalog rows remain next; no physical/device qualification.
+
+
+13 October08:40Lisbon: CPU presentation/status and full typed pad CDC now run with actual Pico/synchronousROM/display; three full frames match the glyph oracle. See DIAGNOSTIC_PRESENTATION_ABI.md. This assembly profile remains separate from native C/application/APF transport; combining them and rendering catalog rows are next. No physical/Pocket qualification.

@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "diagnostic_application.h"
+#include "diagnostic_input.h"
 typedef struct {
  const uint8_t *file,*active;uint32_t size,offset,n,now;
  unsigned commands,statuses,stage,drain;bool owned,ack,hold;int error;
@@ -50,5 +51,39 @@ int main(int argc,char **argv){assert(argc==3);uint32_t n,empty_n;uint8_t *file=
  b.hold=false;finish(&a,&b,SD_APP_CANCELED);
  sd_diagnostic_application_mount(&a,n);finish(&a,&b,SD_APP_READY);assert(a.page.count==1);
  sd_diagnostic_application_cancel(&a);finish(&a,&b,SD_APP_CANCELED);assert(a.result==SD_CAT_CANCELED && !a.page.count);
- free(bad);free(file);free(empty);puts("PASS diagnostic application:unseeded page/empty/retry/header-error/IO/mount-page cancel/latest remount before late drain/publication/idle no-poll");
+ // Real application binding: no action on a held button at connect, one load
+ // per edge, cancellation priority, keyboard/mouse exclusion and neutral rearm.
+ sd_diagnostic_input input;sd_diagnostic_input_init(&input);
+ assert(!sd_diagnostic_input_step(&input,&a,0x10000010,n));
+ assert(!sd_diagnostic_input_step(&input,&a,0x10000010,n));
+ assert(!sd_diagnostic_input_step(&input,&a,0x10000000,n));
+ assert(sd_diagnostic_input_step(&input,&a,0x10000010,n)==SD_DIAG_INPUT_LOAD);
+ finish(&a,&b,SD_APP_READY);commands=b.commands;
+ for(unsigned j=0;j<100;j++)assert(!sd_diagnostic_input_step(&input,&a,0x10000010,n));
+ assert(b.commands==commands && a.state==SD_APP_READY);
+ assert(!sd_diagnostic_input_step(&input,&a,0x10000000,n));
+ assert(sd_diagnostic_input_step(&input,&a,0x10000030,n)==SD_DIAG_INPUT_CANCEL);
+ finish(&a,&b,SD_APP_CANCELED);
+ for(unsigned type=0;type<16;type++)if(type<1 || type>3)
+  for(unsigned buttons=0;buttons<64;buttons++)assert(!sd_diagnostic_input_step(&input,&a,(type<<28)|buttons,n));
+ assert(a.state==SD_APP_CANCELED);
+ assert(!sd_diagnostic_input_step(&input,&a,0x20000010,n));
+ assert(!sd_diagnostic_input_step(&input,&a,0x20000000,n));
+ assert(sd_diagnostic_input_step(&input,&a,0x20000010,n)==SD_DIAG_INPUT_LOAD);
+ finish(&a,&b,SD_APP_READY);
+ // Seeded five-row navigation policy fixture, separate from native acquisition.
+ a.page.count=5;assert(!sd_diagnostic_input_step(&input,&a,0x20000000,n));
+ for(unsigned j=0;j<6;j++){
+  unsigned event=sd_diagnostic_input_step(&input,&a,0x20000002,n);
+  assert(event==(j<4?SD_DIAG_INPUT_MOVE:0));
+  assert(!sd_diagnostic_input_step(&input,&a,0x20000002,n));
+  assert(!sd_diagnostic_input_step(&input,&a,0x20000000,n));
+ }
+ assert(input.selected==4 && !sd_diagnostic_input_step(&input,&a,0x20000003,n));
+ assert(!sd_diagnostic_input_step(&input,&a,0x20000000,n));
+ assert(sd_diagnostic_input_step(&input,&a,0x20000001,n)==SD_DIAG_INPUT_MOVE && input.selected==3);
+ a.page.count=1;assert(!sd_diagnostic_input_step(&input,&a,0x20000000,n) && !input.selected);
+ assert(!sd_diagnostic_input_step(NULL,&a,0,n));
+ assert(!sd_diagnostic_input_step(&input,NULL,0,n));
+ free(bad);free(file);free(empty);puts("PASS diagnostic application:unseeded page/empty/retry/header-error/IO/mount-page cancel/latest remount before late drain/publication/idle no-poll; input held/connect/type/priority/bounds/rearm binding");
 }

@@ -1,6 +1,6 @@
 {
   "state": "passed",
-  "result": "PASS diagnostic application:unseeded page/empty/retry/header-error/IO/mount-page cancel/latest remount before late drain/publication/idle no-poll",
+  "result": "PASS diagnostic application:unseeded page/empty/retry/header-error/IO/mount-page cancel/latest remount before late drain/publication/idle no-poll; input held/connect/type/priority/bounds/rearm binding",
   "sourceSHA256": {
     "src/companion/diagnostic_application.c": "183c28c796a586d6564b6cbf28f208cd7575fe4867321250016995b98a5b4c00",
     "src/companion/diagnostic_application.h": "6bd4392f33f3fbc96d01844311e08164b1303090bdd2f1438b53936563913469",
@@ -8,16 +8,19 @@
     "src/companion/catalog_transport.h": "9cb78e30ccfba803189378cdb2f70ad117776ff6c8fc1cf61d2c5a980d081aa5",
     "src/companion/catalog_reader.c": "ecce16cef5e4be5c5869ab82152840d5ba791591736b68723f50e9076724654f",
     "src/companion/catalog_reader.h": "4a22b5b28e3abc709aa4342bd59dbed2ae53f9e31d7fda28a22370bf1ac329d2",
-    "tests/diagnostic_application_probe.c": "2fde3b2321238f54852bf56888c20d129ce130b9baf4deb1d3de285d87f78c9a",
-    "tools/test_diagnostic_application.py": "6719d3f951b14ea8fe38dd74d4fdae414668689f0947f80ddfbb3e90249f800e",
+    "tests/diagnostic_application_probe.c": "bb7fbbb97572c7dc7f560132d6b3d0c467c0bc9b5eeed09ff14c63f067ecccd2",
+    "tools/test_diagnostic_application.py": "7cf196e7fa72a6ada314775fd4df318a87528faa304f3140270c91a95e919f12",
     "tools/test_catalog_reader.py": "de8658a8e9a22cd9688fb69e071f3f808658a603b6c068b7dea8ea3a965ccef8",
-    "tools/catalog.py": "4e9c948453ee58362997bf54e719f762ca2483c558e3869eee91035787857b78"
+    "tools/catalog.py": "4e9c948453ee58362997bf54e719f762ca2483c558e3869eee91035787857b78",
+    "src/companion/diagnostic_input.c": "ac09689e9e011d1ecd3a002295218d170234adf0e0c06f9705e60bb0179b06ec",
+    "src/companion/diagnostic_input.h": "bf695a75df8a00daea93561238cd879dc0f3f811c8f74292767f2b25f2a65efc"
   },
-  "fixtureSHA256": "2fde3b2321238f54852bf56888c20d129ce130b9baf4deb1d3de285d87f78c9a",
+  "fixtureSHA256": "bb7fbbb97572c7dc7f560132d6b3d0c467c0bc9b5eeed09ff14c63f067ecccd2",
   "catalogSHA256": {
     "catalog0.bin": "bf1f21dcc8c209765d1bbfcca7efc8a41d40cfef4922e4e6f60b5b8f220caa05",
     "catalog1.bin": "523d93f4e0ecec9558d02fe1486250bb4e22b59db66e03e620e8db055844d850"
   },
   "rv32StackUsage": "src/companion/diagnostic_application.c:3:sd_diagnostic_application_init\t16\tstatic\nsrc/companion/diagnostic_application.c:14:sd_diagnostic_application_mount\t0\tstatic\nsrc/companion/diagnostic_application.c:7:abandon\t16\tstatic\nsrc/companion/diagnostic_application.c:18:sd_diagnostic_application_cancel\t0\tstatic\nsrc/companion/diagnostic_application.c:21:sd_diagnostic_application_step\t16\tstatic\n",
+  "rv32InputStackUsage": "src/companion/diagnostic_input.c:3:sd_diagnostic_input_init\t0\tstatic\nsrc/companion/diagnostic_input.c:6:sd_diagnostic_input_step\t16\tstatic\n",
   "qualification": "Host ASan/UBSan real parser/coordinator with modeled transport plus RV32I application compilation. No actual application/Pico/APF/raster/frame deadline/device or physical qualification. Parser callback budget explicit; one extra bounded transport service can privately copy up to256 bytes. Publication lifetime and drained transport init remain caller contracts."
 }

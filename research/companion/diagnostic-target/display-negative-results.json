@@ -1,0 +1,23 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-diagnostic-display-negative/fixture-at-run.sv:47: status changed within frame 0 h=25 v=16\n       Time: 64281000  Scope: tb_companion_diagnostic_display",
+  "sourceSHA256": {
+    "src/fpga/core/companion_diagnostic_display.sv": "f578704e6211c4491417c563862c5f9838689265ecfe81eca47a1f2140718bb8",
+    "src/fpga/core/companion_diagnostic_raster.sv": "55f6210bdb1dafdb6d3fee00890dec0b328f639fb57a7bc98004ad81ddd32956",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "tests/tb_companion_diagnostic_display.sv": "343e7a97eb31c4793ed9ca68327c3fafb829382baff680d78918f91d0605fec2",
+    "tools/test_companion_diagnostic_display.py": "e46105a4a94e7b8d161020889564bfa19fa3d86e8f5a13e29c2f3282ca20d340",
+    "tools/font_atlas.py": "1a842c7e183e64ae7a5321c52742646f6efb3f1b46253ff282ae9d921809c04a",
+    "assets/fonts/spectrumdeck-v1/tamzen-12-regular.bin": "e04240c0ed2373d9f21dc1f84f33715e21ac9f7a73c298c225c1769ab7c1ad7f",
+    "assets/fonts/spectrumdeck-v1/Tamzen-LICENSE.txt": "a968208958611502ff494de85aa5cf1b1dd6c8b5bc9561a6f793dc4a36d2619e"
+  },
+  "generatedSHA256": "259a20636c99542ebae1ba3e4ac6afa6e6a37882a8ba2b7a8704466d73f455a4",
+  "fixtureSHA256": "343e7a97eb31c4793ed9ca68327c3fafb829382baff680d78918f91d0605fec2",
+  "fontSHA256": "7f2d2514e8d1b2787da3cb870b6637a97e1df8fc98f5e2ae296254e25ee61f43",
+  "frames": {},
+  "tools": {
+    "iverilog": "5df81b269e1ff2c965dd00ad5a8071ca17717f416003b3661a18b2dde430e73c",
+    "vvp": "1a9bdf1f40102f64f015514f5069f99a5dd9f9f38de343743ef4c169fb358392"
+  },
+  "qualification": "Three complete ideal-clock status frames, independent decoded Tamzen bitmap oracle, actual 96-bit cdc_mailbox/frame-boundary publication, registered glyph read and aligned output. No CPU/bus/application/pad/fulltop integration or physical CDC/PLL/timing/packing/APF scaler/Pocket qualification; one status publication per frame, joint reset contract remains."
+}

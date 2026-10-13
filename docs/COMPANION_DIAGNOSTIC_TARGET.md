@@ -55,3 +55,6 @@ During the instruction-bus diagnostic fit, bounded deferred string reads were im
 
 
 13 October 08:15 Lisbon: isolated raster geometry/output staging now passes two complete frame simulations and sync-spacing counterexample; see DIAGNOSTIC_RASTER.md. Text/status/input publication and complete source/clock/constraint/top integration remain required. This has no physical/video-device qualification and does not change production/frozen inputs.
+
+
+13 October08:30Lisbon: standalone status display/raster with registered glyph latency and coherent frame-boundary publication now passes three complete pixel-oracle frames; host input policy binds actual application mount/cancel. See DIAGNOSTIC_DISPLAY.md. CPU/pad/presentation/fulltop composition and rendered catalog rows remain next; no physical/device qualification.

@@ -123,3 +123,6 @@ The isolated diagnostic bus now defines version1 staging/status/copy/ACK/cancel/
 
 
 The diagnostic relative bus now passes actual APF-chain register transactions, and the coordinator has tested C callbacks against that implemented ABI through supplied bounded register hooks. These remain separate from a linked C/Pico/APF execution proof. See [DIAGNOSTIC_TRANSPORT_ABI.md](DIAGNOSTIC_TRANSPORT_ABI.md) for transaction/ownership/error contracts, callback limits and the next integration gate.
+
+
+The linked C callbacks/coordinator and seeded string continuation now pass on actual PicoRV32 through synchronous ROM, poisoned byte-banked RAM and the APF diagnostic chain. The finite probe and corrupt-payload counterexample are documented in [DIAGNOSTIC_TRANSPORT_ABI.md](DIAGNOSTIC_TRANSPORT_ABI.md), with measured ROM/globals/observed stack and explicit synthetic/host/catalog limits. Unseeded mount/CRC, final firmware/raster/top and physical/device qualification remain gates.

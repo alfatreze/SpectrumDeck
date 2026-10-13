@@ -1,0 +1,14 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-supervisor-adapter-negative/fixture-at-run.sv:35: busy drained early\n       Time: 570000  Scope: tb_companion_supervisor_adapter.drain",
+  "sourceSHA256": {
+    "src/fpga/core/companion_supervisor_adapter.sv": "44e192e2bf9d5a14ce3a3246a697d4940e3bbabe780c7e188c344c96fb4a12d5",
+    "src/fpga/core/companion_millisecond_clock.sv": "9104d548d3511de85247f7acfb2aa83156b596405a599f857a004f7a42d9e41a",
+    "src/fpga/core/companion_payload_reader.sv": "91c1f06054e6ba7a93bbc755b1cc0e1f7b169dd1ff55f7adabd053bb614e8470",
+    "tests/tb_companion_supervisor_adapter.sv": "a1e61d1d0c24ed048dd5b49a4215b36e92430caae3c76c1d65d48d9642c5444c",
+    "tools/test_companion_supervisor_adapter.py": "5258c685edf3c370b62fbde90c48b07536caebe4bcd4725a742004bc84b9bf81"
+  },
+  "fixtureSHA256": "a1e61d1d0c24ed048dd5b49a4215b36e92430caae3c76c1d65d48d9642c5444c",
+  "generatedAdapterSHA256": "a0f2ccc58f4476066719a67567934b7a9b3ebb058d3f83c91ec3cf8a127f0069",
+  "qualification": "Signal-level supervisor adapter with modeled broker grant/acceptance/result/drain and registered RAM return. Configured7MHz cycle divisor7000 tested with ideal10ns simulation clock, not7MHz real-time/device claim. Rollover seeded internally, default disabled. No production MMIO/slot allocation, actual APF adapter composition, Pico/Ccallbacks/linked firmware, physical clock/CDC/timing or device qualification."
+}

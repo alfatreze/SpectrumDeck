@@ -1,0 +1,8 @@
+{
+  "state": "prepared-default-disabled",
+  "sourceSHA256": "6c24aa45a3dab52d8b86944cdd90330aa74cfdcd62e2d43e39d33d4791d173c7",
+  "generatedSHA256": "d4dcac4d7b483d73d0b0c33b423d88ef7b20069751a72ac96e841f1bc353f6b5",
+  "toolSHA256": "e0d590ddebf43dc86446e1645be91f2a7e0745c887beb3b5d0b634aff4a384f0",
+  "delta": "Rename top, add explicit disabled-by-default parameters, bind isolated core with parameter forwarding. Exact inverse equality verifies all inherited PHY/DDIO/pin assignments unchanged.",
+  "limits": "No configured entrypoint/JSON/initializers/constraints/QSF/map/fit/device qualification."
+}

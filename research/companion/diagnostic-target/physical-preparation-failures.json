@@ -1,0 +1,16 @@
+{
+  "state": "preserved",
+  "filesSHA256": {
+    "build/companion-physical-core-test/initial-declaration-companion_diagnostic_core_body.svh": "2d6182a3e2fb1ff5f22b56c79973fe8422c98a846a513f798200a9274925bc4b",
+    "build/companion-physical-core-test/initial-declaration-tool.py": "b584834ae455abaebd244f965a63e1d9fa0e8003a7a06bf9cb1e15136671961f",
+    "build/companion-physical-core-test/initial-missing-mailbox-tool.py": "b584834ae455abaebd244f965a63e1d9fa0e8003a7a06bf9cb1e15136671961f",
+    "build/companion-physical-core-test/initial-declaration-fixture-at-run.sv": "5791ab6a8a43b63ad513bf2c83c2115f9d272b409e02831b9d16c4635fe1dfdb",
+    "build/companion-physical-core-test/initial-missing-mailbox-compile.log": "0d11e59290fcbfba23871ac23d6fbd0ef7200eefa91a6bdfe272f09d8ac6a9fe",
+    "build/companion-physical-core-test/initial-declaration-compile.log": "2340046c4fe635f0bf8e0ae4d1a2150bc1c5745ed61acdf01d127123d3b7a3a6",
+    "build/companion-apf-interface-test/initial-forward-compile.log": "d449df3dacedc3a63cbd264e7934dd91501cc1e157fe228ce8a01151f8178f2b",
+    "build/companion-apf-interface-test/initial-forward-tool.py": "f6b11ddc837b847c21381fd5639f46c177563c8d0222d4d24b29ac1241dada8c",
+    "build/companion-physical-manifest/initial-missing-ppf-tool.py": "055db513c8a91608dd6df152556a9472ac98036fa8eff71944100a7062b822c4",
+    "build/companion-physical-manifest/initial-missing-ppf.log": "c9a36203226b4809db74b640bf5cc1fb3296d8da7939bc3dc0c4f59144e0f4ab"
+  },
+  "qualification": "Initial net-declaration/compiler missing-mailbox and APF DDIO forward-declaration failures preserved with available at-run fixture/tool/compiler logs. Missing-PPF manifest assertion preserved as concise error text plus exact tool; no full original traceback file was captured."
+}

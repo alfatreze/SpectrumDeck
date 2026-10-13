@@ -1,0 +1,16 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-payload-reader-negative/fixture-at-run.sv:17: guarded byte mismatch at           1 bad=1 data=80\n       Time: 840000  Scope: tb_companion_payload_reader.read_byte",
+  "sourceSHA256": {
+    "src/fpga/core/companion_payload_reader.sv": "91c1f06054e6ba7a93bbc755b1cc0e1f7b169dd1ff55f7adabd053bb614e8470",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "tests/tb_companion_payload_reader.sv": "2ae07adb766f628bbe513e782681f739ba06d92542dd1df116e9909ef47f62e4",
+    "tools/test_companion_payload_reader.py": "20d89f26d4fa2cbedab13eb8cbd4c1a3404e9b2433d4639e36d896b6782173bc"
+  },
+  "generatedSHA256": {
+    "reader-at-run.sv": "97887f87d3915d45fd62cbbe18643d9c2ecc512a7d11c7400dce2371893f678e",
+    "actual-bram.v": "721b73fbaadb68d40db344fd7d5c714ccc97825361e8142858c8badff05d96a7",
+    "fixture-at-run.sv": "2ae07adb766f628bbe513e782681f739ba06d92542dd1df116e9909ef47f62e4"
+  },
+  "qualification": "Actual template registered BRAM with modeled coherent supervisor result. All initialized bytes for each1..256 length; cold/out-of-length bytes never authorized. Ticket/error/result-take/release/length checks, held request dedup and pending/held revocation. Not actual APF composed CPU binding/MMIO/Pico firmware/physical CDC/timing/device qualification."
+}

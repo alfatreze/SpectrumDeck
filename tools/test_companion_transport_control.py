@@ -6,8 +6,9 @@ from prepare_companion_bridge import derive
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--premature-drain-negative',action='store_true');args=parser.parse_args()
- out=ROOT/('build/companion-transport-control-negative' if args.premature_drain_negative else 'build/companion-transport-control-test');out.mkdir(parents=True,exist_ok=True)
+ parser=argparse.ArgumentParser();parser.add_argument('--premature-drain-negative',action='store_true');parser.add_argument('--guarded-reader',action='store_true');args=parser.parse_args()
+ if args.guarded_reader and args.premature_drain_negative:parser.error('Use separate probes')
+ out=ROOT/('build/companion-transport-control-negative' if args.premature_drain_negative else 'build/companion-transport-reader-test' if args.guarded_reader else 'build/companion-transport-control-test');out.mkdir(parents=True,exist_ok=True)
  sources=['src/fpga/core/core_bridge_cmd.v','src/fpga/apf/common.v',
   'tests/tb_companion_transport_chain.sv','tools/prepare_companion_bridge.py',
   'tools/test_companion_transport_control.py','src/fpga/core/companion_transport_control.sv',
@@ -56,6 +57,29 @@ def main():
       if(!busy || !owned_bridge || drain_valid)$fatal(1,"host unfinished freed ownership");
       host_finished=1;
       wait(!busy && cidle && drain_ready && !drain_valid);legacy_busy=0;''')
+ if args.guarded_reader:
+  sources.append('src/fpga/core/companion_payload_reader.sv')
+  text=text.replace('reg [5:0] word_addr=0;wire [31:0] word_data;','''wire [5:0] word_addr;wire [31:0] word_data;
+    reg read_request=0,read_consume=0;reg [8:0] read_offset=0;reg [31:0] read_ticket=0;
+    wire read_ready,read_valid,read_failed;wire [7:0] read_data;integer guarded_good=0,guarded_bad=0;
+    companion_payload_reader reader(pico,sr,accepted,accepted_ticket,rvalid,rticket,rbytes,rerror,take,release_valid,release_ticket,
+     read_request,read_ready,read_ticket,read_offset,read_valid,read_consume,read_data,read_failed,word_addr,word_data);
+    task guarded_read(input integer at,input [31:0] tag,input bit bad);
+     begin wait(read_ready);@(negedge pico);read_offset=at;read_ticket=tag;read_request=1;
+      wait(read_valid);@(negedge pico);
+      if(read_failed!==bad || read_data!==(bad?8'b0:value(at)))$fatal(1,"composed guarded read failed at=%d tag=%d bad=%b data=%h fail=%b active=%d revoked=%b",at,tag,bad,read_data,read_failed,reader.active_ticket,reader.revoked);
+      if(bad)guarded_bad=guarded_bad+1;else guarded_good=guarded_good+1;
+      read_consume=1;@(negedge pico);read_consume=0;read_request=0;repeat(2)@(negedge pico);
+     end
+    endtask''')
+  a=text.index('      if(!legacy && !cancel_early && !short_read && !failcode)for')
+  b=text.index('      @(negedge pico);take=1;',a)
+  text=text[:a]+'''      if(!legacy && !cancel_early && !short_read && !failcode)begin
+       for(j=0;j<count;j=j+1)guarded_read(j,expected_ticket,0);
+       guarded_read(count,expected_ticket,1);guarded_read(0,expected_ticket-1,1);
+      end else guarded_read(0,expected_ticket,1);
+'''+text[b:]
+ if args.guarded_reader:text=text.replace('$display("PASS actual transport chain:', '$display("PASS guarded composed bytes:%0d/rejects:%0d",guarded_good,guarded_bad);$display("PASS actual transport chain:',1)
  fixture=out/'fixture-at-run.sv';fixture.write_text(text)
  control_source=sources[5]
  if args.premature_drain_negative:
@@ -70,10 +94,12 @@ def main():
  elif run.returncode or 'PASS actual transport chain' not in run.stdout:raise SystemExit(run.stdout+run.stderr)
  evidence={'state':'expected-counterexample' if args.premature_drain_negative else 'passed','result':run.stdout.strip(),'sourceSHA256':{n:sha(ROOT/n) for n in sources},
   'generatedSHA256':{p.name:sha(p) for p in (derived,ram,fixture)},
+  'guardedReader':args.guarded_reader,
+  'readerFailure':{'reason':'Stale release at acceptance edge compared the previous active ticket; fixed comparison uses newly accepted ticket on that edge. Original conservative any-release revocation fixture also retained.', 'SHA256':{n:sha(ROOT/'build/companion-transport-reader-test'/n) for n in ['initial-fixture-at-run.sv','initial-run.log','acceptance-release-race-reader.sv','acceptance-release-race.log']}} if args.guarded_reader else None,
   'negativeControlSHA256':sha(control) if args.premature_drain_negative else None,
   'preservedFailure':{'reason':'Legacy release pulse was lost when host-finished was delayed; corrected branch retains release until explicit drain.', 'SHA256':{n:sha(ROOT/'build/companion-transport-control-test'/n) for n in ['legacy-release-failure-fixture.sv','legacy-release-failure.log','legacy-release-failure-control.sv']}},
-  'qualification':'Synthesizable control composition driven by actual diagnostic bridge acceptance/descriptor/reset/local-idle ports and template BRAM. Sixteen commands including withheld host-finished after result/release; local completion cannot reclaim ownership. Emulated host and modeled legacy offers only; host-finished epoch/no-late-write and real legacy disk/ROM exclusion are external contracts, not established device facts. Raw CPU RAM read port still unguarded. No MMIO/C/clock binding, Quartus packing/physical CDC/timing/reset recovery or Pocket qualification. Synthetic slot/base, unused datatable stub.'}
- (ROOT/('research/companion/catalog-reader/transport-control-negative-results.json' if args.premature_drain_negative else 'research/companion/catalog-reader/transport-control-results.json')).write_text(json.dumps(evidence,indent=2)+'\n')
+  'qualification':'Synthesizable control composition driven by actual diagnostic bridge acceptance/descriptor/reset/local-idle ports and template BRAM. Sixteen commands including withheld host-finished after result/release; local completion cannot reclaim ownership. Emulated host and modeled legacy offers only; host-finished epoch/no-late-write and real legacy disk/ROM exclusion are external contracts, not established device facts. Guarded byte-reader composition only when guardedReader=true; raw RAM remains an internal integration port otherwise. No MMIO/C/clock binding, Quartus packing/physical CDC/timing/reset recovery or Pocket qualification. Synthetic slot/base, unused datatable stub.'}
+ (ROOT/('research/companion/catalog-reader/transport-control-negative-results.json' if args.premature_drain_negative else 'research/companion/catalog-reader/transport-reader-results.json' if args.guarded_reader else 'research/companion/catalog-reader/transport-control-results.json')).write_text(json.dumps(evidence,indent=2)+'\n')
  print(run.stdout.strip())
  if not args.premature_drain_negative:print('PASS host-finished withheld after completion/release:16 ownership checks')
 if __name__=='__main__':main()

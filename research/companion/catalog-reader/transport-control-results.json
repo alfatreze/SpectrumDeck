@@ -6,7 +6,7 @@
     "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
     "tests/tb_companion_transport_chain.sv": "98b5e730a1072c43944e59fd1a3cab5242333d790bbbed7eae5c394ed77b4d83",
     "tools/prepare_companion_bridge.py": "82549ca8245616af5dd61f189a8d55901ac5eb1795ebb7b080a9867bc4739925",
-    "tools/test_companion_transport_control.py": "c5b763af409b90ad9809bd55629059cdee18329fdaa809a36e52b9c03a2e0506",
+    "tools/test_companion_transport_control.py": "753f94605c625d5a79f86b75f222b85c1d493b02cd4e261a83a3cdfc1e4c7f7c",
     "src/fpga/core/companion_transport_control.sv": "d05bb021f58536c7f7996ca4f4c7104d9d5e9c69ad9c7b8e4f814269e84f45a4",
     "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
     "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
@@ -21,6 +21,8 @@
     "actual-common.v": "5eec0fc996a6f3261e24326aabfc4b410f79ee34ad9bb12509e307f377227cdc",
     "fixture-at-run.sv": "3b45a0518c1387a97382a2864b7c297c4443b53d718140148dc0dbfa2e1db460"
   },
+  "guardedReader": false,
+  "readerFailure": null,
   "negativeControlSHA256": null,
   "preservedFailure": {
     "reason": "Legacy release pulse was lost when host-finished was delayed; corrected branch retains release until explicit drain.",
@@ -30,5 +32,5 @@
       "legacy-release-failure-control.sv": "3bae292a148d5fdf1e271be8bd0333bf70e219e0b4242ac87a9047356f1013e3"
     }
   },
-  "qualification": "Synthesizable control composition driven by actual diagnostic bridge acceptance/descriptor/reset/local-idle ports and template BRAM. Sixteen commands including withheld host-finished after result/release; local completion cannot reclaim ownership. Emulated host and modeled legacy offers only; host-finished epoch/no-late-write and real legacy disk/ROM exclusion are external contracts, not established device facts. Raw CPU RAM read port still unguarded. No MMIO/C/clock binding, Quartus packing/physical CDC/timing/reset recovery or Pocket qualification. Synthetic slot/base, unused datatable stub."
+  "qualification": "Synthesizable control composition driven by actual diagnostic bridge acceptance/descriptor/reset/local-idle ports and template BRAM. Sixteen commands including withheld host-finished after result/release; local completion cannot reclaim ownership. Emulated host and modeled legacy offers only; host-finished epoch/no-late-write and real legacy disk/ROM exclusion are external contracts, not established device facts. Guarded byte-reader composition only when guardedReader=true; raw RAM remains an internal integration port otherwise. No MMIO/C/clock binding, Quartus packing/physical CDC/timing/reset recovery or Pocket qualification. Synthetic slot/base, unused datatable stub."
 }

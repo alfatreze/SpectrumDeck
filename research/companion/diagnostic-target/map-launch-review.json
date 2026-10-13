@@ -1,5 +1,5 @@
 {
-  "state": "v1-failed-QSF-import-v2-map-launched",
+  "state": "v1-and-v2-failures-preserved-v3-native-tested-map-running",
   "originalVMRoot": "/tmp/spectrumdeck-diagnostic-map-20261013.xnHFRu32",
   "originalStatus": {
     "state": "failed",
@@ -33,5 +33,38 @@
   "cause": "Quartus QSF parser retains brace characters in file and pin names: four missing QIPs, ignored pin assignments, missing RTL and undefined top. Plain Tcl mock was insufficient.",
   "correctedVMRoot": "/tmp/spectrumdeck-diagnostic-map-v2-20261013.8wt1pf6f",
   "correctedArchiveSHA256": "2010d4d2fac9e8840e4ecbf55583bb70b033da22b597d37491836af81e1b7835",
-  "limits": "No map resource or post-map timing verdict yet; no fit/assembly/card copy; production/frozen inputs unchanged."
+  "limits": "No successful map/clock/resource verdict yet; no fit/assembly/card copy; production/frozen inputs unchanged.",
+  "correctedStatus": {
+    "state": "failed",
+    "driverPID": 976467,
+    "startedAtUTC": "2026-10-13T18:01:36.167336+00:00",
+    "scope": "map and strict post-map reports only",
+    "completedStages": [],
+    "inputCount": 56,
+    "inputManifestSHA256": "cde0a61715a72626cf7d71f8f9b3881617bd5ff03dfdac77b0340dac617b8d44",
+    "runnerSHA256": "8111aec663ad4c49f52c2b44bd933e23f062924d5444c20e38797ff39d1e5048",
+    "limits": "Unplaced estimates; no physical timing, CDC, I/O, packing or device qualification",
+    "activeStage": "map",
+    "commands": {
+      "map": [
+        "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_map",
+        "diagnostic"
+      ]
+    },
+    "error": "Command '['/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_map', 'diagnostic']' returned non-zero exit status 3.",
+    "completedAtUTC": "2026-10-13T18:02:47.661218+00:00",
+    "elapsedSeconds": 71.49,
+    "reportSHA256": {
+      "analysis/map.log": "45560eb09a11c64246bd4d21687bcfede2e8d38effb5782a5dfce0a0f347ad68",
+      "project/output_files/diagnostic.map.summary": "cad90cce36b6c2e97de5d464f0a874ea27756f754e62be02234bb2e118c6a15e",
+      "project/output_files/diagnostic.map.rpt": "60fb061bc860055087c0d2cabdc7c1a9525ffa025fdb7a848462f4c9b6849f7b",
+      "project/output_files/diagnostic.flow.rpt": "5ec892c707ebd0ee7c44df76cfae3f12943de839b13207573c8c353fb16db8ee"
+    }
+  },
+  "correctedFailureArchiveSHA256": "abcdaecbf0680b16fbaabfad230721954b1a39ac6dc315b11e2d59b99b900422",
+  "correctedCause": "QSF paths/pins resolved and configured top found. Quartus parser rejects implicit module-level for(genvar ...) at supervisor line69; explicit-generate export-only variant pending native replay and map.",
+  "activeVMRoot": "/tmp/spectrumdeck-diagnostic-map-v3-20261013.PKd0pzrw",
+  "activeWorkerPID": 980153,
+  "activeArchiveSHA256": "da6a954e16b40c525a65f53e86a4ff14fbed86a69b13b7c013dbbe27b42d79b9",
+  "nativeCompatibilityEvidence": "research/companion/diagnostic-target/generate-compat-results.json"
 }

@@ -5,6 +5,6 @@
     "project/diagnostic/pins.qsf"
   ],
   "newExportEvidenceSHA256": "733ae3c60b04881b1876d0f9c2ed894ec12f284633fd96cf94eeabfddabebeb0",
-  "testSHA256": "0f739a09252e1fa78230c0da7c437e9134a1eea7ee0d60e58dce82858296c071",
+  "testSHA256": "599770ebcbaaf3e623d09f75861913e497808e9f69bf67ba388483b02f4172bf",
   "limits": "Exact frozen-tree/inverse-format comparison only; actual Quartus import and effective assignments remain required. Plain Tcl source is not a QSF parser."
 }

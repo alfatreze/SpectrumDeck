@@ -26,7 +26,10 @@ def main():
     expected = expected.replace('Tcl-braced targets', 'Quartus QSF targets (inherited bare names)')
     actual = (ROOT / 'build/diagnostic-export-v2/project/diagnostic.qsf').read_text()
     assert actual == expected
-    assert sha(ROOT / 'tools/export_diagnostic_project.py') == new['toolSHA256']
+    exporter = ROOT / 'tools/export_diagnostic_project.py'
+    if sha(exporter) != new['toolSHA256']:
+        exporter = ROOT / 'build/diagnostic-map-launch-v2/exporter-at-run.py'
+    assert sha(exporter) == new['toolSHA256']
     assert old['configuration'] == new['configuration']
     result = {'state': 'passed-QSF-only-export-repair', 'changedFiles': changed,
               'newExportEvidenceSHA256': sha(ROOT / 'research/companion/diagnostic-target/project-export-v2-results.json'),

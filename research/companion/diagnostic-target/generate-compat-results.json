@@ -1,0 +1,33 @@
+{
+  "state": "passed-native-explicit-generate-replay",
+  "result": "WARNING: src/fpga/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nEntrypoint progress cycles=0 commands=0 visible=000000000000000000000000 pc=00000000\nEntrypoint progress cycles=200000 commands=1 visible=000000000000000000000501 pc=00002f40\nEntrypoint progress cycles=400000 commands=3 visible=000000000000000000010501 pc=0000083c\nEntrypoint progress cycles=600000 commands=6 visible=0000000000b7000000030501 pc=00000244\nEntrypoint progress cycles=800000 commands=11 visible=000000000040000000060502 pc=00000840\nEntrypoint progress cycles=1000000 commands=15 visible=0000000000160000000b0502 pc=000019ac\nEntrypoint progress cycles=1200000 commands=20 visible=000000000040000000100502 pc=00000844\nEntrypoint progress cycles=1400000 commands=21 visible=000000000008000000130502 pc=000001f8\nEntrypoint progress cycles=1600000 commands=23 visible=000000000040000000150501 pc=00001328\nEntrypoint progress cycles=1800000 commands=26 visible=0000000000b7000000170501 pc=00002344\nEntrypoint progress cycles=2000000 commands=31 visible=0000000000400000001a0502 pc=000018ac\nEntrypoint progress cycles=2200000 commands=36 visible=0000000000160000001f0502 pc=0000082c\nEntrypoint progress cycles=2400000 commands=40 visible=000000000040000000240502 pc=00002340\nEntrypoint progress cycles=2600000 commands=41 visible=000000000008000000270502 pc=00003190\nPASS marker-free diagnostic entrypoint/core: canceled late header/drain/neutral-A CRC retry/runtime same-size008A, commands=41 cycles=2720090 stack=672 maxstep=90875\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-generate-compat-test/fixture-at-run.sv:54: $finish called at 386254769000 (1ps)\n",
+  "changedExportFiles": [
+    "project/core/companion_diagnostic_supervisor.sv"
+  ],
+  "compatibility": {
+    "path": "core/companion_diagnostic_supervisor.sv",
+    "originalSHA256": "758cd3085c55a2c88363d2ce808efd93ffe90100fe3380620b67f00a53fee0c6",
+    "exportSHA256": "4b1b68bd62e1255a51b49f9e150c0eab8357e70ae7917f73516223543b2eb3bb",
+    "change": "Explicit generate/endgenerate and separately declared genvar; bank bounds/body/ports unchanged",
+    "scope": "Diagnostic export only; original FPGA source and earlier frozen trees preserved"
+  },
+  "nativeEvidenceSHA256": "d46056a858c036e11b188e9ef726f2f23a12ef12ae88ad9b8f822ea109ed8265",
+  "sourceSHA256": {
+    "tools/test_diagnostic_generate_compat.py": "b53144ce213337e16008b3cd49edea0f09d019ae71983c7579e233898ff9edab"
+  },
+  "generatedSHA256": {
+    "pixels.hex": "d8d305a9b96d84e684d52ffbbf6d425aa982d44d2d3547d0c0876e2f8e27a9ae",
+    "catalog.hex": "b96a5395e5b6fbc73687514dd7db3118b497e06ed9ab27c914eca8157560b231",
+    "run.log": "b7afdd639a4cd59ffc1ec4506a2873b7cc97c0c4327aa285a05252ddbeffae64",
+    "companion_diagnostic_core_body.svh": "16bc58a029c107c59bd393cf75d476120f9812d7d2d44093c44288a7e09d70fa",
+    "frame-status.hex": "806e4e75501404556b94224ee7636b89218b479d277f025bff5a9ff4c681a2a0",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "firmware.hex": "c851bf38c65ccdd17bc165b9ada65afad82145f7d8b8195d084fdf1f1bb6a806",
+    "fixture-at-run.sv": "6459624c37baa950a902711b650117954f76d2fb39bc5c6301408beeedf65326",
+    "test.vvp": "2c6f080288501ae02d87127f2c1583fab8540a5c13e3611aee0eba3cb1ebc739",
+    "supervisor-at-run.sv": "4b1b68bd62e1255a51b49f9e150c0eab8357e70ae7917f73516223543b2eb3bb",
+    "font.hex": "f292387e9aac3e7f29c368e3993af39038a2138efcdc125cdaec01e501267b5e",
+    "bridge-at-run.v": "8775c70102f5b4257c113da88b97d9944bca7cdda4e3d125c1972b55e30c17f9"
+  },
+  "limits": "Same finite native entrypoint ideal-clock/emulated-host proof and exact 230400-pixel/status goldens. Does not qualify Quartus mapping, physical timing, CDC, reset-loss or Pocket/card."
+}

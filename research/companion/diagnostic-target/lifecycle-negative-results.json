@@ -1,0 +1,21 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-lifecycle-negative/fixture-at-run.sv:12: occupied reset erased CPU lifetime\n       Time: 4440000  Scope: tb_companion_diagnostic_lifecycle\n",
+  "sourceSHA256": {
+    "src/fpga/core/companion_diagnostic_lifecycle.sv": "f0085620d4e59836ec8975803eb48bf70c4e7a2caa17cdff99cf345e1e9a928b",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+    "tests/tb_companion_diagnostic_lifecycle.sv": "facf2aa06ac1432ace7168f28f6bc0add1182abd6742cc19f95b3e8708664172",
+    "tools/prepare_companion_bridge.py": "82549ca8245616af5dd61f189a8d55901ac5eb1795ebb7b080a9867bc4739925",
+    "tools/prepare_companion_lifetime_bridge.py": "3e2e7fc382c0d927e2cc54a83cb717e2dd4d982e038db098079253f897b51164",
+    "tools/test_companion_diagnostic_lifecycle.py": "71b5eebd0f416a71bdf23b2439ddb669bb48b2154e9efe5990b185c763debb36"
+  },
+  "generatedSHA256": {
+    "run.log": "ff75947a7654eb2d4dc184635dd2bca495643c9c2231b99aafdfc45984c8d11e",
+    "companion_lifetime_bridge_cmd.v": "60be019439234fb3752d2cd3052fe482dbf08fdf33179aac840062e776f77569",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "facf2aa06ac1432ace7168f28f6bc0add1182abd6742cc19f95b3e8708664172",
+    "lifecycle-at-run.sv": "550c9501ce5d559f7170145cb6e3dbe052243885d8a4dedba07a885bd1c8eec0"
+  },
+  "qualification": "Ideal lifecycle policy with acknowledged command mailbox with modeled full-front-idle; exact reversible diagnostic-only bridge reset separation, not actual composed APF/CPU/occupied-reset proof or physical CDC/device qualification."
+}

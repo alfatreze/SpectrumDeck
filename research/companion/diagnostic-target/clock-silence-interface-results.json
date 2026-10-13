@@ -1,0 +1,11 @@
+{
+  "state": "interface-and-silence-verified-not-physical",
+  "sourceSHA256": {
+    "src/fpga/diagnostic/companion_diagnostic_clocks.sv": "716db6e092bf8bf5cfdd04dc48e852595a8f4308536c7da5b537b338ae74a138",
+    "src/fpga/diagnostic/companion_diagnostic_silence.sv": "b8727bc0706c716d413cc40cea48eb8937b01ddfda9cd57fe4bbcae5ffd9c0ed",
+    "tests/tb_companion_diagnostic_silence.sv": "7d5524c72b623b48c1adf3418318c2115f6ae68819ef38c842bc7ca929f4e420"
+  },
+  "clockInterfaceCompileLogSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "silenceResult": "PASS silent I2S:4complete256-master-cycle frames/all-zero data/reset\ntests/tb_companion_diagnostic_silence.sv:11: $finish called at 10290000 (1ps)\n",
+  "qualification": "Icarus clock wrapper interface elaboration with unresolved altera_pll primitive deliberately ignored (-i), not a vendor clock simulation. Silence tests1024 ideal master edges/all-zero data/reset; frequency48kHz conditional on actual12.288MHz. No physical clocks/DDIO/I/O/safety/device proof."
+}

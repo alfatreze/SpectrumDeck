@@ -1,0 +1,23 @@
+{
+  "state": "passed",
+  "result": "PASS actual APF lifecycle bridge: Ready-to-Run before Exit, read48 receipt, occupied Enter/early Exit retain target, late completion observed\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-lifetime-bridge-test/fixture-at-run.sv:50: $finish called at 1730000 (1ps)\n",
+  "sourceSHA256": {
+    "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "src/fpga/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "tools/prepare_companion_bridge.py": "82549ca8245616af5dd61f189a8d55901ac5eb1795ebb7b080a9867bc4739925",
+    "tools/prepare_companion_lifetime_bridge.py": "3e2e7fc382c0d927e2cc54a83cb717e2dd4d982e038db098079253f897b51164",
+    "tools/test_companion_lifetime_bridge.py": "9440feed06c64f280404aa4048935a9f66af8c74aaec01304a160a9c22653d9c",
+    "tests/tb_companion_lifetime_bridge.sv": "53abaaab7d30073fa759b0f6750307755381d2f1a86b0d8bf588ede6deab8041",
+    "src/fpga/core/companion_diagnostic_lifecycle.sv": "f0085620d4e59836ec8975803eb48bf70c4e7a2caa17cdff99cf345e1e9a928b"
+  },
+  "generatedSHA256": {
+    "run.log": "e592d6a7539a712236a3a5ab02ef8d851e7ef807a935ada80f961c6de36efc64",
+    "companion_lifetime_bridge_cmd.v": "60be019439234fb3752d2cd3052fe482dbf08fdf33179aac840062e776f77569",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "53abaaab7d30073fa759b0f6750307755381d2f1a86b0d8bf588ede6deab8041"
+  },
+  "qualification": "Actual diagnostic-only derived APF command FSM/mailboxes in ideal same-clock fixture, modeled host response and datatable stub. Lifecycle policy composed with actual APF, full-front-idle modeled and withheld beyond local idle; no real broker/payload/CPU execution composition, physical CDC or Pocket/host no-latewrite/occupied fulltop qualification."
+}

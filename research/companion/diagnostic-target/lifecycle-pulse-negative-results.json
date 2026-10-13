@@ -1,0 +1,16 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-lifecycle-pulse-negative/fixture-at-run.sv:15: short Reset Enter lost\n       Time: 1870000  Scope: tb_companion_lifecycle_pulse\n",
+  "sourceSHA256": {
+    "tests/tb_companion_lifecycle_pulse.sv": "1fe799e6b0907ad0be45abdff7dbb61e630863998415a09317fa70ef307ca9aa",
+    "tools/test_companion_lifecycle_pulse.py": "310e2668b3a130be26ccf11a345acfc63e24e962d2cc3a5577f74c293ed3c194",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "build/companion-lifecycle-level-reference/lifecycle-at-run.sv": "5f2b7b667b1aa0637807d6fbb72eb734bf8de45d48b76a84c386e8387c354fec"
+  },
+  "generatedSHA256": {
+    "run.log": "6b31a6352567102818f7df3f9b89050ecdb236527812e213989a3198019a09c2",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "1fe799e6b0907ad0be45abdff7dbb61e630863998415a09317fa70ef307ca9aa"
+  },
+  "qualification": "Unequal ideal clocks, actual cdc_mailbox and lifecycle policy, source-clock single-cycle Stop between CPU edges plus early Run, modeled front_idle. Not physical CDC/metastability/all phases/fullCPU occupied reset/host/Pocket proof."
+}

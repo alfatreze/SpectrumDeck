@@ -1,0 +1,11 @@
+{
+  "state": "verified",
+  "manifestSHA256": "1359c4a2c9d0b7a380d51fa98f8961a934bd1c0e5427ec252e906a40428ac55f",
+  "verifiedInputs": 64,
+  "failureSHA256": {
+    "build/companion-lifecycle-level-reference/lifecycle-at-run.sv": "5f2b7b667b1aa0637807d6fbb72eb734bf8de45d48b76a84c386e8387c354fec",
+    "build/companion-lifecycle-test/initial-mailbox-observer.sv": "22843c337283a68ad160e93fa7df744011bf79520dd91fadc4a7b4208d37be13",
+    "build/companion-lifecycle-test/initial-mailbox-observer.log": "fa4e4a3f02e4dd29a99633fef2a38abc138d23d166a688908860733af8c609f3"
+  },
+  "qualification": "Current source/evidence hashes verified; retained level-only/pulse counterexample and old-observer fixture/log. No full physical top/SDC/map/fit/device qualification."
+}

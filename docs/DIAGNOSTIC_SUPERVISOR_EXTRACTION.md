@@ -65,3 +65,11 @@ I/O/CDC and report measured fit estimate before physical qualification. Current
 host/receiver words are emulated, allocations synthetic and clocks ideal.
 No fulltop/Pocket/occupied-reset/arbitrary late-write/physical CDC/timing/packing
 qualification, map/fit/assembly/deployment or recurring automation was added.
+
+
+14:14Lisbon update: opt-in LIFECYCLE_CONTROL now connects acknowledged ordered
+APF Run/Stop commands to CPU admission/cancel/reset, with copy/publication/full
+transport quiescence before restart. New pixel PLL IP and clock/silence wrapper
+are prepared. See DIAGNOSTIC_CLOCK_LIFECYCLE.md; physical top and clock/timing/
+reset/host/device qualification remain open. Prior source/runner evidence is
+preserved; source manifest V2 records the new subsystem revision explicitly.

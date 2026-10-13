@@ -92,3 +92,13 @@ alias counterexample. See DIAGNOSTIC_SUPERVISOR_EXTRACTION.md and
 supervisor-source-manifest.json. This is a resolved subsystem, not a physical
 APF top; pixelPLL90/real PAD/boot/reset/hostfinished/safe pins/runtime entrypoint/
 full source-QIP-constraint closure remain before mapping.
+
+
+13 October14:14Lisbon: pixelPLL12.288MHz0/20345ps generated/legal settings reviewed,
+QIP self-reference corrected; unchanged reviewed7MHz IP exported. Ordered APF
+Run/Stop crossing and diagnostic-only transfer reset separation now pass short
+Enter/early Exit/drain policy, actual APF Ready-to-Run-before-Exit and managed
+native C/Pico/APF/title replay. See DIAGNOSTIC_CLOCK_LIFECYCLE.md and versioned
+64-input manifest. Physical top/read mux/parameter structures/runtime firmware/
+real PAD/safe pins/hostfinished/constraints/map/fit/device gates remain; no
+bitstream or automation created.

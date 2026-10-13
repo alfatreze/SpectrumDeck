@@ -7,11 +7,12 @@
 module companion_diagnostic_supervisor #(
  parameter [23:0] TRANSPORT_WINDOW=0,CATALOG_WINDOW=0,
  parameter [31:0] BUFFER_BASE=0,
- parameter integer CLOCK_HZ=0,PIXEL_HZ=0,
+ parameter integer CLOCK_HZ=0,PIXEL_HZ=0,LIFECYCLE_CONTROL=0,
  parameter ROM_FILE="",FONT_FILE=""
 )(
  input wire pico,sr,bridge_clk,bridge_reset_n,pixel_clk,pixel_reset_n,
  input wire [31:0] pad_key,
+ input wire request_run,output wire cpu_running,admission_allowed,quiescent,
  output wire configured,
  output wire front_offer,output wire [197:0] front_packet,
  input wire grant,rejected,transport_busy,accepted,input wire [31:0] accepted_ticket,
@@ -38,7 +39,14 @@ module companion_diagnostic_supervisor #(
    TRANSPORT_WINDOW[23:6]!=18'h04000 && CATALOG_WINDOW[23:6]!=18'h04000;
  assign configured=windows_valid && BUFFER_BASE!=0 && BUFFER_BASE[1:0]==0 && BUFFER_BASE<=32'hffffff00 &&
    ROM_FILE!="" && FONT_FILE!="" && clock_configured && display_configured;
- wire cpu_reset_n=sr && configured;
+ wire lifecycle_cancel;
+ generate if(LIFECYCLE_CONTROL)begin:managed_lifetime
+  companion_diagnostic_lifecycle lifecycle(pico,sr,request_run,
+   front_idle && !read_request && !read_valid && !publish,cpu_running,admission_allowed,lifecycle_cancel,quiescent,bridge_clk,bridge_reset_n);
+ end else begin:unmanaged_lifetime
+  assign cpu_running=1'b1;assign admission_allowed=1'b1;assign lifecycle_cancel=1'b0;assign quiescent=front_idle;
+ end endgenerate
+ wire cpu_reset_n=sr && configured && cpu_running;
  wire rom_selected=cpu_address[31:14]==18'h00000;
  wire ram_selected=cpu_address[31:14]==18'h04000;
  wire cpu_selected=windows_valid && cpu_address[31:8]==TRANSPORT_WINDOW;
@@ -71,17 +79,17 @@ module companion_diagnostic_supervisor #(
       .publish_valid(publish),.publish_ready(publish_ready),.publish_status(packet_status),.publish_titles(packet_titles),.visible_titles(visible_titles),.visible_status(visible),
       .configured(display_configured),.video_rgb(video_rgb),.video_de(video_de),.video_hs(video_hs),.video_vs(video_vs),.video_skip(video_skip));
     companion_diagnostic_bus bus(pico,sr,cpu_selected,cpu_valid,cpu_address[7:0],cpu_data,cpu_strobes,bus_ready,bus_rdata,bus_error,
-     bus_submit,front_ready,bus_slot,bus_offset,bus_bytes,front_idle,front_flight,front_failed,front_status,
+     bus_submit,front_ready && admission_allowed,bus_slot,bus_offset,bus_bytes,front_idle,front_flight,front_failed,front_status,
      front_ticket,front_bytes,front_error,bus_cancel,bus_ack,bus_ack_ticket,
      read_request,read_ready,read_ticket,read_offset,read_valid,read_consume,read_data,read_failed,clock_configured,milliseconds);
     companion_supervisor_adapter #(.BUFFER_BASE(BUFFER_BASE)) frontend(
-     .clk(pico),.reset_n(sr),.submit_valid(bus_submit),.submit_ready(front_ready),
+     .clk(pico),.reset_n(sr),.submit_valid(bus_submit && admission_allowed),.submit_ready(front_ready),
      .submit_slot(bus_slot),.submit_offset(bus_offset),.submit_bytes(bus_bytes),
      .offer(front_offer),.packet(front_packet),.grant(grant),.rejected(rejected),.transport_busy(transport_busy),
      .accepted(accepted),.accepted_ticket(accepted_ticket),.in_flight(front_flight),.submit_failed(front_failed),.idle(front_idle),
      .result_valid(rvalid),.result_ticket(rticket),.result_bytes(rbytes),.result_error(rerror),
      .status_valid(front_status),.status_ticket(front_ticket),.status_bytes(front_bytes),.status_error(front_error),
-     .cancel(bus_cancel),.ack_valid(bus_ack),.ack_ticket(bus_ack_ticket),
+     .cancel(bus_cancel || lifecycle_cancel),.ack_valid(bus_ack),.ack_ticket(bus_ack_ticket),
      .result_take(front_take),.release_valid(front_release),.release_ticket(front_release_ticket),.release_received(release_received),
      .read_valid(read_request),.read_ready(read_ready),.read_ticket(read_ticket),.read_offset(read_offset),
      .read_response_valid(read_valid),.read_response_take(read_consume),.read_data(read_data),.read_error(read_failed),

@@ -1,0 +1,9 @@
+{
+  "state": "copied-verified-frozen-ip",
+  "baseReviewSHA256": "055ddb0cf42a9b7bd5a6542cb07acf0293d5507f30d7d372e0ee312adb5ec827",
+  "sourceSHA256": {
+    "src/fpga/diagnostic/ip/supervisor_pll/spectrumdeck_main_pll.v": "59ed812f8466df575f58fe1b3c89eb2a7f2d77ea86d0ba701e72e3dbd6a8d8e6",
+    "src/fpga/diagnostic/ip/supervisor_pll/spectrumdeck_main_pll.qip": "9dc5d295a2cb34a6f382e0fb59d3f3051e7442753fc1aa8a7fe5e09104101540"
+  },
+  "qualification": "Existing reviewed mapped generated112/56/7 PLL bytes retained unchanged; diagnostic wrapper uses7MHz only. Full-target consumers/routing/lock-loss/recovery/physical timing remain gates."
+}

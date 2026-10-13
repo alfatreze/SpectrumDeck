@@ -1,0 +1,16 @@
+{
+  "state": "passed",
+  "result": "PASS source-clock short Enter survives early Exit and ordered drain/restart across unequal clocks\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-lifecycle-pulse-test/fixture-at-run.sv:18: $finish called at 2924000 (1ps)\n",
+  "sourceSHA256": {
+    "tests/tb_companion_lifecycle_pulse.sv": "1fe799e6b0907ad0be45abdff7dbb61e630863998415a09317fa70ef307ca9aa",
+    "tools/test_companion_lifecycle_pulse.py": "310e2668b3a130be26ccf11a345acfc63e24e962d2cc3a5577f74c293ed3c194",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/companion_diagnostic_lifecycle.sv": "f0085620d4e59836ec8975803eb48bf70c4e7a2caa17cdff99cf345e1e9a928b"
+  },
+  "generatedSHA256": {
+    "run.log": "4c7a047861b4eff21d34ea1af341e3e1c2e9ab74856d65f0cb8f9b5f0def5b2a",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "1fe799e6b0907ad0be45abdff7dbb61e630863998415a09317fa70ef307ca9aa"
+  },
+  "qualification": "Unequal ideal clocks, actual cdc_mailbox and lifecycle policy, source-clock single-cycle Stop between CPU edges plus early Run, modeled front_idle. Not physical CDC/metastability/all phases/fullCPU occupied reset/host/Pocket proof."
+}

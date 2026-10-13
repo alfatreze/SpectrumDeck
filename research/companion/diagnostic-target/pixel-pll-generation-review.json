@@ -1,0 +1,98 @@
+{
+  "state": "generated-reviewed-not-mapped",
+  "worker": {
+    "state": "complete",
+    "root": "/tmp/spectrumdeck-diagnostic-pixel-pll-20261013.hqguhy2u",
+    "freeBytesBefore": 24991633408,
+    "startedUTC": "2026-10-13T12:48:34.883580+00:00",
+    "command": [
+      "/home/taualpha/intelFPGA_lite/25.1std/quartus/sopc_builder/bin/ip-generate",
+      "--component-file=/home/taualpha/intelFPGA_lite/25.1std/ip/altera/altera_pll/source/top/pll_hw.tcl",
+      "--file-set=QUARTUS_SYNTH",
+      "--output-name=spectrumdeck_diagnostic_pixel_pll",
+      "--output-directory=/tmp/spectrumdeck-diagnostic-pixel-pll-20261013.hqguhy2u/generated",
+      "--part=5CEBA4F23C8",
+      "--standard-reports",
+      "--component-parameter=gui_pll_mode=Fractional-N PLL",
+      "--component-parameter=gui_device_speed_grade=8",
+      "--component-parameter=gui_reference_clock_frequency=74.25",
+      "--component-parameter=gui_operation_mode=normal",
+      "--component-parameter=gui_feedback_clock=Global Clock",
+      "--component-parameter=gui_use_locked=true",
+      "--component-parameter=gui_number_of_clocks=2",
+      "--component-parameter=gui_output_clock_frequency0=12.288",
+      "--component-parameter=gui_output_clock_frequency1=12.288",
+      "--component-parameter=gui_ps_units0=degrees",
+      "--component-parameter=gui_ps_units1=degrees",
+      "--component-parameter=gui_phase_shift_deg0=0",
+      "--component-parameter=gui_phase_shift_deg1=90",
+      "--component-parameter=gui_duty_cycle0=50",
+      "--component-parameter=gui_duty_cycle1=50"
+    ],
+    "requestedParameters": {
+      "gui_pll_mode": "Fractional-N PLL",
+      "gui_device_speed_grade": "8",
+      "gui_reference_clock_frequency": "74.25",
+      "gui_operation_mode": "normal",
+      "gui_feedback_clock": "Global Clock",
+      "gui_use_locked": "true",
+      "gui_number_of_clocks": "2",
+      "gui_output_clock_frequency0": "12.288",
+      "gui_output_clock_frequency1": "12.288",
+      "gui_ps_units0": "degrees",
+      "gui_ps_units1": "degrees",
+      "gui_phase_shift_deg0": "0",
+      "gui_phase_shift_deg1": "90",
+      "gui_duty_cycle0": "50",
+      "gui_duty_cycle1": "50"
+    },
+    "JAVA_TOOL_OPTIONS": "-Xint",
+    "returnCode": 0,
+    "completedUTC": "2026-10-13T12:50:43.727934+00:00",
+    "outputSHA256": {
+      "generation.log": "18daf0c7afcdc9c714d30c0250aec6531f987be0a3f149fad1028b4944c7fb11",
+      "generated/spectrumdeck_diagnostic_pixel_pll.cmp": "d30c714271acbdf1fd231089b26671b5b1a4b01067651f8da2b0b66fbd90bdd4",
+      "generated/spectrumdeck_diagnostic_pixel_pll.qip": "173490a38c051378f8a57cfeb72595f6a1e554844af46733b97c2ea74fe90d8d",
+      "generated/spectrumdeck_diagnostic_pixel_pll.v": "5ce084959d5ac128ed64e9af8881c669731deb061dc85775d81790fb8d08abcc",
+      "generated/spectrumdeck_diagnostic_pixel_pll.sopcinfo": "5acb59c1ec3af6c83b2c4db3f16691c4cf054dc978524f9529cf50bc210e54b0"
+    },
+    "toolSHA256": "bd7cca2e14f8d060cf23a91a84071433fa0b839bba00ce2fda8b79f33914c1eb",
+    "vendorTclSHA256": "39d46df587a6c1b4952af40f55894f375e55a2f459e2ef9392f76e091020bb86"
+  },
+  "workerSHA256": "f16f4896d4c81406c8d26cf32978d3b12d6b2c63cd85937039a0fb58b80f77ee",
+  "fields": {
+    "reference_clock_frequency": "\"74.25 MHz\"",
+    "number_of_clocks": "2",
+    "output_clock_frequency0": "\"12.288000 MHz\"",
+    "output_clock_frequency1": "\"12.288000 MHz\"",
+    "phase_shift0": "\"0 ps\"",
+    "phase_shift1": "\"20345 ps\"",
+    "duty_cycle0": "50",
+    "duty_cycle1": "50"
+  },
+  "encodedPhaseDegrees": 89.99976960000001,
+  "requestedPhaseDegrees": 90,
+  "originalQipSHA256": "173490a38c051378f8a57cfeb72595f6a1e554844af46733b97c2ea74fe90d8d",
+  "qipCorrection": "Removed exactly one generated self-QIP assignment; vendor RTL unchanged.",
+  "sourceSHA256": {
+    "src/fpga/diagnostic/ip/pixel_pll/spectrumdeck_diagnostic_pixel_pll.v": "5ce084959d5ac128ed64e9af8881c669731deb061dc85775d81790fb8d08abcc",
+    "src/fpga/diagnostic/ip/pixel_pll/spectrumdeck_diagnostic_pixel_pll.qip": "c089b95dc018d8434c017936739fb77b59a32d5bc9479703ed7c4f6720ff7ac3"
+  },
+  "toolSHA256": "923d6df74cce39e9314e9a6408489a7c9ef9e6ed712bfc87f8006cfea87ad622",
+  "preservedFailure": {
+    "workerSHA256": "7e140f6fd963a13ffa2dc6090839fae968ac65ffebc9ca990ef9b020f72c015f",
+    "state": "failed",
+    "returnCode": 134,
+    "outputSHA256": {
+      "hs_err_pid964814.log": "dbc0b7264967eb10bee8dfb84c2b2c7d9f098980a1641e0103b66c4495d0809d",
+      "generation.log": "bd8fa91112b2e1ffea1d690be987c82d6dea0599dc6f183a97a0d2560de7f6b4"
+    },
+    "reason": "Bundled Java JIT SIGSEGV in NamespaceCmd.findNamespaceVar; identical PLL request recovered with JAVA_TOOL_OPTIONS=-Xint"
+  },
+  "limits": [
+    "Generator legal-settings report and wrapper parameters are not routed frequency/phase/timing evidence.",
+    "Vendor SOPCinfo gui_actual frequency/phase fields remain0; they are not an observed output clock.",
+    "QIP repair requires Quartus hierarchy/map closure, actual clocks, all corners, DDIO/half-cycle/I/O qualification.",
+    "Vendor IP retains applicable Altera terms; no production/frozen IP modified; no map/fit/assembly/device deployment."
+  ]
+}

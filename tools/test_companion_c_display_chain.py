@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Combine a verified native APF fixture with actual C input/presentation/raster."""
-import hashlib,json,subprocess,re,shutil
+import argparse,hashlib,json,subprocess,re,shutil
 from pathlib import Path
 from PIL import Image
 from font_atlas import decode
@@ -9,13 +9,14 @@ from build_firmware import write_hex,check_reset_vector
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
+ parser=argparse.ArgumentParser();parser.add_argument('--loop',action='store_true');args=parser.parse_args()
  base=ROOT/'build/companion-c-application-chain-test'
  previous=json.loads((ROOT/'research/companion/catalog-reader/c-application-chain-results.json').read_text())
  for name,value in previous['sourceSHA256'].items():
   if sha(ROOT/name)!=value:raise ValueError('Base source drift: '+name)
  for name,value in previous['generatedSHA256'].items():
   if sha(base/name)!=value:raise ValueError('Base artifact drift: '+name)
- out=ROOT/'build/companion-c-display-chain-test';out.mkdir(parents=True,exist_ok=True)
+ out=ROOT/'build'/('companion-c-loop-display-chain-test' if args.loop else 'companion-c-display-chain-test');out.mkdir(parents=True,exist_ok=True)
  host=subprocess.run(['clang','-std=c11','-Wall','-Wextra','-Werror','-O1','-g','-fsanitize=address,undefined',
   '-Isrc/companion','src/companion/diagnostic_presentation.c','tests/diagnostic_presentation_probe.c','-o',str(out/'presentation-host-probe')],cwd=ROOT,capture_output=True,text=True)
  (out/'presentation-host-compile.log').write_text(host.stdout+host.stderr)
@@ -27,6 +28,8 @@ def main():
   'tests/diagnostic_probe_arithmetic.c','src/companion/diagnostic_transport.c','src/companion/catalog_transport.c',
   'src/companion/catalog_reader.c','src/companion/diagnostic_application.c','src/companion/diagnostic_input.c',
   'src/companion/diagnostic_presentation.c']
+ if args.loop:
+  c_sources[0]='tests/firmware_diagnostic_loop_probe.c';c_sources.append('src/companion/diagnostic_loop.c')
  for name in ['catalog_fixture.h','catalog.hex','catalog.bin','companion_core_bridge_cmd.v','actual-common.v']:
   (out/name).write_bytes((base/name).read_bytes())
  llvm=Path('/opt/homebrew/opt/llvm/bin');lld=ROOT/'build/toolchain/lld/23.1.1/bin/ld.lld';objects=[]
@@ -100,6 +103,9 @@ def main():
     end
 '''
  replace('    function automatic [7:0] file_byte',monitor+'    function automatic [7:0] file_byte')
+ if args.loop:
+  replace('     cycles<=cycles+1;', '''     cycles<=cycles+1;
+     if(cycles%200000==0)$display("Loop progress cycles=%0d host=%0d visible=%h pc=%h",cycles,host_commands,visible,cpu.reg_pc);''')
  fixture=out/'fixture-at-run.sv';fixture.write_text(text)
  names=list(previous['sourceSHA256'])+c_sources+['src/companion/diagnostic_presentation.h','src/companion/diagnostic_presentation_registers.h',
   'src/companion/diagnostic_input.h','src/fpga/core/companion_diagnostic_pad.sv','src/fpga/core/companion_presentation_bus.sv',
@@ -107,11 +113,13 @@ def main():
   'tools/test_companion_c_display_chain.py','tools/test_companion_diagnostic_display.py','tools/font_atlas.py',
   'assets/fonts/spectrumdeck-v1/tamzen-12-regular.bin','assets/fonts/spectrumdeck-v1/Tamzen-LICENSE.txt','tests/diagnostic_presentation_probe.c']
  names=list(dict.fromkeys(names));rtl=[n for n in names if n.startswith('src/fpga/core/') and n!='src/fpga/core/core_bridge_cmd.v']
+ if args.loop:names.append('src/companion/diagnostic_loop.h')
  run=subprocess.run(['iverilog','-g2012','-s','tb_companion_transport_chain','-o',str(out/'test.vvp'),str(fixture),str(out/'companion_core_bridge_cmd.v'),str(out/'actual-common.v'),*rtl],cwd=ROOT,capture_output=True,text=True)
  (out/'compile.log').write_text(run.stdout+run.stderr)
  if run.returncode:raise SystemExit(run.stdout+run.stderr)
- run=subprocess.run(['vvp',str(out/'test.vvp')],cwd=out,capture_output=True,text=True,timeout=120)
- (out/'run.log').write_text(run.stdout+run.stderr)
+ with (out/'run.log').open('w') as log:
+  run=subprocess.run(['vvp','-i','-n',str(out/'test.vvp')],cwd=out,stdout=log,stderr=subprocess.STDOUT,text=True,timeout=180 if args.loop else 120)
+ run.stdout=(out/'run.log').read_text();run.stderr=''
  if run.returncode or 'PASS linked C/input/Pico/APF/display' not in run.stdout:raise SystemExit(run.stdout+run.stderr)
  pixels=(out/'pixels.hex').read_text().splitlines()
  if len(pixels)!=153600:raise ValueError('Published pixel count')
@@ -124,8 +132,10 @@ def main():
   'generatedSHA256':{p.name:sha(p) for p in out.iterdir() if p.suffix in ['.elf','.bin','.hex','.map','.sv','.png','.v']},
   'romBytes':(out/'probe.bin').stat().st_size,'globalBytes':table['_bss_end']-table['_data_start'],
   'stackFrames':{p.name:p.read_text() for p in out.glob('*.su')},
+  'preservedFailures':{p.name:sha(p) for p in list(out.glob('initial-*'))+list(out.glob('progress-declaration*'))+list(out.glob('unsupported-*'))},
   'preservedFailures':{p.name:sha(p) for p in out.glob('initial-*')},
   'tools':{str(p):sha(p) for p in [llvm/'clang',lld,llvm/'llvm-objcopy',llvm/'llvm-nm',Path(shutil.which('iverilog')),Path(shutil.which('vvp'))]},
   'qualification':'Actual linked C application/input/presentation callbacks and Pico/synchronous ROM/poisoned RAM/APF transport/coherent pad/status/raster/glyph simulation. Finite one-game unseeded catalog; modeled host/receiver words/synthetic decode/slot/base, ideal clocks (#41ns pixel is not exact declared12.288MHz), hostfinished and legacy-idle external contracts. No real APF pad receiver/fulltop/source constraints/physical CDC/timing/packing/Pocket or worstcase frame-budget qualification.'}
- (ROOT/'research/companion/diagnostic-target/c-display-chain-results.json').write_text(json.dumps(evidence,indent=2)+'\n');print(run.stdout.strip())
+ if args.loop:evidence['qualification']='Native bounded loop input/application/presentation step; measured markers cover the whole loop. '+evidence['qualification']
+ (ROOT/'research/companion/diagnostic-target'/('c-loop-display-chain-results.json' if args.loop else 'c-display-chain-results.json')).write_text(json.dumps(evidence,indent=2)+'\n');print(run.stdout.strip())
 if __name__=='__main__':main()

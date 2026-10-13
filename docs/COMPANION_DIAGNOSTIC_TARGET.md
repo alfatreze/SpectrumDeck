@@ -67,3 +67,6 @@ During the instruction-bus diagnostic fit, bounded deferred string reads were im
 
 
 13 October11:14Lisbon: nonblocking diagnostic loop now has host sanitizer/bounded-transaction/drain-through-UI-fault evidence and expected failure variant. It remains separate from the preserved native display profile; native scheduling/cost integration, catalog titles and full target closure remain next.
+
+
+13 October11:52Lisbon: bounded loop now runs in the native C/Pico/APF/display profile, including whole-step measurement88974cycles and640-byte observedSP. See DIAGNOSTIC_PRESENTATION_ABI.md. Rendered catalog titles/broader budgets and actual target/clock/constraint closure remain next; no physical/Pocket qualification.

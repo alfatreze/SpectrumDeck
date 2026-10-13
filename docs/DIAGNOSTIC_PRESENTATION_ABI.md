@@ -154,3 +154,40 @@ yet replaced the bounded polling helper in the preserved native display probe.
 Next integrate it on actual Pico/APF/raster and measure input/publication plus
 parser/copy cost, then rendered catalog titles and actual target closure. No
 production/frozen input or physical/Pocket qualification changes here.
+
+## Native bounded-loop profile
+
+`test_companion_c_display_chain.py --loop` links a separate
+`firmware_diagnostic_loop_probe.c` with the bounded loop and the same actual
+Pico/synchronous ROM/poisoned RAM/APF/pad/status/raster pipeline. Markers now
+measure the complete loop step, including input and publication. The loop
+services controls and transport while presentation is busy, coalesces loading
+states, publishes cancellation and subsequently READY, and preserves the
+unseeded catalog/CRC/page checks. Two complete canceled/ready frames match the
+font oracle. Probe-only gates wait for terminal cancellation to be consumed
+before injecting retry; this is not a general event queue or frame scheduler.
+Diagnostic ticket/bytes remain zero in this fixture.
+
+The measured trace has25 host commands,1242149 CPU cycles to the firmware
+marker and1419175 to display observation. Maximum marked loop step88974 cycles
+is approximately12.71ms only at an actual7MHz supervisor clock. Observed stack
+high-water is640 bytes. These finite one-game measurements do not bound larger
+catalogs,256-byte copying, controller taps, real host delays or every UI path.
+The inherited log label "Application max step" now covers the whole loop in
+this profile; the earlier profile's markers cover application-only work.
+
+The first run exceeded the old120-second simulation wall limit; its fixture,
+tool and failure metadata are preserved without inventing missing partial
+output. Progress instrumentation first referenced counters declared later;
+that compiler failure is retained and logging now uses already-declared signals.
+The installed vvp rejected the guessed `-u` flag; its log is preserved and the
+runner uses documented `-i -n` with a live log. The180-second bounded rerun
+showed advancing CPU/host/frame state and completed successfully. This changes
+test instrumentation and wall limits, not FPGA RTL or hardware deadlines.
+
+Evidence is `research/companion/diagnostic-target/c-loop-display-chain-results.json`
+and `build/companion-c-loop-display-chain-test`. The older display profile,
+including its exact original runner hash in `tool-at-run.py`, is preserved.
+Native loop integration is now proven for this fixture; rendered catalog titles,
+broader budgets, actual source/clock/reset/constraint/top closure and physical/
+Pocket qualification remain next. No new Quartus job or frozen input mutation.

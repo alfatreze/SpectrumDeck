@@ -1,0 +1,16 @@
+{
+  "state": "passed-structural-policy-only",
+  "exportEvidenceSHA256": "26de79e63291f7bee6c3c3f9212b61d1aac5f65deecbd4cb1a1fbd3e161628ff",
+  "sourceSHA256": {
+    "tools/test_diagnostic_project_export.py": "07621c6c6943c1e9b2b6ffcce5dd34a07b8cb04281ebd51945550b8407a3f0b7",
+    "tools/export_diagnostic_project.py": "3ca97cbe0d019a376a374f8f2288179632ac68dbb03c91f23b55efe5327f6bbf"
+  },
+  "generatedSHA256": {
+    "positive.log": "b35f3f33191885bfaecc29773b4ebf3f90cb5e5605635c713809d225fa898193",
+    "missing-clock-negative.log": "e17adc8c1893d19172c2cda522d9740637edf352399f5da0a3d83d8d4d645fd7",
+    "policy.tcl": "5eeb07406c8cfff0483f4b37e93239f2d188af018e1ac9f7497e4ca9dcf20de8"
+  },
+  "result": "PASS project Tcl syntax/pins/source existence and strict clock policy guards\n",
+  "negativeResult": "Missing diagnostic primary clock port clk_74a\n    while executing\n\"error \"Missing diagnostic primary clock port $name\" \"\n    (\"foreach\" body line 3)\n    invoked from within\n\"foreach name {clk_74a clk_74b bridge_spiclk} {\n set port [get_ports $name]\n if {[get_collection_size $port] != 1} { error \"Missing diagnostic primary ...\"\n    (file \"diagnostic/analysis_constraints.sdc\" line 4)\n    invoked from within\n\"source diagnostic/analysis_constraints.sdc\"\n    (file \"/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-export-policy-test/policy.tcl\" line 20)\n",
+  "limits": "Plain Tcl mock command syntax/pin/input existence/clock guard plus local JSON structural/namespace/schema bounds audit. Not Quartus import/map/effective TimeQuest collections/clocks/CDC/I/O/APF device/physical qualification."
+}

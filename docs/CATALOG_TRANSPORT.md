@@ -129,3 +129,6 @@ The linked C callbacks/coordinator and seeded string continuation now pass on ac
 
 
 The unseeded catalog profile now mounts a generated canonical catalog and verifies CRC, bounded page/UTF-8 title and release/path through linked native C on the full Pico/APF chain. The34-command trace,12040-byte ROM/3184-byte globals/560-byte observed stack and CRC rejection are documented in [DIAGNOSTIC_TRANSPORT_ABI.md](DIAGNOSTIC_TRANSPORT_ABI.md). Final diagnostic application/raster/top, broader catalog/media/reset/legacy cases and physical/device gates remain.
+
+
+A bounded diagnostic application now handles unseeded mount/page publication, cancellation, late drain, recovery and retry. Its native25-command Pico/APF proof and measured88173-cycle maximum step are recorded in [DIAGNOSTIC_TRANSPORT_ABI.md](DIAGNOSTIC_TRANSPORT_ABI.md). Read-count budgets do not establish frame deadlines; raster/input/top and worst-case native callback costs remain next gates.

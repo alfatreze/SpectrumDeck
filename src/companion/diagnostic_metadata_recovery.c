@@ -5,7 +5,7 @@ bool sd_diagnostic_metadata_recovery_init(sd_diagnostic_metadata_recovery *r,sd_
  if(!r || !a || !a->transport || !sd_diagnostic_metadata_init(&m,bus,context))return false;
  *r=(sd_diagnostic_metadata_recovery){.application=a,.metadata=m};return true;
 }
-bool sd_diagnostic_metadata_recovery_step(sd_diagnostic_metadata_recovery *r,uint32_t budget){
+bool sd_diagnostic_metadata_recovery_observe(sd_diagnostic_metadata_recovery *r){
  if(!r || !r->application)return false;
  sd_diagnostic_metadata_snapshot s;
  bool ok=sd_diagnostic_metadata_read(&r->metadata,&s);
@@ -21,5 +21,10 @@ bool sd_diagnostic_metadata_recovery_step(sd_diagnostic_metadata_recovery *r,uin
   }
   r->have_epoch=true;r->epoch=s.epoch;r->available=usable;r->file_bytes=usable?(uint32_t)s.bytes:0;r->read_failed=false;
  }
+ return ok;
+}
+bool sd_diagnostic_metadata_recovery_step(sd_diagnostic_metadata_recovery *r,uint32_t budget){
+ if(!r || !r->application)return false;
+ bool ok=sd_diagnostic_metadata_recovery_observe(r);
  sd_diagnostic_application_step(r->application,budget);return ok;
 }

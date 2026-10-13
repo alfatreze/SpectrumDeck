@@ -4,8 +4,8 @@
   "sourceSHA256": {
     "src/companion/diagnostic_metadata.c": "f259f65475fa801ca8078392993edf35c1e6604c707209f164f4c2d6db1369f6",
     "src/companion/diagnostic_metadata.h": "d02b520dbdf1b3adcd0b42d8ced651f81f057cfec3b6ec4e3557bf6d0341f56d",
-    "src/companion/diagnostic_metadata_recovery.c": "6eeee8eb20fdd93c015815230b36968cdef4a6c236f39fc9ad44babb0f8fce30",
-    "src/companion/diagnostic_metadata_recovery.h": "dab7d5d7f60473d86538f0fe02a14066de2cf4bf4a5172afb9c2608c6c6ee465",
+    "src/companion/diagnostic_metadata_recovery.c": "4eaaf94f6d39194ecf0dd40e14fa4815d03228e3b4ab80a53455552d4417157e",
+    "src/companion/diagnostic_metadata_recovery.h": "f89843fa847704059cb1c9dbefa599364dc675c7994f1004778ed804f48f7324",
     "src/companion/diagnostic_application.c": "183c28c796a586d6564b6cbf28f208cd7575fe4867321250016995b98a5b4c00",
     "src/companion/catalog_transport.c": "76a202e2c4f703be85983c3d3ac7cedf836bb2e4a2c9d9faa08d86bc0d783974",
     "src/companion/catalog_reader.c": "ecce16cef5e4be5c5869ab82152840d5ba791591736b68723f50e9076724654f",
@@ -21,7 +21,7 @@
   },
   "generatedSHA256": {
     "fixture-at-run.c": "7d08bb201f25eef11db495b3f287115f9bd9cd558ffdf998bb41fa68824c9bb3",
-    "recovery-at-run.c": "6eeee8eb20fdd93c015815230b36968cdef4a6c236f39fc9ad44babb0f8fce30",
+    "recovery-at-run.c": "4eaaf94f6d39194ecf0dd40e14fa4815d03228e3b4ab80a53455552d4417157e",
     "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "run.log": "d00425f39f4c147f214bf219da9d9f6d380eb2f98b9a6cda7485185eb6e20465",
     "catalog0.bin": "bf1f21dcc8c209765d1bbfcca7efc8a41d40cfef4922e4e6f60b5b8f220caa05",
@@ -29,7 +29,7 @@
   },
   "rv32StackUsage": {
     "src/companion/diagnostic_metadata.c": "src/companion/diagnostic_metadata.c:3:sd_diagnostic_metadata_init\t32\tstatic\nsrc/companion/diagnostic_metadata.c:8:sd_diagnostic_metadata_read\t32\tstatic\n",
-    "src/companion/diagnostic_metadata_recovery.c": "src/companion/diagnostic_metadata_recovery.c:3:sd_diagnostic_metadata_recovery_init\t32\tstatic\nsrc/companion/diagnostic_metadata_recovery.c:8:sd_diagnostic_metadata_recovery_step\t48\tstatic\n"
+    "src/companion/diagnostic_metadata_recovery.c": "src/companion/diagnostic_metadata_recovery.c:3:sd_diagnostic_metadata_recovery_init\t32\tstatic\nsrc/companion/diagnostic_metadata_recovery.c:8:sd_diagnostic_metadata_recovery_observe\t32\tstatic\nsrc/companion/diagnostic_metadata_recovery.c:26:sd_diagnostic_metadata_recovery_step\t16\tstatic\n"
   },
   "limits": "Host ASan/UBSan real parser/application/coordinator, modeled latched metadata bank/transport. RV32I source compilation only; no native Pico/APF/metadata bus/whole UI/physical top/device or deadline qualification."
 }

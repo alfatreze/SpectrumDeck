@@ -14,5 +14,7 @@ bool sd_diagnostic_metadata_recovery_init(sd_diagnostic_metadata_recovery *,sd_d
  * Repeated I/O failure cancels once; recovery retries even the same epoch.
  * Call instead of a second application step; UI integration must respect
  * available/file_bytes and explicitly rearm controls on unavailable metadata. */
+/* Observe/schedule only; caller must service application once in the same loop. */
+bool sd_diagnostic_metadata_recovery_observe(sd_diagnostic_metadata_recovery *);
 bool sd_diagnostic_metadata_recovery_step(sd_diagnostic_metadata_recovery *,uint32_t read_budget);
 #endif

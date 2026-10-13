@@ -1,0 +1,22 @@
+{
+  "state": "verified",
+  "toolsSHA256": {
+    "/opt/homebrew/opt/llvm/bin/clang": "8daf964b5d524b4754d4300f370d9956a1de8f3815ce5828bb8fd8ad087b0b78",
+    "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld": "0a10dc77a07272e55f2d5f0408ede64783de5c205c8e39c9962d18c13fa5404e",
+    "/opt/homebrew/opt/llvm/bin/llvm-objcopy": "644cbead306bd7092397fb9101c0421abda038f5f2124efe84949c41bb6648db",
+    "/opt/homebrew/opt/llvm/bin/llvm-nm": "e2f93949db145a7b0a3f1efaf08f87c0bfa211e58e0d5831f468dff87b39d56a",
+    "/opt/homebrew/bin/iverilog": "5df81b269e1ff2c965dd00ad5a8071ca17717f416003b3661a18b2dde430e73c",
+    "/opt/homebrew/bin/vvp": "1a9bdf1f40102f64f015514f5069f99a5dd9f9f38de343743ef4c169fb358392"
+  },
+  "LLVMVersion": "Homebrew clang version 23.1.1\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /opt/homebrew/Cellar/llvm/23.1.1_1/bin\nConfiguration file: /opt/homebrew/Cellar/llvm/23.1.1_1/etc/clang/arm64-apple-darwin25.cfg\n",
+  "preservedFailuresSHA256": {
+    "build/companion-metadata-cpu-loop-test/initial-declaration-tool.py": "fef1e8d81ee3c88bfc2becc6be29f9cce67ff9bce88f9dc71a47ef3352b22e77",
+    "build/companion-metadata-cpu-loop-test/initial-declaration-fixture-at-run.sv": "7664172db0fc96e85c6356515f78cd47ee13f225fbdace9f4c972918c7d80340",
+    "build/companion-metadata-cpu-loop-test/initial-declaration-compile.log": "178430efebacc524f2589e977eef692b69e592df5ea6efcf61bff1c06a52937a",
+    "build/diagnostic-metadata-loop-negative/initial-observer-run.log": "6a58f00377a8fe6d0c334ada21fe59997ea9430407685b5fd52e46ea132fa9c4",
+    "build/diagnostic-metadata-loop-negative/initial-observer-tool.py": "436d4b6bdc21bcdb4ba1f33e62dc275a45073aaf1ea36f3100bcbd043c33ea3b",
+    "build/diagnostic-metadata-loop-negative/initial-observer-loop-at-run.c": "5de15d1dd831047c8f9da09d56ec598881827d48d1b16568e27cd4db4fa7405c",
+    "build/diagnostic-metadata-loop-negative/initial-observer-fixture-at-run.c": "6df2697324423f42e478b39131b6c92a47915dd9cae4e9bd4017e97805939408"
+  },
+  "limits": "Tool binary provenance and exact initial fixture/observer failure preservation; not native test completion."
+}

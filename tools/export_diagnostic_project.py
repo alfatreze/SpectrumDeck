@@ -15,7 +15,7 @@ def ports(source):
  return result
 
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'build/diagnostic-export-v2');parser.add_argument('--evidence',type=Path,default=ROOT/'research/companion/diagnostic-target/project-export-v2-results.json');parser.add_argument('--explicit-generate',action='store_true',help='Diagnostic export-only RAM bank generate compatibility; preserve original source');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'build/diagnostic-export-v2');parser.add_argument('--evidence',type=Path,default=ROOT/'research/companion/diagnostic-target/project-export-v2-results.json');parser.add_argument('--explicit-generate',action='store_true',help='Diagnostic export-only RAM bank generate compatibility; preserve original source');parser.add_argument('--separate-file-parameters',action='store_true',help='Declare each filename parameter independently to retain its inferred string width');args=parser.parse_args()
  out=args.out.resolve();assert not out.exists(),'Preserve existing export; choose a new output'
  manifest_path=ROOT/'research/companion/diagnostic-target/physical-source-manifest-v2.json';manifest=json.loads(manifest_path.read_text())
  for group in manifest['groups'].values():
@@ -43,6 +43,14 @@ def main():
   assert changed.replace(new,old).replace('    end endgenerate\n    picorv32 #',end)==original
   source.write_text(changed)
   compatibility={'path':'core/companion_diagnostic_supervisor.sv','originalSHA256':hashlib.sha256(original.encode()).hexdigest(),'exportSHA256':sha(source),'change':'Explicit generate/endgenerate and separately declared genvar; bank bounds/body/ports unchanged','scope':'Diagnostic export only; original FPGA source and earlier frozen trees preserved'}
+ initializer_compatibility=[]
+ if args.separate_file_parameters:
+  for name in ['core/companion_diagnostic_supervisor.sv','diagnostic/companion_diagnostic_core_top.sv']:
+   source=project/name;original=source.read_text();old='parameter ROM_FILE="",FONT_FILE=""';new='parameter ROM_FILE="", parameter FONT_FILE=""'
+   assert original.count(old)==1,'Unexpected filename parameter declaration '+name
+   changed=original.replace(old,new);assert changed.replace(new,old)==original
+   source.write_text(changed)
+   initializer_compatibility.append({'path':name,'originalSHA256':hashlib.sha256(original.encode()).hexdigest(),'exportSHA256':sha(source),'change':'Independent untyped ROM_FILE and FONT_FILE declarations; no fixed width or initializer/path change'})
  interface=ports((fw/'configured_top.v').read_text());qsf=(ROOT/'src/fpga/ap_core.qsf').read_text()
  pin_lines=[];locations={};standards={};skipped=[]
  keep={'IO_STANDARD','CURRENT_STRENGTH_NEW','FAST_OUTPUT_REGISTER','FAST_OUTPUT_ENABLE_REGISTER','FAST_INPUT_REGISTER','OUTPUT_TERMINATION','WEAK_PULL_UP_RESISTOR'}
@@ -102,6 +110,7 @@ derive_clock_uncertainty
  put_json(package/'NOT_DEPLOYABLE.json',{'state':'incomplete-diagnostic-skeleton','missing':['timing-qualified bitstream.rbf_r'],'do_not_install':True,'namespace':namespace,'no_card_copy_performed':True})
  evidence={'state':'exported-strict-analysis-project-and-incomplete-sd-skeleton','manifestSHA256':sha(manifest_path),'firmwareBuildEvidenceSHA256':sha(ROOT/'research/companion/diagnostic-target/diagnostic-firmware-build-results.json'),'toolSHA256':sha(Path(__file__)),'physicalPortBits':len(interface),'locationCount':len(locations),'ioStandardCount':len(standards),'pinAssignmentsSHA256':sha(project/'diagnostic/pins.qsf'),'skippedNonPinAssignments':skipped,'rtl':sorted(set(rtl)),'qips':sorted(qips),'exportSHA256':{str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()},'gates':['No Quartus job launched','Strict baseline has no timing exceptions or I/O delay claims','Mapped clocks/CDC/I/O/forwarded DDIO/reset review required before selecting physical fit','Physical allcorners/packing/output enables/safety before assembly','SD skeleton missing bitstream; no deployable zip/card copy'],'configuration':build['configuration']}
  evidence['diagnosticCompatibility']=compatibility
+ evidence['initializerCompatibility']=initializer_compatibility
  put_json(args.evidence,evidence)
  print('Exported strict analysis project:',project);print('Verified physical locations/standards:',len(interface));print('SD skeleton explicitly incomplete; no Quartus job or card copy')
 if __name__=='__main__':main()

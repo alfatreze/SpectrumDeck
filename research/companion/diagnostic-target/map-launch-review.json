@@ -1,5 +1,5 @@
 {
-  "state": "v1-and-v2-failures-preserved-v3-native-tested-map-running",
+  "state": "v3-failure-preserved-v4-native-and-exact-path-tested-map-running",
   "originalVMRoot": "/tmp/spectrumdeck-diagnostic-map-20261013.xnHFRu32",
   "originalStatus": {
     "state": "failed",
@@ -63,8 +63,39 @@
   },
   "correctedFailureArchiveSHA256": "abcdaecbf0680b16fbaabfad230721954b1a39ac6dc315b11e2d59b99b900422",
   "correctedCause": "QSF paths/pins resolved and configured top found. Quartus parser rejects implicit module-level for(genvar ...) at supervisor line69; explicit-generate export-only variant pending native replay and map.",
-  "activeVMRoot": "/tmp/spectrumdeck-diagnostic-map-v3-20261013.PKd0pzrw",
-  "activeWorkerPID": 980153,
-  "activeArchiveSHA256": "da6a954e16b40c525a65f53e86a4ff14fbed86a69b13b7c013dbbe27b42d79b9",
-  "nativeCompatibilityEvidence": "research/companion/diagnostic-target/generate-compat-results.json"
+  "activeVMRoot": "/tmp/spectrumdeck-diagnostic-map-v4-20261013.BPhCmXdD",
+  "activeWorkerPID": 981575,
+  "activeArchiveSHA256": "c5406b1ff38db0212a3301c48f4cdb13a1c35d155f65cf64fdc917ffec81382e",
+  "nativeCompatibilityEvidence": "research/companion/diagnostic-target/generate-compat-results.json",
+  "thirdStatus": {
+    "state": "failed",
+    "driverPID": 980153,
+    "startedAtUTC": "2026-10-13T20:19:32.380315+00:00",
+    "scope": "map and strict post-map reports only",
+    "completedStages": [],
+    "inputCount": 56,
+    "inputManifestSHA256": "418cc7ef87562b4e00d52cc621f1c9b6fd07b17eff2ffa8b8ec8fe9bfe946b67",
+    "runnerSHA256": "8111aec663ad4c49f52c2b44bd933e23f062924d5444c20e38797ff39d1e5048",
+    "limits": "Unplaced estimates; no physical timing, CDC, I/O, packing or device qualification",
+    "activeStage": "map",
+    "commands": {
+      "map": [
+        "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_map",
+        "diagnostic"
+      ]
+    },
+    "error": "Command '['/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_map', 'diagnostic']' returned non-zero exit status 3.",
+    "completedAtUTC": "2026-10-13T20:22:21.407979+00:00",
+    "elapsedSeconds": 169.03,
+    "reportSHA256": {
+      "analysis/map.log": "900eef74f85ce9c5cabcef0541892bbceaa994db6ba392db1a209e5bdbd247e0",
+      "project/output_files/diagnostic.map.summary": "9d8cb88844c8cddc694f4a65838b77b49a4a6990c60383e2e8d0abdb2608e455",
+      "project/output_files/diagnostic.map.rpt": "099b8f60abb6dccf0c4cc03c50a55fb79624ff7b4adbcf5aea8588ea2fbdb3ea",
+      "project/output_files/diagnostic.flow.rpt": "c8a3729237c7ce8a3813a25423b3024a29a70dca954468202c0fd98112cda448"
+    }
+  },
+  "thirdFailureArchiveSHA256": "fba2b1c5418b3db72494c89f1bcea3d3831e20221a83be10eaac3b1868497ec4",
+  "thirdCause": "Quartus warning10230 at companion_diagnostic_core_top.sv46 truncates152-bit FONT_FILE to32bits; nested font readmemh attempts .hex and fails10054. Export-only V4 separates ROM_FILE/FONT_FILE declarations; original sources/initializers unchanged.",
+  "nativeInitializerEvidence": "research/companion/diagnostic-target/initializer-compat-results.json",
+  "exactPathEvidence": "research/companion/diagnostic-target/initializer-path-results.json"
 }

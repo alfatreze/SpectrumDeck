@@ -1,0 +1,18 @@
+{
+  "state": "passed-exact-initializer-paths",
+  "result": "WARNING: src/fpga/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nPASS exact diagnostic initializer paths: 184/152-bit parameters, 4096 ROM words and 3072 font bytes\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-initializer-path-test/fixture-at-run.sv:7189: $finish called at 1000 (1ps)\n",
+  "exportEvidenceSHA256": "665db1d17b08b19e4b23492b7452f398fe130be24d5231f15a65b5bd749def21",
+  "toolSHA256": "355553dfd7159a97f57c1c7ef8c6dfdcc87e46a341e28ef1cc9bd00825c85bd8",
+  "generatedSHA256": {
+    "pixels.hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "catalog.hex": "b96a5395e5b6fbc73687514dd7db3118b497e06ed9ab27c914eca8157560b231",
+    "run.log": "d0687927ce5138cf41d6a11f534195ecac4296ded2512e52cb820bc7edf96171",
+    "companion_diagnostic_core_body.svh": "16bc58a029c107c59bd393cf75d476120f9812d7d2d44093c44288a7e09d70fa",
+    "frame-status.hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "bec81db7a0720047a612c6c5e2f1b070e48a93179a7be2e93497fc8a4df54ca3",
+    "test.vvp": "f59b60342ecabb619d0b4d64873a59faafebc7b1f67733e6d2a68c5f4511a284",
+    "bridge-at-run.v": "8775c70102f5b4257c113da88b97d9944bca7cdda4e3d125c1972b55e30c17f9"
+  },
+  "limits": "Icarus parameter propagation and complete initializer values before CPU boot; not vendor memory inference, Quartus width behavior or physical clock/device proof"
+}

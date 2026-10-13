@@ -1,0 +1,18 @@
+{
+  "state": "preserved-fixture-observer-failure-corrected",
+  "cause": "Initial observer incorrectly asserted168bits for diagnostic/firmware.hex; actual literal23bytes/184bits. Corrected observer derives widths from literal byte lengths. No RTL or filename change in recovery.",
+  "rawDirectory": "build/diagnostic-initializer-path-test-initial-length-failure",
+  "SHA256": {
+    "pixels.hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "catalog.hex": "b96a5395e5b6fbc73687514dd7db3118b497e06ed9ab27c914eca8157560b231",
+    "run.log": "1bc0f7137e882782e402898a2c0f2a3751ef3d4d556362cdb3d031554059d7de",
+    "tool-at-run.py": "8862c2e8ff2515244bea47a418e47e3206bbeb164dbb63023050797efdec45db",
+    "companion_diagnostic_core_body.svh": "16bc58a029c107c59bd393cf75d476120f9812d7d2d44093c44288a7e09d70fa",
+    "frame-status.hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "d04a253d89ccb22c2536aa75a789b99ee98d6211bbc0c0d78768d37ac489e540",
+    "test.vvp": "9a277e3be1ec8f6fdd47c1bf43e962d22a83e11ebc0ef6ee19cd707e4b5b4c0f",
+    "bridge-at-run.v": "8775c70102f5b4257c113da88b97d9944bca7cdda4e3d125c1972b55e30c17f9"
+  },
+  "recoveryEvidence": "research/companion/diagnostic-target/initializer-path-results.json"
+}

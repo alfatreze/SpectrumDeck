@@ -14,8 +14,8 @@ def main():
   text=text.replace(anchor,anchor+' && size_bytes!={16\'b0,update_size}')
  candidate.write_text(text)
  fixture=out/'fixture-at-run.sv';fixture.write_bytes((ROOT/'tests/tb_companion_metadata.sv').read_bytes())
- names=['src/fpga/core/core_bridge_cmd.v','src/fpga/core/reset_release.sv','src/fpga/core/bridge_mailboxes.sv','src/fpga/core/cdc_mailbox.sv','src/fpga/apf/common.v','src/fpga/apf/mf_datatable.v','src/fpga/diagnostic/companion_catalog_metadata.sv','src/fpga/diagnostic/companion_catalog_metadata_link.sv','tools/prepare_companion_bridge.py','tools/prepare_companion_lifetime_bridge.py','tools/prepare_companion_metadata_bridge.py','tools/test_companion_metadata.py','tests/tb_companion_metadata.sv','src/fpga/diagnostic/companion_diagnostic_catalog_metadata.sv']
- cmd=['iverilog','-g2012','-s','tb_companion_metadata','-o',str(out/'test.vvp'),str(fixture),str(bridge),str(candidate),*names[1:5],names[7],names[-1]]
+ names=['src/fpga/core/core_bridge_cmd.v','src/fpga/core/reset_release.sv','src/fpga/core/bridge_mailboxes.sv','src/fpga/core/cdc_mailbox.sv','src/fpga/apf/common.v','src/fpga/apf/mf_datatable.v','src/fpga/diagnostic/companion_catalog_metadata.sv','src/fpga/diagnostic/companion_catalog_metadata_link.sv','tools/prepare_companion_bridge.py','tools/prepare_companion_lifetime_bridge.py','tools/prepare_companion_metadata_bridge.py','tools/test_companion_metadata.py','tests/tb_companion_metadata.sv','src/fpga/diagnostic/companion_diagnostic_catalog_metadata.sv','src/fpga/diagnostic/companion_catalog_metadata_bus.sv']
+ cmd=['iverilog','-g2012','-s','tb_companion_metadata','-o',str(out/'test.vvp'),str(fixture),str(bridge),str(candidate),*names[1:5],names[7],*names[-2:]]
  run=subprocess.run(cmd,cwd=ROOT,capture_output=True,text=True);(out/'compile.log').write_text(run.stdout+run.stderr);assert not run.returncode,run.stderr
  run=subprocess.run(['vvp','-n',str(out/'test.vvp')],cwd=out,capture_output=True,text=True,timeout=20);(out/'run.log').write_text(run.stdout+run.stderr)
  if args.epoch_negative:assert run.returncode and 'identical reload epoch lost' in run.stdout,run.stdout

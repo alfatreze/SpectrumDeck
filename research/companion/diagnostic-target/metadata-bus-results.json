@@ -1,0 +1,17 @@
+{
+  "state": "passed",
+  "result": "PASS metadata bus: ABI/coherent latch/held-once/aligned read-only/decode/config/reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-metadata-bus-test/fixture-at-run.sv:28: $finish called at 580000 (1ps)\n",
+  "sourceSHA256": {
+    "src/fpga/diagnostic/companion_catalog_metadata_bus.sv": "a20967233721c0fa5b7a2a01fca0288b56a033aaf2d5113ff50c33e1f0f2e837",
+    "tests/tb_companion_metadata_bus.sv": "b87f14378bd9b31a70064257071b7fb42f9232ad2ad0472b291bda6ee3c2e368",
+    "src/companion/diagnostic_metadata.h": "d02b520dbdf1b3adcd0b42d8ced651f81f057cfec3b6ec4e3557bf6d0341f56d",
+    "tools/test_companion_metadata_bus.py": "89980504d6359da5e227137be45db5dbb02023fb5137464606f7269ec2da1c26"
+  },
+  "generatedSHA256": {
+    "bus-at-run.sv": "a20967233721c0fa5b7a2a01fca0288b56a033aaf2d5113ff50c33e1f0f2e837",
+    "fixture-at-run.sv": "b87f14378bd9b31a70064257071b7fb42f9232ad2ad0472b291bda6ee3c2e368",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "e6cc4b247e3fccc1f88280c611564143da7b2bf8a343d7aa0a879afd3a00e5e2"
+  },
+  "limits": "Signal-level CPU-style transactions, C ABI numeric constants verified; not actual Pico/C/APF/metadata-acquisition composition or physical top/MMIO allocation/device proof."
+}

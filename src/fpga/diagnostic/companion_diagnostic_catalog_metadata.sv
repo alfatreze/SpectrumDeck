@@ -11,6 +11,9 @@ module companion_diagnostic_catalog_metadata #(
  output wire [9:0] table_address,
  input wire [31:0] table_q,
  input wire cpu_clk, cpu_reset_n,
+ input wire bus_selected,bus_valid,input wire [7:0] bus_address,
+ input wire [3:0] bus_write_strobes,
+ output wire bus_ready,bus_error,output wire [31:0] bus_read_data,
  output wire cpu_resolved,cpu_present,cpu_duplicate,
  output wire [47:0] cpu_size_bytes,
  output wire [31:0] cpu_epoch
@@ -28,4 +31,9 @@ module companion_diagnostic_catalog_metadata #(
  .resolved(resolved),.present(present),.duplicate(duplicate),.size_bytes(size_bytes),.epoch(epoch),
  .cpu_clk(cpu_clk),.cpu_reset_n(cpu_reset_n),.cpu_resolved(cpu_resolved),
  .cpu_present(cpu_present),.cpu_duplicate(cpu_duplicate),.cpu_size_bytes(cpu_size_bytes),.cpu_epoch(cpu_epoch));
+ companion_catalog_metadata_bus registers(
+ .clk(cpu_clk),.reset_n(cpu_reset_n),.selected(bus_selected),.mem_valid(bus_valid),
+ .address(bus_address),.write_strobes(bus_write_strobes),.configured(SLOT_CONFIGURED!=0),
+ .resolved(cpu_resolved),.present(cpu_present),.duplicate(cpu_duplicate),
+ .size_bytes(cpu_size_bytes),.epoch(cpu_epoch),.mem_ready(bus_ready),.bus_error(bus_error),.read_data(bus_read_data));
 endmodule

@@ -1,0 +1,32 @@
+{
+  "state": "expected-counterexample",
+  "result": "Assertion failed: (!b.owned && \"late drain blocked by metadata read failure\"), function main, file fixture-at-run.c, line 73.\n",
+  "sourceSHA256": {
+    "src/companion/diagnostic_metadata.c": "f259f65475fa801ca8078392993edf35c1e6604c707209f164f4c2d6db1369f6",
+    "src/companion/diagnostic_metadata.h": "d02b520dbdf1b3adcd0b42d8ced651f81f057cfec3b6ec4e3557bf6d0341f56d",
+    "src/companion/diagnostic_metadata_recovery.c": "6eeee8eb20fdd93c015815230b36968cdef4a6c236f39fc9ad44babb0f8fce30",
+    "src/companion/diagnostic_metadata_recovery.h": "dab7d5d7f60473d86538f0fe02a14066de2cf4bf4a5172afb9c2608c6c6ee465",
+    "src/companion/diagnostic_application.c": "183c28c796a586d6564b6cbf28f208cd7575fe4867321250016995b98a5b4c00",
+    "src/companion/catalog_transport.c": "76a202e2c4f703be85983c3d3ac7cedf836bb2e4a2c9d9faa08d86bc0d783974",
+    "src/companion/catalog_reader.c": "ecce16cef5e4be5c5869ab82152840d5ba791591736b68723f50e9076724654f",
+    "tests/diagnostic_metadata_probe.c": "7d08bb201f25eef11db495b3f287115f9bd9cd558ffdf998bb41fa68824c9bb3",
+    "tools/test_diagnostic_metadata.py": "2a85205cd6adcd85d68f2339d96cb7682396472cf09a048706f28ae874c08478",
+    "tools/test_catalog_reader.py": "de8658a8e9a22cd9688fb69e071f3f808658a603b6c068b7dea8ea3a965ccef8",
+    "tools/catalog.py": "4e9c948453ee58362997bf54e719f762ca2483c558e3869eee91035787857b78",
+    "src/companion/diagnostic_application.h": "6bd4392f33f3fbc96d01844311e08164b1303090bdd2f1438b53936563913469",
+    "src/companion/catalog_transport.h": "9cb78e30ccfba803189378cdb2f70ad117776ff6c8fc1cf61d2c5a980d081aa5",
+    "src/companion/catalog_reader.h": "4a22b5b28e3abc709aa4342bd59dbed2ae53f9e31d7fda28a22370bf1ac329d2",
+    "src/companion/diagnostic_transport.h": "289e4ed98db6dd143c5b918d29a674ee0b5987f031be8864c3d51a91477ff787",
+    "src/companion/diagnostic_transport_registers.h": "09dd76183f70e5741e30e02188d445ee4a4f0ac4101ffc217fae5599a0d268e7"
+  },
+  "generatedSHA256": {
+    "fixture-at-run.c": "7d08bb201f25eef11db495b3f287115f9bd9cd558ffdf998bb41fa68824c9bb3",
+    "recovery-at-run.c": "a2507be2d109ea71807a5f6f9bf36664de1cae5e1f8f043b8446a57fd4ed54b0",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "2cc826ba2a8d4979c345f528281b511bebf80bf9958adec124a9d130dd45e771",
+    "catalog0.bin": "bf1f21dcc8c209765d1bbfcca7efc8a41d40cfef4922e4e6f60b5b8f220caa05",
+    "catalog1.bin": "523d93f4e0ecec9558d02fe1486250bb4e22b59db66e03e620e8db055844d850"
+  },
+  "rv32StackUsage": {},
+  "limits": "Host ASan/UBSan real parser/application/coordinator, modeled latched metadata bank/transport. RV32I source compilation only; no native Pico/APF/metadata bus/whole UI/physical top/device or deadline qualification."
+}

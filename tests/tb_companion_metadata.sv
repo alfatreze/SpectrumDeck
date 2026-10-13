@@ -15,11 +15,14 @@ module tb_companion_metadata;
  wire [9:0] table_address;wire [31:0] table_q;wire allcomplete,table_write,update_event;
  wire [15:0] update_id;wire [31:0] update_size;wire changed,resolved,present,duplicate;
  wire [47:0] size_bytes;wire [31:0] epoch;
+ reg bus_valid=0;reg [7:0] bus_address=0;
+ wire bus_ready,bus_error;wire [31:0] bus_data;
  wire cpu_resolved,cpu_present,cpu_duplicate;wire [47:0] cpu_size_bytes;wire [31:0] cpu_epoch;
  companion_diagnostic_catalog_metadata #(.SLOT_CONFIGURED(1),.CATALOG_SLOT(16'h345)) service(
  .bridge_clk(clk),.bridge_reset_n(cold),.allcomplete(allcomplete),.table_write(table_write),.slot_update(update_event),
  .update_id(update_id),.update_size(update_size),.table_address(table_address),.table_q(table_q),
- .cpu_clk(cpu_clk),.cpu_reset_n(cold),.cpu_resolved(cpu_resolved),.cpu_present(cpu_present),
+ .cpu_clk(cpu_clk),.cpu_reset_n(cold),.bus_selected(1'b1),.bus_valid(bus_valid),.bus_address(bus_address),
+ .bus_write_strobes(4'b0),.bus_ready(bus_ready),.bus_error(bus_error),.bus_read_data(bus_data),.cpu_resolved(cpu_resolved),.cpu_present(cpu_present),
  .cpu_duplicate(cpu_duplicate),.cpu_size_bytes(cpu_size_bytes),.cpu_epoch(cpu_epoch));
  assign changed=service.changed;assign resolved=service.resolved;assign present=service.present;
  assign duplicate=service.duplicate;assign size_bytes=service.size_bytes;assign epoch=service.epoch;
@@ -43,6 +46,10 @@ module tb_companion_metadata;
  .diagnostic_slot_update(update_event),.diagnostic_slot_id(update_id),.diagnostic_slot_size(update_size),.diagnostic_table_write(table_write)); task write(input [31:0] a,d);
   begin @(negedge clk);address=a;data=d;wr=1;@(negedge clk);wr=0;repeat(5)@(negedge clk);end
  endtask
+ task cpu_read(input [7:0] a,input [31:0] expected);
+ begin @(negedge cpu_clk);bus_address=a;bus_valid=1;@(negedge cpu_clk);
+ if(!bus_ready || bus_error || bus_data!==expected)$fatal(1,"APF metadata CPU register %h",a);
+ bus_valid=0;@(negedge cpu_clk);end endtask
  integer n;reg [31:0] before_epoch;
  task wait_scan;
  begin n=0;while(!resolved && n<500)begin @(negedge clk);n=n+1;end
@@ -56,6 +63,7 @@ module tb_companion_metadata;
  write(32'hf80020f8,32'h00010345);write(32'hf80020fc,32'h12345678);
  write(32'hf8000000,32'h434d008f);wait_scan;
  if(!present || duplicate || size_bytes!==48'h000112345678 || cpu_size_bytes!==size_bytes)$fatal(1,"cold48 metadata");
+ cpu_read(16,1);cpu_read(0,11);cpu_read(4,cpu_epoch);cpu_read(8,32'h12345678);cpu_read(12,1);
  before_epoch=epoch;update(16'h345,32'd247);repeat(60)@(negedge clk);
  if(epoch!=before_epoch+1 || size_bytes!=247 || cpu_epoch!=epoch)$fatal(1,"runtime metadata");
  before_epoch=epoch;update(16'h345,32'd247);repeat(60)@(negedge clk);

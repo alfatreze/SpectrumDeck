@@ -1,0 +1,12 @@
+{
+  "state": "count-function-controller-native-proven-map-running",
+  "root": "/tmp/spectrumdeck-diagnostic-count-map-v5-20261013.fIhAalIP",
+  "workerPID": 983863,
+  "archiveSHA256": "6639d415c22ecc08d395920802e0327b166ad2046486a8237957b0fc2879e558",
+  "changedFiles": [
+    "project/core/companion_payload_buffer.sv"
+  ],
+  "scope": "map/post-map, then matched ordinary payload capture audit; no fit",
+  "nativeProof": "research/companion/diagnostic-target/payload-count-native-results.json",
+  "limits": "Unplaced/physical comparison still pending; no timing exceptions or device qualification"
+}

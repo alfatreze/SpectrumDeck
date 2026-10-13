@@ -1,0 +1,25 @@
+{
+  "state": "passed-balanced-count-function-and-actual-RAM-cycle-comparison",
+  "result": "PASS balanced payload cycle-equivalence: 1027 commands; 256 lengths/duplicate writes/CPU byte order, start ownership, late overwrite, short/error, same-edge completion, acknowledged idle drain\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-payload-count-test/controller.sv:90: $finish called at 2309384000 (1ps)\nPASS balanced count oracle cases=672259\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-payload-count-test/oracle.sv:49: $finish called at 0 (1ps)\n",
+  "negativeResult": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-payload-count-test/negative.sv:31: count-oracle bits=ffffffffffffffff length=1 expected=1 actual=4\n       Time: 0  Scope: tb_companion_payload_buffer.check\n",
+  "exportEvidenceSHA256": "dcaf99883ea976d35ec0cf27fc605e70eb0b8acdb1642bd08bb160220358867c",
+  "toolSHA256": "9809189895aee8736049a0ca75498d077282d3bf178d96f72d5fc1ec09ae336f",
+  "sourceFixtureSHA256": "d843bb2868959a7fac697d2d1f8152b58a9685c9ef92dbda5123b28ede57167d",
+  "generatedSHA256": {
+    "controller-run.log": "9b8e9c4885fa10ef630215eec815a822666acc1bb729cc91b4a9730c8d0c4e1d",
+    "controller.sv": "a73611e7a1fb34c6dbc5008e84a8e99c577d626d0b9640aa144a76c9d3317f9e",
+    "oracle-run.log": "ca233c0e27e3b323dc336afd2963d2a3c90354831ce57e2438a69319bd2c3818",
+    "negative.sv": "553c9d3f5e8c58e2d529ac101d188b9eb3e82bd933c7a5023536eafa359454e3",
+    "tool-at-run.py": "9809189895aee8736049a0ca75498d077282d3bf178d96f72d5fc1ec09ae336f",
+    "partial-word-negative.sv": "ce27b81fecbd7a7a4d68f9b6852824e963eb68ed681da437227dfaa69ddc1d1a",
+    "oracle-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "actual-bram.v": "721b73fbaadb68d40db344fd7d5c714ccc97825361e8142858c8badff05d96a7",
+    "candidate-at-run.sv": "d23a470c6a11e844dfd7ddc4f8f53f0f9628f03fc7e24e8928e9fd4085009a27",
+    "original-at-run.sv": "76adb2ce4bcde5e29c452b557fdbd0be413c37a640218444e8a1dc2db26eeb95",
+    "oracle.sv": "553c9d3f5e8c58e2d529ac101d188b9eb3e82bd933c7a5023536eafa359454e3",
+    "negative-run.log": "e078e08d817e1677a84b0af394bb3c3321b97f7fdffae8749970c8eeab6bce00",
+    "negative-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "controller-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "limits": "Finite binary function basis/prefix/complement/pair/random and three unknown probes, plus original-vs-candidate controller cycle comparison with actual template BRAM. Ideal clocks, modeled input command lifetime. Not exhaustive four-state, APF/Pico/native/physical timing/device proof."
+}

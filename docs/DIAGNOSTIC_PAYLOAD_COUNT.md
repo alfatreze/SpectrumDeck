@@ -1,0 +1,17 @@
+# Balanced diagnostic payload byte count
+
+13 October2026. This candidate addresses the measured ordinary clk_74a payload count path, which V4 mapped to129 logic levels,136.090ns data delay and−122.884ns setup slack in the default Slow85 unplaced model.
+
+V5 copies the frozen V4 export and changes only `core/companion_payload_buffer.sv` inside the new export. The original FPGA source and every earlier candidate remain intact. Only the combinational `delivered(bitmap,bytes)` function changes; its callers, ownership/settling/completion state, interfaces, RAM and result capture remain byte-identical.
+
+The original function accumulates64 word contributions serially. The candidate forms the same64 contributions and reduces them through a balanced binary tree. Each word contributes zero when absent or outside the requested range, four for a complete word, or the remaining one to three bytes of a partial final word. Offsets0..252 fit in nine bits; each contribution is at most four and the complete sum is at most256. The tree covers every leaf once and has six addition levels in the source. Actual synthesis depth and timing require the map comparison; no additional state or capture cycle is introduced.
+
+The original-vs-candidate function oracle passes672,259 cases: all512 representable byte counts with single-word/complement/prefix/suffix and fixed masks, every two-word combination across admitted lengths,20,000 seeded random masks/counts and three finite unknown-value probes. This is not exhaustive four-state or all64-bit bitmap enumeration. A mutant counting every partial word as four bytes fails the expected observer at length1.
+
+The actual template dual-clock BRAM controller comparison passes1,027 valid commands. It compares cycle-level result, count, ownership, completion, rejected start and RAM outputs against the unchanged original. It includes every admitted length, duplicate/reverse writes, missing middle/final words, invalid starts, short/error results, same-edge write/completion, late-write exclusion and delayed release/drain. The initial oracle fixture redeclared the controller's variable n; its compile log, fixture and tool are preserved, and the loop variable was renamed. Candidate RTL did not change for that correction.
+
+The full marker-free native Pico/CRT/synchronous ROM/poisoned RAM/APF/metadata/catalog/title/display replay passes41commands and2720090 CPU cycles, with672-byte observed stack and90875-cycle maximum observed loop interval. All230400 pixels and three coherent status frames match the preserved goldens. The unchanged finite247-byte catalog, ideal clocks and emulated host/PAD limitations still apply; no hardware deadline, physical CDC or device claim is inferred.
+
+Map and strict post-map analysis run in a separate V5 VM root recorded in VM_CONTINUATION.md. Targeted payload capture setup/hold reports will cover the nine received_bytes and three result_error registers and validate their actual node names. No exception, fitter, assembly or card copy is part of this work. Other ordinary paths, reset/CDC/I/O, actual RAM clock pins, font inference and physical packing remain gates even if the selected count path improves.
+
+Evidence: project-export-v5-results.json, payload-count-proof-results.json, payload-count-native-results.json and payload-count-fixture-failure.json under research/companion/diagnostic-target. Raw files are under build/diagnostic-export-v5, diagnostic-payload-count-test and diagnostic-payload-count-native-test.

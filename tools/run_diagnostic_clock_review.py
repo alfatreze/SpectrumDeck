@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--quartus-bin', required=True, type=Path)
+    parser.add_argument('--scope', choices=['clocks', 'payload'], default='clocks')
     args = parser.parse_args()
     root = args.root.resolve()
     prior = json.loads((root / 'analysis/status.json').read_text())
@@ -28,14 +29,15 @@ def main():
         for n, h in expected.items():
             assert sha(root / 'project' / n) == h, 'Frozen input drift: ' + n
     verify()
-    output = root / 'clock-review'
+    output = root / ('payload-review' if args.scope == 'payload' else 'clock-review')
     output.mkdir(exist_ok=False)
-    script = Path(__file__).with_name('audit_diagnostic_clock_sources.tcl')
+    script = Path(__file__).with_name('audit_diagnostic_payload_timing.tcl' if args.scope == 'payload' else 'audit_diagnostic_clock_sources.tcl')
     record = {'state': 'running', 'startedAtUTC': datetime.now(timezone.utc).isoformat(),
               'inputManifestSHA256': sha(root / 'inputs.json'), 'inputCount': len(expected),
               'mapStatusSHA256': sha(root / 'analysis/status.json'),
               'scriptSHA256': sha(script), 'runnerSHA256': sha(Path(__file__)),
-              'limits': 'Mapped logical clock graph/fanout only; memory clock pins, reset/CDC, physical timing and external I/O require separate review'}
+              'scope': args.scope,
+              'limits': 'Mapped graph or scoped default-corner unplaced payload timing only; memory clock pins, reset/CDC, physical timing and external I/O require separate review'}
     def save():
         (output / 'status.json').write_text(json.dumps(record, indent=2) + '\n')
     save()

@@ -1,0 +1,17 @@
+{
+  "state": "preserved-oracle-fixture-compile-failure",
+  "cause": "Copied controller header already declared requested-byte register n; oracle integer n redeclaration failed. Oracle loop variable renamed amount. Candidate RTL unchanged. Controller comparison passed before that oracle compile failure.",
+  "rawDirectory": "build/diagnostic-payload-count-test-initial-fixture-failure",
+  "SHA256": {
+    "controller-run.log": "9b8e9c4885fa10ef630215eec815a822666acc1bb729cc91b4a9730c8d0c4e1d",
+    "controller.sv": "a73611e7a1fb34c6dbc5008e84a8e99c577d626d0b9640aa144a76c9d3317f9e",
+    "tool-at-run.py": "e65139a6bae365071da7976425a6ceb6186606210cb3267377300bc6420bee1b",
+    "oracle-compile.log": "8d93e7f437ed9ba6b67089dfd375c1579cb109e2c93b1f00e09fdcddfe10a0e9",
+    "actual-bram.v": "721b73fbaadb68d40db344fd7d5c714ccc97825361e8142858c8badff05d96a7",
+    "candidate-at-run.sv": "d23a470c6a11e844dfd7ddc4f8f53f0f9628f03fc7e24e8928e9fd4085009a27",
+    "original-at-run.sv": "76adb2ce4bcde5e29c452b557fdbd0be413c37a640218444e8a1dc2db26eeb95",
+    "oracle.sv": "61ff45633d21d5273271b8c9c146e1a2dbbcbafe35aca3660360f77274d295e5",
+    "controller-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "recoveryEvidence": "research/companion/diagnostic-target/payload-count-proof-results.json"
+}

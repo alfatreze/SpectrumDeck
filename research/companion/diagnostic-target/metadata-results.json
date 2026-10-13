@@ -1,0 +1,28 @@
+{
+  "state": "passed",
+  "result": "PASS actual APF metadata: cold48 last slot, identical runtime epochs, unrelated/zero, scan preemption, duplicate/missing/recovery, coherent stopped-clock latest snapshot, cold reload/reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-metadata-test/fixture-at-run.sv:90: $finish called at 22320000 (1ps)\n",
+  "sourceSHA256": {
+    "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "src/fpga/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "src/fpga/apf/mf_datatable.v": "e2cc2e33ccc22b9a8be3c426141848e0ea7800abb45ce55530eebe17dd23ffd7",
+    "src/fpga/diagnostic/companion_catalog_metadata.sv": "be1867251c428ba82b6147275533090dbfd8193256d56ee8ddd146f982a1555f",
+    "src/fpga/diagnostic/companion_catalog_metadata_link.sv": "330a4b13a2618384a379207142d3d4f21dc7a156aedb2a1bddde33f21148e6ee",
+    "tools/prepare_companion_bridge.py": "82549ca8245616af5dd61f189a8d55901ac5eb1795ebb7b080a9867bc4739925",
+    "tools/prepare_companion_lifetime_bridge.py": "3e2e7fc382c0d927e2cc54a83cb717e2dd4d982e038db098079253f897b51164",
+    "tools/prepare_companion_metadata_bridge.py": "a4539a4eaeffe59d1d632222d3e488d8e44cf676b8135d51b18818aa49ca6146",
+    "tools/test_companion_metadata.py": "ca78e8d171e474e28d8305eb645f12d190b05487bef81bde59885f3c18b062ff",
+    "tests/tb_companion_metadata.sv": "134ac7ef8c1aee739c3eac66453aa64843108df6228d4999905476ea85eed8b5",
+    "src/fpga/diagnostic/companion_diagnostic_catalog_metadata.sv": "b0430fd8aad3a90118d8042b7ce4e700c80f4c85202abeacc22ccf441bd1c8b5"
+  },
+  "generatedSHA256": {
+    "bridge-at-run.v": "5494a6f33b9728ccaabb629bb23818f0e458aa62b50bed34d82353be9452922d",
+    "metadata-at-run.sv": "be1867251c428ba82b6147275533090dbfd8193256d56ee8ddd146f982a1555f",
+    "fixture-at-run.sv": "134ac7ef8c1aee739c3eac66453aa64843108df6228d4999905476ea85eed8b5",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "463940b5e9b4e8f2a52af766b06b82358e78cd0f4d33f51d76ad8c6e64ea9373"
+  },
+  "limits": "Actual derived APF command FSM; modeled host writes and source-derived datatable latency. Unequal ideal clocks, configured constant synthetic slot345, joint reset, no vendor RAM/physical CDC/Pico firmware/fulltop/card qualification. Latest metadata snapshots coalesce; epoch is modulo32, not durable identity."
+}

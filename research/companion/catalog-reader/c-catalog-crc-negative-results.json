@@ -1,0 +1,114 @@
+{
+  "state": "expected-counterexample",
+  "result": "WARNING: src/fpga/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nFATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-c-catalog-crc-negative/fixture-at-run.sv:95: C probe failure code=bad00010\n       Time: 41035941000  Scope: tb_companion_transport_chain",
+  "sourceSHA256": {
+    "tools/test_companion_supervisor_chain.py": "a42367aff485f427dac1694c9bf09b29c1f187acecf6b54f31825b47529b723a",
+    "tools/test_companion_transport_control.py": "753f94605c625d5a79f86b75f222b85c1d493b02cd4e261a83a3cdfc1e4c7f7c",
+    "tests/tb_companion_transport_chain.sv": "98b5e730a1072c43944e59fd1a3cab5242333d790bbbed7eae5c394ed77b4d83",
+    "tools/prepare_companion_bridge.py": "82549ca8245616af5dd61f189a8d55901ac5eb1795ebb7b080a9867bc4739925",
+    "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "src/fpga/core/companion_supervisor_adapter.sv": "44e192e2bf9d5a14ce3a3246a697d4940e3bbabe780c7e188c344c96fb4a12d5",
+    "src/fpga/core/companion_millisecond_clock.sv": "9104d548d3511de85247f7acfb2aa83156b596405a599f857a004f7a42d9e41a",
+    "src/fpga/core/companion_transport_control.sv": "d05bb021f58536c7f7996ca4f4c7104d9d5e9c69ad9c7b8e4f814269e84f45a4",
+    "src/fpga/core/companion_payload_reader.sv": "91c1f06054e6ba7a93bbc755b1cc0e1f7b169dd1ff55f7adabd053bb614e8470",
+    "src/fpga/core/companion_payload_buffer.sv": "170e73e647a76b4f4fbecd09922151ac86740ebc18de6f9ec33e25fc87120e1b",
+    "src/fpga/core/companion_command_broker.sv": "5e2a68e4c2ff6fba775d2300184ba9e001d2e39952fc42344eecc20e4d2fa738",
+    "src/fpga/core/companion_command_mailbox.sv": "31985444bc0ef4efb81c47a136242c3cc4aad49ef853c584954c9aa632408e52",
+    "src/fpga/core/companion_payload_mailbox.sv": "8b67cc47242205c526739af3d216bce8243e9fde0acc558af5e0498bc1004bbc",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51",
+    "src/fpga/core/companion_diagnostic_bus.sv": "49de5698fbc6a0b83a86416fc1b20cfcf3ab1e48e4eee51b75c855c8dd19307b",
+    "tools/test_companion_bus_chain.py": "1bd2e61215a84567b2839014d228e3fd6454dc2101f3c413218d9ecc7276b5da",
+    "src/companion/diagnostic_transport_registers.h": "09dd76183f70e5741e30e02188d445ee4a4f0ac4101ffc217fae5599a0d268e7",
+    "src/fpga/core/picovr32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "src/fpga/core/sprom.v": "79121d178cba7eabb9b80c7cac9299d6d11915c627d06b2614a011c5a72c5e2d",
+    "src/fpga/core/spram.v": "3cb9c745e7555a9df57c7741af7947c1d680257ee6dcd3f25a3544d144763025",
+    "src/firmware/start.S": "b46b13419ed0c5f58a5a5ccf49971dfe3afcbdcb55383f6c9508971ba91ff50d",
+    "src/firmware/system.ld": "b1868a8dfc852249a36808af3ed272299c51ced8ffb858cc33c282b8d18e1253",
+    "tests/firmware_catalog_mount_probe.c": "03d58e53ed35c803f67cf20d0559401f9274c2e8f58e2c434f7673397be68510",
+    "tests/diagnostic_probe_runtime.c": "7c89e1a94e839fef6de0f253bad69d272f0e273fa67f07f2a9f4cf02f9169774",
+    "src/companion/diagnostic_transport.c": "15c96f60c6bdb9690a0e77822a2bc3f742d398ae3fac9f7cfd17840c55ac8645",
+    "src/companion/catalog_transport.c": "76a202e2c4f703be85983c3d3ac7cedf836bb2e4a2c9d9faa08d86bc0d783974",
+    "src/companion/catalog_reader.c": "ecce16cef5e4be5c5869ab82152840d5ba791591736b68723f50e9076724654f",
+    "tests/diagnostic_probe_arithmetic.c": "cc12116b24506c5ef58c29150e738eb6a5646e8551a58f40651277ad11386728",
+    "src/companion/diagnostic_transport.h": "289e4ed98db6dd143c5b918d29a674ee0b5987f031be8864c3d51a91477ff787",
+    "src/companion/catalog_transport.h": "9cb78e30ccfba803189378cdb2f70ad117776ff6c8fc1cf61d2c5a980d081aa5",
+    "src/companion/catalog_reader.h": "4a22b5b28e3abc709aa4342bd59dbed2ae53f9e31d7fda28a22370bf1ac329d2",
+    "tools/test_companion_c_cpu_chain.py": "cb206a8dec3db832588160ce0a51dcefc4dcb739e75544226d04739feac29389",
+    "tools/test_catalog_reader.py": "de8658a8e9a22cd9688fb69e071f3f808658a603b6c068b7dea8ea3a965ccef8",
+    "tools/catalog.py": "4e9c948453ee58362997bf54e719f762ca2483c558e3869eee91035787857b78",
+    "tests/diagnostic_arithmetic_probe.c": "2f86101269810c9e8518d43b0c30f82425774ff07f904ed4a6df9b61a3dfe6e9"
+  },
+  "generatedSHA256": {
+    "probe.elf": "66e1183417c611a8a1f155ba8c93a9bb2240e55ee312b2cf2cc78ce42519095f",
+    "probe.bin": "f0ecf3bb11b231450b077ed0074d9ef9f1062c36d12716d4bcd83165cc063fed",
+    "probe.hex": "127d1a601b749a1c10bee47e0e0a076d052f094030048766c8d30061d65e5e1f",
+    "probe.map": "675183efad167318438a1bb9478a6f6be35568968eaf8310becae9d014add849",
+    "symbols.txt": "2fbce50a541a922c321b1f6437195f82f7d8c3e8c31669222052f3655f8340fc",
+    "fixture-at-run.sv": "42b2a8bf62abffa1fac3992e2e7e66e8fc96ced7559c22bdca8b406910caf08e",
+    "companion_core_bridge_cmd.v": "471aa5fd5bc104e12b33de8e859cbe326bd5f06e3da5f888de6d7f2e21ef49ae",
+    "actual-common.v": "5eec0fc996a6f3261e24326aabfc4b410f79ee34ad9bb12509e307f377227cdc"
+  },
+  "tools": {
+    "/opt/homebrew/opt/llvm/bin/clang": {
+      "SHA256": "8daf964b5d524b4754d4300f370d9956a1de8f3815ce5828bb8fd8ad087b0b78",
+      "version": "Homebrew clang version 23.1.1"
+    },
+    "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld": {
+      "SHA256": "0a10dc77a07272e55f2d5f0408ede64783de5c205c8e39c9962d18c13fa5404e",
+      "version": "Homebrew LLD 23.1.1 (compatible with GNU linkers)"
+    },
+    "/opt/homebrew/opt/llvm/bin/llvm-objcopy": {
+      "SHA256": "644cbead306bd7092397fb9101c0421abda038f5f2124efe84949c41bb6648db",
+      "version": "llvm-objcopy, compatible with GNU objcopy"
+    },
+    "/opt/homebrew/opt/llvm/bin/llvm-nm": {
+      "SHA256": "e2f93949db145a7b0a3f1efaf08f87c0bfa211e58e0d5831f468dff87b39d56a",
+      "version": "llvm-nm, compatible with GNU nm"
+    }
+  },
+  "preservedLinkFailure": {
+    "reason": "First freestanding link required memmove for compiler-generated by-value initialization; exact undefined-symbol log retained and overlap-safe probe runtime added. Replay initially resolved ld.lld symlink to generic lld driver; that failed replay log also retained, original tool invocation preserved.",
+    "SHA256": {
+      "initial-missing-memmove.log": "5b34a4bb8aad91c3ad51db66a5eabbe909f8ba7af46260d6011f6f64f42225db",
+      "initial-link-replay.log": "3a7bfaa6151172391bb12910f6a07fe3d01ddd8e7a284525dcd17a466a985012"
+    }
+  },
+  "preservedMultiplyLinkFailure": {
+    "reason": "RV32I catalog extent/index arithmetic requires compiler multiplication helpers; preserved failure, finite probe supplies tested shift/add modulo helpers.",
+    "SHA256": "d9b1cda3259964f0487b57fbc869ab8bf6485abc0835990527864c6da3858401"
+  },
+  "helperGoldens": {
+    "result": "PASS RV32I helper semantics:36 edge/10000 uint64 +10000 uint32 native multiplication goldens\n",
+    "SHA256": "2847be54e37844553bb87d9b5e759710a496785583c0cab530d91b3d4d40329b"
+  },
+  "catalogFixture": {
+    "bytes": 247,
+    "SHA256": "523d93f4e0ecec9558d02fe1486250bb4e22b59db66e03e620e8db055844d850",
+    "headerSHA256": "90346cf30b6dffbf6bfabb8cb6c00b8be8740f85e77bbf6b83b5d0456f902aad",
+    "independentDecoder": "tools/catalog.py",
+    "generatedBy": "tools/test_catalog_reader.py synthetic(1)"
+  },
+  "romBytes": 12040,
+  "symbols": {
+    "_start": 0,
+    "_data_start": 268435456,
+    "_data_end": 268435460,
+    "_bss_start": 268435460,
+    "_bss_end": 268438640,
+    "__stacktop": 268451840,
+    "__stack_limit": 268450816
+  },
+  "stackFrames": {
+    "catalog_reader.su": "src/companion/catalog_reader.c:101:sd_catalog_mount_begin\t32\tstatic\nsrc/companion/catalog_reader.c:106:sd_catalog_mount_cancel\t0\tstatic\nsrc/companion/catalog_reader.c:109:sd_catalog_mount_begin_async\t32\tstatic\nsrc/companion/catalog_reader.c:123:sd_catalog_mount_step\t400\tstatic\nsrc/companion/catalog_reader.c:116:mount_read\t16\tstatic\nsrc/companion/catalog_reader.c:68:game_fields\t0\tstatic\nsrc/companion/catalog_reader.c:97:release_fields\t0\tstatic\nsrc/companion/catalog_reader.c:183:sd_catalog_open\t64\tstatic\nsrc/companion/catalog_reader.c:195:sd_catalog_string_begin\t32\tstatic\nsrc/companion/catalog_reader.c:208:sd_catalog_string_cancel\t0\tstatic\nsrc/companion/catalog_reader.c:211:sd_catalog_string_step\t128\tstatic\nsrc/companion/catalog_reader.c:266:sd_catalog_get_page\t112\tstatic\nsrc/companion/catalog_reader.c:22:unchanged\t96\tstatic\nsrc/companion/catalog_reader.c:31:string_at\t144\tstatic\nsrc/companion/catalog_reader.c:301:sd_catalog_get_release\t112\tstatic\nsrc/companion/catalog_reader.c:287:release_path\t0\tstatic\nsrc/companion/catalog_reader.c:316:sd_catalog_cache_clear\t0\tstatic\nsrc/companion/catalog_reader.c:317:sd_catalog_cached_page\t32\tstatic\nsrc/companion/catalog_reader.c:340:sd_catalog_release_begin\t32\tstatic\nsrc/companion/catalog_reader.c:355:sd_catalog_release_cancel\t0\tstatic\nsrc/companion/catalog_reader.c:365:sd_catalog_release_step\t144\tstatic\nsrc/companion/catalog_reader.c:358:release_current\t0\tstatic\nsrc/companion/catalog_reader.c:423:sd_catalog_page_begin\t32\tstatic\nsrc/companion/catalog_reader.c:438:sd_catalog_page_cancel\t0\tstatic\nsrc/companion/catalog_reader.c:441:sd_catalog_page_step\t128\tstatic\nsrc/companion/catalog_reader.c:415:page_current\t0\tstatic\nsrc/companion/catalog_reader.c:499:sd_catalog_cached_page_begin\t32\tstatic\nsrc/companion/catalog_reader.c:509:sd_catalog_cached_page_cancel\t16\tstatic\nsrc/companion/catalog_reader.c:514:sd_catalog_cached_page_step\t80\tstatic\n",
+    "diagnostic_transport.su": "src/companion/diagnostic_transport.c:9:sd_diagnostic_transport_init\t16\tstatic\nsrc/companion/diagnostic_transport.c:86:sd_diagnostic_transport_callbacks\t0\tstatic\nsrc/companion/diagnostic_transport.c:16:acquire\t16\tstatic\nsrc/companion/diagnostic_transport.c:26:issue\t32\tstatic\nsrc/companion/diagnostic_transport.c:37:status\t32\tstatic\nsrc/companion/diagnostic_transport.c:56:copy\t32\tstatic\nsrc/companion/diagnostic_transport.c:67:ack\t16\tstatic\nsrc/companion/diagnostic_transport.c:72:release\t0\tstatic\nsrc/companion/diagnostic_transport.c:80:now_ms\t16\tstatic\n",
+    "firmware_catalog_mount_probe.su": "tests/firmware_catalog_mount_probe.c:28:main\t64\tstatic\ntests/firmware_catalog_mount_probe.c:16:read_bus\t0\tstatic\ntests/firmware_catalog_mount_probe.c:19:write_bus\t0\tstatic\n",
+    "catalog_transport.su": "src/companion/catalog_transport.c:4:sd_catalog_transport_init\t32\tstatic\nsrc/companion/catalog_transport.c:11:sd_catalog_transport_ready\t0\tstatic\nsrc/companion/catalog_transport.c:16:sd_catalog_transport_cancel\t0\tstatic\nsrc/companion/catalog_transport.c:21:sd_catalog_transport_service\t32\tstatic\nsrc/companion/catalog_transport.c:48:sd_catalog_transport_poll\t16\tstatic\n",
+    "diagnostic_probe_runtime.su": "tests/diagnostic_probe_runtime.c:3:memset\t0\tstatic\ntests/diagnostic_probe_runtime.c:4:memcpy\t0\tstatic\ntests/diagnostic_probe_runtime.c:7:memmove\t0\tstatic\n",
+    "diagnostic_probe_arithmetic.su": "tests/diagnostic_probe_arithmetic.c:5:__mulsi3\t0\tstatic\ntests/diagnostic_probe_arithmetic.c:8:__muldi3\t0\tstatic\n"
+  },
+  "catalogMount": true,
+  "qualification": "Unseeded catalog mount/header/payload CRC/game/release validation plus actual bounded page/UTF8 title/release path read of one generated catalog. Actual linked RV32I C callbacks/coordinator/string continuation on Pico through synchronous ROM, poisoned byte-banked RAM, diagnostic bus and actual exported APF/tagged CDC/template payload/control/drain. Emulated host and host-finished/legacy-idle contract. Generated finite one-game catalog, not general filesystem/device qualification.  Synthetic CPU decode/slot/base, ideal clocks, observed SP high-water for this finite program only. No production top/native legacy/reset/physical CDC/packing/timing/raster/Pocket qualification."
+}

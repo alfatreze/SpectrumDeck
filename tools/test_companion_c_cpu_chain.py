@@ -10,15 +10,29 @@ def sha(p):
   for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
  return h.hexdigest()
 def main():
- p=argparse.ArgumentParser();p.add_argument('--corrupt-payload-negative',action='store_true');args=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--corrupt-payload-negative',action='store_true');p.add_argument('--catalog-mount',action='store_true');p.add_argument('--crc-negative',action='store_true');args=p.parse_args()
+ if args.crc_negative and not args.catalog_mount:p.error('CRC probe requires catalog mount')
+ if args.corrupt_payload_negative and args.catalog_mount:p.error('Use separate probes')
  subprocess.run(['python3','tools/test_companion_bus_chain.py'],cwd=ROOT,capture_output=True,text=True,check=True)
- base=ROOT/'build/companion-bus-chain-test';out=ROOT/('build/companion-c-cpu-chain-negative' if args.corrupt_payload_negative else 'build/companion-c-cpu-chain-test');out.mkdir(parents=True,exist_ok=True)
+ base=ROOT/'build/companion-bus-chain-test';out=ROOT/('build/companion-c-catalog-crc-negative' if args.crc_negative else 'build/companion-c-catalog-chain-test' if args.catalog_mount else 'build/companion-c-cpu-chain-negative' if args.corrupt_payload_negative else 'build/companion-c-cpu-chain-test');out.mkdir(parents=True,exist_ok=True)
  llvm=Path('/opt/homebrew/opt/llvm/bin');lld=ROOT/'build/toolchain/lld/23.1.1/bin/ld.lld'
  c_sources=['tests/firmware_diagnostic_transport_probe.c','tests/diagnostic_probe_runtime.c','src/companion/diagnostic_transport.c','src/companion/catalog_transport.c','src/companion/catalog_reader.c']
+ if args.catalog_mount:
+  c_sources.append('tests/diagnostic_probe_arithmetic.c')
+  from test_catalog_reader import synthetic
+  import catalog as decoder
+  data=synthetic(1);decoded=decoder.decode_catalog(data);assert decoded['games'][0]['title']=='Café 00000'
+  (out/'catalog.bin').write_bytes(data);(out/'catalog.hex').write_text('\n'.join(f'{v:02x}' for v in data)+'\n')
+  (out/'catalog_fixture.h').write_text(f'#define CATALOG_FIXTURE_BYTES {len(data)}u\n')
+  native=subprocess.run(['clang','-std=c11','-O1','-g','-fno-builtin','-fsanitize=address,undefined','tests/diagnostic_probe_arithmetic.c','tests/diagnostic_arithmetic_probe.c','-o',str(out/'arithmetic-probe')],cwd=ROOT,capture_output=True,text=True);(out/'arithmetic-compile.log').write_text(native.stdout+native.stderr)
+  if native.returncode:raise SystemExit(native.stdout+native.stderr)
+  native=subprocess.run([str(out/'arithmetic-probe')],capture_output=True,text=True);(out/'arithmetic-run.log').write_text(native.stdout+native.stderr)
+  if native.returncode or '10000 uint32' not in native.stdout:raise SystemExit(native.stdout+native.stderr)
+  c_sources[0]='tests/firmware_catalog_mount_probe.c'
  objects=[]
  for source in ['src/firmware/start.S',*c_sources]:
   obj=out/(Path(source).stem+'.o');objects.append(str(obj))
-  subprocess.run([str(llvm/'clang'),'--target=riscv32-unknown-elf','-march=rv32i','-mabi=ilp32','-mno-relax','-ffreestanding','-fno-builtin','-ffunction-sections','-fdata-sections','-Os','-g','-fstack-usage','-Isrc/companion','-c',source,'-o',str(obj)],cwd=ROOT,check=True)
+  subprocess.run([str(llvm/'clang'),'--target=riscv32-unknown-elf','-march=rv32i','-mabi=ilp32','-mno-relax','-ffreestanding','-fno-builtin','-ffunction-sections','-fdata-sections','-Os','-g','-fstack-usage','-Isrc/companion','-I'+str(out),'-c',source,'-o',str(obj)],cwd=ROOT,check=True)
  subprocess.run([str(lld),'--no-relax','--gc-sections','-T','src/firmware/system.ld',*objects,'-Map='+str(out/'probe.map'),'-o',str(out/'probe.elf')],cwd=ROOT,check=True)
  check_reset_vector(out/'probe.elf',str(llvm/'llvm-nm'))
  symbols=subprocess.check_output([str(llvm/'llvm-nm'),'-n',str(out/'probe.elf')],text=True)
@@ -94,24 +108,39 @@ def main():
     initial begin #400000000;$fatal(1,"C APF chain timeout");end
 endmodule
 '''
+ if args.catalog_mount:
+  text=text.replace('    integer cycles=0,host_commands=0;', '    reg catalog_phase=0;reg [7:0] catalog_bytes[0:'+str(len(data)-1)+'];initial $readmemh("catalog.hex",catalog_bytes);\n    integer cycles=0,host_commands=0;')
+  text=text.replace('     if(cpu_valid && cpu_ready && cpu_address==32\'h60000000', '     if(cpu_valid && cpu_ready && cpu_address==32\'h60000004 && |cpu_strobes)catalog_phase<=cpu_data[0];\n     if(cpu_valid && cpu_ready && cpu_address==32\'h60000000')
+  text=text.replace('host_commands!=7 || busy', 'host_commands<9 || busy')
+  text=text.replace('PASS linked C/Pico/APF:7 commands, callbacks/coordinator/seeded string parser, synchronous ROM/poisoned byte RAM, cycles=%0d stack=%0d",cycles,', 'PASS linked catalog C/Pico/APF:commands=%0d unseeded mount/CRC/page/release, synchronous ROM/poisoned byte RAM, cycles=%0d stack=%0d",host_commands,cycles,')
+  text=text.replace('     if(offset==0)file_byte=0;', '     if(catalog_phase)file_byte=(offset+position<'+str(len(data))+')?catalog_bytes[offset+position]:0;\n     else if(offset==0)file_byte=0;')
+  text=text.replace('      host_fill=host_offset==256?host_n-4:host_n;host_error=host_offset==384?3:0;', '      if(catalog_phase)begin host_fill=host_n;host_error=0;end else begin host_fill=host_offset==256?host_n-4:host_n;host_error=host_offset==384?3:0;end')
+  if args.crc_negative:text=text.replace('catalog_bytes[offset+position]:0;', '(catalog_bytes[offset+position]^((offset==64 && position==0)?1:0)):0;')
  if args.corrupt_payload_negative:text=text.replace('else file_byte=value(position);','else file_byte=value(position) ^ ((offset==128 && position==0)?1:0);')
  fixture=out/'fixture-at-run.sv';fixture.write_text(text)
  for n in ('companion_core_bridge_cmd.v','actual-common.v'):(out/n).write_bytes((base/n).read_bytes())
  names=list(json.loads((ROOT/'research/companion/catalog-reader/bus-chain-results.json').read_text())['sourceSHA256'])
  names+=['src/fpga/core/picovr32/picorv32.v','src/fpga/core/sprom.v','src/fpga/core/spram.v','src/firmware/start.S','src/firmware/system.ld',*c_sources,'src/companion/diagnostic_transport.h','src/companion/catalog_transport.h','src/companion/catalog_reader.h','tools/test_companion_c_cpu_chain.py']
+ if args.catalog_mount:names+=['tools/test_catalog_reader.py','tools/catalog.py','tests/diagnostic_arithmetic_probe.c']
  names=list(dict.fromkeys(names));rtl=[n for n in names if n.startswith('src/fpga/core/') and n!='src/fpga/core/core_bridge_cmd.v']
  c=subprocess.run(['iverilog','-g2012','-s','tb_companion_transport_chain','-o',str(out/'test.vvp'),str(fixture),str(out/'companion_core_bridge_cmd.v'),str(out/'actual-common.v'),*rtl],cwd=ROOT,capture_output=True,text=True);(out/'compile.log').write_text(c.stdout+c.stderr)
  if c.returncode:raise SystemExit(c.stdout+c.stderr)
  r=subprocess.run(['vvp',str(out/'test.vvp')],cwd=out,capture_output=True,text=True,timeout=120);(out/'run.log').write_text(r.stdout+r.stderr)
  if args.corrupt_payload_negative:
   if not r.returncode or 'C probe failure code=bad00005' not in r.stdout:raise SystemExit('C corruption negative missed: '+r.stdout+r.stderr)
- elif r.returncode or 'PASS linked C/Pico/APF' not in r.stdout:raise SystemExit(r.stdout+r.stderr)
- evidence={'state':'expected-counterexample' if args.corrupt_payload_negative else 'passed','result':r.stdout.strip(),
+ elif args.crc_negative:
+  if not r.returncode or 'C probe failure code=bad00010' not in r.stdout:raise SystemExit('Native CRC negative missed: '+r.stdout+r.stderr)
+ elif r.returncode or ('PASS linked catalog C/Pico/APF' if args.catalog_mount else 'PASS linked C/Pico/APF') not in r.stdout:raise SystemExit(r.stdout+r.stderr)
+ evidence={'state':'expected-counterexample' if args.corrupt_payload_negative else 'expected-counterexample' if args.crc_negative else 'passed','result':r.stdout.strip(),
   'sourceSHA256':{n:sha(ROOT/n) for n in names},'generatedSHA256':{n:sha(out/n) for n in ['probe.elf','probe.bin','probe.hex','probe.map','symbols.txt','fixture-at-run.sv','companion_core_bridge_cmd.v','actual-common.v']},
   'tools':{str(p):{'SHA256':sha(p),'version':subprocess.check_output([str(p),'--version'],text=True).splitlines()[0]} for p in [llvm/'clang',lld,llvm/'llvm-objcopy',llvm/'llvm-nm']},
   'preservedLinkFailure':{'reason':'First freestanding link required memmove for compiler-generated by-value initialization; exact undefined-symbol log retained and overlap-safe probe runtime added. Replay initially resolved ld.lld symlink to generic lld driver; that failed replay log also retained, original tool invocation preserved.', 'SHA256':{n:sha(ROOT/'build/companion-c-cpu-chain-test'/n) for n in ['initial-missing-memmove.log','initial-link-replay.log']}},
+  'preservedMultiplyLinkFailure':{'reason':'RV32I catalog extent/index arithmetic requires compiler multiplication helpers; preserved failure, finite probe supplies tested shift/add modulo helpers.', 'SHA256':sha(ROOT/'build/companion-c-catalog-chain-test/initial-missing-multiply.log')} if args.catalog_mount else None,
+  'helperGoldens':{'result':(out/'arithmetic-run.log').read_text(),'SHA256':sha(out/'arithmetic-run.log')} if args.catalog_mount else None,
+  'catalogFixture':{'bytes':len(data),'SHA256':sha(out/'catalog.bin'),'headerSHA256':sha(out/'catalog_fixture.h'),'independentDecoder':'tools/catalog.py','generatedBy':'tools/test_catalog_reader.py synthetic(1)'} if args.catalog_mount else None,
   'romBytes':(out/'probe.bin').stat().st_size,'symbols':{n:table[n] for n in ['_start','_data_start','_data_end','_bss_start','_bss_end','__stacktop','__stack_limit']},
   'stackFrames':{p.name:p.read_text() for p in out.glob('*.su')},
-  'qualification':'Actual linked RV32I C callbacks/coordinator/string continuation on Pico through synchronous ROM, poisoned byte-banked RAM, diagnostic bus and actual exported APF/tagged CDC/template payload/control/drain. Emulated host and host-finished/legacy-idle contract; seeded immutable catalog metadata/zero header, not full mount/CRC/filesystem. Synthetic CPU decode/slot/base, ideal clocks, observed SP high-water for this finite program only. No production top/native legacy/reset/physical CDC/packing/timing/raster/Pocket qualification.'}
- (ROOT/('research/companion/catalog-reader/c-cpu-chain-negative-results.json' if args.corrupt_payload_negative else 'research/companion/catalog-reader/c-cpu-chain-results.json')).write_text(json.dumps(evidence,indent=2)+'\n');print(r.stdout.strip())
+  'catalogMount':args.catalog_mount,
+  'qualification':('Unseeded catalog mount/header/payload CRC/game/release validation plus actual bounded page/UTF8 title/release path read of one generated catalog. ' if args.catalog_mount else '')+'Actual linked RV32I C callbacks/coordinator/string continuation on Pico through synchronous ROM, poisoned byte-banked RAM, diagnostic bus and actual exported APF/tagged CDC/template payload/control/drain. Emulated host and host-finished/legacy-idle contract. '+('Generated finite one-game catalog, not general filesystem/device qualification. ' if args.catalog_mount else 'Seeded immutable catalog metadata/zero header, not full mount/CRC/filesystem. ')+' Synthetic CPU decode/slot/base, ideal clocks, observed SP high-water for this finite program only. No production top/native legacy/reset/physical CDC/packing/timing/raster/Pocket qualification.'}
+ (ROOT/('research/companion/catalog-reader/c-cpu-chain-negative-results.json' if args.corrupt_payload_negative else 'research/companion/catalog-reader/c-catalog-crc-negative-results.json' if args.crc_negative else 'research/companion/catalog-reader/c-catalog-chain-results.json' if args.catalog_mount else 'research/companion/catalog-reader/c-cpu-chain-results.json')).write_text(json.dumps(evidence,indent=2)+'\n');print(r.stdout.strip())
 if __name__=='__main__':main()

@@ -1,0 +1,23 @@
+{
+  "state": "passed-actual-controller-capture-age-and-negative-probe",
+  "result": "PASS capture-age actual controller: 1283 commands; 256 lengths/duplicate writes/CPU byte order, start ownership, late overwrite, short/error, same-edge completion, acknowledged idle drain\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-payload-capture-age-test/fixture-at-run.sv:99: $finish called at 2345028000 (1ps)\nAGE results=1283 length_min=2 bitmap_min=1 length_to_write_min=1\n",
+  "negativeResult": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-payload-capture-age-test/negative-instrumented.sv:36: length capture age below two\n       Time: 147000  Scope: tb_companion_payload_buffer.dut\nAGE results=0 length_min=100000 bitmap_min=100000 length_to_write_min=1\n",
+  "sourceSHA256": {
+    "candidate": "c11cca4f270a031ec702ad8f0871602256108179d4969f78af0e100520b852d4",
+    "tool": "cb4ec010afe2996774a8a9e4dde305a48cd3149890fd5c35efccb18af08f84f7"
+  },
+  "generatedSHA256": {
+    "tool-at-run.py": "cb4ec010afe2996774a8a9e4dde305a48cd3149890fd5c35efccb18af08f84f7",
+    "negative-instrumented.sv": "5a8b11c814afe469827195e2b75f77a1c4f7077f0fac77744f3ada769bde5086",
+    "actual-bram.v": "721b73fbaadb68d40db344fd7d5c714ccc97825361e8142858c8badff05d96a7",
+    "positive-instrumented.sv": "20d4da3e7775da429b4be21e88ae4fe4c90ccefc47dd020a9b54d007d7f5c04c",
+    "fixture-at-run.sv": "339f2386ccdb5fcfab9e303888af8a6f354cca456a26c8f17c786d4b4a8ef1d7",
+    "original-at-run.sv": "76adb2ce4bcde5e29c452b557fdbd0be413c37a640218444e8a1dc2db26eeb95",
+    "positive-run.log": "b4711e35677aef73492e31d5a8d25d27e089b7992e22c6f7417e8ac8dd488f28",
+    "negative-run.log": "6b7d088f1777d6faba9410bf9c0e70ec7665c4084e043ebdb8766ccde831e67a",
+    "negative-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "positive-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "contract": "Only reset/accepted start writes length. Result updates only on settling, which can first become active one owned edge after start; first result capture is >=2 parent edges after accepted length. Actual bitmap can update >=1 edge before result, and length can affect RAM write at age1; no blanket length-to-buffer or bitmap2cycle scope.",
+  "limits": "Finite actual-controller ideal-clock binary traces plus RTL predicate argument, not formal exhaustive state or physical proof. Joint lifetime reset required; reset recovery/removal excluded from data-age assertion. Diagnostic proposal only; no exceptions adopted."
+}

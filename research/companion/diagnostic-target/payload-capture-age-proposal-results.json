@@ -1,0 +1,63 @@
+{
+  "state": "passed-selected-unplaced-capture-age-proposal-not-adopted",
+  "auditStatus": {
+    "state": "completed",
+    "startedAtUTC": "2026-10-13T21:40:00.737385+00:00",
+    "inputManifestSHA256": "d8cf91ba3908df28828fb4909897b4ccf14dda95e7ff90eebe37e93fe3195411",
+    "inputCount": 56,
+    "mapStatusSHA256": "929e299c09c6ed6b900c40966219208b652865f7ad76223886dfbfd33aed9216",
+    "scriptSHA256": "7c69c549cfddeaa4eb4816e2cd9ec0eaaa15c8240bf33dac6c0273eba8e2112f",
+    "runnerSHA256": "76b085dd3e605fab49c1e55f0d48c48084337b48d043057ff8b448f05900abec",
+    "scope": "payload-age",
+    "limits": "Mapped graph or scoped default-corner unplaced payload timing only; memory clock pins, reset/CDC, physical timing and external I/O require separate review",
+    "ageProofSHA256": "863cf624220d9caf26651cd02bb19955ec4a420676bc7d64b714a66a0faa4590",
+    "qualification": "Diagnostic-only exact length2setup/1hold proposal; no production SDC adoption, no bitmap or write MCP",
+    "command": [
+      "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_sta",
+      "-t",
+      "/tmp/spectrumdeck-diagnostic-count-map-v6-20261013.5TZmV35n/audit_diagnostic_payload_age_proposal.tcl"
+    ],
+    "completedAtUTC": "2026-10-13T21:40:42.162414+00:00",
+    "elapsedSeconds": 41.42,
+    "reportSHA256": {
+      "payload-age-review/capture-hold.rpt": "62044f602f6e668afe2967c993d162cf14eeae7ce44d5fd979ad68e8106e1e0c",
+      "payload-age-review/scopes.txt": "27717b20a72e072eb36e60471b2bf7748538d8eb7d56d85ecd7dce8d88f5052e",
+      "payload-age-review/bitmap-setup.rpt": "eff592c151887830e3babefac82d0fe054c1c2951b51c61e2643d74b68a398ce",
+      "payload-age-review/length-hold.rpt": "8699b785f796d2353e1b3505ae375664b13b887af5f3dacd304c15ce51fbce24",
+      "payload-age-review/audit.log": "e5df76464208e858bd39138ae52df36305c4efbef3c9ec87016f52b664bcfa2f",
+      "payload-age-review/capture-setup.rpt": "a21f388a1f289603fdc1501ebf5794b9c60ed9aaa8b2be9ace00b991d54103e8",
+      "payload-age-review/bitmap-hold.rpt": "4fba6683291bfb6cc6917270b5b420e72cee65dad009164e19905bf5ce4ea77d",
+      "payload-age-review/length-setup.rpt": "9b43316179383ec531cc8ae3f9820e7855d4ae9aef75ff71af0a89756e7fb1d3",
+      "payload-age-review/constraints.rpt": "6731d25b0e6a225699601ed663ed94eb48bb69019bf37ce19e7b430a2ddadb0e",
+      "payload-age-review/length-to-write-setup.rpt": "e43535580406108d143c8f431f06dec091efac64c7727f4b30efb3d333a019d5",
+      "payload-age-review/clocks.rpt": "5d6ac1831ee93ff334f6e67b80727c28fd9daaab764dc5a2e3bf01e3ae3c544c"
+    }
+  },
+  "worstSlackNs": {
+    "capture-hold": 0.315,
+    "bitmap-setup": 1.994,
+    "capture-setup": 1.994,
+    "length-setup": 11.997,
+    "bitmap-hold": 1.485,
+    "length-to-write-setup": 7.434,
+    "length-hold": 0.78
+  },
+  "worstPathRelationshipNs": {
+    "capture-hold": "0.000",
+    "bitmap-setup": "13.468",
+    "capture-setup": "13.468",
+    "length-setup": "26.936",
+    "bitmap-hold": "0.000",
+    "length-to-write-setup": "13.468",
+    "length-hold": "0.000"
+  },
+  "scope": {
+    "lengthProducers": 9,
+    "resultCaptures": 12,
+    "ordinaryBitmapRegisters": 64
+  },
+  "strictSelectedSetupNs": -1.471,
+  "proposalOnly": true,
+  "archiveSHA256": "b0bdf01849084538da17a67a0d85a21f9cf695073a6910c7f89932fcf03433e6",
+  "limits": "DefaultSlow85 unplaced selected scopes. Exact length2setup/1hold in audit memory only, bitmap and length-to-write ordinary. No frozen/productionSDC modification, no fit, physical allcorners/CDC/reset/I/O/RAMpacking/device qualification."
+}

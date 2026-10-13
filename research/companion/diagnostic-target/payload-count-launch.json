@@ -1,13 +1,17 @@
 {
-  "state": "v5-measured-selected-setup-still-fails-v6-proven-map-running",
+  "state": "v6-map-and-matched-scope-complete-age-proposal-positive-not-adopted",
   "root": "/tmp/spectrumdeck-diagnostic-count-map-v6-20261013.5TZmV35n",
-  "workerPID": 985608,
+  "workerPID": null,
   "archiveSHA256": "da4aa4ff181694f809a52f06a50250565ea1786badbf155d1ec080d084010b66",
   "changedFiles": [
     "project/core/companion_payload_buffer.sv"
   ],
   "scope": "map/post-map, then matched ordinary payload capture audit; no fit",
   "nativeProof": "research/companion/diagnostic-target/payload-count-compact-native-results.json",
-  "limits": "V5 improves but stillfails \u22126.306ns selectedsetup; V6 mapped verdict pending. No exceptions/fit/physical qualification.",
-  "previousRoot": "/tmp/spectrumdeck-diagnostic-count-map-v5-20261013.fIhAalIP"
+  "limits": "DefaultSlow85 unplaced proposal only; strict residual retained. GlobalCDC/reset/I/O/packing/physical gates remain. No active job/fit/assembly/deploy.",
+  "previousRoot": "/tmp/spectrumdeck-diagnostic-count-map-v5-20261013.fIhAalIP",
+  "completedRoot": "/tmp/spectrumdeck-diagnostic-count-map-v6-20261013.5TZmV35n",
+  "strictSetupNs": -1.471,
+  "proposedSelectedSetupNs": 1.994,
+  "proposedSelectedHoldNs": 0.315
 }

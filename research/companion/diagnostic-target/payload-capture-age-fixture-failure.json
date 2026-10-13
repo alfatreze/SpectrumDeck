@@ -1,0 +1,14 @@
+{
+  "state": "preserved-instrumentation-forward-declaration-failure",
+  "cause": "Age observer inserted before settling/capture declarations. Moved observer below declared wire capture. No functional RTL modification.",
+  "rawDirectory": "build/diagnostic-payload-capture-age-test-forward-declaration-failure",
+  "SHA256": {
+    "tool-at-run.py": "0e233b8174db5aa2331d98a66f6e8681370c4b3fcc0a0293e6b25dbb33876de3",
+    "actual-bram.v": "721b73fbaadb68d40db344fd7d5c714ccc97825361e8142858c8badff05d96a7",
+    "positive-instrumented.sv": "aed97bc2765f651e2a033cfddebcc5fe0844790a61b5c8e34d288babe1f62a88",
+    "fixture-at-run.sv": "339f2386ccdb5fcfab9e303888af8a6f354cca456a26c8f17c786d4b4a8ef1d7",
+    "original-at-run.sv": "76adb2ce4bcde5e29c452b557fdbd0be413c37a640218444e8a1dc2db26eeb95",
+    "positive-compile.log": "c69abc0bbf90db9fdf536ca73c856db0d017710f8d09b68008ad9908c21314b8"
+  },
+  "recoveryEvidence": "research/companion/diagnostic-target/payload-capture-age-results.json"
+}

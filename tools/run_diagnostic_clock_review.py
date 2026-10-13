@@ -15,7 +15,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--quartus-bin', required=True, type=Path)
-    parser.add_argument('--scope', choices=['clocks', 'payload'], default='clocks')
+    parser.add_argument('--scope', choices=['clocks', 'payload', 'payload-age'], default='clocks')
     args = parser.parse_args()
     root = args.root.resolve()
     prior = json.loads((root / 'analysis/status.json').read_text())
@@ -29,9 +29,14 @@ def main():
         for n, h in expected.items():
             assert sha(root / 'project' / n) == h, 'Frozen input drift: ' + n
     verify()
-    output = root / ('payload-review' if args.scope == 'payload' else 'clock-review')
+    age = None
+    if args.scope == 'payload-age':
+        age = json.loads((root / 'payload-capture-age-results.json').read_text())
+        assert age['state'] == 'passed-actual-controller-capture-age-and-negative-probe'
+        assert age['sourceSHA256']['candidate'] == sha(root / 'project/core/companion_payload_buffer.sv'), 'Age proof source mismatch'
+    output = root / ('payload-age-review' if args.scope == 'payload-age' else 'payload-review' if args.scope == 'payload' else 'clock-review')
     output.mkdir(exist_ok=False)
-    script = Path(__file__).with_name('audit_diagnostic_payload_timing.tcl' if args.scope == 'payload' else 'audit_diagnostic_clock_sources.tcl')
+    script = Path(__file__).with_name('audit_diagnostic_payload_age_proposal.tcl' if args.scope == 'payload-age' else 'audit_diagnostic_payload_timing.tcl' if args.scope == 'payload' else 'audit_diagnostic_clock_sources.tcl')
     record = {'state': 'running', 'startedAtUTC': datetime.now(timezone.utc).isoformat(),
               'inputManifestSHA256': sha(root / 'inputs.json'), 'inputCount': len(expected),
               'mapStatusSHA256': sha(root / 'analysis/status.json'),
@@ -41,6 +46,9 @@ def main():
     def save():
         (output / 'status.json').write_text(json.dumps(record, indent=2) + '\n')
     save()
+    if age is not None:
+        record['ageProofSHA256'] = sha(root / 'payload-capture-age-results.json')
+        record['qualification'] = 'Diagnostic-only exact length2setup/1hold proposal; no production SDC adoption, no bitmap or write MCP'
     start = time.monotonic()
     try:
         command = [str(args.quartus_bin / 'quartus_sta'), '-t', str(script)]

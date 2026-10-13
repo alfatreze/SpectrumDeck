@@ -1,0 +1,16 @@
+{
+  "state": "expected-counterexample",
+  "outputChecks": 65,
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-safe-pins-negative/fixture-at-run.sv:124: unsafe pin cram0_we_n\n       Time: 1000  Scope: tb\n",
+  "sourceSHA256": {
+    "src/fpga/diagnostic/companion_diagnostic_safe_pins.sv": "e6f431ad2707ea18f0dd46ffc6bafab06e9850d82e8c789a4312126982693f85",
+    "tools/test_companion_safe_pins.py": "d9980c2394df033def4fa08ddaca5a4b859fbb414e113fdfbfaefa4666fcab61"
+  },
+  "generatedSHA256": {
+    "pins-at-run.sv": "5af0b4e9abdf5bdcd0018e4d5a82aa79a9c6202593838ef904155589b1ea1d65",
+    "fixture-at-run.sv": "ce42f5b8668fccbeb2fe0e79794337e1b09f3e263d9adb458a600d5600209fe1",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "2395e34e2276f71c8a8bfdb8b89f0c8ce96f6a32d42af3a4a8eaa418ac9b6e48"
+  },
+  "limits": "Static RTL elaboration/value checks only. No mapped output-enable/pin assignments/electrical/startup/device qualification; component is not yet wired into a physical top."
+}

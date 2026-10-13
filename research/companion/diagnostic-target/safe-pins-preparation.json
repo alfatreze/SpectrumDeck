@@ -1,0 +1,14 @@
+{
+  "state": "static-defaults-extracted-not-physical",
+  "templateSHA256": "a036e934d56cb44c980f49c33583fe71449f6fa6a2f2bd41145590cdcb2f3666",
+  "template": "/tmp/spectrumdeck-analogue-pocket-dev-skill/references/repo-src/core_top.template.v",
+  "licenseSourceSHA256": "70cda74af63d3baa53f87473e1d9e2d524ea305b299a3f832d6c1292771a305e",
+  "sourceSHA256": "e6f431ad2707ea18f0dd46ffc6bafab06e9850d82e8c789a4312126982693f85",
+  "toolSHA256": "91d8c9af7ba7bf2139821350e9061be7129a29409678b0b24b87ecf8456ab9a7",
+  "changes": [
+    "Removed logical ports and bridge-endian assignment",
+    "Unused SDRAM DQM11 instead of template00 while CKE0/commands111",
+    "Explicitly release unused aux_sda"
+  ],
+  "qualification": "Template physical default extraction, not Quartus output-enable/pin assignments/safe fulltop/electrical/Pocket qualification."
+}

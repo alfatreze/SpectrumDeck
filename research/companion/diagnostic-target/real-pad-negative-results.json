@@ -1,0 +1,21 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-real-pad-negative/fixture-at-run.sv:17: typed PAD snapshot tore\n       Time: 10527413000  Scope: tb_companion_real_pad\n",
+  "sourceSHA256": {
+    "src/fpga/apf/io_pad_controller.v": "70cda74af63d3baa53f87473e1d9e2d524ea305b299a3f832d6c1292771a305e",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/companion_diagnostic_pad.sv": "38fa100d2a2de4e89f33ae4876ddb16b77aa6c8f76b6d22a02b3530ccae1ba7b",
+    "tests/tb_companion_real_pad.sv": "4bb70cc480eeed1855bb474299852772245fc9083f62ce903eb8e4a5ab7564c1",
+    "tools/prepare_apf_pad_sim.py": "7337bf26503116578f9f4b301b683502142f954b5a843e4fa1a8d843ac659938",
+    "tools/test_companion_real_pad.py": "a482ef53ee5e9b8bc2e730e72db1a0e091d35f58cb8e9be0d2553b5023d5e4b5"
+  },
+  "generatedSHA256": {
+    "run.log": "17acdc7aa2ddf39aaaf4b22168b9c58ef80e7e88e8f263e53e3362c9d29cf7e1",
+    "io_pad_controller-sim.v": "1fdcf9370ab22fef2152dc143c6c5fb6e07697b70e2adb433f6c03f36db453c0",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "4bb70cc480eeed1855bb474299852772245fc9083f62ce903eb8e4a5ab7564c1",
+    "pad-at-run.sv": "9773d0ebbc57dbc83f028752f38802ba740debe8e069e6972c6e6a7889c7b9c9"
+  },
+  "qualification": "Actual APF PAD FSM/timing actions via exact-reversible declaration-only simulator adapter, modeled serial host returns12words, no FSM/controller/CDC payload seed. Free-running rx_timeout/auto_poll/heartbeat counters and queues explicitly seeded0 as finite FPGA binary power-up model; full1048576-cycle startup retained. Ideal unequal clocks/pullup/onebitrate/two packets, not vendor startup/powerup mapping/alltiming/Pocket/Pico/input policy/fulltop proof."
+}

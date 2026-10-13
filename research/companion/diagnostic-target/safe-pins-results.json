@@ -1,0 +1,16 @@
+{
+  "state": "passed",
+  "outputChecks": 65,
+  "result": "PASS inactive pins: 65 exact output checks\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-safe-pins-test/fixture-at-run.sv:143: $finish called at 1000 (1ps)\n",
+  "sourceSHA256": {
+    "src/fpga/diagnostic/companion_diagnostic_safe_pins.sv": "e6f431ad2707ea18f0dd46ffc6bafab06e9850d82e8c789a4312126982693f85",
+    "tools/test_companion_safe_pins.py": "d9980c2394df033def4fa08ddaca5a4b859fbb414e113fdfbfaefa4666fcab61"
+  },
+  "generatedSHA256": {
+    "pins-at-run.sv": "e6f431ad2707ea18f0dd46ffc6bafab06e9850d82e8c789a4312126982693f85",
+    "fixture-at-run.sv": "ce42f5b8668fccbeb2fe0e79794337e1b09f3e263d9adb458a600d5600209fe1",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "de5fc1197008fcf637cc19f773602601ee0859dde86a55f1e9da96af62aac5a0"
+  },
+  "limits": "Static RTL elaboration/value checks only. No mapped output-enable/pin assignments/electrical/startup/device qualification; component is not yet wired into a physical top."
+}

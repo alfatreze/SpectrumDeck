@@ -1,0 +1,38 @@
+{
+  "state": "passed",
+  "result": "PASS guarded composed bytes:1926/rejects:29\nPASS actual supervisor chain:17 broker/tagged command/APF FSM/payload/result/release/drain commands, payload bytes, legacy, short/error, cancel before late completion\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-supervisor-chain-test/fixture-at-run.sv:164: $finish called at 2084103000 (1ps)",
+  "sourceSHA256": {
+    "tools/test_companion_supervisor_chain.py": "a42367aff485f427dac1694c9bf09b29c1f187acecf6b54f31825b47529b723a",
+    "tools/test_companion_transport_control.py": "753f94605c625d5a79f86b75f222b85c1d493b02cd4e261a83a3cdfc1e4c7f7c",
+    "tests/tb_companion_transport_chain.sv": "98b5e730a1072c43944e59fd1a3cab5242333d790bbbed7eae5c394ed77b4d83",
+    "tools/prepare_companion_bridge.py": "82549ca8245616af5dd61f189a8d55901ac5eb1795ebb7b080a9867bc4739925",
+    "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "src/fpga/core/companion_supervisor_adapter.sv": "44e192e2bf9d5a14ce3a3246a697d4940e3bbabe780c7e188c344c96fb4a12d5",
+    "src/fpga/core/companion_millisecond_clock.sv": "9104d548d3511de85247f7acfb2aa83156b596405a599f857a004f7a42d9e41a",
+    "src/fpga/core/companion_transport_control.sv": "d05bb021f58536c7f7996ca4f4c7104d9d5e9c69ad9c7b8e4f814269e84f45a4",
+    "src/fpga/core/companion_payload_reader.sv": "91c1f06054e6ba7a93bbc755b1cc0e1f7b169dd1ff55f7adabd053bb614e8470",
+    "src/fpga/core/companion_payload_buffer.sv": "170e73e647a76b4f4fbecd09922151ac86740ebc18de6f9ec33e25fc87120e1b",
+    "src/fpga/core/companion_command_broker.sv": "5e2a68e4c2ff6fba775d2300184ba9e001d2e39952fc42344eecc20e4d2fa738",
+    "src/fpga/core/companion_command_mailbox.sv": "31985444bc0ef4efb81c47a136242c3cc4aad49ef853c584954c9aa632408e52",
+    "src/fpga/core/companion_payload_mailbox.sv": "8b67cc47242205c526739af3d216bce8243e9fde0acc558af5e0498bc1004bbc",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51"
+  },
+  "generatedSHA256": {
+    "fixture-at-run.sv": "0c51c11c7fabca6f5231257b04f857e3e3015667001899fb7062632cc0794359",
+    "companion_core_bridge_cmd.v": "471aa5fd5bc104e12b33de8e859cbe326bd5f06e3da5f888de6d7f2e21ef49ae",
+    "actual-common.v": "5eec0fc996a6f3261e24326aabfc4b410f79ee34ad9bb12509e307f377227cdc"
+  },
+  "preservedFailure": {
+    "reason": "Initial preaccept-cancel fixture applied a stale-ack no-release assertion after intentional cancellation already requested release; observer now excludes that canceled branch, RTL unchanged.",
+    "SHA256": {
+      "preaccept-observer-failure-run.log": "3a363e8d5c2effbee03abf2281d1780a945a8e6342e9dc14a5686f2570a38e1e",
+      "preaccept-observer-failure-fixture-at-run.sv": "3a33ff0c873a03c7c1aa9ba71c464ff0f0a8de044139bb517c42cb1822c2da9f",
+      "preaccept-observer-failure-tool.py": "2c6e4c8cf7dbdc6f4d4d74607fa819803015354f6d0d9c26b2d7199561027758"
+    }
+  },
+  "negativeFrontendSHA256": null,
+  "qualification": "Actual exported APF command FSM/broker/tagged CDC/template BRAM/control/result/release/drain with supervisor frontend and guarded byte copy. Emulated host, modeled legacy offer/busy and host-finished contract, unused datatable stub.7MHz timebase parameter observed only as cycle-based count under ideal142ns supervisor clock; not measured physical frequency. No Pico/MMIO/Ccallbacks/firmware/raster, full native IOCTL/DSK/ROM exclusion, arbitrary late-host/reset, Quartus packing/physical CDC/timing or Pocket qualification. Synthetic slot/base."
+}

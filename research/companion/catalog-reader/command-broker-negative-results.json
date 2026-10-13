@@ -1,0 +1,18 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: tests/tb_companion_command_broker.sv:28: old receipt accepted\n       Time: 240000  Scope: tb_companion_command_broker",
+  "generatedSourceSHA256": "06c5299ea641415c6a89ae24693d8de4b52ab6f3dcd69d322b23a534379e6044",
+  "sourceSHA256": {
+    "src/fpga/core/companion_command_broker.sv": "5e2a68e4c2ff6fba775d2300184ba9e001d2e39952fc42344eecc20e4d2fa738",
+    "tests/tb_companion_command_broker.sv": "b9b9d3bf45c52b956a76a60473b561f9a4103096ff26231a0d74ae9f4b14dac1",
+    "tools/test_companion_command_broker.py": "831ad9b534b9db55c4aaf3ccea8989a95b0dcc0079e3585bbf79e6af0e422ecf"
+  },
+  "qualification": "Supervisor-domain broker preparation with modeled receipt/done/drained inputs. Ticket saturation uses seeded counter boundary. Not actual APF/mailbox/payload composition, exported command acceptance, physical timing or device qualification.",
+  "priorFixtureFailure": {
+    "reason": "First negative fixture sampled only after three clocks and missed a short acceptance pulse; timeout retained. Corrected observer checks every receiving edge.",
+    "SHA256": {
+      "initial-timeout.log": "1327914d6a790c448a9effaecf5047394e5c70769fdd0efe08e6a521822c9133",
+      "timeout-fixture-at-run.sv": "a0ac613cf999f5909b13468711f9f2b3e38d9a476d42974ceeb73a8a487eb6ff"
+    }
+  }
+}

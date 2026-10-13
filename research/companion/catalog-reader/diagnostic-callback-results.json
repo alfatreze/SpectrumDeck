@@ -1,0 +1,17 @@
+{
+  "state": "passed",
+  "result": "PASS diagnostic C callbacks:256 lengths/exact descriptor/private copy/error-short-copy/ack retry/cancel before-after-copy/no-side-effect issue failure/deadline rollover/bus failure ownership/ABI",
+  "sourceSHA256": {
+    "src/companion/diagnostic_transport.c": "15c96f60c6bdb9690a0e77822a2bc3f742d398ae3fac9f7cfd17840c55ac8645",
+    "src/companion/diagnostic_transport.h": "289e4ed98db6dd143c5b918d29a674ee0b5987f031be8864c3d51a91477ff787",
+    "src/companion/diagnostic_transport_registers.h": "09dd76183f70e5741e30e02188d445ee4a4f0ac4101ffc217fae5599a0d268e7",
+    "src/companion/catalog_transport.c": "76a202e2c4f703be85983c3d3ac7cedf836bb2e4a2c9d9faa08d86bc0d783974",
+    "src/companion/catalog_transport.h": "9cb78e30ccfba803189378cdb2f70ad117776ff6c8fc1cf61d2c5a980d081aa5",
+    "src/companion/catalog_reader.h": "4a22b5b28e3abc709aa4342bd59dbed2ae53f9e31d7fda28a22370bf1ac329d2",
+    "tests/diagnostic_transport_probe.c": "ad819100c314207d696fde4b21007cfe12538b9d129b41f0e5f37dc20f3a0242",
+    "tools/test_diagnostic_transport.py": "0cdb5326d9f90f22690591d830073dc645d7c526b67b2aebffdd9aa4e219a669"
+  },
+  "fixtureSHA256": "ad819100c314207d696fde4b21007cfe12538b9d129b41f0e5f37dc20f3a0242",
+  "rv32StackUsage": "src/companion/diagnostic_transport.c:9:sd_diagnostic_transport_init\t16\tstatic\nsrc/companion/diagnostic_transport.c:86:sd_diagnostic_transport_callbacks\t0\tstatic\nsrc/companion/diagnostic_transport.c:16:acquire\t16\tstatic\nsrc/companion/diagnostic_transport.c:26:issue\t32\tstatic\nsrc/companion/diagnostic_transport.c:37:status\t32\tstatic\nsrc/companion/diagnostic_transport.c:56:copy\t32\tstatic\nsrc/companion/diagnostic_transport.c:67:ack\t16\tstatic\nsrc/companion/diagnostic_transport.c:72:release\t0\tstatic\nsrc/companion/diagnostic_transport.c:80:now_ms\t16\tstatic\n",
+  "qualification": "ASan/UBSan coordinator plus diagnostic ABI callbacks with modeled serialized register bank, and RV32I compilation. No volatile-MMIO bus implementation, actual C/Pico/APF chain, linked firmware/ROM/stack total/raster or physical/device qualification. False low-level write must mean no side effect; bounded copy-byte wait transactions required. Failed clock reads retain cached time and ownership, so deadline progress needs a working clock/read path; recovered status retries failed clock."
+}

@@ -120,3 +120,6 @@ The host remains emulated; legacy offer/busy and host-finished are test contract
 ## Diagnostic relative-register bus
 
 The isolated diagnostic bus now defines version1 staging/status/copy/ACK/cancel/time registers with held-request deduplication, delayed guarded-copy completion and CPU-visible sticky fault handling. The exact relative map and ownership/error protocol are in [DIAGNOSTIC_TRANSPORT_ABI.md](DIAGNOSTIC_TRANSPORT_ABI.md); C definitions match the implemented RTL. No absolute production address or existing IOCTL register is reused. Direct bus tests and an actual PicoRV32 RV32I assembly probe pass separately from the actual APF chain. The probe uses a synthetic selected window, ideal test ROM and modeled frontend/copy/time, so full bus/APF composition and C callbacks remain pending.
+
+
+The diagnostic relative bus now passes actual APF-chain register transactions, and the coordinator has tested C callbacks against that implemented ABI through supplied bounded register hooks. These remain separate from a linked C/Pico/APF execution proof. See [DIAGNOSTIC_TRANSPORT_ABI.md](DIAGNOSTIC_TRANSPORT_ABI.md) for transaction/ownership/error contracts, callback limits and the next integration gate.

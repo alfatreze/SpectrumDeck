@@ -84,3 +84,11 @@ See DIAGNOSTIC_CATALOG_DISPLAY.md and c-catalog-loop-chain-results.json. The
 finite maximum whole-step89019cycles is not a deadline guarantee. Standalone
 top/source/IP/clock/reset/constraint manifest and physical/device gates remain
 before a card package. Recurring prompt remains canceled.
+
+
+13 October13:26Lisbon: reusable supervisor RTL extracted and native C/Pico/APF
+replay/pixel oracle passes. Exact memory decode/configuration guards have an
+alias counterexample. See DIAGNOSTIC_SUPERVISOR_EXTRACTION.md and
+supervisor-source-manifest.json. This is a resolved subsystem, not a physical
+APF top; pixelPLL90/real PAD/boot/reset/hostfinished/safe pins/runtime entrypoint/
+full source-QIP-constraint closure remain before mapping.

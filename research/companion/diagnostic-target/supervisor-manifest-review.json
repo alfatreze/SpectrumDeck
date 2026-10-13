@@ -1,0 +1,10 @@
+{
+  "state": "verified",
+  "manifestSHA256": "8b416aa11e5a201d5df7371f6a51ffda93ebf55dc7cdccf93b4c9a824733870f",
+  "verifiedInputs": 57,
+  "preservedFailureSHA256": {
+    "initial-notice-name.py": "0f928d5d258336da0fc861fd4e7828089d8d340dba58c304e8a29f685836c1d3",
+    "initial-notice-name.log": "4b40e9b6cc9c5a26511639dfe68408d44d03cc4c5a2f919189279af1b0e23f5f"
+  },
+  "qualification": "Manifest verification only; unresolved physical boundaries listed in manifest. No QSF/SDC/map/fit emitted."
+}

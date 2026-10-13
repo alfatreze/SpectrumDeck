@@ -5,7 +5,7 @@
     "src/fpga/core/companion_payload_buffer.sv": "170e73e647a76b4f4fbecd09922151ac86740ebc18de6f9ec33e25fc87120e1b",
     "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
     "tests/tb_companion_transport_chain.sv": "98b5e730a1072c43944e59fd1a3cab5242333d790bbbed7eae5c394ed77b4d83",
-    "tools/test_companion_transport_chain.py": "6a1a210a98432e779f93078c857dc0b911f8b6708bfb340096a4c94bb6f3da21",
+    "tools/test_companion_transport_chain.py": "3ced664bbe7594ea37df715d9053b6986026a30f46f8632e59bdf51c5207886e",
     "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
     "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
     "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
@@ -16,6 +16,12 @@
   },
   "extractedCommonSHA256": "5eec0fc996a6f3261e24326aabfc4b410f79ee34ad9bb12509e307f377227cdc",
   "generatedFixtureSHA256": "98b5e730a1072c43944e59fd1a3cab5242333d790bbbed7eae5c394ed77b4d83",
+  "diagnosticExport": {
+    "enabled": false,
+    "exportOnlyRoundTrip": false,
+    "sourceDriftRejected": false,
+    "generatedSHA256": null
+  },
   "qualification": "Actual broker/tagged request/receipt/APF FSM/payload/status/release/drain test composition with internal acceptance/idle observations and emulated host. Legacy offers modeled, not full IOCTL/disk/ROM service. Unused datatable stubbed. No production exported acceptance/drain, guarded CPU MMIO/C binding/firmware, arbitrary host late-write/reset, physical CDC/timing or Pocket qualification; synthetic slot/base.",
   "priorFixtureFailure": {
     "reason": "Initial fixture forward declarations were implicitly bound incorrectly by Icarus; corrected declaration ordering only. Original fixture and error reproduced/preserved.",

@@ -1,0 +1,13 @@
+{
+  "kind": "isolated-diagnostic-profile",
+  "description": "Explicit companion-only diagnostic values retained from tested profile; separate from production core allocations. No card release.",
+  "slot": 837,
+  "transport_window": 5242880,
+  "catalog_window": 5242881,
+  "metadata_window": 5242882,
+  "buffer_base": 1610612736,
+  "timeout_ms": 1000,
+  "parser_read_budget": 1,
+  "clock_hz": 7000000,
+  "pixel_hz": 12288000
+}

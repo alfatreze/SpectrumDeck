@@ -1,0 +1,14 @@
+{
+  "state": "isolated-source-reference-resolved-not-mapped",
+  "sourceSHA256": {
+    "src/fpga/apf/mf_ddio_bidir_12.qip": "f0ed4e73a07d734115bbde6501b43fe5878a7409f9b3b68bb4c7e0424b31b42e",
+    "src/fpga/apf/mf_ddio_bidir_12.v": "31c8b62114d7bc916104a6199d919d9e2235a164aba518360b339867a08426aa"
+  },
+  "generatedSHA256": {
+    "src/fpga/diagnostic/ip/ddio/mf_ddio_bidir_12.qip": "df70ec832ddd97501ef1bd6cf33f3f896521a5f9dc8154e8f2995ed8222bdf29",
+    "src/fpga/diagnostic/ip/ddio/mf_ddio_bidir_12.v": "31c8b62114d7bc916104a6199d919d9e2235a164aba518360b339867a08426aa"
+  },
+  "toolSHA256": "9ce41b9183a98813ff1f5fcbae067f24e6229449e8d56b21ced16ccc776a1681",
+  "delta": "Only omitted exact MISC_FILE reference to absent PPF, normalized LF text. All IP metadata and VERILOG_FILE assignments retained; vendor RTL byte-identical. Original inherited QIP and prior unresolved manifest preserved.",
+  "limits": "No PPF content invented, no claim about Quartus treatment of missing MISC_FILE or physical pin/DDIO implementation; explicit source-only diagnostic QIP still requires actual tool/map/physical review."
+}

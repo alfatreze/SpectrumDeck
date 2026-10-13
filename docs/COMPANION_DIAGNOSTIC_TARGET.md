@@ -52,3 +52,6 @@ During the instruction-bus diagnostic fit, bounded deferred string reads were im
 
 
 13 October: transport, relative diagnostic bus, C callbacks, native unseeded mount/page/release probes and bounded application recovery/cancel loop now have linked Pico/APF simulation evidence; see DIAGNOSTIC_TRANSPORT_ABI.md. The application profile uses10868 ROM/2588 global RAM bytes and576 observed stack bytes, with a finite88173-cycle maximum step. These are separate diagnostic fixtures, not a buildable target or worst-case frame budget. Standalone raster/input/status publication, full source/clock/constraint manifest, real legacy/host-finished/reset contracts and physical/device qualification remain required before fitting or deployment.
+
+
+13 October 08:15 Lisbon: isolated raster geometry/output staging now passes two complete frame simulations and sync-spacing counterexample; see DIAGNOSTIC_RASTER.md. Text/status/input publication and complete source/clock/constraint/top integration remain required. This has no physical/video-device qualification and does not change production/frozen inputs.

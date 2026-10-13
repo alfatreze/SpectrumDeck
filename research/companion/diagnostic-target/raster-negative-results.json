@@ -1,0 +1,44 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-diagnostic-raster-negative/fixture-at-run.sv:25: HS too close to VS\n       Time: 41000  Scope: tb_companion_diagnostic_raster.check_cycles",
+  "sourceSHA256": {
+    "src/fpga/core/companion_diagnostic_raster.sv": "55f6210bdb1dafdb6d3fee00890dec0b328f639fb57a7bc98004ad81ddd32956",
+    "tests/tb_companion_diagnostic_raster.sv": "777f0d85aa72aed3bf7f84ceb4921ee4e1b6a55ecdf868b93f3408341f493ff9",
+    "tools/test_companion_diagnostic_raster.py": "1cea17705803f286547ea08efd9b0065ae9cc89609d986d4e9ea7cfb0c22d2e9"
+  },
+  "generatedSHA256": "2cd22e4319c366a2fd98aa71132f703e5bf8339e85d795caa521e428c7a0182a",
+  "fixtureSHA256": "777f0d85aa72aed3bf7f84ceb4921ee4e1b6a55ecdf868b93f3408341f493ff9",
+  "preservedFailures": {},
+  "referenceSHA256": {
+    "/tmp/spectrumdeck-analogue-pocket-dev-skill/references/repo-src/core_top.template.v": "a036e934d56cb44c980f49c33583fe71449f6fa6a2f2bd41145590cdcb2f3666",
+    "/tmp/spectrumdeck-analogue-pocket-dev-skill/references/hardware-video-audio-input.md": "72cdcdab842ee54a41e65b2e21b4fb57c47f879f6e9ede05fa4f13ad108f76bb"
+  },
+  "tools": {
+    "iverilog": {
+      "binarySHA256": "5df81b269e1ff2c965dd00ad5a8071ca17717f416003b3661a18b2dde430e73c",
+      "version": "Icarus Verilog version 13.0 (stable) (v13_0)\n\nCopyright (c) 2000-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Preprocessor version 13.0 (stable) (v13_0)\n\nCopyright (c) 1999-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Parser/Elaborator version 13.0 (stable) (v13_0)\n\nCopyright (c) 1998-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n FLAGS DLL vvp.tgt\nvvp.tgt: Icarus Verilog VVP Code Generator 13.0 (stable) (v13_0)\n\nCopyright (c) 2001-2026 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA."
+    },
+    "vvp": {
+      "binarySHA256": "1a9bdf1f40102f64f015514f5069f99a5dd9f9f38de343743ef4c169fb358392",
+      "version": ""
+    }
+  },
+  "geometry": {
+    "totalWidth": 400,
+    "totalHeight": 512,
+    "activeWidth": 320,
+    "activeHeight": 240,
+    "activeOrigin": [
+      16,
+      16
+    ],
+    "hsClock": 4,
+    "vsClock": [
+      0,
+      0
+    ],
+    "configuredPixelHz": 12288000,
+    "calculatedFrameHz": 60
+  },
+  "qualification": "Isolated binary ideal-clock raster simulation. Every output word of two frames checked; disabled/default clock configurations, active/reset restart and stopped-clock hold checked. Configuration is a caller assertion, not a physical frequency/PLL/90-degree phase observation. No text/status/input/CPU/transport/top integration, physical timing/CDC/packing, APF scaler or Pocket qualification. Production inputs unchanged."
+}

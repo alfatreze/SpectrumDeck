@@ -1,0 +1,11 @@
+{
+  "state": "passed",
+  "result": "PASS payload mailboxes:24 coherent results, held status/take, one result per ownership, stale/no-owner release rejection, held-request dedup, joint reset/unequal release\ntests/tb_companion_payload_mailbox.sv:33: $finish called at 133196000 (1ps)",
+  "sourceSHA256": {
+    "src/fpga/core/companion_payload_mailbox.sv": "8b67cc47242205c526739af3d216bce8243e9fde0acc558af5e0498bc1004bbc",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "tests/tb_companion_payload_mailbox.sv": "1957c428c16f09cbbb223e4103ae91dc7eb67a6e6cd6f0afe255e8ae900adfdb",
+    "tools/test_companion_payload_mailbox.py": "54e6631af1e210c599f98397b2a06239c613f1925f5a7a27cbe820a629d97dfc"
+  },
+  "qualification": "Actual cdc_mailbox result/release preparation component; ideal asynchronous clocks and explicit ownership/tickets. No integrated real broker, MMIO, arbitration, independent reset, physical CDC path constraints or device qualification."
+}

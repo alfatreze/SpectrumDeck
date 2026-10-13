@@ -1,0 +1,102 @@
+{
+  "state": "reviewed-mapped-register-clock-graph",
+  "auditStatus": {
+    "state": "completed",
+    "startedAtUTC": "2026-10-13T20:39:31.291041+00:00",
+    "inputManifestSHA256": "6e6fec4b4773c4ac214fe0d3a3c13452408e39491101ce3268cfecee2cd75ed6",
+    "inputCount": 56,
+    "mapStatusSHA256": "70cdce5226c491e24260ee9b19b33dec556052b8e66deb3118a5b8dad8ad0c7a",
+    "scriptSHA256": "a8eaff9d3849d35edb8bae2cd3e55a13d74bcec7173516de7f274ef678065b2c",
+    "runnerSHA256": "fa20d30d90e7412818d5449260debd99cd4d2a66079c0dd54259488773917f65",
+    "limits": "Mapped logical clock graph/fanout only; memory clock pins, reset/CDC, physical timing and external I/O require separate review",
+    "command": [
+      "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_sta",
+      "-t",
+      "/tmp/spectrumdeck-diagnostic-map-v4-20261013.BPhCmXdD/audit_diagnostic_clock_sources.tcl"
+    ],
+    "completedAtUTC": "2026-10-13T20:40:36.177316+00:00",
+    "elapsedSeconds": 64.88,
+    "reportSHA256": {
+      "clock-review/register-clock-sources.txt": "a3ec5feb0b35b261ee18a1c493035bbcf8b522c62bcd0bb066a2f7789cc0fb44",
+      "clock-review/clock-consumers.txt": "547fea92aa356f2cf7f22b3870ea461cb110dc8931083feda8dbbd64e3ed4e7a",
+      "clock-review/audit.log": "6cd294d7636e499e02e69219d674440ad39702f0bae24fbd595f56c78ff105cd",
+      "clock-review/coverage.rpt": "31be76389e1a3a6609d9bf1b9948c6f215df2943603d7ca96cb483c32b70c682",
+      "clock-review/clocks.rpt": "5d6ac1831ee93ff334f6e67b80727c28fd9daaab764dc5a2e3bf01e3ae3c544c"
+    }
+  },
+  "totalLogicalRegisters": 13847,
+  "domainCounts": {
+    "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk": 3311,
+    "clk_74a": 2662,
+    "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 7851,
+    "bridge_spiclk": 19,
+    "ic|clocks|pixel|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk": 2,
+    "<unresolved>": 2
+  },
+  "unresolvedNodes": [
+    "companion_diagnostic_core_top:ic|companion_diagnostic_clocks:clocks|spectrumdeck_diagnostic_pixel_pll:pixel|altera_pll:altera_pll_i|general[0].gpll~PLL_RECONFIGFMAX_CAP_FF",
+    "companion_diagnostic_core_top:ic|companion_diagnostic_clocks:clocks|spectrumdeck_main_pll:supervisor|altera_pll:altera_pll_i|general[0].gpll~PLL_RECONFIGFMAX_CAP_FF"
+  ],
+  "multipleClockNodes": 0,
+  "scopes": {
+    "picorv32:cpu|": {
+      "logicalRegisters": 969,
+      "clocks": {
+        "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 969
+      }
+    },
+    "spram:workram": {
+      "logicalRegisters": 292,
+      "clocks": {
+        "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 292
+      }
+    },
+    "sprom:rom|": {
+      "logicalRegisters": 64,
+      "clocks": {
+        "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 64
+      }
+    },
+    "companion_catalog_display:display|": {
+      "logicalRegisters": 4872,
+      "clocks": {
+        "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk": 3268,
+        "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 1604
+      }
+    },
+    "companion_diagnostic_bus:bus|": {
+      "logicalRegisters": 154,
+      "clocks": {
+        "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 154
+      }
+    },
+    "companion_payload_buffer:payload|": {
+      "logicalRegisters": 252,
+      "clocks": {
+        "clk_74a": 220,
+        "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 32
+      }
+    },
+    "companion_top_bridge_cmd:bridge|": {
+      "logicalRegisters": 1259,
+      "clocks": {
+        "clk_74a": 1056,
+        "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 203
+      }
+    },
+    "io_bridge_peripheral:ibs|": {
+      "logicalRegisters": 209,
+      "clocks": {
+        "clk_74a": 190,
+        "bridge_spiclk": 19
+      }
+    },
+    "io_pad_controller:ipm|": {
+      "logicalRegisters": 230,
+      "clocks": {
+        "clk_74a": 230
+      }
+    }
+  },
+  "limits": "Timing-netlist logical registers differ from12917 synthesis registers. Nearest-clock graph qualifies listed logical scopes only. Fanout lists may cross PLLs and are not ownership evidence. Actual RAM clock-pin scopes, reset/CDC/physical timing/I/O remain gates; no exceptions adopted."
+}

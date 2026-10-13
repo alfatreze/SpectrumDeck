@@ -16,13 +16,18 @@ def main():
     args = parser.parse_args()
     root = args.retrieved_root.resolve()
     status = json.loads((root / 'analysis/status.json').read_text())
-    assert status['state'] == 'completed', 'Completed map and post-map reports required'
+    review = None
+    if status['state'] != 'completed':
+        review = json.loads((root / 'analysis-input-review.json').read_text())
+        assert review['state'] == 'completed-after-exact-version-metadata-review'
+        assert review['originalFlowStatusSHA256'] == sha(root / 'analysis/status.json')
     for n, h in status['reportSHA256'].items():
         assert sha(root / n) == h, 'Report drift: ' + n
     inputs = json.loads((root / 'inputs.json').read_text())
     assert sha(root / 'inputs.json') == status['inputManifestSHA256']
     for n, h in inputs.items():
-        assert sha(root / 'project' / n) == h, 'Frozen input drift: ' + n
+        accepted = review['acceptedInputSHA256'][n] if review else h
+        assert sha(root / 'project' / n) == accepted, 'Frozen input drift: ' + n
     summary = (root / 'project/output_files/diagnostic.map.summary').read_text()
     resources = {}
     for label in ['Total registers', 'Total block memory bits', 'Total DSP Blocks', 'Total PLLs']:
@@ -53,6 +58,7 @@ def main():
             clock_rows.append(fields)
     assert clock_rows, 'No clock rows recognized; inspect actual report format'
     result = {'state': 'hash-verified-mapped-diagnostic-summary', 'flow': status,
+              'metadataReview': review,
               'inputCount': len(inputs), 'resources': resources, 'memoryRows': memory,
               'coverage': coverage, 'clockRows': clock_rows, 'unplacedPaths': paths,
               'reviewToolSHA256': sha(Path(__file__)),

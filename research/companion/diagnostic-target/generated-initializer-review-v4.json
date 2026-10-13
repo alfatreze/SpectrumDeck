@@ -1,0 +1,23 @@
+{
+  "state": "passed-actual-Quartus-generated-initializer-values",
+  "results": [
+    {
+      "mif": "project/db/diagnostic.ram0_sprom_bb34abd9.hdl.mif",
+      "mifSHA256": "b8a56662716c9f48d2f97ab57d5c7c773ab7887e6abcf384d0835e9432849a03",
+      "initializer": "firmware.hex",
+      "words": 4096,
+      "width": 32,
+      "allWordsEqual": true
+    },
+    {
+      "mif": "project/db/diagnostic.ram0_companion_catalog_display_8970d01.hdl.mif",
+      "mifSHA256": "d57961b33c99b0a7aaae90a5e08911bbba4c45e238d9ebbc0ae89265b6a49ca0",
+      "initializer": "font.hex",
+      "words": 3072,
+      "width": 8,
+      "allWordsEqual": true
+    }
+  ],
+  "retrievedArchiveSHA256": "96a92cf062ade2280ca1cc077e66b93bf537e8e07a2d8a2ac464946135cc7374",
+  "limits": "Generated HDL MIF values equal all exported firmware/font words. ROM M10K row present; font has no RAM Summary row. Does not establish font physical packing, clock-to-Q, hardware startup or device behavior."
+}

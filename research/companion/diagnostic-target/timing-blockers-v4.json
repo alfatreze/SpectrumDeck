@@ -1,0 +1,58 @@
+{
+  "state": "reviewed-default-corner-unplaced-blockers",
+  "paths": {
+    "setup": {
+      "worstSlackNs": -122.884,
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[5]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "skewNs": "-0.182",
+      "dataDelayNs": "136.090",
+      "summary": "Ordinary clk_74a payload delivered(bitmap,length) serial accumulation:129logic levels,136.090ns data. Not a CDC exclusion candidate."
+    },
+    "hold": {
+      "worstSlackNs": -30.47,
+      "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[615]",
+      "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[615]",
+      "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "relationshipNs": "29.784",
+      "skewNs": "0.917",
+      "dataDelayNs": "0.231",
+      "summary": "Display mailbox held_data to dst_data across supervisor/pixel clocks; needs exact acknowledged-bundle stability/CDC contract and physical bounds."
+    },
+    "recovery": {
+      "worstSlackNs": 1.399,
+      "from": "companion_diagnostic_core_top:ic|startup_complete",
+      "to": "companion_diagnostic_core_top:ic|reset_release:cpu_release|release_pipe[2]",
+      "launchClock": "clk_74a",
+      "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "relationshipNs": "-2.524",
+      "skewNs": "5.290",
+      "dataDelayNs": "1.287",
+      "summary": "Positive default-corner unplaced result, not allcorners closure."
+    },
+    "removal": {
+      "worstSlackNs": -4.152,
+      "from": "companion_diagnostic_core_top:ic|startup_complete",
+      "to": "companion_diagnostic_core_top:ic|reset_release:pixel_release|release_pipe[2]",
+      "launchClock": "clk_74a",
+      "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "relationshipNs": "-1.257",
+      "skewNs": "6.389",
+      "dataDelayNs": "0.980",
+      "summary": "Startup_complete into asynchronous reset-release pipes; review exact assertion/deassertion endpoints and synchronizer behavior."
+    }
+  },
+  "mapArchiveSHA256": "96a92cf062ade2280ca1cc077e66b93bf537e8e07a2d8a2ac464946135cc7374",
+  "clockArchiveSHA256": "a11d3193f1206ff7be1becf7a3ff9df1cf878da866fd6f34848abb51e808101f",
+  "nextRepair": "Replace serial payload byte-count accumulation with proven balanced combinational counting, preserving accepted lengths, partial last word, duplicate/out-of-range writes, completion/settling, cancellation/drain and native actualRAM result behavior. No pipeline/extra cycle or exception assumed.",
+  "gates": [
+    "No fit selected",
+    "Clock/RAM actual-pin and reset/CDC/I/O/forwardedDDIO review",
+    "Font has generated correct MIF but no block-RAM row; review inferred logic/latency/resource before physical build",
+    "All fitted physical corners/packing/electrical safety/device qualification remain open"
+  ]
+}

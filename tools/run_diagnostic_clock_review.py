@@ -18,8 +18,12 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     prior = json.loads((root / 'analysis/status.json').read_text())
-    assert prior['state'] == 'completed', 'Completed map/post-map audit required'
     expected = json.loads((root / 'inputs.json').read_text())
+    if prior['state'] != 'completed':
+        review = json.loads((root / 'analysis-input-review.json').read_text())
+        assert review['state'] == 'completed-after-exact-version-metadata-review'
+        assert review['originalFlowStatusSHA256'] == sha(root / 'analysis/status.json')
+        expected = review['acceptedInputSHA256']
     def verify():
         for n, h in expected.items():
             assert sha(root / 'project' / n) == h, 'Frozen input drift: ' + n

@@ -102,3 +102,11 @@ native C/Pico/APF/title replay. See DIAGNOSTIC_CLOCK_LIFECYCLE.md and versioned
 64-input manifest. Physical top/read mux/parameter structures/runtime firmware/
 real PAD/safe pins/hostfinished/constraints/map/fit/device gates remain; no
 bitstream or automation created.
+
+
+13 October14:53Lisbon: host-facing logical read mux and declaration-adapted actual
+APF serial FSM now pass command/48bit parameter/pointer/buffered-prior-word/error/
+reset tests, with current-address mux negatives. See DIAGNOSTIC_BRIDGE_READS.md.
+Read-only0181 uses existing APF registers; no external filename/open structures
+are needed for this scope. Physical top/PAD/runtime/payload/hostfinished/SDC/
+map/fit/device gates remain.

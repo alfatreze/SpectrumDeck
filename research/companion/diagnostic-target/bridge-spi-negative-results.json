@@ -1,0 +1,34 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-bridge-spi-negative/fixture-at-run.sv:107: SPI buffered prior word\n       Time: 34000000  Scope: tb_companion_bridge_spi\n",
+  "negativeMeaning": "Current-address selection returns the wrong previously buffered word after priming. Negative observer ignores only the discarded first response unknown, then requires known pin data and the initialized prior-word failure. Not electrical timing evidence.",
+  "sourceSHA256": {
+    "src/fpga/core/companion_diagnostic_bridge_mux.sv": "b90893b080e4e7ec95dbcfa86c2d96f73471ba8562f62d7a57548b72dd969858",
+    "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "src/fpga/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "src/fpga/core/companion_diagnostic_lifecycle.sv": "f0085620d4e59836ec8975803eb48bf70c4e7a2caa17cdff99cf345e1e9a928b",
+    "src/fpga/apf/io_bridge_peripheral.v": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+    "tests/tb_companion_bridge_spi.sv": "5f48505cb26c94127a86c03206f5cd719f7c7836be8267f271399d6865648d48",
+    "tools/test_companion_bridge_spi.py": "5e57d78f5a1f7d05244d296fa83a9b271e95231667e22e9c1d3eda11edb50913",
+    "tools/prepare_companion_lifetime_bridge.py": "3e2e7fc382c0d927e2cc54a83cb717e2dd4d982e038db098079253f897b51164",
+    "tools/prepare_companion_bridge.py": "82549ca8245616af5dd61f189a8d55901ac5eb1795ebb7b080a9867bc4739925",
+    "tools/prepare_apf_spi_sim.py": "64eb92a328978d8d3face05616540316892554c5bdf38623b5a6e33c7c4b6b22"
+  },
+  "generatedSHA256": {
+    "run.log": "17dd2ec4af0bfc1cd9055c475e0276e1c3c40469c3fc67309a0a66591b9b2463",
+    "companion_lifetime_bridge_cmd.v": "60be019439234fb3752d2cd3052fe482dbf08fdf33179aac840062e776f77569",
+    "initial-negative-observer.log": "502f83e750ca08a306f1051953146aa930a51dc21147dbd7b8e38f80b336f18d",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "5f48505cb26c94127a86c03206f5cd719f7c7836be8267f271399d6865648d48",
+    "mux-at-run.sv": "17d81f1c798335f70b170f8d103acca9844dd6862f2aa65a4ecc0bbd58eca2d1",
+    "io_bridge_peripheral-sim.v": "8fa6789b7509f26f9c2606e5b60d76e5a787ed9e9034ba06f6d354f4eac54fe1"
+  },
+  "preservedFailureSHA256": {
+    "initial-negative-observer.py": "9186a0207aa1ee99756796670f1a6bfed9819fad8e5e2de4dab5de16e8de8f27",
+    "initial-negative-observer.log": "502f83e750ca08a306f1051953146aa930a51dc21147dbd7b8e38f80b336f18d"
+  },
+  "qualification": "Declaration-adapted io_bridge_peripheral original FSM serial physical-port edges/tri-state turnaround, actual diagnostic APF FSM/lifecycle/read mux, nativeMSB/endian0/buffered prior read, modeled host SPI driver/datatable. Exact reverse declaration/driver transform verified; production source untouched. No injected internal SPI state/read registers; not unmodified Icarus/vendor compile. Not board electrical timing/metastability/allSPI rates/vendor datatable/PAD/CPU/fulltop/Pocket proof."
+}

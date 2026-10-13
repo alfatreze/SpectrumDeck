@@ -1,0 +1,51 @@
+{
+  "state": "passed",
+  "result": "PASS actual APF SPI peripheral/bridge mux: Ready-to-Run/read48 params/pointers/high48/endian0/buffered-prior-word/zero-unmapped/write mask/modeled registered table/occupied Reset Enter/error completion\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-bridge-spi-test/fixture-at-run.sv:122: $finish called at 78950000 (1ps)\n",
+  "negativeMeaning": null,
+  "sourceSHA256": {
+    "src/fpga/core/companion_diagnostic_bridge_mux.sv": "b90893b080e4e7ec95dbcfa86c2d96f73471ba8562f62d7a57548b72dd969858",
+    "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "src/fpga/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "src/fpga/core/companion_diagnostic_lifecycle.sv": "f0085620d4e59836ec8975803eb48bf70c4e7a2caa17cdff99cf345e1e9a928b",
+    "src/fpga/apf/io_bridge_peripheral.v": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+    "tests/tb_companion_bridge_spi.sv": "5f48505cb26c94127a86c03206f5cd719f7c7836be8267f271399d6865648d48",
+    "tools/test_companion_bridge_spi.py": "5e57d78f5a1f7d05244d296fa83a9b271e95231667e22e9c1d3eda11edb50913",
+    "tools/prepare_companion_lifetime_bridge.py": "3e2e7fc382c0d927e2cc54a83cb717e2dd4d982e038db098079253f897b51164",
+    "tools/prepare_companion_bridge.py": "82549ca8245616af5dd61f189a8d55901ac5eb1795ebb7b080a9867bc4739925",
+    "tools/prepare_apf_spi_sim.py": "64eb92a328978d8d3face05616540316892554c5bdf38623b5a6e33c7c4b6b22"
+  },
+  "generatedSHA256": {
+    "initial-serial-turnaround.log": "784eaf4c2f079c516fbbcedf56f9ca42d2a2802cc53fd89602e0431b8f860e79",
+    "initial-inout-forward-declarations.log": "299ae6d7c57b830b0c6f79b6e2c2ba9479407458f94a0c35a6ff811a63981520",
+    "initial-serial-turnaround.sv": "e5beb404f1276d7b5b7419d5b5e90c6ee439c81b0ab0ad8ea61092c725822fe6",
+    "run.log": "79f6e092402d16cf9cbb5371ee01c6772886f5961ce08490cebeba6f4b3d0ff5",
+    "companion_lifetime_bridge_cmd.v": "60be019439234fb3752d2cd3052fe482dbf08fdf33179aac840062e776f77569",
+    "initial-negative-directive.sv": "4ed7938b902724957f1d6f3f9fe17728e1fa8ac6bd59568a9f899e9a998bd7b3",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "initial-serial-z-edge.sv": "c9eea9000a090519e7748ff2dc2c87bf67113a41b4cda382b02272202fe671e6",
+    "initial-adapter-reverse.log": "bf731cd279139266bf72908a9c2e68525d06dc46e2e30ac5a6e339af2400e7ea",
+    "initial-negative-directive.log": "95f9efabc3f93531e737d97c08d584e2efd02a4f531790163ca9325a2b0a789e",
+    "fixture-at-run.sv": "5f48505cb26c94127a86c03206f5cd719f7c7836be8267f271399d6865648d48",
+    "initial-serial-z-edge.log": "5d66c4dd39d0d520b1957c59ef102779aae1656c4c2944a9dcb4e75e094b55a3",
+    "mux-at-run.sv": "b90893b080e4e7ec95dbcfa86c2d96f73471ba8562f62d7a57548b72dd969858",
+    "initial-inout-forward-declarations.sv": "134121b5fbcbccca260632a56d1267cb5284d16a3e49cdc0b6d070762c0a5124",
+    "io_bridge_peripheral-sim.v": "8fa6789b7509f26f9c2606e5b60d76e5a787ed9e9034ba06f6d354f4eac54fe1"
+  },
+  "preservedFailureSHA256": {
+    "initial-serial-turnaround.log": "784eaf4c2f079c516fbbcedf56f9ca42d2a2802cc53fd89602e0431b8f860e79",
+    "initial-inout-forward-declarations.log": "299ae6d7c57b830b0c6f79b6e2c2ba9479407458f94a0c35a6ff811a63981520",
+    "initial-serial-turnaround.sv": "e5beb404f1276d7b5b7419d5b5e90c6ee439c81b0ab0ad8ea61092c725822fe6",
+    "initial-tool.py": "57968dc5a3ffcdbc990d567e1319b83b3f8ebf3f110357d6bab22015cb9a1395",
+    "initial-negative-directive.sv": "4ed7938b902724957f1d6f3f9fe17728e1fa8ac6bd59568a9f899e9a998bd7b3",
+    "initial-serial-z-edge.sv": "c9eea9000a090519e7748ff2dc2c87bf67113a41b4cda382b02272202fe671e6",
+    "initial-adapter-reverse.py": "3a199fa39e2725322c48f403d23f26d0825ef69f241be58c450ac071a2b86a72",
+    "initial-adapter-reverse.log": "bf731cd279139266bf72908a9c2e68525d06dc46e2e30ac5a6e339af2400e7ea",
+    "initial-negative-directive.log": "95f9efabc3f93531e737d97c08d584e2efd02a4f531790163ca9325a2b0a789e",
+    "initial-serial-z-edge.log": "5d66c4dd39d0d520b1957c59ef102779aae1656c4c2944a9dcb4e75e094b55a3",
+    "initial-inout-forward-declarations.sv": "134121b5fbcbccca260632a56d1267cb5284d16a3e49cdc0b6d070762c0a5124"
+  },
+  "qualification": "Declaration-adapted io_bridge_peripheral original FSM serial physical-port edges/tri-state turnaround, actual diagnostic APF FSM/lifecycle/read mux, nativeMSB/endian0/buffered prior read, modeled host SPI driver/datatable. Exact reverse declaration/driver transform verified; production source untouched. No injected internal SPI state/read registers; not unmodified Icarus/vendor compile. Not board electrical timing/metastability/allSPI rates/vendor datatable/PAD/CPU/fulltop/Pocket proof."
+}

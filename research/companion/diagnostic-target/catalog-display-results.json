@@ -1,0 +1,41 @@
+{
+  "state": "passed",
+  "results": [
+    "PASS catalog bus: ABI2/full48word coverage/lane-padding/printable/busy/held-once/immutable packet/reset coverage/nonready row exclusion\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-catalog-display-test/tb_companion_catalog_bus-at-run.sv:35: $finish called at 5876000 (1ps)",
+    "PASS catalog display: three whole frames, Latin1/five rows/selection/page shrink/held immutable snapshot/reset\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-catalog-display-test/tb_companion_catalog_display-at-run.sv:49: $finish called at 6144022000 (1ps)"
+  ],
+  "sourceSHA256": {
+    "src/fpga/core/companion_catalog_display.sv": "5665e6f5267903d03e072b3b23dc4a3a74ff018b7d85795e6b674a0db6452642",
+    "src/fpga/core/companion_catalog_bus.sv": "3b8a0add6d337422e3ad4f3e1cb0ba8f527a5e05583ff83f7c0261ae043806c6",
+    "src/fpga/core/companion_diagnostic_raster.sv": "55f6210bdb1dafdb6d3fee00890dec0b328f639fb57a7bc98004ad81ddd32956",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "tests/tb_companion_catalog_display.sv": "c07047b731407211615f4df72d030a196fb1d281eebcb12f588d6d406818407f",
+    "tests/tb_companion_catalog_bus.sv": "e33e908517b50205a3ffc4bb9bffbdabcfe2f1623a760ba3b047592e815dc800",
+    "src/companion/diagnostic_titles.c": "14ab72a078e85660b23e98e22776b51ecf070b1e9a25340ce93139c799c133d4",
+    "src/companion/diagnostic_titles.h": "f201ad76726d3827ba45b8b52766b02a2e4d26102898010f834d413f0284e073",
+    "tests/catalog_title_fixture.c": "7d77ac758bd83d233c22c4693f0d5827036fed23b584634007bb284d271fc2a1",
+    "assets/fonts/spectrumdeck-v1/tamzen-12-regular.bin": "e04240c0ed2373d9f21dc1f84f33715e21ac9f7a73c298c225c1769ab7c1ad7f",
+    "assets/fonts/spectrumdeck-v1/Tamzen-LICENSE.txt": "a968208958611502ff494de85aa5cf1b1dd6c8b5bc9561a6f793dc4a36d2619e",
+    "tools/test_companion_catalog_display.py": "5dfa671e1654d11479364347770c7dfb4fda84d23cc53f0dd0ca5029d926fa70",
+    "tools/font_atlas.py": "1a842c7e183e64ae7a5321c52742646f6efb3f1b46253ff282ae9d921809c04a",
+    "src/companion/catalog_reader.h": "4a22b5b28e3abc709aa4342bd59dbed2ae53f9e31d7fda28a22370bf1ac329d2"
+  },
+  "generatedSHA256": {
+    "pixels.hex": "1d5ee6625078d905b9864b44e1054f35090be9df0847144fe68e59de0e163298",
+    "frame-2.png": "f69515a23ea96a2bfe3f2aebf9f4315c7ddb6578d1a64e5aabc59421585540e9",
+    "frame-1.png": "ea83ba423e68927cf94b322ee29031caf1cf78ceb128909f27a4e7bfecf71122",
+    "frame-0.png": "5f55c60c01817efcce10481ec84a6ce231e81c0ad4c5b33377f10095941d8ed2",
+    "tb_companion_catalog_bus-at-run.sv": "e33e908517b50205a3ffc4bb9bffbdabcfe2f1623a760ba3b047592e815dc800",
+    "font.hex": "f292387e9aac3e7f29c368e3993af39038a2138efcdc125cdaec01e501267b5e",
+    "display-at-run.sv": "5665e6f5267903d03e072b3b23dc4a3a74ff018b7d85795e6b674a0db6452642",
+    "titles.bin": "bedf29932c83bde397cb77622ad041264d0f3239f2a4319963813d1135900c26",
+    "tb_companion_catalog_display-at-run.sv": "c07047b731407211615f4df72d030a196fb1d281eebcb12f588d6d406818407f",
+    "titles.hex": "f4412b3658e924c5208f90518bcd92150a6af166a16d63054f3e00ead0c2badc"
+  },
+  "tools": {
+    "clang": "b8763cf250e607a778bb4603cecb5b90338814d0a3dfcba0d57b1de242f610e9",
+    "iverilog": "5df81b269e1ff2c965dd00ad5a8071ca17717f416003b3661a18b2dde430e73c",
+    "vvp": "1a9bdf1f40102f64f015514f5069f99a5dd9f9f38de343743ef4c169fb358392"
+  },
+  "qualification": "Host sanitized actual title codec -> generated 190byte pages -> 1616bit mailbox/frame snapshot/registered full3072byte Tamzen font/selection, three complete pixel oracles and separate ABI2 register guards. No actual Pico/APF/title bus composition, native scheduling/cost, Quartus resource/inference/physical CDC/PLL/timing/packing or Pocket proof. This explicit register bundle needs map/resource/physical review; old ABI1/status inputs unchanged."
+}

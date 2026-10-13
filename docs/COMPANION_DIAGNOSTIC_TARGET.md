@@ -73,3 +73,6 @@ During the instruction-bus diagnostic fit, bounded deferred string reads were im
 
 
 13 October12:17Lisbon: bounded UTF8-to-glyph title rows have host sanitizer/full-scalar/tail-failure evidence and RV32I compilation. See DIAGNOSTIC_TITLES.md. They remain separate from ASCII status ROM; coherent title publication and full Latin1 glyph memory/native pixel proof are next.
+
+
+13 October13:03Lisbon: ABI2 title/status frame publication, fullLatin1 glyphROM and five-row selection now have complete pixel-oracle simulations, including native unseeded APF-acquired Café through actual C/Pico. See DIAGNOSTIC_CATALOG_DISPLAY.md. Incremental title scheduling/selection integration and standalone target/clock/constraint closure are next; register-bundle resources and physical/device qualification remain open. The recurring prompt is canceled; do not recreate it without user authorization.

@@ -9,14 +9,15 @@ from build_firmware import write_hex,check_reset_vector
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--loop',action='store_true');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--loop',action='store_true');parser.add_argument('--catalog-titles',action='store_true');args=parser.parse_args()
+ if args.loop and args.catalog_titles:parser.error('Separate preserved loop and title profiles')
  base=ROOT/'build/companion-c-application-chain-test'
  previous=json.loads((ROOT/'research/companion/catalog-reader/c-application-chain-results.json').read_text())
  for name,value in previous['sourceSHA256'].items():
   if sha(ROOT/name)!=value:raise ValueError('Base source drift: '+name)
  for name,value in previous['generatedSHA256'].items():
   if sha(base/name)!=value:raise ValueError('Base artifact drift: '+name)
- out=ROOT/'build'/('companion-c-loop-display-chain-test' if args.loop else 'companion-c-display-chain-test');out.mkdir(parents=True,exist_ok=True)
+ out=ROOT/'build'/('companion-c-catalog-display-chain-test' if args.catalog_titles else 'companion-c-loop-display-chain-test' if args.loop else 'companion-c-display-chain-test');out.mkdir(parents=True,exist_ok=True)
  host=subprocess.run(['clang','-std=c11','-Wall','-Wextra','-Werror','-O1','-g','-fsanitize=address,undefined',
   '-Isrc/companion','src/companion/diagnostic_presentation.c','tests/diagnostic_presentation_probe.c','-o',str(out/'presentation-host-probe')],cwd=ROOT,capture_output=True,text=True)
  (out/'presentation-host-compile.log').write_text(host.stdout+host.stderr)
@@ -30,6 +31,8 @@ def main():
   'src/companion/diagnostic_presentation.c']
  if args.loop:
   c_sources[0]='tests/firmware_diagnostic_loop_probe.c';c_sources.append('src/companion/diagnostic_loop.c')
+ if args.catalog_titles:
+  c_sources[0]='tests/firmware_diagnostic_catalog_display_probe.c';c_sources.append('src/companion/diagnostic_titles.c')
  for name in ['catalog_fixture.h','catalog.hex','catalog.bin','companion_core_bridge_cmd.v','actual-common.v']:
   (out/name).write_bytes((base/name).read_bytes())
  llvm=Path('/opt/homebrew/opt/llvm/bin');lld=ROOT/'build/toolchain/lld/23.1.1/bin/ld.lld';objects=[]
@@ -46,7 +49,11 @@ def main():
  subprocess.run([str(llvm/'llvm-objcopy'),'--output-target=binary',str(out/'probe.elf'),str(out/'probe.bin')],check=True)
  write_hex(out/'probe.bin',out/'probe.hex',capacity=16384)
  atlas=decode((ROOT/'assets/fonts/spectrumdeck-v1/tamzen-12-regular.bin').read_bytes())
- (out/'font.hex').write_text(''.join(f'{v:02x}\n' for v in font_rows(atlas)))
+ if args.catalog_titles:
+  from test_companion_catalog_display import full_font,catalog_frame
+  font=full_font(atlas)
+ else:font=font_rows(atlas)
+ (out/'font.hex').write_text(''.join(f'{v:02x}\n' for v in font))
  shutil.copyfile(ROOT/'assets/fonts/spectrumdeck-v1/Tamzen-LICENSE.txt',out/'Tamzen-LICENSE.txt')
  text=(base/'fixture-at-run.sv').read_text()
  def replace(old,new):
@@ -103,6 +110,13 @@ def main():
     end
 '''
  replace('    function automatic [7:0] file_byte',monitor+'    function automatic [7:0] file_byte')
+ if args.catalog_titles:
+  replace('wire [95:0] packet_status,visible;', 'wire [95:0] packet_status,visible;wire [1519:0] packet_titles,visible_titles;')
+  replace('companion_presentation_bus presentation(', 'companion_catalog_bus presentation(')
+  replace('publish_ready,publish,packet_status);','publish_ready,publish,packet_status,packet_titles);')
+  replace('companion_diagnostic_display #','companion_catalog_display #')
+  replace('.publish_status(packet_status),.visible_status(visible),',
+   '.publish_status(packet_status),.publish_titles(packet_titles),.visible_titles(visible_titles),.visible_status(visible),')
  if args.loop:
   replace('     cycles<=cycles+1;', '''     cycles<=cycles+1;
      if(cycles%200000==0)$display("Loop progress cycles=%0d host=%0d visible=%h pc=%h",cycles,host_commands,visible,cpu.reg_pc);''')
@@ -114,6 +128,10 @@ def main():
   'assets/fonts/spectrumdeck-v1/tamzen-12-regular.bin','assets/fonts/spectrumdeck-v1/Tamzen-LICENSE.txt','tests/diagnostic_presentation_probe.c']
  names=list(dict.fromkeys(names));rtl=[n for n in names if n.startswith('src/fpga/core/') and n!='src/fpga/core/core_bridge_cmd.v']
  if args.loop:names.append('src/companion/diagnostic_loop.h')
+ if args.catalog_titles:
+  names+=['src/fpga/core/companion_catalog_bus.sv','src/fpga/core/companion_catalog_display.sv',
+   'src/companion/diagnostic_titles.h','src/companion/diagnostic_catalog_registers.h','tools/test_companion_catalog_display.py']
+  rtl+=['src/fpga/core/companion_catalog_bus.sv','src/fpga/core/companion_catalog_display.sv']
  run=subprocess.run(['iverilog','-g2012','-s','tb_companion_transport_chain','-o',str(out/'test.vvp'),str(fixture),str(out/'companion_core_bridge_cmd.v'),str(out/'actual-common.v'),*rtl],cwd=ROOT,capture_output=True,text=True)
  (out/'compile.log').write_text(run.stdout+run.stderr)
  if run.returncode:raise SystemExit(run.stdout+run.stderr)
@@ -126,7 +144,8 @@ def main():
  for i,state in enumerate([6,3]):
   image=Image.new('RGB',(320,240));image.putdata([tuple(bytes.fromhex(p)) for p in pixels[i*76800:(i+1)*76800]])
   image.save(out/f'frame-{state}.png')
-  if image.tobytes()!=expected_frame(atlas,state,6 if state==6 else 0,0,0).tobytes():raise ValueError('Native font oracle')
+  expected=catalog_frame(atlas,state,6 if state==6 else 0,0,0,0,['Café 00000'] if state==3 else []) if args.catalog_titles else expected_frame(atlas,state,6 if state==6 else 0,0,0)
+  if image.tobytes()!=expected.tobytes():expected.save(out/f'expected-{state}.png');raise ValueError('Native font oracle')
  evidence={'state':'passed','result':run.stdout.strip(),'hostPresentationResult':host.stdout.strip(),'sourceSHA256':{n:sha(ROOT/n) for n in names},
   'baseEvidenceSHA256':sha(ROOT/'research/companion/catalog-reader/c-application-chain-results.json'),
   'generatedSHA256':{p.name:sha(p) for p in out.iterdir() if p.suffix in ['.elf','.bin','.hex','.map','.sv','.png','.v']},
@@ -137,5 +156,6 @@ def main():
   'tools':{str(p):sha(p) for p in [llvm/'clang',lld,llvm/'llvm-objcopy',llvm/'llvm-nm',Path(shutil.which('iverilog')),Path(shutil.which('vvp'))]},
   'qualification':'Actual linked C application/input/presentation callbacks and Pico/synchronous ROM/poisoned RAM/APF transport/coherent pad/status/raster/glyph simulation. Finite one-game unseeded catalog; modeled host/receiver words/synthetic decode/slot/base, ideal clocks (#41ns pixel is not exact declared12.288MHz), hostfinished and legacy-idle external contracts. No real APF pad receiver/fulltop/source constraints/physical CDC/timing/packing/Pocket or worstcase frame-budget qualification.'}
  if args.loop:evidence['qualification']='Native bounded loop input/application/presentation step; measured markers cover the whole loop. '+evidence['qualification']
- (ROOT/'research/companion/diagnostic-target'/('c-loop-display-chain-results.json' if args.loop else 'c-display-chain-results.json')).write_text(json.dumps(evidence,indent=2)+'\n');print(run.stdout.strip())
+ if args.catalog_titles:evidence['qualification']='Actual unseeded APF catalog title conversion/48word ABI2 staging/fullLatin1 display, complete Café title and cancellation frame oracles. Probe uses bounded fullpage staging, not the nonblocking loop profile. '+evidence['qualification']
+ (ROOT/'research/companion/diagnostic-target'/('c-catalog-display-chain-results.json' if args.catalog_titles else 'c-loop-display-chain-results.json' if args.loop else 'c-display-chain-results.json')).write_text(json.dumps(evidence,indent=2)+'\n');print(run.stdout.strip())
 if __name__=='__main__':main()

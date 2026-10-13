@@ -61,3 +61,6 @@ During the instruction-bus diagnostic fit, bounded deferred string reads were im
 
 
 13 October08:40Lisbon: CPU presentation/status and full typed pad CDC now run with actual Pico/synchronousROM/display; three full frames match the glyph oracle. See DIAGNOSTIC_PRESENTATION_ABI.md. This assembly profile remains separate from native C/application/APF transport; combining them and rendering catalog rows are next. No physical/Pocket qualification.
+
+
+13 October09:05Lisbon: actual linked C application/input/APF transport/status publication/raster now composes on Pico with synchronous ROM/poisoned RAM, showing canceled and ready frames after typed B/A control recovery. See DIAGNOSTIC_PRESENTATION_ABI.md. This finite fixture retains synthetic allocations/modeled host/pad, no fulltop/physical/device qualification. Rendered catalog titles, nonblocking presentation scheduling and target manifest remain next.

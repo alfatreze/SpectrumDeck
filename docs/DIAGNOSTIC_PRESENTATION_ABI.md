@@ -66,3 +66,53 @@ ideal-clock simulation with an assembly probe, not linked C application/APF
 transport/raster integration, a real pad receiver, full top, physical timing,
 PLL/phase/CDC/packing or Pocket qualification. Native firmware C presentation
 callbacks and the application/input/display composition remain next.
+
+## Linked C/application/APF/display continuation
+
+`diagnostic_presentation.c/.h` now supplies explicit relative-bank C callbacks
+through caller-provided serialized bounded read/write hooks. Initialization
+checks ABI/configuration/fault in at most two reads; pad polling uses one read
+and preserves the caller output on failure. Publication validates state/bytes/
+row selection before touching the bus, returns PENDING after one busy read,
+and needs at most five transactions for a ready submission. Per-operation
+failed writes must have no side effect. OK means submission; a caller must not
+mistake it for frame visibility. This callback API does not allocate addresses,
+clear unrelated faults or retry an ambiguous low-level operation invisibly.
+
+`test_companion_c_display_chain.py` verifies all hashes of the preserved native
+application/APF base, then links a separate diagnostic display firmware probe
+with unchanged CRT/linker/ROM/RAM and the actual application, input and C
+presentation callbacks. No task performs CPU bus transactions. A modeled APF
+receiver starts neutral with type1, then supplies B, neutral, and A through the
+actual32-bit pad CDC in response to probe markers. B cancels an outstanding
+mount; continued application stepping drains the late transfer; A retries the
+unseeded CRC mount/page. The CPU publishes CANCELED and READY, including error6
+and published row count0/1, through the actual presentation bus/mailbox/display.
+Ticket and byte fields are deliberately zero in this profile; it does not
+display measured live transfer diagnostics or catalog titles yet.
+
+All pixels of those two complete frames match the independent font oracle.
+The native trace has25 host commands,1002693 CPU cycles to the firmware finish
+marker and1182646 to completion of the display observation; max application
+step remains88173 cycles and observed SP high-water576 bytes. ROM12568 bytes;
+initialized data/BSS total2608 bytes. This is a finite247-byte one-game probe.
+The test's publication helper polls with a bounded guard; the library callback
+itself is nonblocking. A production frame loop still needs measured scheduling,
+larger catalogs, native256-byte copy/CRC/renderer/input cost and event handling.
+
+The first composition fixture failed elaboration because presentation decode
+signals were declared after use. Original fixture/tool/compiler log are
+preserved; moving declarations before consumers repaired fixture order without
+changing RTL. Host ASan/UBSan callback tests verify exact packet formation,
+busy behavior, each failed read/write, invalid fields, ABI and preserved pad
+output. The independent raster/display and assembly/type-negative profiles
+remain preserved. Evidence is `c-display-chain-results.json` in the diagnostic
+target research directory and `build/companion-c-display-chain-test`.
+
+Pixel simulation uses ideal82ns cycles with a declared12.288MHz configuration;
+that declaration does not measure or create an actual12.288MHz clock. Host and
+receiver words are emulated, allocations synthetic and host-finished/legacy
+exclusion external contracts. No physical CDC/timing/PLL phase/packing, real
+APF pad receiver, reset/late-write/device or full buildable target qualification
+is claimed. Next render catalog titles, integrate the nonblocking presentation
+loop and resolve the actual target source/clock/reset/constraint manifest.

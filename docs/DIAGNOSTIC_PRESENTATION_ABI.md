@@ -116,3 +116,41 @@ exclusion external contracts. No physical CDC/timing/PLL phase/packing, real
 APF pad receiver, reset/late-write/device or full buildable target qualification
 is claimed. Next render catalog titles, integrate the nonblocking presentation
 loop and resolve the actual target source/clock/reset/constraint manifest.
+
+## Bounded nonblocking loop preparation
+
+`diagnostic_loop.c/.h` now combines one coherent pad read, input policy, one
+budgeted application step and at most one publication attempt. It keeps a copy
+of the last admitted scalar status and compares fields explicitly, avoiding
+padding-dependent comparisons. Unchanged admitted status causes no presentation
+poll or publication; input is still polled. A busy display retains the latest
+application state for a later attempt. Transient progress can be coalesced;
+this is not an event log or a promise to display every intermediate state.
+
+Each step performs at most six UI transactions (one pad read plus a maximum
+five-transaction submission). Application parser reads and transport service
+remain separately budgeted; they may copy up to256 bytes privately. These
+counts do not establish a wall-clock or frame deadline. Read failures rearm
+controls on neutral before accepting a new press. UI input or presentation
+failure never suppresses application stepping or late transport drain. A failed
+submission is not remembered as admitted and can retry under the existing
+serialized/no-side-effect failure contract. There is no fault-clear, transport
+reset or local reset hidden inside this loop.
+
+Host ASan/UBSan fixtures use actual application/input/presentation/coordinator/
+parser code with modeled register and transport backends. They check the UI
+transaction bound, unchanged-state suppression, latest pending state, every
+publication read/write failure, neutral input recovery, and real coordinator
+ownership/drain during simultaneous UI faults. Terminal presentation states
+are seeded policy fixtures; they are not catalog acquisition evidence. A
+deliberate variant gating application stepping on successful input reads leaves
+the occupied command undrained and fails the expected ownership assertion.
+RV32I compilation shows init16/step48-byte frames before nested callees.
+
+Evidence: `research/companion/diagnostic-target/loop-results.json` and
+`loop-negative-results.json`, with preserved generated source/fixture/logs in
+`build/diagnostic-loop-test` and `diagnostic-loop-negative`. This loop has not
+yet replaced the bounded polling helper in the preserved native display probe.
+Next integrate it on actual Pico/APF/raster and measure input/publication plus
+parser/copy cost, then rendered catalog titles and actual target closure. No
+production/frozen input or physical/Pocket qualification changes here.

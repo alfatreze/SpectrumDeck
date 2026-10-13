@@ -64,3 +64,6 @@ During the instruction-bus diagnostic fit, bounded deferred string reads were im
 
 
 13 October09:05Lisbon: actual linked C application/input/APF transport/status publication/raster now composes on Pico with synchronous ROM/poisoned RAM, showing canceled and ready frames after typed B/A control recovery. See DIAGNOSTIC_PRESENTATION_ABI.md. This finite fixture retains synthetic allocations/modeled host/pad, no fulltop/physical/device qualification. Rendered catalog titles, nonblocking presentation scheduling and target manifest remain next.
+
+
+13 October11:14Lisbon: nonblocking diagnostic loop now has host sanitizer/bounded-transaction/drain-through-UI-fault evidence and expected failure variant. It remains separate from the preserved native display profile; native scheduling/cost integration, catalog titles and full target closure remain next.

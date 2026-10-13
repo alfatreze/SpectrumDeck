@@ -1,0 +1,25 @@
+{
+  "state": "expected-counterexample",
+  "result": "Assertion failed: (!backend.owned && app.state==SD_APP_CANCELED && sd_catalog_transport_ready(&t)), function main, file fixture-at-run.c, line 54.",
+  "sourceSHA256": {
+    "src/companion/diagnostic_loop.c": "347af0faa7010e8fc93e1ebbf01ba36b2499cb556fd0f13b84b4c805809c340a",
+    "src/companion/diagnostic_loop.h": "ac03c046eb49d6152c7483109ceea0bd5ac0e22c039737bdc1f8ca6412704c85",
+    "src/companion/diagnostic_input.c": "ac09689e9e011d1ecd3a002295218d170234adf0e0c06f9705e60bb0179b06ec",
+    "src/companion/diagnostic_input.h": "bf695a75df8a00daea93561238cd879dc0f3f811c8f74292767f2b25f2a65efc",
+    "src/companion/diagnostic_application.c": "183c28c796a586d6564b6cbf28f208cd7575fe4867321250016995b98a5b4c00",
+    "src/companion/diagnostic_application.h": "6bd4392f33f3fbc96d01844311e08164b1303090bdd2f1438b53936563913469",
+    "src/companion/diagnostic_presentation.c": "a71ff50139585c984c2c51b8e1297a1309e4779f12cbaac14ed0d6d09e9f1fbf",
+    "src/companion/diagnostic_presentation.h": "865f2e114590bde282b80ffb6c6d2c67f6337caee83128af852f231339e89beb",
+    "src/companion/catalog_transport.c": "76a202e2c4f703be85983c3d3ac7cedf836bb2e4a2c9d9faa08d86bc0d783974",
+    "src/companion/catalog_transport.h": "9cb78e30ccfba803189378cdb2f70ad117776ff6c8fc1cf61d2c5a980d081aa5",
+    "src/companion/catalog_reader.c": "ecce16cef5e4be5c5869ab82152840d5ba791591736b68723f50e9076724654f",
+    "src/companion/catalog_reader.h": "4a22b5b28e3abc709aa4342bd59dbed2ae53f9e31d7fda28a22370bf1ac329d2",
+    "src/companion/diagnostic_presentation_registers.h": "3e1a6421d5df07fc44cce0984bc60fb236e53edae30191828398bcaacbe8ab83",
+    "tests/diagnostic_loop_probe.c": "ccf6df30c43fa545fda49db4482d8c67aac0e5d5c62273762c396bdd9ee7641f",
+    "tools/test_diagnostic_loop.py": "53d0433cf36d6ed4029931bbd1863dce433069e826c895e73113d2a5528bf1c2"
+  },
+  "fixtureSHA256": "ccf6df30c43fa545fda49db4482d8c67aac0e5d5c62273762c396bdd9ee7641f",
+  "generatedLoopSHA256": "5f6eafb370c0cd6ea8090e8d59022ebfffb1f4514f6c2e62439e563e88741ebb",
+  "rv32StackUsage": "src/companion/diagnostic_loop.c:3:sd_diagnostic_loop_init\t16\tstatic\nsrc/companion/diagnostic_loop.c:12:sd_diagnostic_loop_step\t48\tstatic\n",
+  "qualification": "Host ASan/UBSan actual application/input/presentation/coordinator/parser code with modeled register backend/transport, seeded terminal states and malformed zero header. UI <=6 bounded transactions per step; application step has its own budgeted backend work and one additional transport service. Coalescing transient progress intentional. No native Pico/raster loop or worst-case deadline/device/physical qualification."
+}

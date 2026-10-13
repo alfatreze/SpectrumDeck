@@ -17,3 +17,11 @@ The `sd-skeleton` directory contains seven APF JSON definitions under `Cores/Spe
 Evidence: project-export-results.json and project-export-policy-results.json under research/companion/diagnostic-target. Immutable raw export: build/diagnostic-export-v1/project and sd-skeleton. Policy fixture/logs: build/diagnostic-export-policy-test. No Quartus job was launched.
 
 Next run the isolated map/clock/resource/endpoint audit with a fresh VM capacity/job guard and frozen export hashes. Its strict CDC/I/O results are diagnostic inputs, not acceptance. Review ordinary timing, memory inference, registers/clocks, effective constraints, CDC/I/O/forwarded output requirements and remaining gates before reporting a measured estimate and selecting any physical fit. All required fitted corners/packing/safety must pass before assembly or a card test.
+
+## Actual Quartus import correction
+
+The first real Quartus25.1std Lite map rejected V1: its QSF reader retained brace characters in source/QIP paths and pin targets. Four QIPs and the active RTL could not be found, pin assignments were ignored, and the configured top was undefined. The failed root and all reports are preserved; hash-verified local evidence is under build/diagnostic-map-v1-failure. This refutes the earlier plain Tcl mock as a sufficient import check.
+
+V2 emits inherited bare pin names and double-quoted file paths in QSF. `test_diagnostic_export_v2.py` checks the exact formatting transformation against V1 and proves only the two QSF files changed; RTL, resolved IP, ROM/font, configuration and the incomplete SD package are byte-identical. Separate project-export-v2-results.json and policy evidence preserve the original export records. QSF is not evaluated with plain Tcl `source`; the historical Tcl mock applies only to the V1 preparation record.
+
+The corrected frozen project is now running map followed by strict post-map reports, using run_diagnostic_analysis.py and audit_diagnostic_post_map.tcl. No fit or assembly is part of this driver. The VM root and actual launch/failure evidence are recorded in map-launch-review.json and VM_CONTINUATION.md. Mapped resources and effective constraints remain pending; import correction does not qualify physical pins, timing or device behavior.

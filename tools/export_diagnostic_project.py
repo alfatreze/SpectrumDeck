@@ -15,7 +15,7 @@ def ports(source):
  return result
 
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'build/diagnostic-export-v1');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--out',type=Path,default=ROOT/'build/diagnostic-export-v2');parser.add_argument('--evidence',type=Path,default=ROOT/'research/companion/diagnostic-target/project-export-v2-results.json');args=parser.parse_args()
  out=args.out.resolve();assert not out.exists(),'Preserve existing export; choose a new output'
  manifest_path=ROOT/'research/companion/diagnostic-target/physical-source-manifest-v2.json';manifest=json.loads(manifest_path.read_text())
  for group in manifest['groups'].values():
@@ -40,17 +40,17 @@ def main():
   if m:
    pin,target=m.groups();target=target.strip('{}"');assert target in interface,'Pin outside configured APF interface '+target
    assert target not in locations and pin not in locations.values(),'Duplicate pin'
-   locations[target]=pin;pin_lines.append(f'set_location_assignment {pin} -to {{{target}}}');continue
+   locations[target]=pin;pin_lines.append(f'set_location_assignment {pin} -to {target}');continue
   m=re.fullmatch(r'set_instance_assignment -name (\S+) (.+) -to (\S+)',line)
   if m:
    name,value,target=m.groups();target=target.strip('{}"')
    if name not in keep:skipped.append(line);continue
    assert target in interface,'I/O setting outside interface '+target
    if name=='IO_STANDARD':assert target not in standards;standards[target]=value.strip('"')
-   pin_lines.append(f'set_instance_assignment -name {name} {value} -to {{{target}}}')
+   pin_lines.append(f'set_instance_assignment -name {name} {value} -to {target}')
  assert set(locations)==interface,('Missing physical location',sorted(interface-set(locations)))
  assert set(standards)==interface,('Missing I/O standard',sorted(interface-set(standards)))
- (project/'diagnostic/pins.qsf').write_text('# Exact inherited physical assignments, Tcl-braced targets. No hierarchy/guest settings.\n'+'\n'.join(pin_lines)+'\n')
+ (project/'diagnostic/pins.qsf').write_text('# Exact inherited physical assignments, Quartus QSF targets (inherited bare names). No hierarchy/guest settings.\n'+'\n'.join(pin_lines)+'\n')
  sdc='''# Strict diagnostic analysis baseline, not physical timing closure.
 # Inherited APF primary-clock periods; bridge_spiclk is a nominal external
 # reference, not an observed serial frequency or bidirectional timing contract.
@@ -72,8 +72,8 @@ derive_clock_uncertainty
  rtl=[Path(n).relative_to('src/fpga').as_posix() for n in selected if n.endswith(('.sv','.v')) and Path(n).relative_to('src/fpga').as_posix() not in ip_rtl]
  rtl += ['diagnostic/companion_top_bridge_cmd.v','diagnostic/configured_top.v']
  assignments=['set_global_assignment -name FAMILY "Cyclone V"','set_global_assignment -name DEVICE 5CEBA4F23C8','set_global_assignment -name TOP_LEVEL_ENTITY spectrumdeck_diagnostic_configured_top','set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files','set_global_assignment -name SEARCH_PATH diagnostic','set_global_assignment -name SDC_FILE diagnostic/analysis_constraints.sdc']
- assignments += [f'set_global_assignment -name QIP_FILE {{{n}}}' for n in sorted(qips)]
- assignments += [f'set_global_assignment -name {"SYSTEMVERILOG_FILE" if n.endswith(".sv") else "VERILOG_FILE"} {{{n}}}' for n in sorted(set(rtl))]
+ assignments += [f'set_global_assignment -name QIP_FILE "{n}"' for n in sorted(qips)]
+ assignments += [f'set_global_assignment -name {"SYSTEMVERILOG_FILE" if n.endswith(".sv") else "VERILOG_FILE"} "{n}"' for n in sorted(set(rtl))]
  # Inline pins so no production-QSF or arbitrary Tcl include can add guest RTL.
  (project/'diagnostic.qsf').write_text('\n'.join(assignments)+'\n'+(project/'diagnostic/pins.qsf').read_text())
  (project/'diagnostic.qpf').write_text('PROJECT_REVISION = "diagnostic"\n')
@@ -90,6 +90,6 @@ derive_clock_uncertainty
  (assets/'README.txt').write_text('Place a generated SpectrumDeck catalog binary here as catalog.bin. No catalog/media fixture is bundled.\n')
  put_json(package/'NOT_DEPLOYABLE.json',{'state':'incomplete-diagnostic-skeleton','missing':['timing-qualified bitstream.rbf_r'],'do_not_install':True,'namespace':namespace,'no_card_copy_performed':True})
  evidence={'state':'exported-strict-analysis-project-and-incomplete-sd-skeleton','manifestSHA256':sha(manifest_path),'firmwareBuildEvidenceSHA256':sha(ROOT/'research/companion/diagnostic-target/diagnostic-firmware-build-results.json'),'toolSHA256':sha(Path(__file__)),'physicalPortBits':len(interface),'locationCount':len(locations),'ioStandardCount':len(standards),'pinAssignmentsSHA256':sha(project/'diagnostic/pins.qsf'),'skippedNonPinAssignments':skipped,'rtl':sorted(set(rtl)),'qips':sorted(qips),'exportSHA256':{str(p.relative_to(out)):sha(p) for p in out.rglob('*') if p.is_file()},'gates':['No Quartus job launched','Strict baseline has no timing exceptions or I/O delay claims','Mapped clocks/CDC/I/O/forwarded DDIO/reset review required before selecting physical fit','Physical allcorners/packing/output enables/safety before assembly','SD skeleton missing bitstream; no deployable zip/card copy'],'configuration':build['configuration']}
- put_json(ROOT/'research/companion/diagnostic-target/project-export-results.json',evidence)
+ put_json(args.evidence,evidence)
  print('Exported strict analysis project:',project);print('Verified physical locations/standards:',len(interface));print('SD skeleton explicitly incomplete; no Quartus job or card copy')
 if __name__=='__main__':main()

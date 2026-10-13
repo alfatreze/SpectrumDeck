@@ -1,0 +1,37 @@
+{
+  "state": "v1-failed-QSF-import-v2-map-launched",
+  "originalVMRoot": "/tmp/spectrumdeck-diagnostic-map-20261013.xnHFRu32",
+  "originalStatus": {
+    "state": "failed",
+    "driverPID": 975964,
+    "startedAtUTC": "2026-10-13T17:58:19.070215+00:00",
+    "scope": "map and strict post-map reports only",
+    "completedStages": [],
+    "inputCount": 56,
+    "inputManifestSHA256": "b3a979a81e6f69c6ad936f0776223b29047a342bee2856bd77458328b45b0383",
+    "runnerSHA256": "8111aec663ad4c49f52c2b44bd933e23f062924d5444c20e38797ff39d1e5048",
+    "limits": "Unplaced estimates; no physical timing, CDC, I/O, packing or device qualification",
+    "activeStage": "map",
+    "commands": {
+      "map": [
+        "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_map",
+        "diagnostic"
+      ]
+    },
+    "error": "Command '['/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_map', 'diagnostic']' returned non-zero exit status 3.",
+    "completedAtUTC": "2026-10-13T17:59:30.599605+00:00",
+    "elapsedSeconds": 71.52,
+    "reportSHA256": {
+      "analysis/map.log": "13e58d83832e63531a3b824547e8aa70f075b25033ecf141204260638484a140",
+      "project/output_files/diagnostic.map.summary": "efde9c275bc8190b9311835435c03a75e4cac913c943191e946c7e24d67f5d86",
+      "project/output_files/diagnostic.map.rpt": "b4c3577b89cc287b8f8dd1c90008f6c0d0cd7621bd21cf85583be6c8f3485dca",
+      "project/output_files/diagnostic.flow.rpt": "9c494760c210f994f71511c29280973d0d664398c0c68a39176cc1121a121868"
+    }
+  },
+  "archiveSHA256": "e69d9c594e5a8ddb09539a2488ac2d7ccdb98215964ac0e3e5e08f5057eef85f",
+  "originalExporterSHA256": "3ca97cbe0d019a376a374f8f2288179632ac68dbb03c91f23b55efe5327f6bbf",
+  "cause": "Quartus QSF parser retains brace characters in file and pin names: four missing QIPs, ignored pin assignments, missing RTL and undefined top. Plain Tcl mock was insufficient.",
+  "correctedVMRoot": "/tmp/spectrumdeck-diagnostic-map-v2-20261013.8wt1pf6f",
+  "correctedArchiveSHA256": "2010d4d2fac9e8840e4ecbf55583bb70b033da22b597d37491836af81e1b7835",
+  "limits": "No map resource or post-map timing verdict yet; no fit/assembly/card copy; production/frozen inputs unchanged."
+}

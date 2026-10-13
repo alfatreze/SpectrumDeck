@@ -1,0 +1,35 @@
+{
+  "state": "expected-counterexample",
+  "result": "Assertion failed: (b->coverage==((1ull<<48)-1)), function wr, file fixture-at-run.c, line 13.\n",
+  "sourceSHA256": {
+    "src/companion/diagnostic_catalog_loop.c": "7e7958af493e09ad71f52e0a7a15d9b5dff8559e49578a11aea765871e77b217",
+    "src/companion/diagnostic_catalog_loop.h": "1b86c785ea86531d16f28e82c3621279483024ec5bd259360fa2df6f734d2b2e",
+    "src/companion/diagnostic_loop.c": "347af0faa7010e8fc93e1ebbf01ba36b2499cb556fd0f13b84b4c805809c340a",
+    "src/companion/diagnostic_loop.h": "ac03c046eb49d6152c7483109ceea0bd5ac0e22c039737bdc1f8ca6412704c85",
+    "src/companion/diagnostic_titles.c": "14ab72a078e85660b23e98e22776b51ecf070b1e9a25340ce93139c799c133d4",
+    "src/companion/diagnostic_titles.h": "f201ad76726d3827ba45b8b52766b02a2e4d26102898010f834d413f0284e073",
+    "src/companion/diagnostic_input.c": "ac09689e9e011d1ecd3a002295218d170234adf0e0c06f9705e60bb0179b06ec",
+    "src/companion/diagnostic_input.h": "bf695a75df8a00daea93561238cd879dc0f3f811c8f74292767f2b25f2a65efc",
+    "src/companion/diagnostic_application.c": "183c28c796a586d6564b6cbf28f208cd7575fe4867321250016995b98a5b4c00",
+    "src/companion/diagnostic_application.h": "6bd4392f33f3fbc96d01844311e08164b1303090bdd2f1438b53936563913469",
+    "src/companion/diagnostic_presentation.c": "a71ff50139585c984c2c51b8e1297a1309e4779f12cbaac14ed0d6d09e9f1fbf",
+    "src/companion/diagnostic_presentation.h": "865f2e114590bde282b80ffb6c6d2c67f6337caee83128af852f231339e89beb",
+    "src/companion/catalog_transport.c": "76a202e2c4f703be85983c3d3ac7cedf836bb2e4a2c9d9faa08d86bc0d783974",
+    "src/companion/catalog_transport.h": "9cb78e30ccfba803189378cdb2f70ad117776ff6c8fc1cf61d2c5a980d081aa5",
+    "src/companion/catalog_reader.c": "ecce16cef5e4be5c5869ab82152840d5ba791591736b68723f50e9076724654f",
+    "src/companion/catalog_reader.h": "4a22b5b28e3abc709aa4342bd59dbed2ae53f9e31d7fda28a22370bf1ac329d2",
+    "src/companion/diagnostic_catalog_registers.h": "7b3eff3c80a1aac9c16ce93ffe11fd1df621c8c95ec50bd9c07e067abdbc6518",
+    "src/companion/diagnostic_presentation_registers.h": "3e1a6421d5df07fc44cce0984bc60fb236e53edae30191828398bcaacbe8ab83",
+    "src/companion/diagnostic_transport.h": "289e4ed98db6dd143c5b918d29a674ee0b5987f031be8864c3d51a91477ff787",
+    "tests/diagnostic_catalog_loop_probe.c": "18e43e317aa3b75690230ae1eb1e1769d0839462b334e0d725638b2cb290ebc7",
+    "tools/test_diagnostic_catalog_loop.py": "ac1c2a7a342dd0d05425b9bc8234c8df28f751db8382388f296cf08519859d99"
+  },
+  "generatedSHA256": {
+    "loop-at-run.c": "a316808c1eff6fa2c1e2b336d5b82e6477cbcf585722b192ac8d455cfa71c255",
+    "fixture-at-run.c": "18e43e317aa3b75690230ae1eb1e1769d0839462b334e0d725638b2cb290ebc7",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "1aef7d136443f4b8f8d20c6b192f050bc5d14a8ffef029f5233318b377c316ae"
+  },
+  "rv32StackUsage": "src/companion/diagnostic_catalog_loop.c:3:sd_diagnostic_catalog_loop_init\t32\tstatic\nsrc/companion/diagnostic_catalog_loop.c:14:sd_diagnostic_catalog_loop_step\t48\tstatic\n",
+  "qualification": "Host ASan/UBSan actual input/application/parser/coordinator with modeled ABI2 bank and transport, seeded READY policy pages. One title word per step; <=6 UI transactions excludes parser/transport. Conversion is bounded but not incremental. No native CPU/fulltop/device/deadline/physical qualification."
+}

@@ -86,3 +86,51 @@ packing, device or card package is qualified. Next integrate incremental title
 scheduling/selection into the bounded loop, then close the actual target source,
 clock, reset and constraint manifest before mapping. Fit still requires reviewed
 map/proofs/clocks/remaining paths and a reported measured runtime estimate.
+
+## Incremental application loop
+
+`diagnostic_catalog_loop.c/.h` is the separate ABI2 producer. Init validates ABI2
+and configured/fault flags in at most two reads; it never resets transport or
+clears hardware faults. The caller exclusively owns the register bank and
+application. A published page must remain immutable for its READY lifetime;
+page replacement goes through application mount/cancel/state transitions.
+
+Each step reads pad once, applies neutral/edge input policy, services one
+budgeted application step, then writes at most one title word or attempts one
+scalar publication. The UI limit remains six bounded bus transactions per step,
+excluding the parser/coordinator/backend work. Entering READY converts one
+owned page into a private191-byte glyph image (at most5×256 source bytes).
+That conversion is bounded, but is not split across steps. Callback counts and
+finite cycle measurements do not establish a frame deadline.
+
+All48 words are rewritten before every nonempty READY admission, including
+selection-only changes. Failed writes retry the same word under the explicit
+false-write-means-no-side-effect contract. Scalar failures/busy retain staging;
+the most recent selection/ticket/byte count is used at admission. Successful
+admission clears the producer word cursor to match hardware coverage clearing.
+Unchanged admitted status causes no write or flags read. Abandoned staging is
+never reused as a new page: cancellation publishes zero rows, and a subsequent
+READY lifetime rewrites all48 words before publishing. UI failures do not gate
+application service or late transport draining. Failed input reads require
+neutral rearm. Transient selections/status may coalesce under backpressure;
+submission success still does not mean frame visibility.
+
+Host ASan/UBSan tests use the actual application/input/parser/coordinator with
+modeled ABI2/transport. They cover five rows, changes during staging, every word
+write failure, each scalar publication failure, busy, fresh selection coverage,
+cancellation/page replacement, malformed titles, input rearm and late drain
+through UI faults. Deliberately retaining the cursor after successful admission
+fails the modeled hardware's fresh48-word coverage assertion.
+
+The `--catalog-loop` native profile links a separate probe through actual Pico,
+synchronous ROM, poisoned byte RAM, APF transport, typed pad crossing and ABI2
+catalog display. Cancel/drain/A-retry/unseeded CRC mount/page produces complete
+CANCELED/READY frames matching all153600 oracle pixels, including Café. Measured
+25 commands,1319854 CPU cycles to firmware marker/1537440 to display observation,
+13896 ROM bytes,2820 global bytes and640 observed stack bytes. Whole-loop maximum
+89019 cycles is approximately12.72ms only at actual7MHz for this247-byte one-game
+fixture. It is not a worst-case copy/catalog/frame deadline. Receiver words/host
+are emulated, allocations synthetic, clocks ideal; fulltop/real PAD/occupied
+reset/late-write/physical CDC/timing/packing/Pocket remain open. Source/generated
+hashes are in c-catalog-loop-chain-results.json. Original three profiles and
+their exact runner snapshots remain preserved.

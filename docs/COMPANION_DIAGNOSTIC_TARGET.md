@@ -76,3 +76,11 @@ During the instruction-bus diagnostic fit, bounded deferred string reads were im
 
 
 13 October13:03Lisbon: ABI2 title/status frame publication, fullLatin1 glyphROM and five-row selection now have complete pixel-oracle simulations, including native unseeded APF-acquired Café through actual C/Pico. See DIAGNOSTIC_CATALOG_DISPLAY.md. Incremental title scheduling/selection integration and standalone target/clock/constraint closure are next; register-bundle resources and physical/device qualification remain open. The recurring prompt is canceled; do not recreate it without user authorization.
+
+
+13 October13:17Lisbon: title staging now runs one word per bounded loop step with
+input/application/drain service active; actual C/Pico/APF/title frames pass.
+See DIAGNOSTIC_CATALOG_DISPLAY.md and c-catalog-loop-chain-results.json. The
+finite maximum whole-step89019cycles is not a deadline guarantee. Standalone
+top/source/IP/clock/reset/constraint manifest and physical/device gates remain
+before a card package. Recurring prompt remains canceled.

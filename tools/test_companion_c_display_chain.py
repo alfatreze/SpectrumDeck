@@ -9,15 +9,16 @@ from build_firmware import write_hex,check_reset_vector
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--loop',action='store_true');parser.add_argument('--catalog-titles',action='store_true');args=parser.parse_args()
- if args.loop and args.catalog_titles:parser.error('Separate preserved loop and title profiles')
+ parser=argparse.ArgumentParser();parser.add_argument('--loop',action='store_true');parser.add_argument('--catalog-titles',action='store_true');parser.add_argument('--catalog-loop',action='store_true');args=parser.parse_args()
+ if sum([args.loop,args.catalog_titles,args.catalog_loop])>1:parser.error('Choose one isolated profile')
+ if args.catalog_loop:args.loop=True;args.catalog_titles=True
  base=ROOT/'build/companion-c-application-chain-test'
  previous=json.loads((ROOT/'research/companion/catalog-reader/c-application-chain-results.json').read_text())
  for name,value in previous['sourceSHA256'].items():
   if sha(ROOT/name)!=value:raise ValueError('Base source drift: '+name)
  for name,value in previous['generatedSHA256'].items():
   if sha(base/name)!=value:raise ValueError('Base artifact drift: '+name)
- out=ROOT/'build'/('companion-c-catalog-display-chain-test' if args.catalog_titles else 'companion-c-loop-display-chain-test' if args.loop else 'companion-c-display-chain-test');out.mkdir(parents=True,exist_ok=True)
+ out=ROOT/'build'/('companion-c-catalog-loop-chain-test' if args.catalog_loop else 'companion-c-catalog-display-chain-test' if args.catalog_titles else 'companion-c-loop-display-chain-test' if args.loop else 'companion-c-display-chain-test');out.mkdir(parents=True,exist_ok=True)
  host=subprocess.run(['clang','-std=c11','-Wall','-Wextra','-Werror','-O1','-g','-fsanitize=address,undefined',
   '-Isrc/companion','src/companion/diagnostic_presentation.c','tests/diagnostic_presentation_probe.c','-o',str(out/'presentation-host-probe')],cwd=ROOT,capture_output=True,text=True)
  (out/'presentation-host-compile.log').write_text(host.stdout+host.stderr)
@@ -33,6 +34,8 @@ def main():
   c_sources[0]='tests/firmware_diagnostic_loop_probe.c';c_sources.append('src/companion/diagnostic_loop.c')
  if args.catalog_titles:
   c_sources[0]='tests/firmware_diagnostic_catalog_display_probe.c';c_sources.append('src/companion/diagnostic_titles.c')
+ if args.catalog_loop:
+  c_sources[0]='tests/firmware_diagnostic_catalog_loop_probe.c';c_sources.append('src/companion/diagnostic_catalog_loop.c')
  for name in ['catalog_fixture.h','catalog.hex','catalog.bin','companion_core_bridge_cmd.v','actual-common.v']:
   (out/name).write_bytes((base/name).read_bytes())
  llvm=Path('/opt/homebrew/opt/llvm/bin');lld=ROOT/'build/toolchain/lld/23.1.1/bin/ld.lld';objects=[]
@@ -128,6 +131,7 @@ def main():
   'assets/fonts/spectrumdeck-v1/tamzen-12-regular.bin','assets/fonts/spectrumdeck-v1/Tamzen-LICENSE.txt','tests/diagnostic_presentation_probe.c']
  names=list(dict.fromkeys(names));rtl=[n for n in names if n.startswith('src/fpga/core/') and n!='src/fpga/core/core_bridge_cmd.v']
  if args.loop:names.append('src/companion/diagnostic_loop.h')
+ if args.catalog_loop:names.append('src/companion/diagnostic_catalog_loop.h')
  if args.catalog_titles:
   names+=['src/fpga/core/companion_catalog_bus.sv','src/fpga/core/companion_catalog_display.sv',
    'src/companion/diagnostic_titles.h','src/companion/diagnostic_catalog_registers.h','tools/test_companion_catalog_display.py']
@@ -157,5 +161,6 @@ def main():
   'qualification':'Actual linked C application/input/presentation callbacks and Pico/synchronous ROM/poisoned RAM/APF transport/coherent pad/status/raster/glyph simulation. Finite one-game unseeded catalog; modeled host/receiver words/synthetic decode/slot/base, ideal clocks (#41ns pixel is not exact declared12.288MHz), hostfinished and legacy-idle external contracts. No real APF pad receiver/fulltop/source constraints/physical CDC/timing/packing/Pocket or worstcase frame-budget qualification.'}
  if args.loop:evidence['qualification']='Native bounded loop input/application/presentation step; measured markers cover the whole loop. '+evidence['qualification']
  if args.catalog_titles:evidence['qualification']='Actual unseeded APF catalog title conversion/48word ABI2 staging/fullLatin1 display, complete Café title and cancellation frame oracles. Probe uses bounded fullpage staging, not the nonblocking loop profile. '+evidence['qualification']
- (ROOT/'research/companion/diagnostic-target'/('c-catalog-display-chain-results.json' if args.catalog_titles else 'c-loop-display-chain-results.json' if args.loop else 'c-display-chain-results.json')).write_text(json.dumps(evidence,indent=2)+'\n');print(run.stdout.strip())
+ if args.catalog_loop:evidence['qualification']='Native incremental ABI2 title loop: one title word per whole measured step, input/application/transport always serviced. Complete canceled/READY Café frames. '+evidence['qualification'].replace('Probe uses bounded fullpage staging, not the nonblocking loop profile. ','')
+ (ROOT/'research/companion/diagnostic-target'/('c-catalog-loop-chain-results.json' if args.catalog_loop else 'c-catalog-display-chain-results.json' if args.catalog_titles else 'c-loop-display-chain-results.json' if args.loop else 'c-display-chain-results.json')).write_text(json.dumps(evidence,indent=2)+'\n');print(run.stdout.strip())
 if __name__=='__main__':main()

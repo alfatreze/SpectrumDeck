@@ -1,0 +1,27 @@
+{
+  "state": "passed",
+  "result": "PASS actual transport chain:16 broker/tagged command/APF FSM/payload/result/release/drain commands, payload bytes, legacy, short/error, cancel before late completion\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-transport-chain-test/fixture-at-run.sv:139: $finish called at 308385000 (1ps)",
+  "sourceSHA256": {
+    "src/fpga/core/companion_payload_buffer.sv": "170e73e647a76b4f4fbecd09922151ac86740ebc18de6f9ec33e25fc87120e1b",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "tests/tb_companion_transport_chain.sv": "98b5e730a1072c43944e59fd1a3cab5242333d790bbbed7eae5c394ed77b4d83",
+    "tools/test_companion_transport_chain.py": "6a1a210a98432e779f93078c857dc0b911f8b6708bfb340096a4c94bb6f3da21",
+    "src/fpga/core/core_bridge_cmd.v": "dcb898fb3ecdc8debb416d1280f04ddeb79232d1bbb41c7b9d80d53c78b76489",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51",
+    "src/fpga/core/companion_command_broker.sv": "5e2a68e4c2ff6fba775d2300184ba9e001d2e39952fc42344eecc20e4d2fa738",
+    "src/fpga/core/companion_command_mailbox.sv": "31985444bc0ef4efb81c47a136242c3cc4aad49ef853c584954c9aa632408e52",
+    "src/fpga/core/companion_payload_mailbox.sv": "8b67cc47242205c526739af3d216bce8243e9fde0acc558af5e0498bc1004bbc"
+  },
+  "extractedCommonSHA256": "5eec0fc996a6f3261e24326aabfc4b410f79ee34ad9bb12509e307f377227cdc",
+  "generatedFixtureSHA256": "98b5e730a1072c43944e59fd1a3cab5242333d790bbbed7eae5c394ed77b4d83",
+  "qualification": "Actual broker/tagged request/receipt/APF FSM/payload/status/release/drain test composition with internal acceptance/idle observations and emulated host. Legacy offers modeled, not full IOCTL/disk/ROM service. Unused datatable stubbed. No production exported acceptance/drain, guarded CPU MMIO/C binding/firmware, arbitrary host late-write/reset, physical CDC/timing or Pocket qualification; synthetic slot/base.",
+  "priorFixtureFailure": {
+    "reason": "Initial fixture forward declarations were implicitly bound incorrectly by Icarus; corrected declaration ordering only. Original fixture and error reproduced/preserved.",
+    "SHA256": {
+      "declaration-failure-fixture.sv": "bcd38ba862f1141472ee143a1effedece1f3a9db3de061b4c6bb8aebfc991ed0",
+      "initial-elaboration-error.log": "846cdb4f80c4916f28bc2031f9e12e9b9ef98c00ac3d074f47f99c00c3607af2"
+    }
+  }
+}

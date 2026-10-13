@@ -1,0 +1,12 @@
+{
+  "state": "passed",
+  "result": "PASS broker/tagged mailbox:18 coherent owner/ticket/descriptor transfers, actual mailbox receipt, held-valid dedup/backpressure, legacy ticket, delayed drain, joint reset/unequal release\ntests/tb_companion_command_mailbox.sv:38: $finish called at 48706000 (1ps)",
+  "sourceSHA256": {
+    "src/fpga/core/companion_command_mailbox.sv": "31985444bc0ef4efb81c47a136242c3cc4aad49ef853c584954c9aa632408e52",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/companion_command_broker.sv": "5e2a68e4c2ff6fba775d2300184ba9e001d2e39952fc42344eecc20e4d2fa738",
+    "tests/tb_companion_command_mailbox.sv": "f351e6f1e77b5c93861430e374d918a614ad0dfec383f030c4968675f7b5633b",
+    "tools/test_companion_command_mailbox.py": "84474c0a876c2c5ed30db48fa5ccd892fd9768301106a41c7c873f852223dd8c"
+  },
+  "qualification": "Actual broker and cdc_mailbox tagged request/receipt composition with modeled bridge acceptance/completion/drain. Not core_bridge_cmd or payload/status/MMIO integration, physical CDC constraints, independent-reset recovery or device qualification."
+}

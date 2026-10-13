@@ -70,3 +70,6 @@ During the instruction-bus diagnostic fit, bounded deferred string reads were im
 
 
 13 October11:52Lisbon: bounded loop now runs in the native C/Pico/APF/display profile, including whole-step measurement88974cycles and640-byte observedSP. See DIAGNOSTIC_PRESENTATION_ABI.md. Rendered catalog titles/broader budgets and actual target/clock/constraint closure remain next; no physical/Pocket qualification.
+
+
+13 October12:17Lisbon: bounded UTF8-to-glyph title rows have host sanitizer/full-scalar/tail-failure evidence and RV32I compilation. See DIAGNOSTIC_TITLES.md. They remain separate from ASCII status ROM; coherent title publication and full Latin1 glyph memory/native pixel proof are next.

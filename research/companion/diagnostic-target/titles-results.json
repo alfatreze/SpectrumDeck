@@ -1,0 +1,15 @@
+{
+  "state": "passed",
+  "result": "PASS diagnostic titles: all Unicode scalars/256 prefix lengths/ASCII-Latin1/fallback/full-tail UTF8 rejection/5rows/blank unpublished failure/alias/immutability",
+  "sourceSHA256": {
+    "src/companion/diagnostic_titles.c": "14ab72a078e85660b23e98e22776b51ecf070b1e9a25340ce93139c799c133d4",
+    "src/companion/diagnostic_titles.h": "f201ad76726d3827ba45b8b52766b02a2e4d26102898010f834d413f0284e073",
+    "src/companion/catalog_reader.h": "4a22b5b28e3abc709aa4342bd59dbed2ae53f9e31d7fda28a22370bf1ac329d2",
+    "tests/diagnostic_titles_probe.c": "6be13e636fe37671dc70ea18e8994b71514b5ec15d6ba4694fc2c657238c39a3",
+    "tools/test_diagnostic_titles.py": "2752d490e69a4aff8c3eca3b28ccdd69eb660749ed928720833265f1a8b5441c"
+  },
+  "fixtureSHA256": "6be13e636fe37671dc70ea18e8994b71514b5ec15d6ba4694fc2c657238c39a3",
+  "generatedSHA256": "14ab72a078e85660b23e98e22776b51ecf070b1e9a25340ce93139c799c133d4",
+  "rv32StackUsage": "src/companion/diagnostic_titles.c:31:sd_diagnostic_titles_pack\t48\tstatic\n",
+  "qualification": "Host ASan/UBSan all valid Unicode scalar oracle and bounded full-source validation/truncation/alias checks; RV32I compilation. 191-byte five-row output, no metadata mutation. No pixel rendering/text-bank MMIO/ownership/CDC, linked Pico budget or Pocket qualification. Existing status ABI remains unchanged."
+}

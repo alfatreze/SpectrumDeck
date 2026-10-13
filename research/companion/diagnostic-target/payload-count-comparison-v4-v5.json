@@ -1,0 +1,104 @@
+{
+  "state": "matched-payload-capture-improved-still-failing",
+  "versions": {
+    "v4": {
+      "status": {
+        "state": "completed",
+        "startedAtUTC": "2026-10-13T21:06:50.418235+00:00",
+        "inputManifestSHA256": "6e6fec4b4773c4ac214fe0d3a3c13452408e39491101ce3268cfecee2cd75ed6",
+        "inputCount": 56,
+        "mapStatusSHA256": "70cdce5226c491e24260ee9b19b33dec556052b8e66deb3118a5b8dad8ad0c7a",
+        "scriptSHA256": "a01c9551ba8b57ea179d091526d96c2c1381691f5a47db3b749c745cccae4af1",
+        "runnerSHA256": "fd3a40d8b62c5e16361e61e3ba4ba3503cb145a6fae2328065b3be9dacd91b66",
+        "scope": "payload",
+        "limits": "Mapped graph or scoped default-corner unplaced payload timing only; memory clock pins, reset/CDC, physical timing and external I/O require separate review",
+        "command": [
+          "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_sta",
+          "-t",
+          "/tmp/spectrumdeck-diagnostic-map-v4-20261013.BPhCmXdD/audit_diagnostic_payload_timing.tcl"
+        ],
+        "completedAtUTC": "2026-10-13T21:07:30.667342+00:00",
+        "elapsedSeconds": 40.25,
+        "reportSHA256": {
+          "payload-review/hold.rpt": "7a3676639bb85e4ac13a5c7b4535baf64b96e8d5b366f9258648eedbc4cc6291",
+          "payload-review/audit.log": "e4a119b110c89428f09431faea7cb960447821db15b3c4abb08b72bf2e8ce671",
+          "payload-review/setup.rpt": "b28023c9c7eddb9b636e8ad2f0f3a4cba33d89b7e42b0ca7bf7b1dc76755590e",
+          "payload-review/targets.txt": "1a6b0271eaaece8a536c313d63465661163a5b40314bc4ec9057f6ebb325e2f2",
+          "payload-review/clocks.rpt": "5d6ac1831ee93ff334f6e67b80727c28fd9daaab764dc5a2e3bf01e3ae3c544c"
+        }
+      },
+      "setup": {
+        "worstSlackNs": -122.884,
+        "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[5]",
+        "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "13.468",
+        "dataDelayNs": "136.090",
+        "logicLevels": 129
+      },
+      "hold": {
+        "worstSlackNs": 0.315,
+        "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[1]",
+        "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "0.000",
+        "dataDelayNs": "0.497",
+        "logicLevels": 1
+      }
+    },
+    "v5": {
+      "status": {
+        "state": "completed",
+        "startedAtUTC": "2026-10-13T21:04:54.844042+00:00",
+        "inputManifestSHA256": "2d04bffcf0f6d144cfec08b2f3ade905963b09d0abd8fefc351a073aea4ddd89",
+        "inputCount": 56,
+        "mapStatusSHA256": "60e6aaead7e73f05b269bcd3050a5077f4228667e475c263608c0e176c05ca48",
+        "scriptSHA256": "a01c9551ba8b57ea179d091526d96c2c1381691f5a47db3b749c745cccae4af1",
+        "runnerSHA256": "fd3a40d8b62c5e16361e61e3ba4ba3503cb145a6fae2328065b3be9dacd91b66",
+        "scope": "payload",
+        "limits": "Mapped graph or scoped default-corner unplaced payload timing only; memory clock pins, reset/CDC, physical timing and external I/O require separate review",
+        "command": [
+          "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin/quartus_sta",
+          "-t",
+          "/tmp/spectrumdeck-diagnostic-count-map-v5-20261013.fIhAalIP/audit_diagnostic_payload_timing.tcl"
+        ],
+        "completedAtUTC": "2026-10-13T21:05:32.246035+00:00",
+        "elapsedSeconds": 37.4,
+        "reportSHA256": {
+          "payload-review/hold.rpt": "a450d4b1112f257f86490db27e97eb4656109ff4ff9b8dbd9ef1c74d5dc4d6f0",
+          "payload-review/audit.log": "fd75d524a6dce6423d128c786ab49a3a82b6dca1adef20d65cdbf2398f01239d",
+          "payload-review/setup.rpt": "27de62c0c5f8473b194e8c7f9fbd903b06276a4a838532a07303a107d88064a7",
+          "payload-review/targets.txt": "1a6b0271eaaece8a536c313d63465661163a5b40314bc4ec9057f6ebb325e2f2",
+          "payload-review/clocks.rpt": "5d6ac1831ee93ff334f6e67b80727c28fd9daaab764dc5a2e3bf01e3ae3c544c"
+        }
+      },
+      "setup": {
+        "worstSlackNs": -6.306,
+        "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[5]",
+        "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "13.468",
+        "dataDelayNs": "19.512",
+        "logicLevels": 9
+      },
+      "hold": {
+        "worstSlackNs": 0.315,
+        "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[1]",
+        "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "0.000",
+        "dataDelayNs": "0.497",
+        "logicLevels": 1
+      }
+    }
+  },
+  "selectedCaptureRegisters": {
+    "received_bytes": 9,
+    "result_error": 3
+  },
+  "limits": "Strict defaultSlow85 unplaced selected captures only. V5 reduces129levels/136.090ns to9levels/19.512ns butsetup\u22126.306 remains; globalCDC/reset/I/O/physical gates unchanged. V6 uses narrower full-word population count plus partial concatenation; no extra state/cycle."
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Original-vs-balanced function oracle and cycle-level actual-BRAM comparison."""
 import hashlib
+import argparse
 import json
 from pathlib import Path
 import subprocess
@@ -22,12 +23,16 @@ def run_test(out, name, fixture, sources, marker, negative=False, timeout=240):
     return run.stdout
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--compact', action='store_true')
+    args = parser.parse_args()
+    version = 'v6' if args.compact else 'v5'
     evidence = ROOT / 'research/companion/diagnostic-target'
-    record = json.loads((evidence / 'project-export-v5-results.json').read_text())
-    base = ROOT / 'build/diagnostic-export-v5'
+    record = json.loads((evidence / ('project-export-' + version + '-results.json')).read_text())
+    base = ROOT / ('build/diagnostic-export-' + version)
     for n, h in record['exportSHA256'].items():
         assert sha(base / n) == h, n
-    out = ROOT / 'build/diagnostic-payload-count-test'
+    out = ROOT / ('build/diagnostic-payload-count-compact-test' if args.compact else 'build/diagnostic-payload-count-test')
     out.mkdir(exist_ok=False)
     original = ROOT / 'build/diagnostic-export-v4/project/core/companion_payload_buffer.sv'
     candidate = base / 'project/core/companion_payload_buffer.sv'
@@ -111,16 +116,21 @@ def main():
     result += run_test(out, 'oracle', header + oracle, [old, new, ram], 'PASS balanced count oracle', timeout=240)
     mutant = out / 'partial-word-negative.sv'
     needle = '(bytes-offset>=9\'d4)?9\'d4:bytes-offset'
-    assert new.read_text().count(needle) == 1
-    mutant.write_text(new.read_text().replace(needle, "9'd4"))
+    if args.compact:
+        needle = 'if(!bytes[8] && bitmap[bytes[7:2]])partial=bytes[1:0];'
+        assert new.read_text().count(needle) == 1
+        mutant.write_text(new.read_text().replace(needle, "partial=2'b0;"))
+    else:
+        assert new.read_text().count(needle) == 1
+        mutant.write_text(new.read_text().replace(needle, "9'd4"))
     negative = run_test(out, 'negative', header + oracle, [old, mutant, ram], 'count-oracle', negative=True, timeout=30)
     (out / 'tool-at-run.py').write_bytes(Path(__file__).read_bytes())
     value = {'state': 'passed-balanced-count-function-and-actual-RAM-cycle-comparison', 'result': result, 'negativeResult': negative,
-             'exportEvidenceSHA256': sha(evidence / 'project-export-v5-results.json'), 'toolSHA256': sha(Path(__file__)),
+             'exportEvidenceSHA256': sha(evidence / ('project-export-' + version + '-results.json')), 'toolSHA256': sha(Path(__file__)),
              'sourceFixtureSHA256': sha(ROOT / 'tests/tb_companion_payload_buffer.sv'),
              'generatedSHA256': {p.name: sha(p) for p in out.iterdir() if p.is_file() and p.suffix != '.vvp'},
              'limits': 'Finite binary function basis/prefix/complement/pair/random and three unknown probes, plus original-vs-candidate controller cycle comparison with actual template BRAM. Ideal clocks, modeled input command lifetime. Not exhaustive four-state, APF/Pico/native/physical timing/device proof.'}
-    (evidence / 'payload-count-proof-results.json').write_text(json.dumps(value, indent=2) + '\n')
+    (evidence / ('payload-count-compact-proof-results.json' if args.compact else 'payload-count-proof-results.json')).write_text(json.dumps(value, indent=2) + '\n')
     print(result)
 
 if __name__ == '__main__':

@@ -15,3 +15,15 @@ The full marker-free native Pico/CRT/synchronous ROM/poisoned RAM/APF/metadata/c
 Map and strict post-map analysis run in a separate V5 VM root recorded in VM_CONTINUATION.md. Targeted payload capture setup/hold reports will cover the nine received_bytes and three result_error registers and validate their actual node names. No exception, fitter, assembly or card copy is part of this work. Other ordinary paths, reset/CDC/I/O, actual RAM clock pins, font inference and physical packing remain gates even if the selected count path improves.
 
 Evidence: project-export-v5-results.json, payload-count-proof-results.json, payload-count-native-results.json and payload-count-fixture-failure.json under research/companion/diagnostic-target. Raw files are under build/diagnostic-export-v5, diagnostic-payload-count-test and diagnostic-payload-count-native-test.
+
+## Matched map comparison and narrower correction
+
+V5 map and strict post-map analysis completed successfully. The original strict input guard again rejected only TimeQuest's exact appended version stamp; the failure status is preserved and separately reviewed. All56 inputs and14 reports are verified against the recorded source/archive hashes. The register, block-memory, DSP and PLL totals and the nine RAM Summary shapes equal V4; generated clock waveforms are identical. No fitter was launched.
+
+The same audit script validates the same nine received_bytes and three result_error registers in both databases. V4 setup is−122.884ns with129 logic levels and136.090ns data delay; V5 setup is−6.306ns with nine levels and19.512ns data delay. Both report minimum selected hold slack+0.315ns. These are default Slow85 unplaced results. V5 is an improvement, but does not close the selected setup path and is retained as a measured intermediate.
+
+V6 separates full-word and partial-word contributions. It counts selected full words with explicitly bounded2/3/4/5/6/7-bit population-count stages. A single indexed partial-word test supplies the two low byte-count bits. Concatenation forms the nine-bit result without a final weighted addition. It still masks words outside the requested range, handles every representable binary byte count and changes only the exported function. Original source, V4 and V5 remain intact; no state, capture edge or timing exception is added.
+
+The same672259-case oracle and1027-command actual-RAM cycle comparison pass for V6; dropping the partial contribution fails the expected length1 observer. Its full native41-command replay also matches the original2720090cycles/672-byte stack/90875-cycle maximum interval and all230400 pixels/status goldens. Its map comparison remains pending actual reports; source arithmetic structure is not a timing verdict.
+
+V5 evidence: map-review-v5.json, input-review-v5.json and payload-count-comparison-v4-v5.json. V6 evidence: project-export-v6-results.json, payload-count-compact-proof-results.json and payload-count-compact-native-results.json. Each version has a separate frozen export, raw proof directory and VM root in VM_CONTINUATION.md.

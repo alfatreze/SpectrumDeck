@@ -15,9 +15,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--initializer-compat', action='store_true')
     parser.add_argument('--payload-count', action='store_true')
+    parser.add_argument('--compact', action='store_true')
     args = parser.parse_args()
     assert not args.payload_count or args.initializer_compat
-    version = 'v5' if args.payload_count else 'v4' if args.initializer_compat else 'v3'
+    assert not args.compact or args.payload_count
+    version = 'v6' if args.compact else 'v5' if args.payload_count else 'v4' if args.initializer_compat else 'v3'
     evidence = ROOT / 'research/companion/diagnostic-target'
     export = json.loads((evidence / ('project-export-' + version + '-results.json')).read_text())
     prior = json.loads((evidence / 'project-export-v2-results.json').read_text())
@@ -49,7 +51,7 @@ def main():
         assert sha(ROOT / n) == h, n
     for n, h in native['generatedSHA256'].items():
         assert sha(raw / n) == h, n
-    out = ROOT / ('build/diagnostic-payload-count-native-test' if args.payload_count else 'build/diagnostic-initializer-compat-test' if args.initializer_compat else 'build/diagnostic-generate-compat-test')
+    out = ROOT / ('build/diagnostic-payload-count-compact-native-test' if args.compact else 'build/diagnostic-payload-count-native-test' if args.payload_count else 'build/diagnostic-initializer-compat-test' if args.initializer_compat else 'build/diagnostic-generate-compat-test')
     out.mkdir(exist_ok=False)
     for n in ['fixture-at-run.sv', 'bridge-at-run.v', 'companion_diagnostic_core_body.svh', 'firmware.hex', 'font.hex', 'catalog.hex']:
         shutil.copyfile(raw / n, out / n)
@@ -87,7 +89,7 @@ def main():
               'sourceSHA256': {'tools/test_diagnostic_generate_compat.py': sha(Path(__file__))},
               'generatedSHA256': {p.name: sha(p) for p in out.iterdir() if p.is_file()},
               'limits': 'Same finite native entrypoint ideal-clock/emulated-host proof and exact 230400-pixel/status goldens. Does not qualify Quartus mapping, physical timing, CDC, reset-loss or Pocket/card.'}
-    (evidence / ('payload-count-native-results.json' if args.payload_count else 'initializer-compat-results.json' if args.initializer_compat else 'generate-compat-results.json')).write_text(json.dumps(record, indent=2) + '\n')
+    (evidence / ('payload-count-compact-native-results.json' if args.compact else 'payload-count-native-results.json' if args.payload_count else 'initializer-compat-results.json' if args.initializer_compat else 'generate-compat-results.json')).write_text(json.dumps(record, indent=2) + '\n')
     print(result)
 
 if __name__ == '__main__':

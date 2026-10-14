@@ -61,4 +61,4 @@ close $stream
 check_timing -file ../clock-review/coverage.rpt
 report_clocks -file "../clock-review/clocks.rpt"
 delete_timing_netlist
-project_close
+project_close -dont_export_assignments

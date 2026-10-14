@@ -1,10 +1,13 @@
 `timescale 1ns/1ps
 // Ideal test clocks only; vendor PLLs are manifest inputs, not simulated here.
 module companion_diagnostic_clocks(input clk_74a,pll_reset,output reg supervisor_clk=0,pixel_clk=0,pixel_clk_90=0,output reg supervisor_locked=0,pixel_locked=0);
- always #71 supervisor_clk=~supervisor_clk;
- always #41 pixel_clk=~pixel_clk;
- initial begin #20.5;forever #41 pixel_clk_90=~pixel_clk_90;end
- initial begin #1500;supervisor_locked=1;pixel_locked=1;end
+ always #71 supervisor_clk=pll_reset ? 0 : ~supervisor_clk;
+ always #41 pixel_clk=pll_reset ? 0 : ~pixel_clk;
+ initial begin #20.5;forever #41 pixel_clk_90=pll_reset ? 0 : ~pixel_clk_90;end
+ always @(posedge clk_74a)begin
+  if(pll_reset)begin supervisor_locked<=0;pixel_locked<=0;end
+  else begin supervisor_locked<=1;pixel_locked<=1;end
+ end
 endmodule
 module mf_datatable(input [9:0] address_a,address_b,input clock_a,clock_b,input [31:0] data_a,data_b,input wren_a,wren_b,output reg [31:0] q_a,q_b);
  reg [31:0] mem[0:255];reg [7:0] b_address;integer i;
@@ -43,6 +46,8 @@ module tb_companion_physical_core;
  d=dut.island.cpu_read_data;cpu_valid=0;repeat(2)@(negedge dut.pico);end endtask
  reg [31:0] result,ticket;integer n;
  initial begin
+ repeat(65535)@(negedge clk);
+ if(dut.cold_ready || dut.startup_complete || dut.br || dut.sr || !dut.pll_reset)$fatal(1,"cold released early");
  repeat(250)@(negedge clk);
  if(!dut.healthy || !dut.island_configured || dut.request_run || dut.cpu_running)$fatal(1,"boot configuration");
  if(disabled.STATIC_VALID || disabled.island.cpu_reset_n)$fatal(1,"default enabled");
@@ -74,10 +79,17 @@ module tb_companion_physical_core;
  if(!dut.busy || !dut.cpu_running || !dut.br || !dut.sr)$fatal(1,"occupied Reset Enter erased lifetime");
  host_write(32'h60000000,32'h55667788);host_write(32'hf8001000,32'h6f6b0000);repeat(120)@(negedge dut.pico);
  if(dut.busy || dut.cpu_running)$fatal(1,"cancel/drain/stop");
+ host_write(32'hf8000000,32'h434d0011);repeat(100)@(negedge dut.pico);
+ cpu_write(0,32'h345);cpu_write(4,0);cpu_write(8,0);cpu_write(12,4);cpu_write(16,1);
+ repeat(40)@(negedge dut.pico);
+ if(!dut.busy || !dut.transport.payload_owned)$fatal(1,"fault fixture not occupied");
  force dut.clocks.supervisor_locked=0;repeat(20)@(negedge clk);
- if(!dut.clock_fault || !dut.br || !dut.sr)$fatal(1,"lock loss silently reset transport");
+ if(!dut.clock_fault || !dut.pll_reset || !dut.br || !dut.sr)$fatal(1,"lock loss silently reset transport");
  release dut.clocks.supervisor_locked;
- $display("PASS diagnostic core boundary: safe/default pins, hardware ready before Exit, actual metadata/read48/guarded copy/result receipt epochs/release, occupied Enter cancellation/drain, sticky lock loss without lifetime reset");$finish;
+ repeat(30)@(negedge clk);
+ if(!dut.clock_fault || !dut.pll_reset || !dut.startup_complete || !dut.sr || !dut.pr || !dut.busy || !dut.transport.payload_owned)$fatal(1,"terminal fault recovered or lost ownership");
+ if(dut.pico || dut.pixel || dut.pixel90)$fatal(1,"modeled PLL clocks not stopped");
+ $display("PASS diagnostic core boundary: 65536-edge cold hold, safe/default pins, hardware ready before Exit, actual metadata/read48/guarded copy/result receipt epochs/release, occupied Enter cancellation/drain, terminal lock loss with stopped modeled PLL clocks and retained occupied lifetime");$finish;
  end
- initial begin #1000000;$fatal(1,"physical core fixture timeout");end
+ initial begin #2000000;$fatal(1,"physical core fixture timeout");end
 endmodule

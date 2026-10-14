@@ -1,0 +1,7 @@
+{
+  "state": "setup-failure-before-compilation",
+  "error": "AssertionError: V7 export intentionally excludes generic diagnostic APF wrapper; runner must use native core-only simulation source list",
+  "toolSHA256": "93756caa79d28208843f3f3b66e7949fad37d0ea169d804812f2254c80538b6f",
+  "raw": "build/diagnostic-startup-native-wrapper-failure",
+  "stdoutLimit": "Tool traceback appeared in command output; no simulation was started."
+}

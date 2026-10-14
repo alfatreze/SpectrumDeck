@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser();p.add_argument('--receipt-negative',action='store_true');args=p.parse_args()
- out=ROOT/'build'/('companion-physical-core-negative' if args.receipt_negative else 'companion-physical-core-test');out.mkdir(parents=True,exist_ok=True)
+ out=ROOT/'build'/('companion-physical-startup-negative' if args.receipt_negative else 'companion-physical-startup-test');out.mkdir(parents=True,exist_ok=True)
  (out/'spin.hex').write_text('0000006f\n'*4096);shutil.copyfile(ROOT/'build/companion-metadata-cpu-loop-test/font.hex',out/'font.hex')
  old=json.loads((ROOT/'research/companion/diagnostic-target/supervisor-source-manifest-v2.json').read_text())
  names=list(dict.fromkeys(n for group in old['groups'].values() for n in group))
@@ -27,5 +27,5 @@ def main():
  if args.receipt_negative:assert run.returncode and 'stale receipt reused' in run.stdout,run.stdout
  else:assert not run.returncode and 'PASS diagnostic core boundary' in run.stdout,run.stdout
  record={'state':'expected-counterexample' if args.receipt_negative else 'passed','result':run.stdout,'sourceSHA256':{n:sha(ROOT/n) for n in names},'generatedSHA256':{p.name:sha(p) for p in out.iterdir() if p.suffix in ['.sv','.svh','.v','.log','.hex']},'limits':'APF-compatible diagnostic core body with actual APF command/transport/supervisor/metadata/safe pins. CPU bus outputs forced by serialized tasks; not Pico executing firmware. PLL interface replaced by explicit ideal clock model; vendor table latency modeled. No actual APF physical wrapper/PAD PHY/QSF/SDC/map/fit/electrical/Pocket/PLL or arbitrary late-write/occupied-lockloss qualification. Result receipt proves ordered APF terminal response, not host no-latewrite behavior.'}
- (ROOT/'research/companion/diagnostic-target'/('physical-core-negative-results.json' if args.receipt_negative else 'physical-core-results.json')).write_text(json.dumps(record,indent=2)+'\n');print(run.stdout)
+ (ROOT/'research/companion/diagnostic-target'/('physical-startup-negative-results.json' if args.receipt_negative else 'physical-startup-results.json')).write_text(json.dumps(record,indent=2)+'\n');print(run.stdout)
 if __name__=='__main__':main()

@@ -1,0 +1,16 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-startup-negative/fixture-at-run.sv:14: cold hold too short\n       Time: 224000  Scope: tb_companion_diagnostic_startup\n",
+  "sourceSHA256": {
+    "src/fpga/diagnostic/companion_diagnostic_startup.sv": "ecee6b7ead0b6608bc97f08fe63a9dd0ac1d01d24eb811e868f8579ea1621d32",
+    "tests/tb_companion_diagnostic_startup.sv": "626686c1eab953f2b25131902688db266ff773f0bce43dc3329b687402835ef0",
+    "tools/test_companion_diagnostic_startup.py": "d70ec1e258124f4d4152e4836eb5ffe9a90ddad866fee2d97c967556533f7724"
+  },
+  "generatedSHA256": {
+    "startup-at-run.sv": "56414ab497bf78cf64153369f1a76b0608b6509baf071eec654af5453c1d2b3d",
+    "run.log": "1191aad3996e0c2ba23744a10602bc191ab45dbc486e7aa69083b82827e05155",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "626686c1eab953f2b25131902688db266ff773f0bce43dc3329b687402835ef0"
+  },
+  "limits": "Finite initialized binary controller with ideal bridge clock and modeled locks. No FPGA staggered power-up, actual clock frequency, vendor PLL/reset output behavior, metastability, physical timing or Pocket validation."
+}

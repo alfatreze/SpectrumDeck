@@ -1,0 +1,16 @@
+{
+  "state": "passed",
+  "result": "PASS startup: exact65536 cold edges, transient/disagreeing/stable lock, independent terminal supervisor/pixel faults, no local reset/recovery\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-startup-test/fixture-at-run.sv:31: $finish called at 919030000 (1ps)\n",
+  "sourceSHA256": {
+    "src/fpga/diagnostic/companion_diagnostic_startup.sv": "ecee6b7ead0b6608bc97f08fe63a9dd0ac1d01d24eb811e868f8579ea1621d32",
+    "tests/tb_companion_diagnostic_startup.sv": "626686c1eab953f2b25131902688db266ff773f0bce43dc3329b687402835ef0",
+    "tools/test_companion_diagnostic_startup.py": "d70ec1e258124f4d4152e4836eb5ffe9a90ddad866fee2d97c967556533f7724"
+  },
+  "generatedSHA256": {
+    "startup-at-run.sv": "ecee6b7ead0b6608bc97f08fe63a9dd0ac1d01d24eb811e868f8579ea1621d32",
+    "run.log": "bf360c5bc848baba6072507794270258ad8fe8e54850ef1c39b34a6d8b56e517",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "626686c1eab953f2b25131902688db266ff773f0bce43dc3329b687402835ef0"
+  },
+  "limits": "Finite initialized binary controller with ideal bridge clock and modeled locks. No FPGA staggered power-up, actual clock frequency, vendor PLL/reset output behavior, metastability, physical timing or Pocket validation."
+}

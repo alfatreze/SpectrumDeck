@@ -1,21 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Body included by the APF-compatible diagnostic core. No guest hardware.
  wire pico,pixel,pixel90,supervisor_locked,pixel_locked;
- companion_diagnostic_clocks clocks(clk_74a,1'b0,pico,pixel,pixel90,supervisor_locked,pixel_locked);
- reg [3:0] cold_count=0;reg cold_ready=0;
- always @(posedge clk_74a)if(!cold_ready)begin cold_count<=cold_count+1'b1;if(&cold_count)cold_ready<=1;end
+ wire cold_ready,startup_complete,clock_fault,pll_reset;
+ companion_diagnostic_startup startup(clk_74a,supervisor_locked,pixel_locked,cold_ready,startup_complete,clock_fault,pll_reset);
+ companion_diagnostic_clocks clocks(clk_74a,pll_reset,pico,pixel,pixel90,supervisor_locked,pixel_locked);
  wire br,sr,pr;
  reset_release bridge_release(clk_74a,cold_ready,br);
- reg [2:0] locks=0;reg startup_complete=0,clock_fault=0;
- always @(posedge clk_74a or negedge br)begin
-  if(!br)begin locks<=0;startup_complete<=0;clock_fault<=0;end
-  else begin
-   locks<={locks[1:0],supervisor_locked && pixel_locked};
-   if(locks[2])startup_complete<=1;
-   if(startup_complete && !locks[2])clock_fault<=1;
-  end
- end
- // Initial cold release may wait for PLLs. Lock loss never resets occupied state.
+ // Terminal PLL reset stops derived clocks without resetting occupied state.
+ // Full bitstream reload is the supported clock-fault recovery route.
  reset_release cpu_release(pico,startup_complete,sr);
  reset_release pixel_release(pixel,startup_complete,pr);
  localparam STATIC_VALID=SLOT_CONFIGURED && TRANSPORT_WINDOW[23:6]!=0 && CATALOG_WINDOW[23:6]!=0 &&

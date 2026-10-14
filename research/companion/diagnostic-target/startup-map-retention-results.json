@@ -1,0 +1,43 @@
+{
+  "state": "all29-startup-registers-and-lifecycle-source-clock-qualified-in-map",
+  "startupRegisterClocks": {
+    "clock_fault": "clk_74a",
+    "cold_ready": "clk_74a",
+    "cold_count[10]": "clk_74a",
+    "cold_count[0]": "clk_74a",
+    "cold_count[1]": "clk_74a",
+    "cold_count[2]": "clk_74a",
+    "cold_count[3]": "clk_74a",
+    "cold_count[4]": "clk_74a",
+    "cold_count[5]": "clk_74a",
+    "cold_count[6]": "clk_74a",
+    "cold_count[7]": "clk_74a",
+    "cold_count[8]": "clk_74a",
+    "cold_count[9]": "clk_74a",
+    "cold_count[15]": "clk_74a",
+    "cold_count[11]": "clk_74a",
+    "cold_count[12]": "clk_74a",
+    "cold_count[13]": "clk_74a",
+    "cold_count[14]": "clk_74a",
+    "supervisor_lock_sync[2]": "clk_74a",
+    "supervisor_lock_sync[1]": "clk_74a",
+    "supervisor_lock_sync[0]": "clk_74a",
+    "pixel_lock_sync[2]": "clk_74a",
+    "pixel_lock_sync[1]": "clk_74a",
+    "pixel_lock_sync[0]": "clk_74a",
+    "startup_complete": "clk_74a",
+    "stable_count[1]": "clk_74a",
+    "stable_count[0]": "clk_74a",
+    "stable_count[2]": "clk_74a",
+    "stable_count[3]": "clk_74a"
+  },
+  "lifecycleHeldDataClock": "clk_74a",
+  "registerDeltaFromV6": 19,
+  "sourceSHA256": {
+    "src/fpga/diagnostic/companion_diagnostic_startup.sv": "951fa3ddee171abab392e53ed10a205d4d56975a0935d4f1e60b8f8fb93709e0",
+    "tools/review_diagnostic_startup_map.py": "01fc10a074ef5f99a3b7c586150257fd9231ead55d4cb3333960166dd8729693"
+  },
+  "mapEvidenceSHA256": "d7bf113aaddbfb1481652c47bc027bd87024176111a928fb884890d9ab1bd752",
+  "clockReviewStatusSHA256": "1c384fd6af7cc330f48742f501eb3b97c66c3a0751ff976a7269f5b2d2140772",
+  "limits": "Mapped clock connectivity and state retention only. No netlist behavioral equivalence, physical power-up/reset/PLL phase/CDC/routing/packing/I/O/device claim. V7 failure retained; exact compiler optimization root cause unproven."
+}

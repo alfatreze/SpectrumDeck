@@ -1,0 +1,18 @@
+{
+  "state": "completed-not-physical-qualified",
+  "scope": "V7 map and strict post-map only, no fit/assembly",
+  "inputCount": 57,
+  "archiveSHA256": "f753249c22e0df0a95a102236544558d3747345f9fdbc4d666b701b8c0548e43",
+  "auditSHA256": "623518d47239bc6b1d6bb8f8397705867ef45e6f2ec1cb850739827a0ffb6183",
+  "auditPolicy": "project_close -dont_export_assignments from installed Quartus project6.0 help; strict input hashes retained",
+  "referenceRuntime": "V6 map/post-map399.14s; estimate about7minutes, not a measured V7 result",
+  "limits": "No physical acceptance; new startup/PLL reset paths require mapped/effective-clock/reset review",
+  "root": "/tmp/spectrumdeck-diagnostic-startup-map-v7-20261013.5n7g3hhd",
+  "workerPID": null,
+  "guardMemAvailableBytes": 8928944128,
+  "nativeEvidence": "research/companion/diagnostic-target/startup-native-results.json",
+  "completedWorkerPID": 988858,
+  "elapsedSeconds": 394.82,
+  "inputHashReview": "All57originalinputs unchanged; no version-stamp exception needed",
+  "noClockIssues": 1
+}

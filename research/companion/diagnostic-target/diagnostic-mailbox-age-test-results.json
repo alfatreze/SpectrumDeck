@@ -1,0 +1,18 @@
+{
+  "state": "passed",
+  "result": "PASS mailbox: 301 coherent transfers, 16 reset cancellation points, stalled receiver and stopped destination clock\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-mailbox-age-test/fixture-at-run.sv:91: $finish called at 188657000 (1ps)\nCAPTURE_AGE checks=302 minimum_destination_periods=5.142929 HOLD checks=297 minimum_margin_ns=1.999000\n",
+  "sourceSHA256": {
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "tests/tb_cdc_mailbox.sv": "37f337ffe0e33e278bf6dafa82feb447744ca75b73b3d40197e1c59b0006ab37",
+    "tools/test_diagnostic_mailbox_age.py": "40d07d07baf6d185aa3374124140b2d24c48d154c363075afff89d574a4eacfe"
+  },
+  "generatedSHA256": {
+    "run.log": "7dd73bf3e3e6a2f99b50a031b80b0577a89dc0e8f8b7aca86b2d778095f8fcc6",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mailbox-at-run.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "fixture-at-run.sv": "825e0c11797111c6d39f3d960dd363f046f799689c9dfb5191314ca1fe72cd88"
+  },
+  "proposedContract": "Capture no earlier than five destination periods after launch; next source assignment no earlier than one destination plus three source periods after capture. Clock-aware STA is not pure routing timing. Requires fastest physical clocks/uncertainty/ordinary destination-consume and synchronizer-stage timing; not adopted SDC.",
+  "limits": "Finite 199-bit ideal-clock protocol traces at three ratios with random backpressure, joint resets and stopped destination. Not exhaustive phase/metastability/physical routing/STA/device proof. Reset cancels test mailbox transfers; occupied APF reset remains prohibited."
+}

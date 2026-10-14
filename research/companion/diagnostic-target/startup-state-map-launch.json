@@ -1,0 +1,15 @@
+{
+  "state": "completed-not-physical-qualified",
+  "scope": "Explicit cold-state V8 map/strict analysis only, no fit/assembly",
+  "inputCount": 57,
+  "archiveSHA256": "7ed7b80fedede56107aee4ff1c5b7d2348225342ba5ee5d0918c41984b4ecf04",
+  "referenceRuntimeSeconds": 394.82,
+  "functionalGates": "Startup unit and occupied APF boundary positive pass; final native replay running in parallel",
+  "priorV7": "Preserved no_clock lifecycle held_data and missing startup qualification/fault registers; root cause not conclusively attributed",
+  "root": "/tmp/spectrumdeck-diagnostic-startup-map-v8-20261013.0axgtq0o",
+  "completedWorkerPID": 989740,
+  "workerPID": null,
+  "elapsedSeconds": 389.27,
+  "inputHashReview": "All57originalinputs unchanged; no version-stamp exception needed",
+  "noClockIssues": 0
+}

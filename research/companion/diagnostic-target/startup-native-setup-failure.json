@@ -1,0 +1,7 @@
+{
+  "state": "setup-failure-before-compilation",
+  "error": "AssertionError: V7 export has no project/apf/apf_top.v; runner selected a reference source as simulation RTL",
+  "toolSHA256": "3a9f7319d18c7ebcf937f1fb2d56ff5df0ead53c9a19a3361c6530b9373b1dba",
+  "raw": "build/diagnostic-startup-native-setup-failure",
+  "stdoutLimit": "Tool traceback appeared in command output; no simulation was started."
+}

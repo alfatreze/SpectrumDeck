@@ -1,0 +1,1247 @@
+{
+  "state": "reviewed-diagnostic-only-not-adopted",
+  "variant": "v1",
+  "status": {
+    "state": "completed-diagnostic-only-not-adopted",
+    "scope": "exact10mailbox clock-aware max/min and20first-stage-only control exceptions, diagnostic memory only",
+    "inputManifestSHA256": "017aab7c8d4908c3f3320680d5eb537b472348e7554502751bbe1ca03d0a0a78",
+    "scriptSHA256": "3b8468249e2a15d209e12721a8adc305fa283ea509f54df3771caa9d870d594e",
+    "runnerSHA256": "73b4a2e3fa5dbed9480a555b674f42e7df8337a1b0cb753354ab0a0d1a8f80d1",
+    "mapStatusSHA256": "8dd8062d8af545e8cd94546b3ad2201e3bf00cc55d33c425519b53c91d7118f1",
+    "elapsedSeconds": 45.47,
+    "reportSHA256": {
+      "bundle-7-hold.rpt": "92ec7f874333599a878b44f433f15a77b96911344703edc0250f3baefdbd3de1",
+      "bundle-3-hold.rpt": "a3d1402473efb4bd3be869773fab2120638b617cddf1795e130fa83872ab60e5",
+      "global-setup.rpt": "dde8fc9e8eddd0599104a8d323c37d8431c5a102ffbe1f310ae3f35637ed92d8",
+      "bundle-6-hold.rpt": "fcd0e705a28173c2a946fd7449718636c80a3562951fd05e7a82865bf1bbc343",
+      "bundle-2-hold.rpt": "13da587811d074c4677bf1ab3bf6c1fea13310118d4e7e2cc43c43fc5220824e",
+      "scopes.txt": "3c48a24060cb21f9e37b1cb82fa4419197c8fe62210d64c587c67415232a0864",
+      "bundle-6-setup.rpt": "c670b02924981b025e314f9d171960b900f40183b588fe7dad6db5811c70b1bd",
+      "bundle-3-setup.rpt": "3e7385fdccbcd4fa7f2235909517edc7ac58e6e0260c7610dc7cc2237eb25f38",
+      "bundle-5-hold.rpt": "aa67460e44d48c865a80158da990f1e8d94d7a2f3b3416d9077d8385b8a7a0ce",
+      "bundle-2-setup.rpt": "c67af7127a23e6a2238a8abb68d13914d1beb52f5393f289ece025f6b62aaed0",
+      "bundle-7-setup.rpt": "2eaf141866a51d95e8f309ca051ccb0f803aa01c8e294e448f4c7549b2a23aa2",
+      "audit.log": "c89586dfb4feaabac7724e2495a6fe97b3329f6d9ce4cf3f5bf20c999b4571a1",
+      "global-removal.rpt": "9453983a4a54788ec4e6cb901754b6932136ba2b1bf5af120e648023f176396f",
+      "bundle-9-setup.rpt": "1eb17dc29f698799a1ce06097225575df580978850159d55e15a1d735e43edc4",
+      "bundle-5-setup.rpt": "668f9fa775c35aa531995474b5554456240997cdcdb926bb842b7bfd2507b6f9",
+      "bundle-0-setup.rpt": "34a389efbc041610af297df40555553e32ba4b622485a277629d86b5f7ca22fd",
+      "constraints.rpt": "35faaaf460f1344b8fee31512938efe8409de0f80ed50edaf8f14d7c96b1ccc1",
+      "bundle-0-hold.rpt": "2bc89826e9786c74040343bea9641c3dc6a55e39207620e9080a822547390355",
+      "bundle-4-hold.rpt": "663f4a1ed98b402b4827babdcbb299ca76e56c5b51cd4b724839b6bb32445fe8",
+      "bundle-4-setup.rpt": "2be422a7558509fa34014fe290cc148bd1c0b76ee9974e1f8f3d917c475d60bb",
+      "global-recovery.rpt": "ee736da25e0658c3b00848b368afbc897a301509e189237b2d6d989d7f7dad67",
+      "bundle-9-hold.rpt": "15b91ec991fb188d2452833fd0e13e32b2ebddbc82cf7a687060aa6d21aff6a5",
+      "bundle-1-setup.rpt": "862963f3b027d185ae05a9b3eb9fe59e810f5ebbdab01702c042f10487ed57e3",
+      "bundle-8-hold.rpt": "6a6b01e3285dd18dbf7499b0beea33230444a8cef079bcd4a656081c1034ac19",
+      "coverage.rpt": "18bbb8b95b0f62922f2fac56819c7663122f3581c764583c13ff61aee4d350f6",
+      "bundle-8-setup.rpt": "4c2ab8d957b38b5a758d4fa1dfa282d153ef8085412a5446623163cf0ef56e4b",
+      "bundle-1-hold.rpt": "be3ae5ef2f7b22b4b329d35496d1bec17e6e20cb479387de6d75bcf2e8e23408",
+      "global-hold.rpt": "ce370393999743a5c4af14e0864684d03fd07817b1bcb032fc77e3758f5fa52a"
+    }
+  },
+  "preparationSHA256": "0af2da14adff59f682f22c970479b4e510a244934fa924cdee26a4259f732c92",
+  "mailboxes": [
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing",
+      "bits": 83,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448,
+      "minimumReportedSetupNs": 576.177,
+      "minimumReportedHoldNs": -6.128,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[35]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[35]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[3]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[3]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[67]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[67]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[38]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[38]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[6]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[6]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[35]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[35]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[3]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[3]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[67]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[67]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[38]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[38]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[6]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[6]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox",
+      "bits": 1600,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 81.359,
+      "clockAwareMaxNs": 325.436,
+      "minimumReportedSetupNs": 324.018,
+      "minimumReportedHoldNs": -0.686,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "324.018",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[615]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[615]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "325.436",
+          "clockSkewNs": "-0.857",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "324.018",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[871]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[871]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "325.436",
+          "clockSkewNs": "-0.857",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "324.018",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[679]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[679]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "325.436",
+          "clockSkewNs": "-0.857",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "324.018",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[935]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[935]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "325.436",
+          "clockSkewNs": "-0.857",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "324.018",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[647]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[647]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "325.436",
+          "clockSkewNs": "-0.857",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "-0.686",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[615]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[615]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "0.917",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-0.686",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[871]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[871]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "0.917",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-0.686",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[679]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[679]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "0.917",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-0.686",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[935]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[935]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "0.917",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-0.686",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|held_data[647]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox|dst_data[647]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "0.917",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_lifecycle:managed_lifetime.lifecycle|cdc_mailbox:commands",
+      "bits": 1,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448,
+      "minimumReportedSetupNs": 576.177,
+      "minimumReportedHoldNs": -6.128,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_lifecycle:managed_lifetime.lifecycle|cdc_mailbox:commands|held_data[0]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_lifecycle:managed_lifetime.lifecycle|cdc_mailbox:commands|dst_data[0]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_lifecycle:managed_lifetime.lifecycle|cdc_mailbox:commands|held_data[0]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_lifecycle:managed_lifetime.lifecycle|cdc_mailbox:commands|dst_data[0]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer",
+      "bits": 32,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448,
+      "minimumReportedSetupNs": 576.177,
+      "minimumReportedHoldNs": -6.128,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[3]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[3]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[6]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[6]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[12]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[12]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[15]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[15]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[13]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[13]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[3]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[3]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[6]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[6]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[12]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[12]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[15]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[15]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|held_data[13]",
+          "to": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer|dst_data[13]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box",
+      "bits": 198,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "clk_74a",
+      "destinationPeriodNs": 13.468,
+      "clockAwareMaxNs": 53.872,
+      "minimumReportedSetupNs": 46.952,
+      "minimumReportedHoldNs": 5.521,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[32]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[32]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[0]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[0]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[150]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[150]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[182]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[182]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[102]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[102]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[32]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[32]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[0]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[0]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[150]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[150]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[182]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[182]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[102]",
+          "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[102]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link",
+      "bits": 33,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448,
+      "minimumReportedSetupNs": 576.177,
+      "minimumReportedHoldNs": -6.128,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[30]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[30]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[31]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[31]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[28]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[28]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[29]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[29]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[26]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[26]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[30]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[30]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[31]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[31]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[28]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[28]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[29]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[29]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|held_data[26]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link|dst_data[26]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box",
+      "bits": 33,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448,
+      "minimumReportedSetupNs": 576.177,
+      "minimumReportedHoldNs": -6.128,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[32]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[32]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[29]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[29]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[30]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[30]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[31]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[31]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[26]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[26]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[32]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[32]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[29]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[29]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[30]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[30]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[31]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[31]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|held_data[26]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box|dst_data[26]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box",
+      "bits": 231,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "clk_74a",
+      "destinationPeriodNs": 13.468,
+      "clockAwareMaxNs": 53.872,
+      "minimumReportedSetupNs": 46.952,
+      "minimumReportedHoldNs": 5.521,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[32]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[32]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[0]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[0]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[150]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[150]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[182]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[182]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[102]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[102]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[32]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[32]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[0]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[0]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[150]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[150]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[182]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[182]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|held_data[102]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box|dst_data[102]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed",
+      "bits": 44,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448,
+      "minimumReportedSetupNs": 576.177,
+      "minimumReportedHoldNs": -6.128,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[2]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[2]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[9]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[9]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[8]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[8]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[7]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[7]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "576.177",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[11]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[11]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "571.448",
+          "clockSkewNs": "5.290",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[2]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[2]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[9]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[9]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[8]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[8]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[7]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[7]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "-6.128",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|held_data[11]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed|dst_data[11]",
+          "launchClock": "clk_74a",
+          "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "6.359",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command",
+      "bits": 32,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "clk_74a",
+      "destinationPeriodNs": 13.468,
+      "clockAwareMaxNs": 53.872,
+      "minimumReportedSetupNs": 46.952,
+      "minimumReportedHoldNs": 5.521,
+      "reportedSetupPaths": [
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[31]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[31]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[13]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[13]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[14]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[14]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[15]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[15]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        },
+        {
+          "slackNs": "46.952",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[10]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[10]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "53.872",
+          "clockSkewNs": "-6.359",
+          "dataDelayNs": "0.481"
+        }
+      ],
+      "reportedHoldPaths": [
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[31]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[31]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[13]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[13]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[14]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[14]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[15]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[15]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        },
+        {
+          "slackNs": "5.521",
+          "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|held_data[10]",
+          "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command|dst_data[10]",
+          "launchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+          "latchClock": "clk_74a",
+          "relationshipNs": "0.000",
+          "clockSkewNs": "-5.290",
+          "dataDelayNs": "0.231"
+        }
+      ]
+    }
+  ],
+  "globalMinimumReportedSlackNs": {
+    "setup": -9.138,
+    "hold": -6.128,
+    "recovery": 1.279,
+    "removal": -4.032
+  },
+  "globalWorstPaths": {
+    "setup": [
+      {
+        "slackNs": "-9.138",
+        "from": "companion_diagnostic_core_top:ic|reset_release:bridge_release|release_pipe[2]",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[32]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "-2.524",
+        "clockSkewNs": "5.290",
+        "dataDelayNs": "11.824"
+      },
+      {
+        "slackNs": "-9.138",
+        "from": "companion_diagnostic_core_top:ic|reset_release:bridge_release|release_pipe[2]",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[0]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "-2.524",
+        "clockSkewNs": "5.290",
+        "dataDelayNs": "11.824"
+      },
+      {
+        "slackNs": "-9.138",
+        "from": "companion_diagnostic_core_top:ic|reset_release:bridge_release|release_pipe[2]",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[150]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "-2.524",
+        "clockSkewNs": "5.290",
+        "dataDelayNs": "11.824"
+      }
+    ],
+    "hold": [
+      {
+        "slackNs": "-6.128",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[35]",
+        "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[35]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "0.000",
+        "clockSkewNs": "6.359",
+        "dataDelayNs": "0.231"
+      },
+      {
+        "slackNs": "-6.128",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[3]",
+        "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[3]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "0.000",
+        "clockSkewNs": "6.359",
+        "dataDelayNs": "0.231"
+      },
+      {
+        "slackNs": "-6.128",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|held_data[67]",
+        "to": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing|dst_data[67]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "0.000",
+        "clockSkewNs": "6.359",
+        "dataDelayNs": "0.231"
+      }
+    ],
+    "recovery": [
+      {
+        "slackNs": "1.279",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_startup:startup|startup_complete",
+        "to": "companion_diagnostic_core_top:ic|reset_release:cpu_release|release_pipe[2]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "-2.524",
+        "clockSkewNs": "5.290",
+        "dataDelayNs": "1.407"
+      },
+      {
+        "slackNs": "1.279",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_startup:startup|startup_complete",
+        "to": "companion_diagnostic_core_top:ic|reset_release:cpu_release|release_pipe[1]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "-2.524",
+        "clockSkewNs": "5.290",
+        "dataDelayNs": "1.407"
+      },
+      {
+        "slackNs": "1.279",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_startup:startup|startup_complete",
+        "to": "companion_diagnostic_core_top:ic|reset_release:cpu_release|release_pipe[0]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "-2.524",
+        "clockSkewNs": "5.290",
+        "dataDelayNs": "1.407"
+      }
+    ],
+    "removal": [
+      {
+        "slackNs": "-4.032",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_startup:startup|startup_complete",
+        "to": "companion_diagnostic_core_top:ic|reset_release:pixel_release|release_pipe[2]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "-1.257",
+        "clockSkewNs": "6.389",
+        "dataDelayNs": "1.100"
+      },
+      {
+        "slackNs": "-4.032",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_startup:startup|startup_complete",
+        "to": "companion_diagnostic_core_top:ic|reset_release:pixel_release|release_pipe[1]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "-1.257",
+        "clockSkewNs": "6.389",
+        "dataDelayNs": "1.100"
+      },
+      {
+        "slackNs": "-4.032",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_startup:startup|startup_complete",
+        "to": "companion_diagnostic_core_top:ic|reset_release:pixel_release|release_pipe[0]",
+        "launchClock": "clk_74a",
+        "latchClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+        "relationshipNs": "-1.257",
+        "clockSkewNs": "6.389",
+        "dataDelayNs": "1.100"
+      }
+    ]
+  },
+  "bundleHoldTreatment": "Clock-aware zero-min-delay still retains source/destination clock latency; negative hold reports retained",
+  "sourceSHA256": {
+    "tools/review_diagnostic_mailbox_proposal.py": "29a469f898676a016a6432633b1ae6ce84bcd46443501a2a3387afc91a8d79fc"
+  },
+  "limits": "DefaultSlow85 unplaced, reported path subset. No frozen constraints changed, no physical routing/skew/setup/hold/powerup/reset/I/O/packing/device closure. Positive bundle setup does not qualify remaining paths."
+}

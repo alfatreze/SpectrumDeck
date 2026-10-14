@@ -1,0 +1,96 @@
+{
+  "state": "prepared-held-through-ack-hold-only-proposal-not-adopted",
+  "mailboxes": [
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing",
+      "bits": 83,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox",
+      "bits": 1600,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 81.359,
+      "clockAwareMaxNs": 325.436
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_lifecycle:managed_lifetime.lifecycle|cdc_mailbox:commands",
+      "bits": 1,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer",
+      "bits": 32,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box",
+      "bits": 198,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "clk_74a",
+      "destinationPeriodNs": 13.468,
+      "clockAwareMaxNs": 53.872
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link",
+      "bits": 33,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box",
+      "bits": 33,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box",
+      "bits": 231,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "clk_74a",
+      "destinationPeriodNs": 13.468,
+      "clockAwareMaxNs": 53.872
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed",
+      "bits": 44,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command",
+      "bits": 32,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "clk_74a",
+      "destinationPeriodNs": 13.468,
+      "clockAwareMaxNs": 53.872
+    }
+  ],
+  "firstStageOnlyFalsePaths": 20,
+  "mappedBundleBits": 2287,
+  "scriptSHA256": "3f82315b156b9924f4ec1de7a6589e219afcc7b27620e1cb9fb0098ebfcb2882",
+  "sourceSHA256": {
+    "tools/prepare_diagnostic_mailbox_hold_proposal.py": "d53f23f7764d973ee923b35e78f71a532dabe0d9f7bb66c461af52a46bb9c87b"
+  },
+  "priorInventorySHA256": "3764168392d88b9d24cb7f83c6c84a8847e64089bc9f4be94ed1485d8eaba59a",
+  "limits": "Exact held bundle hold-only treatment, not a bundle setup falsepath. Four-period clock-aware maxima remain active. Requires physical latency/setup margins, destination consume/ack/sync-stage timing and joint reset lifetime before adoption. No CPU/reset/PLL/I/O exclusions.",
+  "parentEvidenceSHA256": "0af2da14adff59f682f22c970479b4e510a244934fa924cdee26a4259f732c92",
+  "holdProofEvidenceSHA256": "586009a2286e23c0b6a5d4cfb68a22aed9651138267eb624cb9cf86232feea15",
+  "bundleHoldOnlyFalsePaths": 10
+}

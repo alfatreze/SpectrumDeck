@@ -1,0 +1,10 @@
+{
+  "state": "installed-API-help-confirmed",
+  "quartus": "25.1std.0 Build1129 Lite",
+  "package": "::quartus::project6.0",
+  "command": "project_close -dont_export_assignments",
+  "verifiedHelp": "Do not export assignments to file; assignments are committed during project_close unless this option is used",
+  "scriptSHA256": "2937098fffd5d1cb9b97dbdb07c1de0bdde423707e84a0f204ef6222fb4b695d",
+  "execution": "quartus_sh -t /tmp/spectrumdeck-project-close-help-20261013.tcl; tool help returned successfully",
+  "limits": "Help confirms support; V7 map/STA strict input guard will validate effectiveness. Failed command-line interpreter invocations preserved under build/diagnostic-project-api-review."
+}

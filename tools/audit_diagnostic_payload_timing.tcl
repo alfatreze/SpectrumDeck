@@ -26,4 +26,4 @@ foreach check {setup hold} {
 }
 report_clocks -file ../payload-review/clocks.rpt
 delete_timing_netlist
-project_close
+project_close -dont_export_assignments

@@ -33,4 +33,4 @@ report_timing -setup -from $sources -to $bitmap -npaths 10 -detail full_path -fi
 report_sdc -file ../payload-age-review/constraints.rpt
 report_clocks -file ../payload-age-review/clocks.rpt
 delete_timing_netlist
-project_close
+project_close -dont_export_assignments

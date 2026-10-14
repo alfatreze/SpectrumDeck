@@ -19,4 +19,4 @@ foreach_in_collection reg [all_registers] {
 }
 close $stream
 delete_timing_netlist
-project_close
+project_close -dont_export_assignments

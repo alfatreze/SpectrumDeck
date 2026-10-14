@@ -1,6 +1,6 @@
 # Diagnostic APF command domain and SPI first consumption
 
-14 October 2026. V9 source/native candidate; mapping deferred while unrelated VM fitters run. No physical timing or card qualification.
+14 October 2026. V9 source/native and mapped-clock candidate; map and clock audit completed after the VM resource gate cleared. No physical timing or card qualification.
 
 ## Correct an actual raw recapture
 
@@ -39,3 +39,9 @@ Evidence under research/companion/diagnostic-target: project-export-v9-results.j
 V9's57 input files and archive were verified in `/tmp/spectrumdeck-diagnostic-bridge-domain-v9-20261014.gwFVCcOV`. No Quartus worker was started. The no-active-fitter guard found unrelated quartus_fit PIDs1004543/1004544, which remain untouched. An attempted SCP with an unresolved destination was automatically rejected before execution; a new explicit staging directory was then obtained and verified before the successful upload. This did not bypass the launch guard.
 
 Next: after the resource gate clears, map V9 and verify APF command source clocks/ordinary paths and all startup/RAM clocks. Reconcile/reset/SPI/active I/O/DDIO and firmware budgets before selecting fit. The prior V8 map/strict analysis reference is389.27s; this is not a measured V9 result. No fit, assembly, card copy or automation recreation is authorized by a passing simulation alone.
+
+## Completed V9 mapping
+
+V9 map/strict analysis completed in424.91s; the separate clock trace completed in62.73s. All57inputs,14mapreports and5clockreports are hash-verified in build/diagnostic-map-v9-retrieved; archive SHA256800cbad57e6b7c56e652dbb9b62519f801f181b08bcb75e865eac3450e9f96f4. All407internal command-mailbox registers now use clk_74a. Comparing all13866logical register names with V8 finds exactly203clock changes:202mailbox source registers plus the adjacent submitted flag. All other clock assignments are unchanged, with no added/removed logical registers. The29startup registers remain clocked by clk_74a. The initial comparison guard rejected the adjacent submitted flag; source review confirmed it shares supervisor_clk in bridge_mailboxes, and the reviewer scope was corrected without an RTL change.
+
+Resources remain12936registers/274432memory bits/1DSP/2PLLs/nineRAMrows. DefaultSlow85 strict unplaced setup/hold/recovery/removal remain−14.887/−30.470/+1.279/−4.032ns. Those global numbers remain dominated by unresolved crossing/reset classifications and do not measure closure of the corrected group. No timing exception has been adopted. Coverage has no missing/multiple clocks;4input and214output delay gaps remain. Next reconstruct exact crossing scopes for V9 while keeping the now-synchronous internal APF command group ordinary, then finish RAM-pin/SPI/reset/DDIO/I/O and firmware-budget contracts before physical fit selection. No fit/assembly/card deployment occurred.

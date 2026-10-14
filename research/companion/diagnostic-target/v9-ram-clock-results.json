@@ -1,0 +1,130 @@
+{
+  "state": "verified-320-mapped-RAM-clock-pins-nine-memory-groups",
+  "pinCount": 320,
+  "clocks": {
+    "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk": 256,
+    "clk_74a": 64
+  },
+  "ports": [
+    {
+      "scope": "ic|bridge|idt|altsyncram_component|auto_generated",
+      "port": "clk0",
+      "clock": "clk_74a",
+      "pinCount": 32
+    },
+    {
+      "scope": "ic|island|cpu|cpuregs_rtl_0|auto_generated",
+      "port": "clk0",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 32
+    },
+    {
+      "scope": "ic|island|cpu|cpuregs_rtl_0|auto_generated",
+      "port": "clk1",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 32
+    },
+    {
+      "scope": "ic|island|cpu|cpuregs_rtl_1|auto_generated",
+      "port": "clk0",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 32
+    },
+    {
+      "scope": "ic|island|cpu|cpuregs_rtl_1|auto_generated",
+      "port": "clk1",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 32
+    },
+    {
+      "scope": "ic|island|rom|mem_rtl_0|auto_generated",
+      "port": "clk0",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 32
+    },
+    {
+      "scope": "ic|island|workram[0].ram|mem_rtl_0|auto_generated",
+      "port": "clk0",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 8
+    },
+    {
+      "scope": "ic|island|workram[0].ram|mem_rtl_0|auto_generated",
+      "port": "clk1",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 8
+    },
+    {
+      "scope": "ic|island|workram[1].ram|mem_rtl_0|auto_generated",
+      "port": "clk0",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 8
+    },
+    {
+      "scope": "ic|island|workram[1].ram|mem_rtl_0|auto_generated",
+      "port": "clk1",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 8
+    },
+    {
+      "scope": "ic|island|workram[2].ram|mem_rtl_0|auto_generated",
+      "port": "clk0",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 8
+    },
+    {
+      "scope": "ic|island|workram[2].ram|mem_rtl_0|auto_generated",
+      "port": "clk1",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 8
+    },
+    {
+      "scope": "ic|island|workram[3].ram|mem_rtl_0|auto_generated",
+      "port": "clk0",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 8
+    },
+    {
+      "scope": "ic|island|workram[3].ram|mem_rtl_0|auto_generated",
+      "port": "clk1",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 8
+    },
+    {
+      "scope": "ic|transport|payload|payload|mem_rtl_0|auto_generated",
+      "port": "clk0",
+      "clock": "clk_74a",
+      "pinCount": 32
+    },
+    {
+      "scope": "ic|transport|payload|payload|mem_rtl_0|auto_generated",
+      "port": "clk1",
+      "clock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "pinCount": 32
+    }
+  ],
+  "status": {
+    "state": "completed-mapped-ram-pin-inventory-exact-metadata-review",
+    "inputCount": 57,
+    "unchangedInputs": 56,
+    "qsfOnlyAcceptedSuffix": "\nset_global_assignment -name LAST_QUARTUS_VERSION \"25.1std.0 Lite Edition\"",
+    "originalQSFsha256": "0c471b7af77569c6eccc6a237a2446eae6362d9527b2506660371f9d4f027f32",
+    "observedQSFsha256": "bcd1bd5a46b4b13f2549f18b45bb171ac311177f0a083eb2aca3d2d59d7e9bd0",
+    "scriptSHA256": "4c8b4a4d9d3f1865603b97304fa3c085104ac716c7364541a4cbb063d093c801",
+    "reportSHA256": {
+      "v9-ram-clocks/ram-pins.txt": "015e6621386cc1f4a798e4d43c98ec6f442a6f5c8235b3b2fd10808bca4bba1f",
+      "v9-ram-clocks/clocks.rpt": "5d6ac1831ee93ff334f6e67b80727c28fd9daaab764dc5a2e3bf01e3ae3c544c",
+      "v9-ram-clocks/observed-diagnostic.qsf": "bcd1bd5a46b4b13f2549f18b45bb171ac311177f0a083eb2aca3d2d59d7e9bd0",
+      "ram-clock-hierarchical-worker.log": "d838770ebc7cda3dcbec30f1cca5ba850508a00ea0fd4a1c738a868a72eec2a3",
+      "audit-ram-clocks-hierarchical.tcl": "4c8b4a4d9d3f1865603b97304fa3c085104ac716c7364541a4cbb063d093c801",
+      "audit-ram-clocks.tcl": "2c76e6a9a1804782d69ce1fb6a963f0270a77d44140b1a8692c9360c2aeec7cd",
+      "ram-clock-worker.log": "10fe2c47295b8484e1398c185562eec80be4edfde0a08f00df1dfaf8dfd1b915",
+      "pin-help-output.log": "e871961b054af03361d85bca354e8bcacf692ec266ba2f87651984261b3a932f",
+      "pin-help-output.tcl": "447aefffcfdca3eb3cc9e518b259eec83adb075d74d12a2b0790f7722699725c"
+    },
+    "limits": "Failed first query bypassed normal project close and Quartus appended only version metadata; exact bytes reviewed. RAM pin clock graph is mapped, not fitted packing/routing/behavior."
+  },
+  "reviewToolSHA256": "b09eeeb7df66af0e4abdd5a0b097dc75b693f2fb8fa6c6040c147afac432ce14",
+  "failureReview": "Initial nonrecursive wildcard matched no pins; documented -hierarchical query succeeds. Failed first script allowed Quartus to append only the exact version stamp; source/SDC inputs otherwise unchanged and original bytes retained.",
+  "limits": "All discovered mapped RAM atom clock pins, not fitted physical blocks/packing/timing or memory collision semantics. The font still has no RAM Summary row. No I/O or CDC constraint adoption, no device qualification."
+}

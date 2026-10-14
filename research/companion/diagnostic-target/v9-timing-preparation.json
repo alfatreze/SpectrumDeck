@@ -1,0 +1,100 @@
+{
+  "state": "prepared-V9-nine-asynchronous-mailboxes-one-ordinary-APF-group",
+  "mailboxes": [
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_catalog_metadata:metadata|companion_catalog_metadata_link:crossing|cdc_mailbox:crossing",
+      "bits": 83,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_catalog_display:display|cdc_mailbox:status_mailbox",
+      "bits": 1600,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 81.359,
+      "clockAwareMaxNs": 325.436
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_lifecycle:managed_lifetime.lifecycle|cdc_mailbox:commands",
+      "bits": 1,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_diagnostic_supervisor:island|companion_diagnostic_pad:pad|cdc_mailbox:transfer",
+      "bits": 32,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|cdc_mailbox:drain_link",
+      "bits": 33,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:receipt_box",
+      "bits": 33,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_command_mailbox:command_link|cdc_mailbox:request_box",
+      "bits": 231,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "clk_74a",
+      "destinationPeriodNs": 13.468,
+      "clockAwareMaxNs": 53.872
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:completed",
+      "bits": 44,
+      "sourceClock": "clk_74a",
+      "destinationClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationPeriodNs": 142.862,
+      "clockAwareMaxNs": 571.448
+    },
+    {
+      "scope": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_mailbox:result_link|cdc_mailbox:release_command",
+      "bits": 32,
+      "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "destinationClock": "clk_74a",
+      "destinationPeriodNs": 13.468,
+      "clockAwareMaxNs": 53.872
+    }
+  ],
+  "ordinaryMailbox": {
+    "scope": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box",
+    "bits": 198,
+    "sourceClock": "ic|clocks|supervisor|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk",
+    "destinationClock": "clk_74a",
+    "destinationPeriodNs": 13.468,
+    "clockAwareMaxNs": 53.872
+  },
+  "controlFirstStageScopes": 18,
+  "bundleHoldOnlyScopes": 9,
+  "resetAsyncClearScopes": 6,
+  "scriptSHA256": {
+    "v9-mailboxes.tcl": "f0d15955de4a3ebcad15d81efce9454549aac4c561581b77e167d7306bc2be86",
+    "v9-mailboxes-reset.tcl": "4c5dc259374e1d3f4cf44da956486b871b2d425e9436110d1ef485f41ffad459"
+  },
+  "sourceSHA256": {
+    "tools/prepare_diagnostic_v9_timing.py": "f0f0bdedce1e020200eab9e1c2e3f2926ddfb127bb0f02ead5b804bb24543b92",
+    "research/companion/diagnostic-target/bridge-domain-map-clock-results.json": "51ece1b7770a3aec39803a2b0ff6fd3d18c1d5c9d16a301a7e0e5a424671ff97",
+    "research/companion/diagnostic-target/mailbox-proposal-v2-preparation.json": "4bd8fa65ec781e48c62b17c7f44c9d09e047de84ae82ac508e8dda771f5107ef",
+    "research/companion/diagnostic-target/diagnostic-mailbox-age-test-results.json": "586009a2286e23c0b6a5d4cfb68a22aed9651138267eb624cb9cf86232feea15",
+    "research/companion/diagnostic-target/reset-release-test-results.json": "f8effd0452777683a8f99cd54ef9b20755c2b53a218a783febe75973d9335298"
+  },
+  "limits": "In-memory diagnostic experiments only. Clock-aware maxima retain clock latency, excluded hold is not positive measured hold. No SPI/PLL/I/O/CPU or ordinary APF data exclusions. No physical acceptance or frozen SDC adoption."
+}

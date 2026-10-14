@@ -1,0 +1,268 @@
+{
+  "state": "V9-all218-delay-gap-entries-match-source-classified-inventory",
+  "counts": {
+    "active-APF-SPI-or-PAD": 8,
+    "static-source-constant-or-high-impedance": 190,
+    "active-APF-video-DDIO": 17,
+    "active-APF-audio": 3
+  },
+  "activePorts": [
+    {
+      "port": "bridge_1wire",
+      "direction": "input",
+      "classification": "active-APF-SPI-or-PAD",
+      "source": {
+        "path": "src/fpga/apf/apf_top.v"
+      },
+      "requiredTreatment": "Actual receive/transmit/PAD clocks, external setup/hold/turnaround; inherited nominal serial period is insufficient"
+    },
+    {
+      "port": "bridge_spiss",
+      "direction": "input",
+      "classification": "active-APF-SPI-or-PAD",
+      "source": {
+        "path": "src/fpga/apf/apf_top.v"
+      },
+      "requiredTreatment": "Actual receive/transmit/PAD clocks, external setup/hold/turnaround; inherited nominal serial period is insufficient"
+    },
+    {
+      "port": "bridge_spimiso",
+      "direction": "input",
+      "classification": "active-APF-SPI-or-PAD",
+      "source": {
+        "path": "src/fpga/apf/apf_top.v"
+      },
+      "requiredTreatment": "Actual receive/transmit/PAD clocks, external setup/hold/turnaround; inherited nominal serial period is insufficient"
+    },
+    {
+      "port": "bridge_spimosi",
+      "direction": "input",
+      "classification": "active-APF-SPI-or-PAD",
+      "source": {
+        "path": "src/fpga/apf/apf_top.v"
+      },
+      "requiredTreatment": "Actual receive/transmit/PAD clocks, external setup/hold/turnaround; inherited nominal serial period is insufficient"
+    },
+    {
+      "port": "bridge_1wire",
+      "direction": "output",
+      "classification": "active-APF-SPI-or-PAD",
+      "source": {
+        "path": "src/fpga/apf/apf_top.v"
+      },
+      "requiredTreatment": "Actual receive/transmit/PAD clocks, external setup/hold/turnaround; inherited nominal serial period is insufficient"
+    },
+    {
+      "port": "bridge_spiclk",
+      "direction": "output",
+      "classification": "active-APF-SPI-or-PAD",
+      "source": {
+        "path": "src/fpga/apf/apf_top.v"
+      },
+      "requiredTreatment": "Actual receive/transmit/PAD clocks, external setup/hold/turnaround; inherited nominal serial period is insufficient"
+    },
+    {
+      "port": "bridge_spimiso",
+      "direction": "output",
+      "classification": "active-APF-SPI-or-PAD",
+      "source": {
+        "path": "src/fpga/apf/apf_top.v"
+      },
+      "requiredTreatment": "Actual receive/transmit/PAD clocks, external setup/hold/turnaround; inherited nominal serial period is insufficient"
+    },
+    {
+      "port": "bridge_spimosi",
+      "direction": "output",
+      "classification": "active-APF-SPI-or-PAD",
+      "source": {
+        "path": "src/fpga/apf/apf_top.v"
+      },
+      "requiredTreatment": "Actual receive/transmit/PAD clocks, external setup/hold/turnaround; inherited nominal serial period is insufficient"
+    },
+    {
+      "port": "scal_vid[0]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[1]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[2]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[3]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[4]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[5]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[6]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[7]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[8]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[9]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[10]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vid[11]",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_de",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_clk",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_skip",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_vs",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_hs",
+      "direction": "output",
+      "classification": "active-APF-video-DDIO",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_core_body.svh"
+      },
+      "requiredTreatment": "Forwarded pixel/phase90 and DDIO data/control packing plus receiver timing"
+    },
+    {
+      "port": "scal_audmclk",
+      "direction": "output",
+      "classification": "active-APF-audio",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_silence.sv"
+      },
+      "requiredTreatment": "Silent payload still has active MCLK/LRCK waveform and receiver clock requirements"
+    },
+    {
+      "port": "scal_audlrck",
+      "direction": "output",
+      "classification": "active-APF-audio",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_silence.sv"
+      },
+      "requiredTreatment": "Silent payload still has active MCLK/LRCK waveform and receiver clock requirements"
+    },
+    {
+      "port": "scal_auddac",
+      "direction": "output",
+      "classification": "active-APF-audio",
+      "source": {
+        "path": "src/fpga/diagnostic/companion_diagnostic_silence.sv"
+      },
+      "requiredTreatment": "Silent payload still has active MCLK/LRCK waveform and receiver clock requirements"
+    }
+  ],
+  "coverageSHA256": "18bbb8b95b0f62922f2fac56819c7663122f3581c764583c13ff61aee4d350f6",
+  "priorInventorySHA256": "01def470c5819d59c99503ac12ed83dc289617bcebb8ecefb1a63e6dd59c2f6f",
+  "exportEvidenceSHA256": "c6b5a090e29e7fdaba7e88c86d5ff9c433d919946f2b331a8d1243893184f6f9",
+  "reviewToolSHA256": "5b57d3c11a6f7da42a4cf64d1c0a2ee67724d74087fa69745c6fa2dd7bb9a0de",
+  "limits": "Source classification and exact delay-gap port reconciliation only. 190static/Z entries still need fitted fan-in/OE confirmation;28active entries need external SPI/PAD/video-DDIO/audio timing. No guessed input/output delays, broad exclusions, physical electrical or device acceptance."
+}

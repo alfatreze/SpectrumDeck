@@ -73,7 +73,7 @@
     "src/fpga/diagnostic/companion_diagnostic_core_top.sv": "9a5d252f23e0b2f86f68019055067dfc9f36b05ce183c7925c710a7031b11e14",
     "src/fpga/diagnostic/companion_catalog_metadata_link.sv": "330a4b13a2618384a379207142d3d4f21dc7a156aedb2a1bddde33f21148e6ee",
     "src/fpga/diagnostic/companion_catalog_metadata.sv": "be1867251c428ba82b6147275533090dbfd8193256d56ee8ddd146f982a1555f",
-    "src/fpga/diagnostic/companion_diagnostic_core_body.svh": "8dc86f26ce956e5bb55586c6ca0963b041772134070ec044973c5ee2fcd2fa49",
+    "src/fpga/diagnostic/companion_diagnostic_core_body.svh": "a6102813d2829256f8edbaeacf66b93ba62e550ef63abe002e046f8542e4fa93",
     "src/fpga/core/companion_diagnostic_bridge_mux.sv": "b90893b080e4e7ec95dbcfa86c2d96f73471ba8562f62d7a57548b72dd969858",
     "src/fpga/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51",
     "tools/prepare_companion_top_bridge.py": "104f15697201e560d9f1fe1da2624b85b469d2fb705a370cef7f918d6c0f0a42",
@@ -85,7 +85,7 @@
   },
   "generatedSHA256": {
     "run.log": "53bdb87df9aa7ce8c6f2f76e584d04eb6743fa3a4d99179620030bf5a8c9b0cc",
-    "companion_diagnostic_core_body.svh": "8dc86f26ce956e5bb55586c6ca0963b041772134070ec044973c5ee2fcd2fa49",
+    "companion_diagnostic_core_body.svh": "a6102813d2829256f8edbaeacf66b93ba62e550ef63abe002e046f8542e4fa93",
     "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "fixture-at-run.sv": "e1ffa72393a639c2b948fc89c495c5bf5f02eec621eeb23dac3e2f1d63ec97b6",
     "font.hex": "f292387e9aac3e7f29c368e3993af39038a2138efcdc125cdaec01e501267b5e",

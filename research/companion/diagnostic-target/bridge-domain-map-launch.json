@@ -1,0 +1,14 @@
+{
+  "state": "staged-not-launched-active-unrelated-fitters",
+  "scope": "V9 bridge-domain binding map/strict analysis only; no fit/assembly",
+  "archiveSHA256": "89b903344ea79a0d35050a11762161bc4c09b6fb2538de46da2bc740d4f08f4d",
+  "inputCount": 57,
+  "referenceRuntimeSeconds": 389.27,
+  "targetedFunctionalGate": "Actual APF command/guarded-copy/receipt/occupied-cancel/drain/lock-fault fixture and frozen V9 native replay pass",
+  "root": "/tmp/spectrumdeck-diagnostic-bridge-domain-v9-20261014.gwFVCcOV",
+  "workerPID": null,
+  "archiveAndInputsVerifiedOnVM": true,
+  "guard": "No new Quartus job: unrelated quartus_fit PIDs1004543/1004544 active; initial no-active-fit guard stopped before making a directory",
+  "nativeEvidence": "research/companion/diagnostic-target/bridge-domain-native-results.json",
+  "uploadReview": "An SCP attempt with an unresolved destination was rejected before execution. Recovered only after explicit mktemp path verification; all57staged input hashes verified. No guard bypass or job termination."
+}

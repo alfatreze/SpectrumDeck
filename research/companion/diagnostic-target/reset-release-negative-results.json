@@ -1,0 +1,16 @@
+{
+  "state": "expected-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-reset-release-negative/fixture-at-run.sv:19: pixel reset release edge count 1\n       Time: 41001  Scope: tb_diagnostic_reset_release\n",
+  "sourceSHA256": {
+    "src/fpga/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "tests/tb_diagnostic_reset_release.sv": "2023ce9b2ab166deaf7bb5a97aeccf21a30c943f297bde189ee403415518ca2e",
+    "tools/test_diagnostic_reset_release.py": "e4ea8d00ee5df20acf7a2922157e6e58710a467f1d4ef49e9b8f867067de69a0"
+  },
+  "generatedSHA256": {
+    "run.log": "40444b4b06c7f1cb3434b5569f366ded61db3c8b4fe09e0f61388633d250756d",
+    "reset-at-run.sv": "402b84db1c30985b8bde25729e12abec5beb11083cd8641b8f286c672e2a44a1",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "2023ce9b2ab166deaf7bb5a97aeccf21a30c943f297bde189ee403415518ca2e"
+  },
+  "limits": "Finite ideal-clock RTL synchronizer release/stop/phase proof, not analog metastability, recovery/removal MTBF, physical reset distribution or device startup qualification. Only the intended reset-synchronizer async pins are candidates for asynchronous recovery/removal treatment; downstream consumers remain timed. No occupied APF lifetime reset is authorized by this test."
+}

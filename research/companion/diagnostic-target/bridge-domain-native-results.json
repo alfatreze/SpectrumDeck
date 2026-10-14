@@ -1,0 +1,29 @@
+{
+  "state": "passed-frozen-v9-native-replay",
+  "result": "WARNING: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-export-v9/project/core/sprom.v:56: $readmemh: The behaviour for reg[...] mem[N:0]; $readmemh(\"...\", mem); changed in the 1364-2005 standard. To avoid ambiguity, use mem[0:N] or explicit range parameters $readmemh(\"...\", mem, start, stop);. Defaulting to 1364-2005 behavior.\nEntrypoint progress cycles=0 commands=0 visible=000000000000000000000000 pc=00000000\nEntrypoint progress cycles=200000 commands=1 visible=000000000000000000000501 pc=00002f40\nEntrypoint progress cycles=400000 commands=3 visible=000000000000000000010501 pc=0000083c\nEntrypoint progress cycles=600000 commands=6 visible=0000000000b7000000030501 pc=00000244\nEntrypoint progress cycles=800000 commands=11 visible=000000000040000000060502 pc=00000840\nEntrypoint progress cycles=1000000 commands=15 visible=0000000000160000000b0502 pc=000019ac\nEntrypoint progress cycles=1200000 commands=20 visible=000000000040000000100502 pc=00000844\nEntrypoint progress cycles=1400000 commands=21 visible=000000000008000000130502 pc=000001f4\nEntrypoint progress cycles=1600000 commands=23 visible=000000000040000000150501 pc=00001324\nEntrypoint progress cycles=1800000 commands=26 visible=0000000000b7000000170501 pc=00002344\nEntrypoint progress cycles=2000000 commands=31 visible=0000000000400000001a0502 pc=000018a8\nEntrypoint progress cycles=2200000 commands=36 visible=0000000000160000001f0502 pc=0000082c\nEntrypoint progress cycles=2400000 commands=40 visible=000000000040000000240502 pc=00002340\nEntrypoint progress cycles=2600000 commands=41 visible=000000000008000000270502 pc=00003190\nPASS marker-free diagnostic entrypoint/core: canceled late header/drain/neutral-A CRC retry/runtime same-size008A, commands=41 cycles=2720090 stack=672 maxstep=90875\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/diagnostic-bridge-domain-native-test/fixture-at-run.sv:54: $finish called at 387170996000 (1ps)\n",
+  "exportEvidenceSHA256": "c6b5a090e29e7fdaba7e88c86d5ff9c433d919946f2b331a8d1243893184f6f9",
+  "baselineEvidenceSHA256": "d46056a858c036e11b188e9ef726f2f23a12ef12ae88ad9b8f822ea109ed8265",
+  "measurements": {
+    "commands": 41,
+    "cycles": 2720090,
+    "observedStackBytes": 672,
+    "maximumObservedLoopCycles": 90875
+  },
+  "sourceSHA256": {
+    "tools/test_diagnostic_startup_native.py": "78956e544cca4756be25a63eef3f7f9a5442374cd55d4fd479d0d5067f88554f"
+  },
+  "generatedSHA256": {
+    "pixels.hex": "d8d305a9b96d84e684d52ffbbf6d425aa982d44d2d3547d0c0876e2f8e27a9ae",
+    "catalog.hex": "b96a5395e5b6fbc73687514dd7db3118b497e06ed9ab27c914eca8157560b231",
+    "run.log": "5e860afd6f13bd1acdcb1fa22dde00feab698f75b68377f13c54558b1ffd3e19",
+    "tool-at-run.py": "78956e544cca4756be25a63eef3f7f9a5442374cd55d4fd479d0d5067f88554f",
+    "companion_diagnostic_core_body.svh": "a6102813d2829256f8edbaeacf66b93ba62e550ef63abe002e046f8542e4fa93",
+    "frame-status.hex": "806e4e75501404556b94224ee7636b89218b479d277f025bff5a9ff4c681a2a0",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "firmware.hex": "c851bf38c65ccdd17bc165b9ada65afad82145f7d8b8195d084fdf1f1bb6a806",
+    "fixture-at-run.sv": "2bb2592c046020587651eeea55729411cf3be7c2e17b548937be97fafbfb5b5b",
+    "test.vvp": "279e0a46fbdf7880c69fba597d969e0542bf4d8a437a586a67fd5d9f6181d6a0",
+    "font.hex": "f292387e9aac3e7f29c368e3993af39038a2138efcdc125cdaec01e501267b5e"
+  },
+  "limits": "Actual linked firmware/Pico/synchronousROM/poisonedRAM/APF/metadata/title raster on frozen V7, finite247Bcatalog and emulated host/PAD. Ideal reset-aware PLL model, not vendor startup, frequency/phase, physical CDC/I/O/timing/packing/Pocket or worstcase budget proof."
+}

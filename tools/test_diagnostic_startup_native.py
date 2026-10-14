@@ -5,13 +5,13 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--version',choices=['v7','v8'],default='v7');args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--version',choices=['v7','v8','v9'],default='v7');args=parser.parse_args()
  evidence=ROOT/'research/companion/diagnostic-target';export_path=evidence/('project-export-'+args.version+'-results.json')
  export=json.loads(export_path.read_text());base=ROOT/('build/diagnostic-export-'+args.version)
  for n,h in export['exportSHA256'].items():assert sha(base/n)==h,n
  native_path=evidence/'diagnostic-entrypoint-results.json';native=json.loads(native_path.read_text());raw=ROOT/'build/diagnostic-entrypoint-test'
  for n,h in native['generatedSHA256'].items():assert sha(raw/n)==h,n
- out=ROOT/('build/diagnostic-startup-state-native-test' if args.version=='v8' else 'build/diagnostic-startup-native-test');out.mkdir(exist_ok=False)
+ out=ROOT/('build/diagnostic-bridge-domain-native-test' if args.version=='v9' else 'build/diagnostic-startup-state-native-test' if args.version=='v8' else 'build/diagnostic-startup-native-test');out.mkdir(exist_ok=False)
  for n in ['firmware.hex','font.hex','catalog.hex']:shutil.copyfile(raw/n,out/n)
  shutil.copyfile(base/'project/diagnostic/companion_diagnostic_core_body.svh',out/'companion_diagnostic_core_body.svh')
  text=(raw/'fixture-at-run.sv').read_text()
@@ -37,5 +37,5 @@ def main():
  'measurements':dict(zip(['commands','cycles','observedStackBytes','maximumObservedLoopCycles'],map(int,m.groups()))),
  'sourceSHA256':{'tools/test_diagnostic_startup_native.py':sha(Path(__file__))},'generatedSHA256':{f.name:sha(f) for f in out.iterdir() if f.is_file()},
  'limits':'Actual linked firmware/Pico/synchronousROM/poisonedRAM/APF/metadata/title raster on frozen V7, finite247Bcatalog and emulated host/PAD. Ideal reset-aware PLL model, not vendor startup, frequency/phase, physical CDC/I/O/timing/packing/Pocket or worstcase budget proof.'}
- (evidence/('startup-state-native-results.json' if args.version=='v8' else 'startup-native-results.json')).write_text(json.dumps(record,indent=2)+'\n');print(result)
+ (evidence/('bridge-domain-native-results.json' if args.version=='v9' else 'startup-state-native-results.json' if args.version=='v8' else 'startup-native-results.json')).write_text(json.dumps(record,indent=2)+'\n');print(result)
 if __name__=='__main__':main()

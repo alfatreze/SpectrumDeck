@@ -1,0 +1,47 @@
+{
+  "state": "preserved-simulator-fixture-failures",
+  "failures": [
+    {
+      "raw": "build/companion-real-bridge-declaration-failure",
+      "filesSHA256": {
+        "adapter-at-run.py": "ed824c568ff79892c360c4949b8a6d6dbd72aa58636c161c79a31042ca18dc5c",
+        "tool-at-run.py": "1b238019e20c5b55848ab31c3098a9dc60ace4fe51ba9a4d16f225e6f243f28f",
+        "compile.log": "b5e760252d971b205a34b6709a6205f4a94a52905775d69e0572160b1f37c9b9",
+        "fixture-at-run.sv": "b5685e07b605b95e5255db15f41fc85a86b57e39ef831dc99251f7abefa433a3",
+        "bridge-at-run.v": "3be6e6962875ee9dc791501c1b43e7b42ffe61f52ba142c010c3b50eb0c97962"
+      },
+      "logs": {
+        "compile.log": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-real-bridge-test/bridge-at-run.v:110: error: Unable to bind wire/reg/memory `rx_byte_done' in `tb_companion_real_bridge.dut'\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-real-bridge-test/bridge-at-run.v:313:      : A symbol with that name was declared here. Check for declaration after use.\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-real-bridge-test/bridge-at-run.v:110: error: Failed to elaborate input port 'i' expression (rx_byte_done) in instance dut.s03 of module: synch_3.\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-real-bridge-test/bridge-at-run.v:149: error: Unable to bind wire/reg/memory `rx_byte' in `tb_companion_real_bridge.dut'\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-real-bridge-test/bridge-at-run.v:312:      : A symbol with that name was declared here. Check for declaration after use.\n3 error(s) during elaboration.\n"
+      }
+    },
+    {
+      "raw": "build/companion-real-bridge-first-serial-failure",
+      "filesSHA256": {
+        "adapter-at-run.py": "d8f08483911030ec2710d8280fdde3f211165177e9cb195dc7bb2a19d351b388",
+        "run.log": "c9144346577603ecb0f1c5225d1408ea067b4a229b066a9ee598607b91c2ebab",
+        "tool-at-run.py": "1b238019e20c5b55848ab31c3098a9dc60ace4fe51ba9a4d16f225e6f243f28f",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fixture-at-run.sv": "b5685e07b605b95e5255db15f41fc85a86b57e39ef831dc99251f7abefa433a3",
+        "bridge-at-run.v": "fc80806a82b85b0e1d9316c4fbe682ce3ff17d1b79f0b233d9e44f05f286d055"
+      },
+      "logs": {
+        "run.log": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-real-bridge-test/fixture-at-run.sv:65: missing serial write\n       Time: 2086000  Scope: tb_companion_real_bridge.write_word\n",
+        "compile.log": ""
+      }
+    },
+    {
+      "raw": "build/companion-real-bridge-reset-edge-failure",
+      "filesSHA256": {
+        "run.log": "f3b1bfd17980e09cdd53d4db33a34d14d6678c06cf401e67539dfa2b59646a5e",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "fixture-at-run.sv": "5ee5246748ff15427ae14319d430d37199436cb988756709452c7cd56a2b7243",
+        "bridge-at-run.v": "fc80806a82b85b0e1d9316c4fbe682ce3ff17d1b79f0b233d9e44f05f286d055"
+      },
+      "logs": {
+        "run.log": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-real-bridge-test/fixture-at-run.sv:65: missing serial write state=9 addr=xxxxxxxx addressbytes=0 databytes=0 consumed=0 rx=xx\n       Time: 2086000  Scope: tb_companion_real_bridge.write_word\n",
+        "compile.log": ""
+      }
+    }
+  ],
+  "recovery": "Reversible receiver-declaration ordering plus explicit serial-host select assertion edge and observer use of actual ST_ADDR_0=9; no original APF logic change."
+}

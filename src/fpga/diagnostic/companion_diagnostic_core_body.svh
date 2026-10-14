@@ -43,7 +43,10 @@
  .target_dataslot_write_48_s(bflags[2]),.target_dataslot_getfile_s(bflags[1]),.target_dataslot_openfile_s(bflags[0]),
  .target_dataslot_id_s(bid),.target_dataslot_slotoffset_s(boffset),.target_dataslot_slotoffset_48_s(bhi),
  .target_dataslot_bridgeaddr_s(bbase),.target_dataslot_length_s(blength),.target_buffer_param_struct(bparam),.target_buffer_resp_struct(bresp),
- .i_clk_sync(pico),.supervisor_reset_n(sr),.i_write_strobe(bridge_strobe),.i_request_flag(1'b0),
+ // Tagged command_link has already crossed packet/strobe into clk_74a.
+ // The APF adapter must capture them in that same domain, not recross raw
+ // bridge outputs through a supervisor-clocked internal command mailbox.
+ .i_clk_sync(clk_74a),.supervisor_reset_n(br),.i_write_strobe(bridge_strobe),.i_request_flag(1'b0),
  .target_dataslot_done(bridge_done),.target_dataslot_err(bridge_error),
  .datatable_addr(table_address),.datatable_q(table_q),.datatable_wren(1'b0),.datatable_data(32'b0));
  // Receipt is bound to the actual accepted tag, not a stale done/status level.

@@ -1,0 +1,18 @@
+{
+  "state": "passed",
+  "result": "PASS real SPI:84 writes/42 buffered reads/840 consumed bytes,3 ideal rates/7phases,12cycle response delay, minconsume=72.000ns poison=0\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/companion-real-bridge-test/fixture-at-run.sv:92: $finish called at 372904000 (1ps)\n",
+  "sourceSHA256": {
+    "src/fpga/apf/io_bridge_peripheral.v": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+    "tests/tb_companion_real_bridge.sv": "b97e58dd5555be93d748cce09908022fbae0bc6d4add9d03d9694464cc359423",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "tools/prepare_apf_bridge_sim.py": "d8f08483911030ec2710d8280fdde3f211165177e9cb195dc7bb2a19d351b388",
+    "tools/test_companion_real_bridge.py": "1b238019e20c5b55848ab31c3098a9dc60ace4fe51ba9a4d16f225e6f243f28f"
+  },
+  "generatedSHA256": {
+    "run.log": "9fa4a5f9f8b8429208c63239605a9b7cb6aac8623d750f2d669a9c39971eb694",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixture-at-run.sv": "b97e58dd5555be93d748cce09908022fbae0bc6d4add9d03d9694464cc359423",
+    "bridge-at-run.v": "fc80806a82b85b0e1d9316c4fbe682ce3ff17d1b79f0b233d9e44f05f286d055"
+  },
+  "limits": "Original APF logic via reversible net/driver declarations, actual serial receive/transmit/FSM. Ideal14ns bridge clock, three modeled serial periods42/70/126ns and seven launch offsets, no state acquisition seed. Read response model delays12bridgecycles, no actual SystemFPGA/electrical/metastability/board/physical I/O or full core qualification."
+}

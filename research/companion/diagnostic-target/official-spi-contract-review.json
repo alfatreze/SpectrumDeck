@@ -1,0 +1,246 @@
+{
+  "state": "verified-official-source-classification-host-electrical-bounds-not-established",
+  "downloads": [
+    {
+      "url": "https://api.github.com/repos/open-fpga/core-template/commits/main",
+      "resolvedURL": "https://api.github.com/repos/open-fpga/core-template/commits/main",
+      "retrievedAtUTC": "2026-10-15T12:26:28.540476+00:00",
+      "sha256": "f3e705224efc2d3b46dd918d5a1cd7efc8e8a75ea40547b3f8f5134b5b8eecf8",
+      "file": "core-template/commit.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-template/da3a021b1eaf742604d86d8dc9b33a6666263e6a/src/fpga/apf/apf_constraints.sdc",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-template/da3a021b1eaf742604d86d8dc9b33a6666263e6a/src/fpga/apf/apf_constraints.sdc",
+      "retrievedAtUTC": "2026-10-15T12:26:28.880663+00:00",
+      "sha256": "18b72957181178b046c2f27711190cb426482edcd7b58fcda9cfea27e855dd2e",
+      "file": "core-template/apf/apf_constraints.sdc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-template/da3a021b1eaf742604d86d8dc9b33a6666263e6a/src/fpga/apf/io_bridge_peripheral.v",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-template/da3a021b1eaf742604d86d8dc9b33a6666263e6a/src/fpga/apf/io_bridge_peripheral.v",
+      "retrievedAtUTC": "2026-10-15T12:26:29.174643+00:00",
+      "sha256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+      "file": "core-template/apf/io_bridge_peripheral.v"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-template/da3a021b1eaf742604d86d8dc9b33a6666263e6a/src/fpga/apf/common.v",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-template/da3a021b1eaf742604d86d8dc9b33a6666263e6a/src/fpga/apf/common.v",
+      "retrievedAtUTC": "2026-10-15T12:26:29.457871+00:00",
+      "sha256": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+      "file": "core-template/apf/common.v"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-template/da3a021b1eaf742604d86d8dc9b33a6666263e6a/src/fpga/core/core_constraints.sdc",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-template/da3a021b1eaf742604d86d8dc9b33a6666263e6a/src/fpga/core/core_constraints.sdc",
+      "retrievedAtUTC": "2026-10-15T12:26:29.764339+00:00",
+      "sha256": "c0ffbe130cfcdd588a2ab32fe1a891ce2fa12ef1723a39d4ed1062b57acf90d7",
+      "file": "core-template/core/core_constraints.sdc"
+    },
+    {
+      "url": "https://api.github.com/repos/open-fpga/core-example-basicassets/commits/main",
+      "resolvedURL": "https://api.github.com/repos/open-fpga/core-example-basicassets/commits/main",
+      "retrievedAtUTC": "2026-10-15T12:26:30.560927+00:00",
+      "sha256": "403a7bc97dbd3b53a48fc9dcefaba41ad93aab62b4bc8e89aa8efb60a13eda96",
+      "file": "core-example-basicassets/commit.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-example-basicassets/e5f9c0a6bb92b50a47e8be597b7910cb2670ae3c/src/fpga/apf/apf_constraints.sdc",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-example-basicassets/e5f9c0a6bb92b50a47e8be597b7910cb2670ae3c/src/fpga/apf/apf_constraints.sdc",
+      "retrievedAtUTC": "2026-10-15T12:26:30.874503+00:00",
+      "sha256": "47fe6a363d5ba5fbd1de3663ba1a496e357272f69136a4aa7d1132a9098ecc44",
+      "file": "core-example-basicassets/apf/apf_constraints.sdc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-example-basicassets/e5f9c0a6bb92b50a47e8be597b7910cb2670ae3c/src/fpga/apf/io_bridge_peripheral.v",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-example-basicassets/e5f9c0a6bb92b50a47e8be597b7910cb2670ae3c/src/fpga/apf/io_bridge_peripheral.v",
+      "retrievedAtUTC": "2026-10-15T12:26:31.159465+00:00",
+      "sha256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+      "file": "core-example-basicassets/apf/io_bridge_peripheral.v"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-example-basicassets/e5f9c0a6bb92b50a47e8be597b7910cb2670ae3c/src/fpga/apf/common.v",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-example-basicassets/e5f9c0a6bb92b50a47e8be597b7910cb2670ae3c/src/fpga/apf/common.v",
+      "retrievedAtUTC": "2026-10-15T12:26:31.464380+00:00",
+      "sha256": "118954fe6623fe67dea38fdde553c6c40412a5f3737c3f83c7d9282c8e1bc374",
+      "file": "core-example-basicassets/apf/common.v"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-example-basicassets/e5f9c0a6bb92b50a47e8be597b7910cb2670ae3c/src/fpga/core/core_constraints.sdc",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-example-basicassets/e5f9c0a6bb92b50a47e8be597b7910cb2670ae3c/src/fpga/core/core_constraints.sdc",
+      "retrievedAtUTC": "2026-10-15T12:26:31.738952+00:00",
+      "sha256": "5c6be33b5259505139513dc1471293145c01e2c2b423385dc77207e97526594d",
+      "file": "core-example-basicassets/core/core_constraints.sdc"
+    },
+    {
+      "url": "https://api.github.com/repos/open-fpga/core-example-interact/commits/main",
+      "resolvedURL": "https://api.github.com/repos/open-fpga/core-example-interact/commits/main",
+      "retrievedAtUTC": "2026-10-15T12:26:32.531357+00:00",
+      "sha256": "9aede67df6c3f1cfd9b3c846acb6b345ec03df2eb484a42fe252b9ff85169015",
+      "file": "core-example-interact/commit.json"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-example-interact/dc9cddf5ec1a29edfc897898560459db21743b28/src/fpga/apf/apf_constraints.sdc",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-example-interact/dc9cddf5ec1a29edfc897898560459db21743b28/src/fpga/apf/apf_constraints.sdc",
+      "retrievedAtUTC": "2026-10-15T12:26:32.899683+00:00",
+      "sha256": "47fe6a363d5ba5fbd1de3663ba1a496e357272f69136a4aa7d1132a9098ecc44",
+      "file": "core-example-interact/apf/apf_constraints.sdc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-example-interact/dc9cddf5ec1a29edfc897898560459db21743b28/src/fpga/apf/io_bridge_peripheral.v",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-example-interact/dc9cddf5ec1a29edfc897898560459db21743b28/src/fpga/apf/io_bridge_peripheral.v",
+      "retrievedAtUTC": "2026-10-15T12:26:33.208583+00:00",
+      "sha256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+      "file": "core-example-interact/apf/io_bridge_peripheral.v"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-example-interact/dc9cddf5ec1a29edfc897898560459db21743b28/src/fpga/apf/common.v",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-example-interact/dc9cddf5ec1a29edfc897898560459db21743b28/src/fpga/apf/common.v",
+      "retrievedAtUTC": "2026-10-15T12:26:33.490896+00:00",
+      "sha256": "118954fe6623fe67dea38fdde553c6c40412a5f3737c3f83c7d9282c8e1bc374",
+      "file": "core-example-interact/apf/common.v"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-fpga/core-example-interact/dc9cddf5ec1a29edfc897898560459db21743b28/src/fpga/core/core_constraints.sdc",
+      "resolvedURL": "https://raw.githubusercontent.com/open-fpga/core-example-interact/dc9cddf5ec1a29edfc897898560459db21743b28/src/fpga/core/core_constraints.sdc",
+      "retrievedAtUTC": "2026-10-15T12:26:33.783425+00:00",
+      "sha256": "3f334de38a8abeeb1c3cee4027723c1d9611277f4bba75b48b45fbe3763fd13b",
+      "file": "core-example-interact/core/core_constraints.sdc"
+    },
+    {
+      "url": "https://www.analogue.co/developer/docs/openfpga/bus-communication",
+      "resolvedURL": "https://www.analogue.co/developer/docs/openfpga/bus-communication",
+      "retrievedAtUTC": "2026-10-15T12:26:34.265026+00:00",
+      "sha256": "d5952f57881ddb90cf434ceb885a42465aa12edfacbdbedc2dc4e7706c96aca9",
+      "file": "bus-communication.html"
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "open-fpga/core-template",
+      "revision": "da3a021b1eaf742604d86d8dc9b33a6666263e6a",
+      "comparisons": {
+        "io_bridge_peripheral.v": {
+          "officialSHA256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+          "localSHA256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+          "equalAfterUniversalNewlineDecode": true
+        },
+        "common.v": {
+          "officialSHA256": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+          "localSHA256": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+          "equalAfterUniversalNewlineDecode": true
+        },
+        "apf_constraints.sdc": {
+          "officialSHA256": "18b72957181178b046c2f27711190cb426482edcd7b58fcda9cfea27e855dd2e",
+          "localSHA256": "18b72957181178b046c2f27711190cb426482edcd7b58fcda9cfea27e855dd2e",
+          "equalAfterUniversalNewlineDecode": true
+        }
+      },
+      "coreConstraintsSHA256": "c0ffbe130cfcdd588a2ab32fe1a891ce2fa12ef1723a39d4ed1062b57acf90d7",
+      "templateSeparatesSPIAndBridgeGroups": true,
+      "coreConstraintLines": [
+        "set_clock_groups -asynchronous \\",
+        "-group { bridge_spiclk } \\",
+        "-group { clk_74a } \\",
+        "-group { clk_74b } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[3].gpll~PLL_OUTPUT_COUNTER|divclk }"
+      ]
+    },
+    {
+      "repository": "open-fpga/core-example-basicassets",
+      "revision": "e5f9c0a6bb92b50a47e8be597b7910cb2670ae3c",
+      "comparisons": {
+        "io_bridge_peripheral.v": {
+          "officialSHA256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+          "localSHA256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+          "equalAfterUniversalNewlineDecode": true
+        },
+        "common.v": {
+          "officialSHA256": "118954fe6623fe67dea38fdde553c6c40412a5f3737c3f83c7d9282c8e1bc374",
+          "localSHA256": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+          "equalAfterUniversalNewlineDecode": true
+        },
+        "apf_constraints.sdc": {
+          "officialSHA256": "47fe6a363d5ba5fbd1de3663ba1a496e357272f69136a4aa7d1132a9098ecc44",
+          "localSHA256": "18b72957181178b046c2f27711190cb426482edcd7b58fcda9cfea27e855dd2e",
+          "equalAfterUniversalNewlineDecode": true
+        }
+      },
+      "coreConstraintsSHA256": "5c6be33b5259505139513dc1471293145c01e2c2b423385dc77207e97526594d",
+      "templateSeparatesSPIAndBridgeGroups": true,
+      "coreConstraintLines": [
+        "set_clock_groups -asynchronous \\",
+        "-group { bridge_spiclk } \\",
+        "-group { clk_74a } \\",
+        "-group { clk_74b } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[3].gpll~PLL_OUTPUT_COUNTER|divclk }",
+        "set dram_chip_clk \"ic|mp1|mf_pllbase_inst|altera_pll_i|general[3].gpll~PLL_OUTPUT_COUNTER|divclk\"",
+        "set dram_cont_clk \"ic|mp1|mf_pllbase_inst|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk\"",
+        "set_input_delay -clock $dram_chip_clk -reference_pin [get_ports {dram_clk}] -max 5.9 [get_ports dram_dq[*]]",
+        "set_input_delay -clock $dram_chip_clk -reference_pin [get_ports {dram_clk}] -min 0.9 [get_ports dram_dq[*]]",
+        "set_output_delay -clock $dram_chip_clk -reference_pin [get_ports {dram_clk}] -max 2.0 [get_ports {dram_cke dram_a* dram_ba* dram_cas_n dram_ras_n dram_we_n}]",
+        "set_output_delay -clock $dram_chip_clk -reference_pin [get_ports {dram_clk}] -min -1.0 [get_ports {dram_cke dram_a* dram_ba* dram_cas_n dram_ras_n dram_we_n}]",
+        "set_multicycle_path -from $dram_chip_clk -to $dram_cont_clk -setup -end 2"
+      ]
+    },
+    {
+      "repository": "open-fpga/core-example-interact",
+      "revision": "dc9cddf5ec1a29edfc897898560459db21743b28",
+      "comparisons": {
+        "io_bridge_peripheral.v": {
+          "officialSHA256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+          "localSHA256": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+          "equalAfterUniversalNewlineDecode": true
+        },
+        "common.v": {
+          "officialSHA256": "118954fe6623fe67dea38fdde553c6c40412a5f3737c3f83c7d9282c8e1bc374",
+          "localSHA256": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+          "equalAfterUniversalNewlineDecode": true
+        },
+        "apf_constraints.sdc": {
+          "officialSHA256": "47fe6a363d5ba5fbd1de3663ba1a496e357272f69136a4aa7d1132a9098ecc44",
+          "localSHA256": "18b72957181178b046c2f27711190cb426482edcd7b58fcda9cfea27e855dd2e",
+          "equalAfterUniversalNewlineDecode": true
+        }
+      },
+      "coreConstraintsSHA256": "3f334de38a8abeeb1c3cee4027723c1d9611277f4bba75b48b45fbe3763fd13b",
+      "templateSeparatesSPIAndBridgeGroups": true,
+      "coreConstraintLines": [
+        "set_clock_groups -asynchronous \\",
+        "-group { bridge_spiclk } \\",
+        "-group { clk_74a } \\",
+        "-group { clk_74b } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk } \\",
+        "-group { ic|mp1|mf_pllbase_inst|altera_pll_i|general[3].gpll~PLL_OUTPUT_COUNTER|divclk }"
+      ]
+    }
+  ],
+  "reviewFindings": [
+    "The reviewed template and examples separate SPI and bridge clock groups; their broad group treatment is not adopted.",
+    "The three local APF files match each reviewed official source after newline decoding; raw hashes remain distinct where line endings differ.",
+    "The source comment gives aggregate 88-cycle word service timing, not minimum intraframe SPI pulse widths or source-byte hold.",
+    "The reviewed bus documentation abstracts the physical adapter and documents buffered read completion, not the required SPI pin-level limits.",
+    "No numerical host minimum SPI pulse/byte-hold contract was established by this bounded source review. This is not a claim that none exists elsewhere."
+  ],
+  "remainingRequirements": [
+    "host SPI high/low and byte-spacing bounds",
+    "MOSI/MISO setup and hold at receive pins",
+    "select assertion/deassertion and turnaround/OE timing",
+    "physical internal control/data differential delay and synchronizer reliability"
+  ],
+  "fetchToolSHA256": "f7bec47ad3301168bc8ea5feb158b8b09f68e23dfd3acc74a88b7d45455205e1",
+  "reviewToolSHA256": "17770bf51fbbb0650c02bd465af9f2c38385ef1d019d29975ba08ee1f496dae9",
+  "fetchRecovery": {
+    "failureRecordSHA256": "6a9c4c091726c99cb4002bfe918a13b7f61a44be52f59ddf5f47864c3fd47c06",
+    "initialToolSHA256": "cd775043cef42dfb25b3c664c9f7bb8b29d46f37a72f6419345bf7db65339e02",
+    "action": "System curl with normal TLS verification; no certificate-check bypass."
+  },
+  "limits": "Three commit-pinned official repos and one current official docs page reviewed. No manufacturer guarantee, physical measurement, SDC adoption, fit, assembly or deployment. No third-party cadence figure promoted to official SPI timing."
+}

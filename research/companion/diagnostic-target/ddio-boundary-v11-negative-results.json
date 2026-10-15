@@ -1,0 +1,5 @@
+{
+  "state": "expected-wrong-forwarded-clock-rejection",
+  "error": "forwarded/data DDIO clock ownership mismatch",
+  "toolSHA256": "923056da03bbcbba389156a270d5ba9665877215d856c3c958b6fea529cdb46c"
+}

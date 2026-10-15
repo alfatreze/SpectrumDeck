@@ -1,0 +1,13 @@
+# External-interface timing review
+
+15 October 2026. Source and V9 mapped-model review only; no fit or hardware observation.
+
+Original APF sends RGB upper/lower 12-bit halves on opposite DDIO edges, duplicates the four control bits on both edges, and forwards a clock generated from the 90-degree pixel output. The mapped pixel period is 81.359ns, with reported 20.339ns phase offset. An ideal centered DDR sample has approximately one quarter-period on either side, about 20.340ns. Fitted data/clock pin delays, board skew, receiver setup/hold and uncertainty consume this envelope. This arithmetic is not an external timing specification and does not justify guessed output delays. The data and forwarded clocks must stay related.
+
+The diagnostic's silent DAC is constant zero, but MCLK and LRCK are active. LRCK divides the master by 256. The requested 12.288MHz therefore implies 48kHz. A new discrepancy needs investigation: TimeQuest's generated ratio is 4153/(512×49) relative to the nominal 74.25MHz reference, implying about 12.291145MHz, or +255.955ppm relative to the request. The reported 81.359ns period agrees with that ratio. If it represented hardware exactly, LRCK would be about 48012.286Hz. It is not a device measurement: reconcile the realized PLL counters/fractional settings and TimeQuest clock derivation before changing IP or asserting frequency compliance. The rounded primary-clock SDC period alone is insufficient to explain a roughly 256ppm difference.
+
+Original APF SDC creates the primary clocks and derives PLL clocks but leaves its I/O-constraint section empty. The inherited nominal SPI clock and the source's 88-bridge-cycle aggregate word-throughput comment do not establish individual SPI pulse widths or the system's input/output timing. The previously verified first-consumption age and poisoning tests establish finite digital behavior, not analog metastability or physical input timing. PAD's actual one-wire receiver also remains separate from the tested typed-word mailbox.
+
+Next: inspect realized PLL parameters and clock derivation; bind DDIO launch/capture endpoints and skew/uncertainty reports; inspect the native PAD receiver and minimum relevant sampling ages. Retain explicit external assumptions when receiver/board requirements are unavailable. Do not import blanket asynchronous groups or invent input/output delay values. No fit launch until the named candidate's readiness review resolves these points.
+
+Source hashes, clock rows and calculations are retained in `research/companion/diagnostic-target/v9-external-contract-review.json`. Existing frozen IP and constraints remain unchanged.

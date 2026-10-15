@@ -1,0 +1,63 @@
+{
+  "state": "source-interface-contract-review-clock-model-discrepancy-open",
+  "sourceSHA256": {
+    "src/fpga/apf/apf_top.v": "6c24aa45a3dab52d8b86944cdd90330aa74cfdcd62e2d43e39d33d4791d173c7",
+    "src/fpga/apf/apf_constraints.sdc": "18b72957181178b046c2f27711190cb426482edcd7b58fcda9cfea27e855dd2e",
+    "src/fpga/diagnostic/companion_diagnostic_core_body.svh": "a6102813d2829256f8edbaeacf66b93ba62e550ef63abe002e046f8542e4fa93",
+    "src/fpga/diagnostic/companion_diagnostic_silence.sv": "b8727bc0706c716d413cc40cea48eb8937b01ddfda9cd57fe4bbcae5ffd9c0ed",
+    "src/fpga/diagnostic/ip/pixel_pll/spectrumdeck_diagnostic_pixel_pll.v": "5ce084959d5ac128ed64e9af8881c669731deb061dc85775d81790fb8d08abcc"
+  },
+  "clockReportSHA256": "5d6ac1831ee93ff334f6e67b80727c28fd9daaab764dc5a2e3bf01e3ae3c544c",
+  "mappedPixelClockRows": [
+    [
+      "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "Generated",
+      "81.359",
+      "12.29 MHz",
+      "0.000",
+      "40.679",
+      "50.00",
+      "49",
+      "1",
+      "",
+      "",
+      "",
+      "",
+      "false",
+      "ic|clocks|pixel|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|vco0ph[0]",
+      "{ ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk }"
+    ],
+    [
+      "ic|clocks|pixel|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk",
+      "Generated",
+      "81.359",
+      "12.29 MHz",
+      "20.339",
+      "61.018",
+      "50.00",
+      "49",
+      "1",
+      "90.0",
+      "",
+      "",
+      "",
+      "false",
+      "ic|clocks|pixel|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]",
+      "ic|clocks|pixel|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|vco0ph[0]",
+      "{ ic|clocks|pixel|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk }"
+    ]
+  ],
+  "requestedPixelMHz": 12.288,
+  "derivedClockRatioAtNominalReferenceMHz": 12.291145169005102,
+  "derivedRatioErrorPPM": 255.95450887871962,
+  "audioSampleRateIfDerivedRatioIsHardwareHz": 48012.28581642618,
+  "ddrNominalHalfEyeNs": 20.33975,
+  "contracts": {
+    "video": "Original APF DDIO sends RGB[23:12] high edge/RGB[11:0] low edge; controls repeated both edges; forwarded clock comes from pixel90. Receiver setup/hold, board skew and fitted pin clock/data skew remain unspecified. Quarter-period is an ideal timing envelope, not output-delay assignment.",
+    "audio": "Diagnostic DAC constant zero; LRCK phase[7] divides MCLK by256. Requested12.288MHz gives48kHz; derived-clock ratio differs, requiring reconciliation before asserting output frequency.",
+    "bridge": "Original APF88bridge-cycle word comment does not specify individual SPI edge/pulse minima. ExistingAPFSDC has no I/O delays.",
+    "pad": "Native APF1wire receiver external pulse widths and coherency need source/physical review; typed32bit downstream mailbox proof is separate."
+  },
+  "limits": "Source/mapped-model investigation only. The ratio discrepancy could be PLL quantization, TimeQuest modeling or parameter realization; not an observed hardware frequency or confirmed faulty PLL. Do not change PLL/SDC on this evidence alone."
+}

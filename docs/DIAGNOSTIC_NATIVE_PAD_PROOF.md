@@ -1,0 +1,17 @@
+# Original PAD serial-pin proof
+
+15 October 2026. Finite digital simulation of the original APF receiver, not a physical interface qualification.
+
+`test_native_pad_serial.py` compiles original `io_pad_controller.v`, original `synch_3`, and the diagnostic typed-word mailbox. A reversible simulator adapter separates the original `inout reg` into a wire pin and procedural driver, and moves existing declarations before use. An exact inverse comparison rejects any additional logic change. Production APF sources remain untouched.
+
+The host reads commands from the actual one-wire pin, sampling all 32 bits independently. It recognizes the native `4A10000C` poll and `4AFE0000` heartbeat, then responds with two complete 12-word controller reports using explicit 60-parent-cycle symbols. Independent checks verify every player's 32-bit key/type word, joystick word and low-16 trigger field. Player-one's complete key word passes through the actual diagnostic mailbox to the supervisor clock. Four native commands, two reports and 26 field/mailbox checks pass.
+
+Warm reset retains the APF-published key, as the original source specifies. The jointly reset downstream mailbox then republishes that coherent held key. Firmware's separately tested neutral-rearm policy remains necessary: a held key is not a fresh press. Withholding the subsequent poll reply raises the original receiver timeout. The test observes that timeout; it does not claim a later successful report after timeout recovery.
+
+The simulator explicitly initializes only the three free-running timeout/poll/heartbeat counters to zero. No protocol FSM, received word, byte index or input synchronizer acquisition state is seeded. This assumption is visible in the fixture and must be reconciled with FPGA power-up initialization; the result is not an uninitialized four-state cold-start proof. Resetting the receiver alone does not initialize all of these counters.
+
+Removing the type nibble from the simulated receiver's published key fails the independent oracle with `got00000010 expected10000010`. The original receiver logic was not repaired to make the positive test pass.
+
+Bridge and supervisor clocks are ideal 14ns/142ns; host symbols use one explicit phase and width. Real host pulse-width tolerance, all relative phases, metastability, pin/output-enable turnaround, fitted input timing and Pocket behavior remain outside this proof. No PAD false path or I/O delay is adopted. This advances the native receiver prerequisite while retaining the external timing gate.
+
+Evidence: `native-pad-serial-results.json` and `native-pad-type-negative-results.json` under `research/companion/diagnostic-target`; original/generated source and logs are hash-bound. Raw simulations are `build/native-pad-serial-test` and `build/native-pad-serial-type-negative`.

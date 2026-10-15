@@ -1,0 +1,18 @@
+{
+  "state": "expected-type-loss-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/tests/tb_native_pad_serial.sv:61: native PAD key/type mismatch player0 got00000010 expected10000010\n       Time: 15035916000  Scope: tb_native_pad_serial.check_frame",
+  "sourceSHA256": {
+    "src/fpga/apf/io_pad_controller.v": "70cda74af63d3baa53f87473e1d9e2d524ea305b299a3f832d6c1292771a305e",
+    "tests/tb_native_pad_serial.sv": "a88f3e5a01c8dab7da1bc6f52dd1d6998897aed8f0a3f3e54e8e8eca133bb2db",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "src/fpga/core/companion_diagnostic_pad.sv": "38fa100d2a2de4e89f33ae4876ddb16b77aa6c8f76b6d22a02b3530ccae1ba7b",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "tools/test_native_pad_serial.py": "2e4a90d7bbb51d73b70e62d597786fc82de3e1df61646ab2c403603369c8b8aa"
+  },
+  "generatedSHA256": {
+    "actual-pad.v": "bc102a32546bc17c52038f2eb46edbf0dc17ac12c63eeefbbb085cb84e7e5508",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "92399da7cc53f4a026b54704533c3548d99263035aafa6e507cc08eba462a5bb"
+  },
+  "limits": "Original receiver FSM with declaration-only reversible simulator adapter; three free-running counters explicitly start at0. No acquired protocol/word/sync state seeded. Finite ideal14ns bridge/142ns supervisor and60-cycle host symbols; not actual host timing, four-state uninitialized power-up, metastability, fitted I/O or Pocket qualification."
+}

@@ -1,0 +1,11 @@
+{
+  "state": "expected-premature-title-publication-counterexample",
+  "sourceSHA256": "d629c2dc7fb3c7a2efd8dae02ef2003e0b4b8e324ad4ca6025c3be48c62721cc",
+  "toolSHA256": "75a6f59ab3c6ba12c301a23d7d44cc1afce825050dc95f4f276f7478a2a8a1b0",
+  "result": "Assertion failed: (out.count==0), function compare, file incremental_titles_probe.c, line 10.\n",
+  "generatedSHA256": {
+    "titles-negative.c": "9ed1179bf91b2b7056f704c21a2e7a0b9d0f89d350637b9be42ccfb5f4b1d5e3",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "1cd20c9d1ea2edace3c26e81057a5c69a32671a77fec107c56d8aa3008167385"
+  }
+}

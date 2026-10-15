@@ -9,9 +9,10 @@ typedef struct {
  sd_diagnostic_presentation presentation;
  sd_diagnostic_input input;
  sd_diagnostic_titles titles;
+ sd_diagnostic_title_cursor conversion;
  sd_diagnostic_status submitted;
  uint8_t next_word;
- bool have_titles,have_submitted;
+ bool have_titles,have_submitted,converting;
 } sd_diagnostic_catalog_loop;
 /* Validates ABI2/configuration in <=2 reads; never resets transport or bank.
  * Caller exclusively owns this bank and application. Published page is immutable
@@ -19,7 +20,9 @@ typedef struct {
 bool sd_diagnostic_catalog_loop_init(sd_diagnostic_catalog_loop *,sd_diagnostic_application *,sd_diagnostic_bus_ops,void *);
 /* One input read, one application step, then at most one title-word write OR
  * one <=5-transaction scalar publication attempt. <=6 UI transactions; parser/
- * transport work is separate. First READY step converts <=5x256 source bytes.
+ * transport work is separate. Conversion reads <=32 source bytes per call;
+ * up to190 cells are cleared at conversion begin/failure. Partial conversion
+ * never stages title words or publishes READY.
  * Every new READY lifetime rewrites all48 words before admission. Selection and
  * diagnostics coalesce to latest status; cancellation abandons staged titles.
  * OK means admitted/unchanged, PENDING includes staging; no visibility guarantee.

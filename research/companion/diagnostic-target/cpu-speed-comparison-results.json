@@ -1,0 +1,26 @@
+{
+  "state": "identical-firmware-passes-7-and-14MHz-digital-workloads",
+  "profiles": [
+    {
+      "nominalMHz": 7,
+      "maximumObservedCycles": 124539,
+      "millisecondsOnlyAtNominalClock": 17.791285714285713,
+      "romBytes": 16176,
+      "globalBytes": 2876,
+      "observedStackBytes": 688,
+      "evidenceSHA256": "1465466cbdab1ab4e0fd8eca718d6a7c612fbc8df7546298e1e295ab6bea10cd"
+    },
+    {
+      "nominalMHz": 14,
+      "maximumObservedCycles": 124539,
+      "millisecondsOnlyAtNominalClock": 8.895642857142857,
+      "romBytes": 16176,
+      "globalBytes": 2876,
+      "observedStackBytes": 688,
+      "evidenceSHA256": "b5c315cc1e33f5d868e81eded9c18ebbd3cff3a52fd50fc327e14a144b7557f0"
+    }
+  ],
+  "firmwareBinarySHA256": "9f6f779eefe2a71fccebd0f21f6a6d33c301bdede20a48609aeb9adb3892f0e9",
+  "reviewToolSHA256": "0e28edb27446b348f79157d1b17f6fe9dd710648f4dc1601d30af047d60159ab",
+  "limits": "Ideal CPU periods142ns/71.428ns, not exact physical7/14MHz. Two-state emulated-host profile only. PLL/wrappers/config frozen at7MHz. Faster CPU needs new vendorPLL output/timebase configuration and full clock/RAM/CDC/constraint/map/physical review; no frequency/timing/power/device guarantee."
+}

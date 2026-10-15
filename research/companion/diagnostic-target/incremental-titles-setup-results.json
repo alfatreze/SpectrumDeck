@@ -1,0 +1,21 @@
+{
+  "state": "preserved-test-harness-corrections-and-stack-evidence",
+  "corrections": [
+    "Renaming the included regression main to a non-main int function triggered return-type diagnostics; generated helper now has void return type. Original regression fixture unchanged.",
+    "Cancellation fixture injected a failed input read then immediately pressed B without neutral rearm. Corrected fixture tests cancellation with valid input and checks failed-read/rearm separately. Input policy/RTL were not changed."
+  ],
+  "SHA256": {
+    "build/incremental-titles-full-test/loop-compile.log": "c5fc168941487fba2ca0ad70628986774c5f0465bc2aa0f1d20cc34f7ac9c0a3",
+    "build/incremental-titles-full-test/incremental_catalog_loop_probe.c": "8b9c8f5a639640cb8e61292cfdbf542b2dadd1303ffed37b5f0f97b9b2acb553",
+    "build/incremental-titles-full-test/test_incremental_titles.py": "4138fa3aa97637073939ff42e95a0026267814e4823be21395de506ae9d21ec3",
+    "build/incremental-titles-verified-test/loop-run.log": "6cda0f8897fe6bd80ef1ca7b9d76e229b043f80c0a5142ef3ddbc4db4b51ec6f",
+    "build/incremental-titles-verified-test/incremental_catalog_loop_probe.c": "495422ad41190b2d57f05fea33f26d912665583bb31545a55a71db48f99c3cca",
+    "build/incremental-titles-verified-test/test_incremental_titles.py": "6dfc0381bcb9a45ae408d60b4445c37d2da538567ce6ec8b154d8a32392fa10b",
+    "build/incremental-titles-complete-test/titles.su": "a295527df04d1dbe20997de86fd3adfc874a1b7500edcc6d3c0b24015ad5388f",
+    "build/incremental-titles-complete-test/loop.su": "397d65c3075cbdad59141a25c60d87cd6bf3b0666bd8513cf5e92e7f7619c696"
+  },
+  "stack": {
+    "titles.su": "src/companion/diagnostic_titles.c:31:sd_diagnostic_titles_pack\t48\tstatic\nsrc/companion/diagnostic_titles.c:42:sd_diagnostic_titles_begin\t0\tstatic\nsrc/companion/diagnostic_titles.c:57:sd_diagnostic_titles_step\t32\tstatic\n",
+    "loop.su": "src/companion/diagnostic_catalog_loop.c:3:sd_diagnostic_catalog_loop_init\t32\tstatic\nsrc/companion/diagnostic_catalog_loop.c:14:sd_diagnostic_catalog_loop_step\t48\tstatic\n"
+  }
+}

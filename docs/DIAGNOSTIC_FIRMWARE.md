@@ -29,3 +29,7 @@ Evidence is under research/companion/diagnostic-target: ddio-source-review.json,
 ## Full-page stress measurement — 15 October
 
 The isolated five-row/255-byte-title native probe now disproves generalizing the small-catalog loop interval. The PAGING→READY call takes139077cycles with phase tracing;124394cycles are spent in the title-conversion function. At actual7MHz those are about19.87ms/17.77ms. Incremental title-word staging alone does not bound conversion. See `DIAGNOSTIC_FULLPAGE_BUDGET.md` for exact workload, independent frame oracles, compiled simulation limits and incomplete Icarus reference. Frozen firmware is unchanged; incremental conversion is the next firmware correction before claiming a frame service budget.
+
+## Incremental titles and CPU-speed comparison — 15 October
+
+Live companion sources now convert at most32title bytes per loop call and keep partial titles unpublished. Sanitized conversion/cancel/replacement regressions and the five-row native workload pass. The measured peak moves to MOUNTING:124539cycles, about17.79ms at actual7MHz. Identical firmware passes a nominal14MHz CPU/timebase model with the same cycle maximum (about8.90ms). Physical PLL/clock/CDC/RAM/timing support for14MHz remains unqualified; frozen images and7MHz configuration are unchanged. See `DIAGNOSTIC_CPU_SPEED_REVIEW.md` for evidence, limits and the separate14MHz candidate plan.

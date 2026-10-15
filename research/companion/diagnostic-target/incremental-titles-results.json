@@ -1,0 +1,58 @@
+{
+  "state": "passed-incremental-title-sanitized-regressions",
+  "cases": [
+    {
+      "case": "incremental-scalars",
+      "result": "PASS diagnostic titles: all Unicode scalars/256 prefix lengths/ASCII-Latin1/fallback/full-tail UTF8 rejection/5rows/blank unpublished failure/alias/immutability",
+      "sources": {
+        "src/companion/diagnostic_titles.c": "d629c2dc7fb3c7a2efd8dae02ef2003e0b4b8e324ad4ca6025c3be48c62721cc",
+        "tests/incremental_titles_scalar_probe.c": "a59ba64a266250a88d420eeacc017881c7a551d892fa79af13069b6d8b84b926"
+      }
+    },
+    {
+      "case": "titles",
+      "result": "PASS diagnostic titles: all Unicode scalars/256 prefix lengths/ASCII-Latin1/fallback/full-tail UTF8 rejection/5rows/blank unpublished failure/alias/immutability",
+      "sources": {
+        "src/companion/diagnostic_titles.c": "d629c2dc7fb3c7a2efd8dae02ef2003e0b4b8e324ad4ca6025c3be48c62721cc",
+        "tests/diagnostic_titles_probe.c": "6be13e636fe37671dc70ea18e8994b71514b5ec15d6ba4694fc2c657238c39a3"
+      }
+    },
+    {
+      "case": "incremental",
+      "result": "PASS incremental titles: budgets1..33/zero budget, five full rows, UTF8 splits, every malformed tail position, unterminated/empty/alias and final publication",
+      "sources": {
+        "src/companion/diagnostic_titles.c": "d629c2dc7fb3c7a2efd8dae02ef2003e0b4b8e324ad4ca6025c3be48c62721cc",
+        "tests/incremental_titles_probe.c": "adb577ac2fc5dbe82ad7d832c458bd8aaaf47014e768a7f4225f3563f16063ba"
+      }
+    },
+    {
+      "case": "loop",
+      "result": "PASS catalog loop: one word/step, <=6 UI transactions, all48 word failures/retries, fresh selection coverage, latest selection, cancellation/replacement, scalar failures/busy, malformed title, neutral rearm and drain through UI faults\nPASS incremental catalog loop: cancel at all39 partial chunks, input failure does not gate conversion/service, no partial READY/staging, clean replacement/all48 words",
+      "sources": {
+        "src/companion/diagnostic_catalog_loop.c": "ea80e785b2b3e001ffe6bb1f9d2065056d48c1a5eb219a22ff86294e26a265bb",
+        "src/companion/diagnostic_loop.c": "347af0faa7010e8fc93e1ebbf01ba36b2499cb556fd0f13b84b4c805809c340a",
+        "src/companion/diagnostic_titles.c": "d629c2dc7fb3c7a2efd8dae02ef2003e0b4b8e324ad4ca6025c3be48c62721cc",
+        "src/companion/diagnostic_input.c": "ac09689e9e011d1ecd3a002295218d170234adf0e0c06f9705e60bb0179b06ec",
+        "src/companion/diagnostic_application.c": "183c28c796a586d6564b6cbf28f208cd7575fe4867321250016995b98a5b4c00",
+        "src/companion/diagnostic_presentation.c": "a71ff50139585c984c2c51b8e1297a1309e4779f12cbaac14ed0d6d09e9f1fbf",
+        "src/companion/catalog_transport.c": "76a202e2c4f703be85983c3d3ac7cedf836bb2e4a2c9d9faa08d86bc0d783974",
+        "src/companion/catalog_reader.c": "ecce16cef5e4be5c5869ab82152840d5ba791591736b68723f50e9076724654f",
+        "tests/incremental_catalog_loop_probe.c": "72e431adb43283d0281e5279e4e1d54b48b4616f0e569fb10ce1cf232224a553"
+      }
+    }
+  ],
+  "toolSHA256": "e278a521ef8685a386d1370c6d2439df2c49b58c617ed610fc73ba131a983590",
+  "sharedScalarFixtureSHA256": "6be13e636fe37671dc70ea18e8994b71514b5ec15d6ba4694fc2c657238c39a3",
+  "sharedLoopFixtureSHA256": "18e43e317aa3b75690230ae1eb1e1769d0839462b334e0d725638b2cb290ebc7",
+  "generatedSHA256": {
+    "loop-regression-at-run.c": "327abf7e1abaf6f10721dca6b9dc7907fdb7a3dbb95ce8967202f88d8877aed8",
+    "incremental-scalars-run.log": "050dabf49916a7936ebbb48c524ce571b18f7f7d801483e9557aa5a6a4b0d4ad",
+    "incremental-run.log": "85995c9c0de4f4a9f139eebf23b6dae67a905d2f4990c962d95cb0ba7e9c1171",
+    "loop-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "incremental-scalars-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "incremental-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "titles-run.log": "050dabf49916a7936ebbb48c524ce571b18f7f7d801483e9557aa5a6a4b0d4ad",
+    "titles-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "loop-run.log": "91663f925df469efe805befea07a896a046d1818432fa917b780f1defd5a20cb"
+  }
+}

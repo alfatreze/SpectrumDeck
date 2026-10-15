@@ -21,12 +21,18 @@ sd_diagnostic_loop_result sd_diagnostic_catalog_loop_step(sd_diagnostic_catalog_
  else {loop->input.armed=false;loop->input.previous=0;}
  /* Observe invalidation before stepping too: cancel/remount can complete a
   * transition in this call, but can never retain an old owned title image. */
- if(app->state!=SD_APP_READY){loop->have_titles=false;loop->next_word=0;}
+ if(app->state!=SD_APP_READY){loop->have_titles=false;loop->converting=false;loop->next_word=0;}
  sd_diagnostic_application_step(app,budget);
- if(app->state!=SD_APP_READY){loop->have_titles=false;loop->next_word=0;}
+ if(app->state!=SD_APP_READY){loop->have_titles=false;loop->converting=false;loop->next_word=0;}
  else if(!loop->have_titles){
-  if(!sd_diagnostic_titles_pack(&app->page,&loop->titles))return result;
-  loop->have_titles=true;loop->next_word=0;loop->have_submitted=false;
+  if(!loop->converting){
+   if(!sd_diagnostic_titles_begin(&loop->conversion,&app->page,&loop->titles))return result;
+   loop->converting=true;loop->have_submitted=false;
+  }
+  sd_diagnostic_title_result conversion=sd_diagnostic_titles_step(&loop->conversion,32);
+  if(conversion==SD_TITLES_INVALID){loop->converting=false;return result;}
+  if(conversion==SD_TITLES_PENDING){result.presentation=SD_PRESENT_PENDING;return result;}
+  loop->converting=false;loop->have_titles=true;loop->next_word=0;loop->have_submitted=false;
  }
  uint8_t rows=loop->have_titles?loop->titles.count:0;
  if(!rows)loop->input.selected=0;

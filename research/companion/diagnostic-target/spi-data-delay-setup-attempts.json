@@ -1,0 +1,15 @@
+{
+  "state": "preserved-fixture-and-observer-setup-attempts",
+  "attempts": [
+    "Initial delay wire assignment preceded rx_byte declaration; elaboration failed, declaration order corrected in generated test only.",
+    "Expected late-data mutant produced missing serial write instead of serial write scoreboard; observer accepts either existing independent failure. No RTL repair."
+  ],
+  "SHA256": {
+    "build/bridge-spi-data-delay/tool-at-run.py": "f817725329911a41b9b1ec574d1399c54e328054501ac869fef82d68a5b393f4",
+    "build/bridge-spi-data-delay/0/bridge-at-run.v": "9217488d9228c101005cdd0a69eacbc3c04b932b3f6ad6a8468c70101a2bb569",
+    "build/bridge-spi-data-delay/0/fixture-at-run.sv": "85a8332ba823cb8a9a8121a5fcedf98d59344f8bd6ed7f818034c6cf2af75fd2",
+    "build/bridge-spi-data-delay/0/compile.log": "b43087ecbc919cb33c4b5fba255fe3a7ac89d44ad3f56112d32a05ff5be88fac",
+    "build/bridge-spi-data-delay-declared/tool-at-run.py": "d25b921606e7b310219a1a1ee5eef6da45f869eda42c96bdee6545774c4a81f2",
+    "build/bridge-spi-data-delay-declared/56/run.log": "1ea353af993e7de68ec1984d8fce04124f7bb0f3f3439eb96dea86107fcf9a23"
+  }
+}

@@ -50,3 +50,7 @@ Next work is the bounded SPI/PAD and video/audio/DDIO contract, followed by an e
 ## Native maximum-copy cost probe — 15 October
 
 An isolated linked RV32I/Pico/APF profile now verifies an exact256-byte private copy, retaining short/error/cancel/drain and seeded-string cases. Instrumented callback polls reach48359CPUcycles (about6.908ms only if the real supervisor clock is7MHz), with208852totalcycles and272-byte observed SP high-water across seven host commands. The preserved earlier profile is unchanged. This finite callback measurement excludes full application/input/presentation/CRC worst-case composition and does not close the firmware deadline gate. Two runner-generation failures were preserved and corrected without production-source changes. Evidence: max-copy-native-results.json and max-copy-native-chain-results.json.
+
+## SPI relevant data-delay probe — 15 October
+
+`docs/DIAGNOSTIC_SPI_DATA_CAPTURE_CONTRACT.md` records the original control/data schedule and finite delay experiment: added0/28/41ns data delay passes the existing workload;56ns fails. The measured last-relevant sample age is44ns under ideal14ns bridge clocks. This advances the digital contract but supplies neither real host pulse minima nor a physical max-delay recommendation. Existing−4.341ns unplaced hold remains retained; no SPI exception is adopted.

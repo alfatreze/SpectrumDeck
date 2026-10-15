@@ -1,0 +1,58 @@
+{
+  "state": "passed-finite-data-delay-envelope-and-late-data-counterexample",
+  "cases": [
+    {
+      "injectedDataDelayNs": 0,
+      "expectedFailure": false,
+      "result": "MIN_RELEVANT_SAMPLE_AGE 44.000ns\nPASS real SPI:84 writes/42 buffered reads/840 consumed bytes,3 ideal rates/7phases,12cycle response delay, minconsume=72.000ns poison=0\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/bridge-spi-data-delay-final/0/fixture-at-run.sv:95: $finish called at 372904000 (1ps)",
+      "generatedSHA256": {
+        "bridge-at-run.v": "b4959a341e47ad4b784838b02c5acb5c6c60cd32e6b86ae4c138c9f76e9796c3",
+        "fixture-at-run.sv": "85a8332ba823cb8a9a8121a5fcedf98d59344f8bd6ed7f818034c6cf2af75fd2",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.log": "5e00ffa1f443e3d898824bc543129f6c8ffa23e8af95cb53fb9aca35ae3bedd9"
+      }
+    },
+    {
+      "injectedDataDelayNs": 28,
+      "expectedFailure": false,
+      "result": "MIN_RELEVANT_SAMPLE_AGE 44.000ns\nPASS real SPI:84 writes/42 buffered reads/840 consumed bytes,3 ideal rates/7phases,12cycle response delay, minconsume=72.000ns poison=0\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/bridge-spi-data-delay-final/28/fixture-at-run.sv:95: $finish called at 372904000 (1ps)",
+      "generatedSHA256": {
+        "bridge-at-run.v": "9c391d47f2e77b3b4a6eac9e14224424d93fa50899296caa3b4d6336127cc7ad",
+        "fixture-at-run.sv": "85a8332ba823cb8a9a8121a5fcedf98d59344f8bd6ed7f818034c6cf2af75fd2",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.log": "831dccdfbe4972dae951c572ee053d08002fa8c6b90d15eadaf285bb65f297d8"
+      }
+    },
+    {
+      "injectedDataDelayNs": 41,
+      "expectedFailure": false,
+      "result": "MIN_RELEVANT_SAMPLE_AGE 44.000ns\nPASS real SPI:84 writes/42 buffered reads/840 consumed bytes,3 ideal rates/7phases,12cycle response delay, minconsume=72.000ns poison=0\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/bridge-spi-data-delay-final/41/fixture-at-run.sv:95: $finish called at 372904000 (1ps)",
+      "generatedSHA256": {
+        "bridge-at-run.v": "e628cbfe4818b1bb75b39af6156d28bcd44bc56b96d76ef652a50b130dcb33f1",
+        "fixture-at-run.sv": "85a8332ba823cb8a9a8121a5fcedf98d59344f8bd6ed7f818034c6cf2af75fd2",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.log": "6cfdbb28acedf64732a39cc869780a6a7d81c4baab2e0ce64a91ae4725dfa291"
+      }
+    },
+    {
+      "injectedDataDelayNs": 56,
+      "expectedFailure": true,
+      "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/bridge-spi-data-delay-final/56/fixture-at-run.sv:67: missing serial write state=5 addr=7d600000 addressbytes=0 databytes=0 consumed=44 rx=xX\n       Time: 13860000  Scope: tb_companion_real_bridge.write_word",
+      "generatedSHA256": {
+        "bridge-at-run.v": "96edb6b932afca9c9028bb54708f7c6d203e8fa8389bdd6c4ac4a432a23a07c8",
+        "fixture-at-run.sv": "85a8332ba823cb8a9a8121a5fcedf98d59344f8bd6ed7f818034c6cf2af75fd2",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.log": "9b54b623b840925122992247772ac1a61f92145faba8b58ef65a619597b7d08e"
+      }
+    }
+  ],
+  "sourceSHA256": {
+    "src/fpga/apf/io_bridge_peripheral.v": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+    "tests/tb_companion_real_bridge.sv": "b97e58dd5555be93d748cce09908022fbae0bc6d4add9d03d9694464cc359423",
+    "tools/test_companion_real_bridge.py": "1b238019e20c5b55848ab31c3098a9dc60ace4fe51ba9a4d16f225e6f243f28f",
+    "tools/prepare_apf_bridge_sim.py": "d8f08483911030ec2710d8280fdde3f211165177e9cb195dc7bb2a19d351b388",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "tools/test_bridge_spi_data_delay.py": "39664cc82127a05430c7083d34454f2424781cd92ade1ff8b394c5ec000b7e99"
+  },
+  "limits": "Test-only uniform inertial data delays; actual control synchronizer unmodified. Ideal14ns bridge, serial42/70/126ns and seven offsets, no analog metastability/control-route variation/actual host minimum pulse bounds. 41ns passing is not a hardware constraint recommendation. No RTL/SDC/frozen change."
+}

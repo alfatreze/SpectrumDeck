@@ -1,0 +1,60 @@
+{
+  "state": "verified-compiled-fullpage-budget-counterexample-Icarus-incomplete",
+  "originalCompiledProfileMeasurements": {
+    "commands": 211,
+    "cycles": 12299536,
+    "observedStackBytes": 688,
+    "maximumWholeStepCycles": 139064
+  },
+  "IcarusPartialReference": {
+    "state": "1200second-wall-timeout-not-completed",
+    "lastProgressCycles": 11200000,
+    "lastHostCommands": 195
+  },
+  "phaseTraceMeasurements": {
+    "commands": 211,
+    "cycles": 12299536,
+    "observedStackBytes": 688,
+    "maximumWholeStepCycles": 139077
+  },
+  "maximumStepEntryExit": [
+    "PAGING",
+    "READY"
+  ],
+  "titleFunctionResidenceCyclesInMaximumStep": 124394,
+  "millisecondsOnlyAtActual7MHz": 19.868142857142857,
+  "tools": {
+    "clang": {
+      "path": "/opt/homebrew/Cellar/llvm/23.1.1_1/bin/clang-23",
+      "SHA256": "8daf964b5d524b4754d4300f370d9956a1de8f3815ce5828bb8fd8ad087b0b78",
+      "version": "Homebrew clang version 23.1.1"
+    },
+    "lld": {
+      "path": "/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/toolchain/lld/23.1.1/bin/ld.lld",
+      "SHA256": "0a10dc77a07272e55f2d5f0408ede64783de5c205c8e39c9962d18c13fa5404e",
+      "version": "Homebrew LLD 23.1.1 (compatible with GNU linkers)"
+    },
+    "verilator": {
+      "path": "/opt/homebrew/Cellar/verilator/5.052/bin/verilator",
+      "SHA256": "098b09b11ba7d3e904ae13d924a9e8dac8ced5c9d7c9beff3b9d36119a417581",
+      "version": "Verilator 5.052 2026-09-05 rev vUNKNOWN-built20260905"
+    },
+    "vvp": {
+      "path": "/opt/homebrew/Cellar/icarus-verilog/13.0/bin/vvp",
+      "SHA256": "1a9bdf1f40102f64f015514f5069f99a5dd9f9f38de343743ef4c169fb358392",
+      "version": "Icarus Verilog runtime version 13.0 (stable) (v13_0)"
+    }
+  },
+  "phaseEvidenceSHA256": "cb615a076e92122a6172a0fb51f20db5249fdc470f011a21f1049d97068e9882",
+  "rawSHA256": {
+    "build/diagnostic-fullpage-budget/tool-at-run.py": "5eee440201cd11f236beca6de034c2e9b54d6801417318f3a5f1c30f5d8fe057",
+    "build/diagnostic-fullpage-budget/run.log": "5d734665a96e348292ab524e6bf2e765e8bf26fcd98ccdf84587cef5474d7289",
+    "build/diagnostic-fullpage-budget/verilator-build.log": "6e93ec3b761464625c3316c2c8b44a7774c11e9c2f5380ffe46b681fc3ddb383",
+    "build/diagnostic-fullpage-budget/verilator-stage-build.log": "5c6701552934c1121e09a66f82cc08622ee1fd121a8e29df6fac2d705d41799f",
+    "build/diagnostic-fullpage-budget/verilator-run.log": "5786c3a8e5067a43e879a6b8c9c359a3a7e7106d7b4a1ae23ea2035d623d373c",
+    "build/diagnostic-fullpage-budget-compiled/tool-at-run.py": "36d5caff10fbaac87b3625fc9694e2ebb19a016217db876ee4612230175b3b14",
+    "build/diagnostic-fullpage-budget-compiled/compile.log": "8c63d8eae853a58b5b2385804fa7329726a938c6d3c17b3413072d3351ae8b5c"
+  },
+  "reviewToolSHA256": "dad3f9d2c14ed39e0ae48d3f1f3da32dd371c340546bcdefeac6c24840fd34be",
+  "limits": "Compiled profile only; Icarus reference hit1200second wall limit before completion. No cross-simulator equivalence or physical frequency proof. Original full-page tool-at-run preserved; its source digest in late-written driver evidence must not substitute for the saved runner. No frozen firmware change or deadline closure."
+}

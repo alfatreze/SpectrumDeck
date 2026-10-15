@@ -1,0 +1,29 @@
+{
+  "state": "passed-native-256-byte-private-copy-cost-probe",
+  "maximumObservedPollCycles": 48359,
+  "millisecondsOnlyAtActual7MHz": 6.908428571428572,
+  "baseRunnerSHA256": "8717ec597308523392496ee52e36a5268c7f4d0da3ba6837caeef73f425895bb",
+  "baseProbeSHA256": "774afb8d000b78573ed21a0909238c2abdae16c5807756b0da5ad643c2de8282",
+  "baseFixtureEvidenceSHA256": "903e5fd3deb0c5ce4a8ed7bf56bce0a53a094a2829e779a3dd4da8ed3010ed3e",
+  "generatedSHA256": {
+    "max-copy-probe.c": "ab4ace6c68f8c9d796ca1c2ea8c94d45321ec0c33826bab756eb1fc9dc023562",
+    "runner-at-run.py": "10e197073be1a4258ceb9c75de683c489ed1f5e9cb0c8e7cc1cf09cfbdc7f2e0",
+    "driver.log": "84d1a67a19ed49ea5e8b6a0df5600fb27a71b2f4236a909727c6112800964d0e"
+  },
+  "toolSHA256": "8c2121b4a45d5fbad27ded2b3a75ccda1e89f8e44afcda2adb31ce8cf8e41e73",
+  "limits": "Finite native linked C/Pico/APF transfer/cancel/seeded-string profile. Instrumented callback polling cost, not full application/input/title/CRC worst-case or physical frequency/CDC/device guarantee.",
+  "preservedFixtureFailures": {
+    "diagnostic-max-copy-native-runner-generation-failure": {
+      "max-copy-probe.c": "ab4ace6c68f8c9d796ca1c2ea8c94d45321ec0c33826bab756eb1fc9dc023562",
+      "runner-at-run.py": "b0eb0f38a3b4508773bb037df289181c10104928665f418bf21059c8ed32e740",
+      "driver.log": "d6dc824059da1667d5c911fc5f02727111272ddb5c8f6bee2169033e84a26cb7",
+      "tool-at-failure.py": "fb7745d07b7bda05f873472ddea0dd875deb793eb3644332f284f75d29b224c6"
+    },
+    "diagnostic-max-copy-native-argv-failure": {
+      "max-copy-probe.c": "ab4ace6c68f8c9d796ca1c2ea8c94d45321ec0c33826bab756eb1fc9dc023562",
+      "runner-at-run.py": "10e197073be1a4258ceb9c75de683c489ed1f5e9cb0c8e7cc1cf09cfbdc7f2e0",
+      "driver.log": "a1ce7a675ec61dc2adfe65327edb061ab054466056385c9c6ffb657eda0f5937",
+      "tool-at-failure.py": "7592b55feec8db3ba1c9f8280c5b3f615b42e8ce1319bdfac94ae7432cc1b626"
+    }
+  }
+}

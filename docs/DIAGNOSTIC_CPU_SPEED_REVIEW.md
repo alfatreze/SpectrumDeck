@@ -33,3 +33,7 @@ Before any physical acceptance, review the new generated PLL settings/clock grap
 Recommendation: retain incremental conversion and prepare14MHz as a separate diagnostic map candidate, comparing clock/resource/ordinary-path evidence against the frozen7MHz reference before a fit. This is a modest frequency experiment, not a claim that14MHz is already supported. Higher rates can wait for that evidence. The unresolved SPI/external I/O contracts and existing fit gates remain applicable.
 
 Evidence: `incremental-titles-results.json`, `incremental-titles-negative-results.json`, `incremental-titles-setup-results.json`, `incremental-budget-7mhz-results.json`, `incremental-budget-14mhz-results.json`, and `cpu-speed-comparison-results.json`. Compiled two-state simulation, modeled host/PAD and synthetic allocations remain limits. No PLL/IP/QSF/SDC/frozen firmware/fit/assembly/card changes or schedule reactivation occurred.
+
+## V12 mapped follow-up
+
+The isolated14MHz vendor-PLL/firmware candidate now maps with only one extra timebase register, unchanged memory/DSP/PLL totals and unchanged existing clock ownership. Strict CPU self-domain default-corner unplaced setup is+53.282ns; actual RAM clock ownership and retained PAD initialization pass. Global strict CDC/reset/interface gates remain open. See `DIAGNOSTIC_14MHZ_MAP_REVIEW.md`; no physical fit or default-clock change occurred.

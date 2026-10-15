@@ -1,0 +1,18 @@
+{
+  "state": "completed-map-clock-startup-CPU-RAM-reviewed",
+  "root": "/tmp/spectrumdeck-diagnostic-supervisor14-v12-20261015.fzcdo6yt",
+  "workerPID": 1077155,
+  "availableBytesBefore": 8983207936,
+  "inputCount": 57,
+  "archiveSHA256": "6a070a717472449e107f00ec606ce9a75c08831fb1c77c4249eb58baef3f0230",
+  "referenceMapAuditSeconds": 417.15,
+  "limits": "No fit/assembly/deployment; strict inherited SDC retained; firmware and14MHz vendor generation/native entrypoint reviewed before map.",
+  "mapStrictSeconds": 441.57,
+  "clockReviewSeconds": 63.61,
+  "pipelineSeconds": 526.95,
+  "supplementWorkerPID": 1077968,
+  "supplementSeconds": 80.95,
+  "reportArchiveSHA256": "77c886f68af8253b12f5e201cd87546cf4c267dfe282fd040f007b911f756d18",
+  "reviewedArchiveSHA256": "48ff6b0fd26dd9bcbb527c9965bcb0d112b3bcfbe44ab2117a031b6ea774070c",
+  "archivedFileCount": 107
+}

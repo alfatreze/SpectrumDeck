@@ -1,0 +1,26 @@
+{
+  "state": "mapped-PLL-atoms-retain-requested-frequency-physical-counters-unresolved",
+  "mappedPLLAtomCount": 4,
+  "pixelPLLAtomCount": 2,
+  "requestedPixelMHz": 12.288,
+  "requestedPixelPhasePs": [
+    0,
+    20345
+  ],
+  "postFitAtomFlag": 0,
+  "sourceToolSHA256": "de5d3b5e598497738a6cf6037985dfeac70417581d1e8b9dfca21143a6c94811",
+  "filesSHA256": {
+    "pll-atoms-worker.log": "f2e350b73d78e9447357eb7ee1bcadeafbf60b5239eb546761ae2fc7aaa784bc",
+    "pll-atom-reports.tar.gz": "f00585766835f81962580224a9bb55adb839b14347873273a75dbbe178543982",
+    "audit_diagnostic_pll_atoms.tcl": "a0c8cb76caf00b3c1593c6492b621e978a2f9a00266c903f425facaa27905462",
+    "pll-atom-types-worker.log": "511190959a5d20632cf299ad8b6a90399e5538afa6e00af6ebeba2153f84f35a",
+    "audit_diagnostic_pll_atom_types.tcl": "de5d3b5e598497738a6cf6037985dfeac70417581d1e8b9dfca21143a6c94811",
+    "first-attempt.tcl": "a0c8cb76caf00b3c1593c6492b621e978a2f9a00266c903f425facaa27905462",
+    "atom-help.log": "788e73c5dfa9e81c56f822c9f7d624c206fff72ecc37603ac1219484f22e750f",
+    "atom-help.tcl": "cdaf3fe1fa6214f5f8d5f4534eeaa2d3ef89f0db144ec5ea9b1a2ff4b7a14402",
+    "pll-atom-review/parameters.txt": "edd0db81c1871eac49986dc4f92ddb2f3e0f6bec801881b7853c38d7c62d8b17"
+  },
+  "interpretation": "Mapped atom API exposes requested output/reference frequency and phase, not realized M/N/C/fractional counters among enumerated nonobject legal keys. PriorTimeQuest ratio is not a verified programmed counter ratio. Name query failed because timing virtual subnodes differ from atom names; TYPEPLL succeeds. Read-only, all57inputs unchanged.",
+  "next": "Inspect installed derive_pll_clocks/model semantics and separate intrinsically post-fit accuracy/packing checks from pre-fit contract gates.",
+  "limits": "No physical frequency, fractional-counter solution, phase accuracy, timing or Pocket qualification. No fit/assembly."
+}

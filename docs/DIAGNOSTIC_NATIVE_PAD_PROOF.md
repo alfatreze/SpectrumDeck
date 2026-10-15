@@ -15,3 +15,7 @@ Removing the type nibble from the simulated receiver's published key fails the i
 Bridge and supervisor clocks are ideal 14ns/142ns; host symbols use one explicit phase and width. Real host pulse-width tolerance, all relative phases, metastability, pin/output-enable turnaround, fitted input timing and Pocket behavior remain outside this proof. No PAD false path or I/O delay is adopted. This advances the native receiver prerequisite while retaining the external timing gate.
 
 Evidence: `native-pad-serial-results.json` and `native-pad-type-negative-results.json` under `research/companion/diagnostic-target`; original/generated source and logs are hash-bound. Raw simulations are `build/native-pad-serial-test` and `build/native-pad-serial-type-negative`.
+
+## Mapped initialization audit
+
+A subsequent read-only atom query found86named counter/key FFs:21timeout,15auto-poll,18heartbeat and32player-one key bits. Their counts match the mapped clock inventory. Every FF reports BOOL_POWERS_UP=0 **and BOOL_POWER_UP_DONT_CARE=1**. The zero-valued field therefore does not establish guaranteed retained initialization. The pin proof remains conditional on its explicit counter-zero model; this finding is not evidence that a Pocket has failed. Next exercise alternative initial counter/key values and review first-valid-input admission without silently assuming a boot delay initializes the receiver. Evidence: v9-pad-powerup-review.json. Original APF and frozen inputs are unchanged.

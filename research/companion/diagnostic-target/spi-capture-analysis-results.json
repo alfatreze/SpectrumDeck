@@ -1,0 +1,23 @@
+{
+  "state": "passed-offline-synthetic-capture-analysis-tests-not-Pocket-measurements",
+  "unitTestCount": 7,
+  "unitTestLog": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.042s\n\nOK\n",
+  "cliChecks": [
+    "independent known intervals and direction exclusion",
+    "exclusive output refuses overwrite"
+  ],
+  "sourceSHA256": {
+    "tools/analyze_spi_capture.py": "605c9057b8113a1e5bf7caf90cadbce3375723656bbe9637b1f77b59d4348f3e",
+    "tests/test_spi_capture_analysis.py": "cc715a121eb33dacbda49fbe3fb55db8f63129a9642d70e6c13f4a100f133bc3"
+  },
+  "generatedSHA256": {
+    "test.log": "593089b461409d37fd72aac0cf61f7a443914b216ca5a1deef285deab922c559",
+    "synthetic-trace.csv": "2a40326dc18e21fb4d7ff4b65b0ca47771e68e93cdffff9562855ea6339a21c2",
+    "cli.log": "b05cb02777f8b0d3b0f083284f0128d3af3bf064c29f2aab353878344a222a40",
+    "synthetic-metadata.json": "a8ab54ab02ddb7fdc1f583e7e8e8417721dc5f021148937b8dabc05d0f8c52ee",
+    "synthetic-result.json": "fbf8dd083b2a1b581c75877e961c3072711d66e00a75174e11c3ca2322852e5b",
+    "overwrite-rejection.log": "cc11e153e7f75e9f22252aba5eb7f3d42307255ad21c1f07256c316b3591b4c1"
+  },
+  "pythonVersion": "3.11.9 (v3.11.9:de54cf5be3, Apr  2 2024, 07:12:50) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "limits": "Synthetic trace only. No observed Pocket timing bounds, SDC or fit readiness supplied."
+}

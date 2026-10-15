@@ -1,0 +1,23 @@
+{
+  "state": "qualified-V11-explicit-PAD-counter-key-LOW-in-map",
+  "mappedFieldCounts": {
+    "rx_timeout": 21,
+    "heartbeat_cnt": 18,
+    "auto_poll_cnt": 15,
+    "cont1_key": 32
+  },
+  "powerUpValue": 0,
+  "powerUpDontCare": 0,
+  "unchangedLogicalRegisterClocks": 13866,
+  "resources": {
+    "Total registers": 12936,
+    "Total block memory bits": 274432,
+    "Total DSP Blocks": 1,
+    "Total PLLs": 2
+  },
+  "mapEvidenceSHA256": "ce3a80c1d42236a7fc3e78d60bb2c99c65e40393ecf58d36cae953aff1458963",
+  "clockStatusSHA256": "843777a06e38aa3d2670f931f45e193d56140436c3852453092d4042dc1221d1",
+  "atomReportSHA256": "51237fe90c657e91207a0f9203fae514956c10bac7cb1d9e5a02ac5daa541b37",
+  "toolSHA256": "2218a6bb2661b17d6eadd4f21f710dcb4d02bd784a75c1fcf663950628783df5",
+  "limits": "Mapped initialization retention/connectivity only. Warm reset still retains published key. Actual configuration/fitted reset release and physical pin timing remain unqualified. No new timing exceptions, fit, assembly or Pocket test."
+}

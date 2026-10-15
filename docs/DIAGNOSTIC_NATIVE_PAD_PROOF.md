@@ -29,3 +29,9 @@ V10 is a separate diagnostic export with only four QSF POWER_UP_LEVEL LOW instan
 ## V10 target rejection and V11 correction
 
 V10 completed mapping but failed startup qualification: Quartus QSF parsing retained the literal braces around all four target names and ignored those assignments. All86mapped counter/key FFs remained dont-care. Both failed source and reports are preserved. V11 changes only target quoting to double quotes. A pre-map project API guard reads back exactly the four intended names with Low values and verifies all57input hashes. V11 mapping is running; parser success is not proof that synthesis bound the assignments. Inspect actual startup attributes and ignored-scope warnings before acceptance.
+
+## V11 mapped startup qualification — 15 October
+
+V11 map and clock audits completed. All86selected counter/key FFs retain LOW initialization: BOOL_POWERS_UP=0 and BOOL_POWER_UP_DONT_CARE=0. There are no ignored POWER_UP assignment warnings. The21timeout,15auto-poll,18heartbeat and32key FF counts match the mapped inventory. All13,866logical register clock assignments, resource totals and nine RAM rows match V9. Only QSF differs; APF RTL, timing SDC and firmware remain unchanged.
+
+This qualifies retention in the mapped netlist, not actual configuration behavior, fitted reset release or physical PAD timing. Warm reset continues to retain the published key. V10 remains preserved as a rejected assignment-scope experiment. Evidence: `pad-powerup-map-v11-review.json` and `map-review-v11.json`; archive SHA256 `c0a683ad6eb82425461fa39903a359a862be90f61d21af1b729da61f922c56fe`,88files/57inputs. No fit, assembly or Pocket test occurred.

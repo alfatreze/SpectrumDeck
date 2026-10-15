@@ -1,5 +1,5 @@
 {
-  "state": "running-map-strict-analysis-only",
+  "state": "completed-map-clock-and-startup-qualified",
   "root": "/tmp/spectrumdeck-diagnostic-pad-startup-v11-20261015.ckqmlz4b",
   "workerPID": 1058752,
   "inputCount": 57,
@@ -18,5 +18,11 @@
     "Low"
   ],
   "referenceMapSeconds": 373.0,
-  "limits": "Only QSF target quoting changed. Parsed names/values verified beforemap; actual endpoint binding/powerup attributes stillrequire newmap inspection. No fit/assembly."
+  "limits": "Mapped initialization retention only; actual configuration/fitted reset release and physical pin timing remain unqualified. No fit/assembly/deployment.",
+  "mapCompletedUTC": "2026-10-15T05:11:28Z",
+  "mapElapsedSeconds": 362.44,
+  "clockWorkerPID": 1059799,
+  "clockElapsedSeconds": 54.71,
+  "reportArchiveSHA256": "c0a683ad6eb82425461fa39903a359a862be90f61d21af1b729da61f922c56fe",
+  "archivedFileCount": 88
 }

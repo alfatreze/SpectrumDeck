@@ -1,0 +1,20 @@
+{
+  "state": "expected-timeout-reset-omission-counterexample",
+  "result": "FATAL: /Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/native-pad-timeout-recovery-negative/fixture-at-run.sv:102: post-timeout report not acquired\n       Time: 80999254000  Scope: tb_native_pad_serial.recovery_guard",
+  "sourceSHA256": {
+    "src/fpga/apf/io_pad_controller.v": "70cda74af63d3baa53f87473e1d9e2d524ea305b299a3f832d6c1292771a305e",
+    "tests/tb_native_pad_serial.sv": "a88f3e5a01c8dab7da1bc6f52dd1d6998897aed8f0a3f3e54e8e8eca133bb2db",
+    "tools/test_native_pad_serial.py": "2e4a90d7bbb51d73b70e62d597786fc82de3e1df61646ab2c403603369c8b8aa",
+    "tools/test_native_pad_timeout_recovery.py": "9cc832d9b535454709fafaa38c81b8baaf475908f0ab1073e367a36ea602dbe3",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "src/fpga/core/companion_diagnostic_pad.sv": "38fa100d2a2de4e89f33ae4876ddb16b77aa6c8f76b6d22a02b3530ccae1ba7b",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3"
+  },
+  "generatedSHA256": {
+    "actual-pad.v": "a49b1de1c33202711e8b104c576e3bcb606ea95704b51a7e2027a97e5659c71a",
+    "fixture-at-run.sv": "059633875de15fbe7675d04d3fd5d7d6fc8743ff0c56207e4a0d709433933df9",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "adc56b8643da6d1d5b8990e741e69e645a09c6397e8cb03a36eef4cf2562323a"
+  },
+  "limits": "Finite digital no-response timeout then full next report; counters explicitly initialized zero, no acquired protocol state seeded. Warm reset precedes timeout but no reset during recovery. Ideal clocks/symbols; no partial-report, real host pulse, metastability, physical I/O or device claim. Original APF and preserved prior proof unchanged."
+}

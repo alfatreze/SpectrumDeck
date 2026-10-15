@@ -1,0 +1,22 @@
+{
+  "state": "running-map-strict-analysis-only",
+  "root": "/tmp/spectrumdeck-diagnostic-pad-startup-v11-20261015.ckqmlz4b",
+  "workerPID": 1058752,
+  "inputCount": 57,
+  "archiveSHA256": "125c05af1015e9adcec0a52726045e937307e34c6a158889e3f53a0eafc3503c",
+  "availableKiBBeforeStage": 8765792,
+  "parsedAssignmentTargets": [
+    "ipm|rx_timeout*",
+    "ipm|auto_poll_cnt*",
+    "ipm|heartbeat_cnt*",
+    "ipm|cont1_key*"
+  ],
+  "parsedValues": [
+    "Low",
+    "Low",
+    "Low",
+    "Low"
+  ],
+  "referenceMapSeconds": 373.0,
+  "limits": "Only QSF target quoting changed. Parsed names/values verified beforemap; actual endpoint binding/powerup attributes stillrequire newmap inspection. No fit/assembly."
+}

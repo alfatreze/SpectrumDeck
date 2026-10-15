@@ -1,0 +1,15 @@
+{
+  "state": "rejected-startup-qualification-map-tools-completed",
+  "mapSeconds": 373.0,
+  "ignoredAssignments": [
+    "Critical Warning (136021): Ignored assignment POWER_UP_HIGH which contains an invalid node name \"{ipm|auto_poll_cnt*}\"",
+    "Critical Warning (136021): Ignored assignment POWER_UP_HIGH which contains an invalid node name \"{ipm|cont1_key*}\"",
+    "Critical Warning (136021): Ignored assignment POWER_UP_HIGH which contains an invalid node name \"{ipm|heartbeat_cnt*}\"",
+    "Critical Warning (136021): Ignored assignment POWER_UP_HIGH which contains an invalid node name \"{ipm|rx_timeout*}\""
+  ],
+  "mappedDontCareFFcount": 86,
+  "archiveSHA256": "ae21d2714ca9eaf25834b2697e02941242cfbca7a166f75670e27fd8fbcf9fd8",
+  "unchangedInputCount": 57,
+  "cause": "QSF parser retained Tcl-style braces in all four target strings; inspect parsed target names in corrected V11 before map. Original RTL/SDC unchanged.",
+  "sourceEvidence": "build/diagnostic-map-v10-retrieved"
+}

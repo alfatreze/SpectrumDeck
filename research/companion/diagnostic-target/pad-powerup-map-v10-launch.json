@@ -1,5 +1,5 @@
 {
-  "state": "running-map-and-strict-analysis-only",
+  "state": "map-completed-startup-qualification-rejected",
   "root": "/tmp/spectrumdeck-diagnostic-pad-startup-v10-20261015.k41ql1je",
   "workerPID": 1057311,
   "inputCount": 57,
@@ -9,5 +9,8 @@
   "assignmentQueryArchiveSHA256": "65cf8a774d8909ac093f6e50c6d0ff6c1ea928b0a2d928de63419d06c228d52f",
   "change": "Only four POWER_UP_LEVEL LOW instance assignments for native PAD timeout/autopoll/heartbeat/player1key. No APF/diagnostic RTL or timing SDC change.",
   "support": "Installed Lite25.1 command-line assignment info documents POWER_UP_LEVEL Global/Instance High/Low. POWER_UP_DONT_CARE is not a legal assignment name. GUIpackage discovery failed and broadCDB enumeration hit PJCinternalerror; exactlogs retained. Actual V10 map acceptance/scope/powerup attributes remain the gate.",
-  "next": "On completion verify hashes, assignment scope/ignored warnings, exact mapped PAD powerup attributes and common clocks/resources. Do not launch duplicate or fit; do not claim model retained before map inspection."
+  "next": "On completion verify hashes, assignment scope/ignored warnings, exact mapped PAD powerup attributes and common clocks/resources. Do not launch duplicate or fit; do not claim model retained before map inspection.",
+  "elapsedSeconds": 373.0,
+  "archiveSHA256": "ae21d2714ca9eaf25834b2697e02941242cfbca7a166f75670e27fd8fbcf9fd8",
+  "reason": "All four QSF targets retained literal braces and were ignored;86counter/keyFFstartup attributes remain dontcare. Preserve candidate."
 }

@@ -1,0 +1,65 @@
+{
+  "state": "verified-V12-source-pin-bindings-and-mapped-audio-clock-not-physical",
+  "frozenInputManifestSHA256": "86d8b5f7bbf99c77c57fc8b5e5d6abe900ac9d23320be996dca326a5e3d80934",
+  "safePinOutputBindings": 65,
+  "safePinPriorProofSHA256": "ab0dcb8a1ef413926b17904d77bcf2c3e8b99dfaffb801291e1b4de764900d70",
+  "silencePriorProofSHA256": "4118a4242dae1b89cadba26ac604e18dca25249753e079e435e000b52b732f65",
+  "mappedAudioCounterClocks": {
+    "companion_diagnostic_core_top:ic|companion_diagnostic_silence:silence|phase[0]": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+    "companion_diagnostic_core_top:ic|companion_diagnostic_silence:silence|phase[1]": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+    "companion_diagnostic_core_top:ic|companion_diagnostic_silence:silence|phase[2]": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+    "companion_diagnostic_core_top:ic|companion_diagnostic_silence:silence|phase[3]": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+    "companion_diagnostic_core_top:ic|companion_diagnostic_silence:silence|phase[4]": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+    "companion_diagnostic_core_top:ic|companion_diagnostic_silence:silence|phase[5]": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+    "companion_diagnostic_core_top:ic|companion_diagnostic_silence:silence|phase[6]": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk",
+    "companion_diagnostic_core_top:ic|companion_diagnostic_silence:silence|phase[7]": "ic|clocks|pixel|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk"
+  },
+  "audioPortBindings": {
+    "audio_mclk": "scal_audmclk",
+    "audio_lrck": "scal_audlrck",
+    "audio_dac": "scal_auddac"
+  },
+  "reclassifiedPort": {
+    "port": "scal_auddac",
+    "direction": "output",
+    "from": "active-APF-audio",
+    "to": "static-source-constant-or-high-impedance",
+    "expression": "1'b0",
+    "physicalTreatment": "Fitted fan-in/OE/pin-level confirmation still required; no exclusion emitted."
+  },
+  "sourceClassificationCounts": {
+    "active-APF-SPI-or-PAD": 8,
+    "static-source-constant-or-high-impedance": 191,
+    "active-APF-video-DDIO": 17,
+    "active-APF-audio": 2
+  },
+  "parentInventorySHA256": "01def470c5819d59c99503ac12ed83dc289617bcebb8ecefb1a63e6dd59c2f6f",
+  "nominalRatioArithmetic": {
+    "referenceHz": 74250000,
+    "modeledMCLKHz": 12291145.169005102,
+    "modeledLRCKHz": 48012.28581642618,
+    "errorVersus12288000ppm": 255.95450887874682,
+    "limits": "Requested reference and pre-fit ratio arithmetic only. Not observed frequency, realized PLL counter parameters or audio acceptance."
+  },
+  "negativeChecks": [
+    {
+      "case": "incorrect-inactive-write-enable-binding",
+      "state": "expected-rejection",
+      "error": "inactive pin binding mismatch"
+    },
+    {
+      "case": "audio-clock-moved-to-CPU",
+      "state": "expected-rejection",
+      "error": "audio counter clock mismatch"
+    }
+  ],
+  "reviewToolSHA256": "675d528a8434d3f3acde55b52ba50c0f4b5714995448ca01634bd60ab1697792",
+  "sourceSHA256": {
+    "diagnostic/companion_diagnostic_safe_pins.sv": "e6f431ad2707ea18f0dd46ffc6bafab06e9850d82e8c789a4312126982693f85",
+    "diagnostic/companion_diagnostic_silence.sv": "b8727bc0706c716d413cc40cea48eb8937b01ddfda9cd57fe4bbcae5ffd9c0ed",
+    "diagnostic/companion_diagnostic_core_body.svh": "1cd47a4a985a8be2b14575184a204d287b7d998224306ab2fa4793b3aeb74575",
+    "diagnostic/companion_diagnostic_core_top.sv": "b6a3e2734670fa419e9fc2993c42a851ca1b2aeebb317c57442fefb9e54e1709",
+    "diagnostic/configured_top.v": "cfac6c184f0a361793f14be9673cd4e839594082d5817a07ef6d8f789e0be734"
+  },
+  "limits": "Source integration plus existing mapped register-clock ownership only; no fitted fan-in/OE/electrical/PLL frequency/phase/startup/device proof. Silence does not waive active MCLK/LRCK timing. No SDC/IP/source change or fit."
+}

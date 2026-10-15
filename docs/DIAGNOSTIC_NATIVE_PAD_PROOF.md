@@ -19,3 +19,9 @@ Evidence: `native-pad-serial-results.json` and `native-pad-type-negative-results
 ## Mapped initialization audit
 
 A subsequent read-only atom query found86named counter/key FFs:21timeout,15auto-poll,18heartbeat and32player-one key bits. Their counts match the mapped clock inventory. Every FF reports BOOL_POWERS_UP=0 **and BOOL_POWER_UP_DONT_CARE=1**. The zero-valued field therefore does not establish guaranteed retained initialization. The pin proof remains conditional on its explicit counter-zero model; this finding is not evidence that a Pocket has failed. Next exercise alternative initial counter/key values and review first-valid-input admission without silently assuming a boot delay initializes the receiver. Evidence: v9-pad-powerup-review.json. Original APF and frozen inputs are unchanged.
+
+## Alternative startup models and V10 candidate
+
+Three additional finite binary startup models vary the timeout/poll/heartbeat counters and initial published key. All complete the same two-report/warm-reset/timeout workload. They also demonstrate that an initial nonzero or valid-neutral key can reach the supervisor before a real controller report: CDC coherence alone does not establish report validity. No acquired protocol state is seeded.
+
+V10 is a separate diagnostic export with only four QSF POWER_UP_LEVEL LOW instance assignments, for the three counter fields and player-one key. Installed CLI assignment information documents this option; the similarly named POWER_UP_DONT_CARE is not a legal assignment. Original APF RTL, all V9 inputs and timing SDC remain intact. Mapping is running to check actual assignment scopes/retained startup attributes and clock/resource effects; acceptance is not assumed. The GUI-only package discovery failure and a broad CDB enumeration internal error are preserved. Evidence: native-pad-startup-model-results.json and pad-powerup-map-v10-launch.json.

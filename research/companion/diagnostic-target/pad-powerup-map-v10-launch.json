@@ -1,0 +1,13 @@
+{
+  "state": "running-map-and-strict-analysis-only",
+  "root": "/tmp/spectrumdeck-diagnostic-pad-startup-v10-20261015.k41ql1je",
+  "workerPID": 1057311,
+  "inputCount": 57,
+  "launchArchiveSHA256": "7e59d6e396a0d690905964f1534fb9cc632ec584dcae69963849792ca5ce4ba6",
+  "availableKiBBeforeStage": 8762888,
+  "referenceMapSeconds": 424.91,
+  "assignmentQueryArchiveSHA256": "65cf8a774d8909ac093f6e50c6d0ff6c1ea928b0a2d928de63419d06c228d52f",
+  "change": "Only four POWER_UP_LEVEL LOW instance assignments for native PAD timeout/autopoll/heartbeat/player1key. No APF/diagnostic RTL or timing SDC change.",
+  "support": "Installed Lite25.1 command-line assignment info documents POWER_UP_LEVEL Global/Instance High/Low. POWER_UP_DONT_CARE is not a legal assignment name. GUIpackage discovery failed and broadCDB enumeration hit PJCinternalerror; exactlogs retained. Actual V10 map acceptance/scope/powerup attributes remain the gate.",
+  "next": "On completion verify hashes, assignment scope/ignored warnings, exact mapped PAD powerup attributes and common clocks/resources. Do not launch duplicate or fit; do not claim model retained before map inspection."
+}

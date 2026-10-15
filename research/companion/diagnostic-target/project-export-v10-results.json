@@ -1,0 +1,212 @@
+{
+  "state": "explicit-diagnostic-PAD-startup-candidate-not-mapped",
+  "manifestSHA256": "41498bf60420de652dd2f203b5b0456d666ac5416080713f46ad7b5505237059",
+  "firmwareBuildEvidenceSHA256": "46cd4d2e03fb55d3511554559c6d85af107b7ca5d596aca32cd009619559e9a4",
+  "toolSHA256": "2343101e69c26556f5080c09ddf5f628fdf6faf8a53959736878a3cf3dc08928",
+  "physicalPortBits": 224,
+  "locationCount": 224,
+  "ioStandardCount": 224,
+  "pinAssignmentsSHA256": "0b562516136b887d66b063ddda465c20eb0d9028387c12cf179d3aefe1a32f10",
+  "skippedNonPinAssignments": [
+    "set_instance_assignment -name ALLOW_SYNCH_CTRL_USAGE OFF -to *|dram_*"
+  ],
+  "rtl": [
+    "apf/common.v",
+    "apf/io_bridge_peripheral.v",
+    "apf/io_pad_controller.v",
+    "core/bridge_mailboxes.sv",
+    "core/cdc_mailbox.sv",
+    "core/companion_catalog_bus.sv",
+    "core/companion_catalog_display.sv",
+    "core/companion_command_broker.sv",
+    "core/companion_command_mailbox.sv",
+    "core/companion_diagnostic_bridge_mux.sv",
+    "core/companion_diagnostic_bus.sv",
+    "core/companion_diagnostic_lifecycle.sv",
+    "core/companion_diagnostic_pad.sv",
+    "core/companion_diagnostic_raster.sv",
+    "core/companion_diagnostic_supervisor.sv",
+    "core/companion_millisecond_clock.sv",
+    "core/companion_payload_buffer.sv",
+    "core/companion_payload_mailbox.sv",
+    "core/companion_payload_reader.sv",
+    "core/companion_supervisor_adapter.sv",
+    "core/companion_transport_control.sv",
+    "core/picovr32/picorv32.v",
+    "core/reset_release.sv",
+    "core/spram.v",
+    "core/sprom.v",
+    "diagnostic/companion_catalog_metadata.sv",
+    "diagnostic/companion_catalog_metadata_bus.sv",
+    "diagnostic/companion_catalog_metadata_link.sv",
+    "diagnostic/companion_diagnostic_catalog_metadata.sv",
+    "diagnostic/companion_diagnostic_clocks.sv",
+    "diagnostic/companion_diagnostic_core_top.sv",
+    "diagnostic/companion_diagnostic_safe_pins.sv",
+    "diagnostic/companion_diagnostic_silence.sv",
+    "diagnostic/companion_top_bridge_cmd.v",
+    "diagnostic/configured_top.v"
+  ],
+  "qips": [
+    "apf/mf_datatable.qip",
+    "diagnostic/ip/ddio/mf_ddio_bidir_12.qip",
+    "diagnostic/ip/pixel_pll/spectrumdeck_diagnostic_pixel_pll.qip",
+    "diagnostic/ip/supervisor_pll/spectrumdeck_main_pll.qip"
+  ],
+  "exportSHA256": {
+    "sd-skeleton/NOT_DEPLOYABLE.json": "9ecc826216c49219258bf35943bf9ee90c79a9b702801ad2642cf756c2fbba3b",
+    "sd-skeleton/Assets/_none/SpectrumDeck.Diagnostic/README.txt": "f201a6ee4fbf9d0719de530b2f822c2c98a9e167e990010334f9f1d8697d4de2",
+    "sd-skeleton/Cores/SpectrumDeck.Diagnostic/input.json": "9809b1d5c734d80fe7c3483f505cae86fff023a85cb0b7b541141ca5004e4f06",
+    "sd-skeleton/Cores/SpectrumDeck.Diagnostic/interact.json": "9133c2813b8d9b25d12415813eee01d9a38437cb6f52647b0f1f4f0b19c3c891",
+    "sd-skeleton/Cores/SpectrumDeck.Diagnostic/data.json": "9dc6135faf8df091a6f2a212f2e5552844823a762cb25725cff113ad68d3f902",
+    "sd-skeleton/Cores/SpectrumDeck.Diagnostic/core.json": "8b3fb2713b97a351922606406df9be255d6721f20a394fe9f7f9bac4d8793d02",
+    "sd-skeleton/Cores/SpectrumDeck.Diagnostic/video.json": "4da1bd060190c1c543fd40b0cc98989df25429e98038632a44e5fd37ea42dbe9",
+    "sd-skeleton/Cores/SpectrumDeck.Diagnostic/variants.json": "2c69bdff29586e2e6e32a9dfc1efb7b77b18ba367187713de5c655b843b716ea",
+    "sd-skeleton/Cores/SpectrumDeck.Diagnostic/audio.json": "32ecc527ee672b4f478b86e35bd0ee5eff474c73183b1b46d5169f09f224e182",
+    "project/diagnostic.qpf": "3beca1c7ef4fdd2073a789600cb4aa716c8697518933af2ff336f972630db5db",
+    "project/diagnostic.qsf": "3bc51c7067c97c58d28fb420beae89945178d053ce0808a8762d28872350d61c",
+    "project/core/companion_catalog_bus.sv": "3b8a0add6d337422e3ad4f3e1cb0ba8f527a5e05583ff83f7c0261ae043806c6",
+    "project/core/companion_millisecond_clock.sv": "9104d548d3511de85247f7acfb2aa83156b596405a599f857a004f7a42d9e41a",
+    "project/core/companion_catalog_display.sv": "5665e6f5267903d03e072b3b23dc4a3a74ff018b7d85795e6b674a0db6452642",
+    "project/core/reset_release.sv": "af27d83f8ba89fa972276fb1e1618f84d756a6b3f9e7d7f5627bb58f4d230760",
+    "project/core/companion_supervisor_adapter.sv": "44e192e2bf9d5a14ce3a3246a697d4940e3bbabe780c7e188c344c96fb4a12d5",
+    "project/core/companion_transport_control.sv": "d05bb021f58536c7f7996ca4f4c7104d9d5e9c69ad9c7b8e4f814269e84f45a4",
+    "project/core/companion_diagnostic_raster.sv": "55f6210bdb1dafdb6d3fee00890dec0b328f639fb57a7bc98004ad81ddd32956",
+    "project/core/bridge_mailboxes.sv": "fe7fe0bc39603a0e15f17e923aff8c4e75bc16a8f8e0fe47a5d0a13508577e51",
+    "project/core/companion_command_mailbox.sv": "31985444bc0ef4efb81c47a136242c3cc4aad49ef853c584954c9aa632408e52",
+    "project/core/companion_diagnostic_bus.sv": "49de5698fbc6a0b83a86416fc1b20cfcf3ab1e48e4eee51b75c855c8dd19307b",
+    "project/core/sprom.v": "79121d178cba7eabb9b80c7cac9299d6d11915c627d06b2614a011c5a72c5e2d",
+    "project/core/companion_payload_reader.sv": "91c1f06054e6ba7a93bbc755b1cc0e1f7b169dd1ff55f7adabd053bb614e8470",
+    "project/core/companion_diagnostic_pad.sv": "38fa100d2a2de4e89f33ae4876ddb16b77aa6c8f76b6d22a02b3530ccae1ba7b",
+    "project/core/companion_diagnostic_bridge_mux.sv": "b90893b080e4e7ec95dbcfa86c2d96f73471ba8562f62d7a57548b72dd969858",
+    "project/core/companion_payload_buffer.sv": "c11cca4f270a031ec702ad8f0871602256108179d4969f78af0e100520b852d4",
+    "project/core/companion_diagnostic_lifecycle.sv": "f0085620d4e59836ec8975803eb48bf70c4e7a2caa17cdff99cf345e1e9a928b",
+    "project/core/spram.v": "3cb9c745e7555a9df57c7741af7947c1d680257ee6dcd3f25a3544d144763025",
+    "project/core/companion_command_broker.sv": "5e2a68e4c2ff6fba775d2300184ba9e001d2e39952fc42344eecc20e4d2fa738",
+    "project/core/companion_payload_mailbox.sv": "8b67cc47242205c526739af3d216bce8243e9fde0acc558af5e0498bc1004bbc",
+    "project/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3",
+    "project/core/companion_diagnostic_supervisor.sv": "fa0e8f3de148f40e67af1095ea380afa718a754abfeacab14da7b76b87e05c57",
+    "project/core/picovr32/picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "project/diagnostic/companion_diagnostic_safe_pins.sv": "e6f431ad2707ea18f0dd46ffc6bafab06e9850d82e8c789a4312126982693f85",
+    "project/diagnostic/companion_diagnostic_startup.sv": "951fa3ddee171abab392e53ed10a205d4d56975a0935d4f1e60b8f8fb93709e0",
+    "project/diagnostic/companion_diagnostic_silence.sv": "b8727bc0706c716d413cc40cea48eb8937b01ddfda9cd57fe4bbcae5ffd9c0ed",
+    "project/diagnostic/companion_diagnostic_core_body.svh": "a6102813d2829256f8edbaeacf66b93ba62e550ef63abe002e046f8542e4fa93",
+    "project/diagnostic/companion_diagnostic_clocks.sv": "716db6e092bf8bf5cfdd04dc48e852595a8f4308536c7da5b537b338ae74a138",
+    "project/diagnostic/firmware.hex": "c851bf38c65ccdd17bc165b9ada65afad82145f7d8b8195d084fdf1f1bb6a806",
+    "project/diagnostic/companion_top_bridge_cmd.v": "8775c70102f5b4257c113da88b97d9944bca7cdda4e3d125c1972b55e30c17f9",
+    "project/diagnostic/companion_diagnostic_catalog_metadata.sv": "d25d65d19327dfb7e808d6e29c5fe313447c1985a628bd664dca975b44621669",
+    "project/diagnostic/companion_catalog_metadata_bus.sv": "a20967233721c0fa5b7a2a01fca0288b56a033aaf2d5113ff50c33e1f0f2e837",
+    "project/diagnostic/companion_diagnostic_core_top.sv": "b6a3e2734670fa419e9fc2993c42a851ca1b2aeebb317c57442fefb9e54e1709",
+    "project/diagnostic/configured_top.v": "cfac6c184f0a361793f14be9673cd4e839594082d5817a07ef6d8f789e0be734",
+    "project/diagnostic/analysis_constraints.sdc": "91b6cbf59ca040234e4b77ddfac0b2034b871207824692b67b165354098023c3",
+    "project/diagnostic/companion_catalog_metadata_link.sv": "330a4b13a2618384a379207142d3d4f21dc7a156aedb2a1bddde33f21148e6ee",
+    "project/diagnostic/companion_catalog_metadata.sv": "be1867251c428ba82b6147275533090dbfd8193256d56ee8ddd146f982a1555f",
+    "project/diagnostic/font.hex": "f292387e9aac3e7f29c368e3993af39038a2138efcdc125cdaec01e501267b5e",
+    "project/diagnostic/pins.qsf": "0b562516136b887d66b063ddda465c20eb0d9028387c12cf179d3aefe1a32f10",
+    "project/diagnostic/Tamzen-LICENSE.txt": "a968208958611502ff494de85aa5cf1b1dd6c8b5bc9561a6f793dc4a36d2619e",
+    "project/diagnostic/ip/ddio/mf_ddio_bidir_12.v": "31c8b62114d7bc916104a6199d919d9e2235a164aba518360b339867a08426aa",
+    "project/diagnostic/ip/ddio/mf_ddio_bidir_12.qip": "df70ec832ddd97501ef1bd6cf33f3f896521a5f9dc8154e8f2995ed8222bdf29",
+    "project/diagnostic/ip/pixel_pll/spectrumdeck_diagnostic_pixel_pll.cmp": "d30c714271acbdf1fd231089b26671b5b1a4b01067651f8da2b0b66fbd90bdd4",
+    "project/diagnostic/ip/pixel_pll/spectrumdeck_diagnostic_pixel_pll.v": "5ce084959d5ac128ed64e9af8881c669731deb061dc85775d81790fb8d08abcc",
+    "project/diagnostic/ip/pixel_pll/spectrumdeck_diagnostic_pixel_pll.qip": "c089b95dc018d8434c017936739fb77b59a32d5bc9479703ed7c4f6720ff7ac3",
+    "project/diagnostic/ip/pixel_pll/spectrumdeck_diagnostic_pixel_pll.sopcinfo": "5acb59c1ec3af6c83b2c4db3f16691c4cf054dc978524f9529cf50bc210e54b0",
+    "project/diagnostic/ip/supervisor_pll/spectrumdeck_main_pll.v": "59ed812f8466df575f58fe1b3c89eb2a7f2d77ea86d0ba701e72e3dbd6a8d8e6",
+    "project/diagnostic/ip/supervisor_pll/spectrumdeck_main_pll.qip": "9dc5d295a2cb34a6f382e0fb59d3f3051e7442753fc1aa8a7fe5e09104101540",
+    "project/diagnostic/ip/supervisor_pll/spectrumdeck_main_pll.cmp": "2a3b5ad6d3c0429ed79dff1537b6e4b79e34cd15877990faaa724ff829db4232",
+    "project/diagnostic/ip/supervisor_pll/spectrumdeck_main_pll.sopcinfo": "53470c29170e6cc5973558df98e81eecbc3db62d4e1e8d1fac4a3ea807d812cd",
+    "project/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "project/apf/io_bridge_peripheral.v": "fb9c13e0311ac6b01019898d0ca7786f370228380356fe618fc2b473f2add17d",
+    "project/apf/mf_datatable.v": "e2cc2e33ccc22b9a8be3c426141848e0ea7800abb45ce55530eebe17dd23ffd7",
+    "project/apf/mf_datatable.qip": "8d4fac9c708f86c426e5241055d8000063e16dbe9b5c414f320a8b24c44a0632",
+    "project/apf/build_id.mif": "83177b0b71e88ebecef041c257f9b833e8de9301559218521114fc0156fe06e3",
+    "project/apf/io_pad_controller.v": "70cda74af63d3baa53f87473e1d9e2d524ea305b299a3f832d6c1292771a305e"
+  },
+  "gates": [
+    "Map assignment acceptance and actual named PAD counter/key power-up attributes; reject ignored or unbound scopes",
+    "Compare clocks/resources/ordinary paths with V9; native serial tests bind unchanged logic",
+    "SPI/DDIO/external I/O, PLL realization and full firmware service budgets before fit selection"
+  ],
+  "configuration": {
+    "kind": "isolated-diagnostic-profile",
+    "description": "Explicit companion-only diagnostic values retained from tested profile; separate from production core allocations. No card release.",
+    "slot": 837,
+    "transport_window": 5242880,
+    "catalog_window": 5242881,
+    "metadata_window": 5242882,
+    "buffer_base": 1610612736,
+    "timeout_ms": 1000,
+    "parser_read_budget": 1,
+    "clock_hz": 7000000,
+    "pixel_hz": 12288000
+  },
+  "diagnosticCompatibility": {
+    "path": "core/companion_diagnostic_supervisor.sv",
+    "originalSHA256": "758cd3085c55a2c88363d2ce808efd93ffe90100fe3380620b67f00a53fee0c6",
+    "exportSHA256": "4b1b68bd62e1255a51b49f9e150c0eab8357e70ae7917f73516223543b2eb3bb",
+    "change": "Explicit generate/endgenerate and separately declared genvar; bank bounds/body/ports unchanged",
+    "scope": "Diagnostic export only; original FPGA source and earlier frozen trees preserved"
+  },
+  "initializerCompatibility": [
+    {
+      "path": "core/companion_diagnostic_supervisor.sv",
+      "originalSHA256": "4b1b68bd62e1255a51b49f9e150c0eab8357e70ae7917f73516223543b2eb3bb",
+      "exportSHA256": "fa0e8f3de148f40e67af1095ea380afa718a754abfeacab14da7b76b87e05c57",
+      "change": "Independent untyped ROM_FILE and FONT_FILE declarations; no fixed width or initializer/path change"
+    },
+    {
+      "path": "diagnostic/companion_diagnostic_core_top.sv",
+      "originalSHA256": "9a5d252f23e0b2f86f68019055067dfc9f36b05ce183c7925c710a7031b11e14",
+      "exportSHA256": "b6a3e2734670fa419e9fc2993c42a851ca1b2aeebb317c57442fefb9e54e1709",
+      "change": "Independent untyped ROM_FILE and FONT_FILE declarations; no fixed width or initializer/path change"
+    }
+  ],
+  "baseExportEvidenceSHA256": "665db1d17b08b19e4b23492b7452f398fe130be24d5231f15a65b5bd749def21",
+  "changedFiles": [
+    "project/diagnostic.qsf"
+  ],
+  "payloadCountChange": {
+    "path": "project/core/companion_payload_buffer.sv",
+    "originalSHA256": "170e73e647a76b4f4fbecd09922151ac86740ebc18de6f9ec33e25fc87120e1b",
+    "candidateSHA256": "c11cca4f270a031ec702ad8f0871602256108179d4969f78af0e100520b852d4",
+    "originalFunction": "    function automatic [8:0] delivered(input [63:0] bitmap,input [8:0] bytes);\n        integer i;reg [8:0] total;\n        begin\n            total=0;\n            for(i=0;i<64;i=i+1)if(bitmap[i] && i*4<bytes)\n                total=total+((bytes-i*4>=4)?9'd4:bytes-i*4);\n            delivered=total;\n        end\n    endfunction",
+    "candidateFunction": "    function automatic [8:0] delivered(input [63:0] bitmap,input [8:0] bytes);\n        integer i;\n        reg [6:0] words,index;\n        reg [63:0] full;\n        reg [1:0] pairs [0:31];\n        reg [2:0] fours [0:15];\n        reg [3:0] eights [0:7];\n        reg [4:0] sixteens [0:3];\n        reg [5:0] thirtytwos [0:1];\n        reg [6:0] count;\n        reg [1:0] partial;\n        begin\n            words=bytes[8:2];\n            // Full words carry weight four. Count only words inside bytes.\n            for(i=0;i<64;i=i+1)begin\n                index=i;\n                full[i]=1'b0;\n                if(bitmap[i] && index<words)full[i]=1'b1;\n            end\n            for(i=0;i<32;i=i+1)pairs[i]={1'b0,full[2*i]}+{1'b0,full[2*i+1]};\n            for(i=0;i<16;i=i+1)fours[i]={1'b0,pairs[2*i]}+{1'b0,pairs[2*i+1]};\n            for(i=0;i<8;i=i+1)eights[i]={1'b0,fours[2*i]}+{1'b0,fours[2*i+1]};\n            for(i=0;i<4;i=i+1)sixteens[i]={1'b0,eights[2*i]}+{1'b0,eights[2*i+1]};\n            for(i=0;i<2;i=i+1)thirtytwos[i]={1'b0,sixteens[2*i]}+{1'b0,sixteens[2*i+1]};\n            count={1'b0,thirtytwos[0]}+{1'b0,thirtytwos[1]};\n            // At most one partial word. Counts >=256 exhaust the buffer.\n            partial=2'b0;\n            if(!bytes[8] && bitmap[bytes[7:2]])partial=bytes[1:0];\n            // No final carry chain: full-word bytes have two zero low bits.\n            delivered={count,partial};\n        end\n    endfunction",
+    "scope": "Only combinational delivered function changes. Original FPGA sources and V4 export preserved."
+  },
+  "countVariant": "width-bounded-full-word-popcount-and-partial",
+  "parentEvidenceSHA256": "c6b5a090e29e7fdaba7e88c86d5ff9c433d919946f2b331a8d1243893184f6f9",
+  "startupChange": {
+    "coldHoldEdges": 65536,
+    "stableLockEdges": 16,
+    "faultRecovery": "Bitstream reload; PLL reset held after synchronized lock loss, no transport reset/reuse",
+    "sourceSHA256": {
+      "src/fpga/diagnostic/companion_diagnostic_core_body.svh": "8dc86f26ce956e5bb55586c6ca0963b041772134070ec044973c5ee2fcd2fa49",
+      "src/fpga/diagnostic/companion_diagnostic_startup.sv": "ecee6b7ead0b6608bc97f08fe63a9dd0ac1d01d24eb811e868f8579ea1621d32",
+      "tools/prepare_diagnostic_startup_export.py": "286d9406c698f8b29b8f97d5efa6711aee9663659c9e2e17cf6cd04a6ba8d890"
+    }
+  },
+  "startupStateChange": {
+    "sourceSHA256": {
+      "src/fpga/diagnostic/companion_diagnostic_startup.sv": "951fa3ddee171abab392e53ed10a205d4d56975a0935d4f1e60b8f8fb93709e0",
+      "tools/prepare_diagnostic_startup_state_export.py": "cfd26e31cd9ece71a342ce60de0a43f3e8c3887eeda6eac83ab79dc61d23b110"
+    },
+    "change": "Explicitly clear lock synchronizers/qualification/startup/fault throughout cold hold; retain the same lock fault/lifetime policy",
+    "reason": "V7 map omitted qualification/fault register aliases and reported lifecycle held_data[0] without clock; no exclusion or closure assumption"
+  },
+  "bridgeDomainChange": {
+    "path": "project/diagnostic/companion_diagnostic_core_body.svh",
+    "sourceSHA256": {
+      "src/fpga/diagnostic/companion_diagnostic_core_body.svh": "a6102813d2829256f8edbaeacf66b93ba62e550ef63abe002e046f8542e4fa93",
+      "tools/prepare_diagnostic_bridge_domain_export.py": "0ddf719e5fa1f5e3348d456ec7938d98f768679f268a83a632c360030488db6b"
+    },
+    "change": "APF internal mailbox source clk/reset now clk_74a/br, matching already-bridged tagged packet/strobe. No production APF source or command FSM edit.",
+    "reason": "V8 command_link destination was bridge domain but APF transfer.command_box source was supervisor domain; raw recapture was unsynchronized despite modeled command goldens."
+  },
+  "padStartupAssignments": [
+    "ipm|rx_timeout*",
+    "ipm|auto_poll_cnt*",
+    "ipm|heartbeat_cnt*",
+    "ipm|cont1_key*"
+  ],
+  "exactQSFsuffix": "\n# Explicit diagnostic PAD startup model; no APF RTL edit or warm-reset change.\nset_instance_assignment -name POWER_UP_LEVEL LOW -to {ipm|rx_timeout*}\nset_instance_assignment -name POWER_UP_LEVEL LOW -to {ipm|auto_poll_cnt*}\nset_instance_assignment -name POWER_UP_LEVEL LOW -to {ipm|heartbeat_cnt*}\nset_instance_assignment -name POWER_UP_LEVEL LOW -to {ipm|cont1_key*}\n",
+  "scope": "Four source field groups only; explicit LOW initialization, no reset or protocol changes. Original APF and all V9 inputs preserved."
+}

@@ -1,0 +1,56 @@
+{
+  "state": "passed-three-finite-PAD-startup-models-pre-report-key-visible",
+  "models": [
+    {
+      "model": "near_reset_exit",
+      "timeoutCounter": 1048560,
+      "pollCounter": 65280,
+      "heartbeatCounter": 524032,
+      "initialPublishedKey": 268435472,
+      "result": "PRE_REPORT_KEY 10000010\nPASS native PAD pins:frames=2 checks=26 commands=4 timeout=1 typed32bit CDC/warm-held-key; explicit alternative-counter-and-initial-key model\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/native-pad-startup-models/near_reset_exit/fixture-at-run.sv:91: $finish called at 45319953000 (1ps)",
+      "generatedSHA256": {
+        "fixture-at-run.sv": "362fc4eb5755bd442c967fbc99fae313f2c280bfea36076da905425999842578",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.log": "5c15edeb826178d59773f93ae1f228aa7944f3064369e6f231cfdeaa6a71abad"
+      }
+    },
+    {
+      "model": "mixed_counters",
+      "timeoutCounter": 1393441,
+      "pollCounter": 4660,
+      "heartbeatCounter": 214375,
+      "initialPublishedKey": 4026531840,
+      "result": "PRE_REPORT_KEY f0000000\nPASS native PAD pins:frames=2 checks=26 commands=3 timeout=1 typed32bit CDC/warm-held-key; explicit alternative-counter-and-initial-key model\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/native-pad-startup-models/mixed_counters/fixture-at-run.sv:91: $finish called at 39954068000 (1ps)",
+      "generatedSHA256": {
+        "fixture-at-run.sv": "3c82fec2dc29c853bc90d5ba20985718e25be65c8857ab9239bf4a47ecd81359",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.log": "68e5d43eb9ce4953acf060dc99f9ccd5ef2f6b0805dc14db30af401e812d8040"
+      }
+    },
+    {
+      "model": "pre_report_neutral",
+      "timeoutCounter": 0,
+      "pollCounter": 0,
+      "heartbeatCounter": 0,
+      "initialPublishedKey": 268435456,
+      "result": "PRE_REPORT_KEY 10000000\nPASS native PAD pins:frames=2 checks=26 commands=4 timeout=1 typed32bit CDC/warm-held-key; explicit alternative-counter-and-initial-key model\n/Users/abel.santos/Downloads/DEV PROJECTS/SpectrumDeck/build/native-pad-startup-models/pre_report_neutral/fixture-at-run.sv:91: $finish called at 59996517000 (1ps)",
+      "generatedSHA256": {
+        "fixture-at-run.sv": "d578fd1a2bc95736c062d4570e0afb670cb0dfba9e3d1bf0c2059dc281fda528",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run.log": "94ac36d45ccc553e724d27eaf4a71492af063bef7909cba23996ad7d1c20249d"
+      }
+    }
+  ],
+  "sourceSHA256": {
+    "src/fpga/apf/io_pad_controller.v": "70cda74af63d3baa53f87473e1d9e2d524ea305b299a3f832d6c1292771a305e",
+    "tests/tb_native_pad_serial.sv": "a88f3e5a01c8dab7da1bc6f52dd1d6998897aed8f0a3f3e54e8e8eca133bb2db",
+    "tools/test_native_pad_startup_models.py": "1f83024b66e36baa8ce881166e966a7114cc9448d768818cadaef4bc76e8e7b8",
+    "tools/test_native_pad_serial.py": "2e4a90d7bbb51d73b70e62d597786fc82de3e1df61646ab2c403603369c8b8aa",
+    "src/fpga/apf/common.v": "c1615e2c6c12b111537f6ca11e826e5061eb91f405e349bdc649a17b48e24d4e",
+    "src/fpga/core/companion_diagnostic_pad.sv": "38fa100d2a2de4e89f33ae4876ddb16b77aa6c8f76b6d22a02b3530ccae1ba7b",
+    "src/fpga/core/cdc_mailbox.sv": "388de573dafca707921ebd95e994f0e69f2ff2f6509dc0351e8adbc2ac3f37f3"
+  },
+  "actualPADSHA256": "f301ff8a4a1b97924ed220962b405a441c96d23f660bb559bd51b88ced27434f",
+  "finding": "Alternative counter values still permit the finite native command/report/warm-reset/timeout workload. Initial nonzero/valid-neutral key models cross to supervisor before the first real report: complete-word CDC is not a report-valid flag.",
+  "limits": "Explicit binary startup models for three counters and published key; no acquired FSM/received word/sync state seeded. Not exhaustive initial state, fitted power-up, physical pin or C input-admission proof. Original APF and diagnostic RTL unchanged."
+}

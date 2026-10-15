@@ -1,0 +1,11 @@
+{
+  "pid": 1079881,
+  "root": "/tmp/spectrumdeck-diagnostic-supervisor14-v12-20261015.fzcdo6yt",
+  "state": "completed",
+  "availableBytesBeforeLaunch": 8972873728,
+  "activeQuartusBeforeLaunch": [],
+  "elapsedSeconds": 56.66,
+  "reportFilesVerified": 54,
+  "inputsVerified": 57,
+  "archiveSHA256": "43a24643da5bd47bbe74e765e1859e4023f54be725e111d284a3bce554f8f2d0"
+}

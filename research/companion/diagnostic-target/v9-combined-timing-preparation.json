@@ -1,0 +1,11 @@
+{
+  "state": "prepared-not-run-V9-combined-diagnostic-proposal",
+  "scriptSHA256": "51eda52916076baff0790a26a466c4743b028f886e28c2d7b8bf83d075242a92",
+  "inputManifestSHA256": "fbb07034b3e6c316cc555161edc56a24d3b0cd63ebff520cf148214c957755fe",
+  "parentTimingEvidenceSHA256": "0f6d41282c6098379d572589112fed9654d53c4f605edd5280f0f33e1833f06a",
+  "lengthCaptureProofSHA256": "863cf624220d9caf26651cd02bb19955ec4a420676bc7d64b714a66a0faa4590",
+  "lengthAuditSHA256": "c58034d8f1c8b425c15d134201e3368001b3e4aa556cac7cd10433082f6ef32a",
+  "preparationToolSHA256": "fb29052f76187caee870ffd0e8d86fd5a7200c2050428b8d996fcc97414f39c9",
+  "scope": "Nine async mailboxes, six exact reset-clear pins, length9->result12 setup2/hold1. APF synchronous group, bitmap-result and length-write stay ordinary.",
+  "limits": "Prepared only; no VM timing run, no frozen SDC adoption or fit launch. SPI/PAD/DDIO/I/O and firmware prerequisites remain open."
+}

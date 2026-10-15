@@ -1,0 +1,1237 @@
+{
+  "state": "verified-combined-proposal-not-adopted",
+  "status": {
+    "state": "completed-diagnostic-only-not-adopted",
+    "variant": "v9-combined",
+    "startedAtUTC": "2026-10-15T01:02:16.430589+00:00",
+    "inputManifestSHA256": "fbb07034b3e6c316cc555161edc56a24d3b0cd63ebff520cf148214c957755fe",
+    "mapStatusSHA256": "d560443d7e27d1ec944b6ba2622a19203c8367f1793ed2e4108099f18525c2f0",
+    "preparationSHA256": "ceaa09ad75c303ac4ef2eda966e8608c85831b07724e23c14c61621fc2f3c29e",
+    "scriptSHA256": "51eda52916076baff0790a26a466c4743b028f886e28c2d7b8bf83d075242a92",
+    "runnerSHA256": "5a38f9bbf928f172b9a1a6e86e11ac6d3347f695a71fa7fcfa9e52973ff45814",
+    "elapsedSeconds": 49.1,
+    "completedAtUTC": "2026-10-15T01:03:05.528603+00:00",
+    "reportSHA256": {
+      "pixel-chain-hold.rpt": "1e00f7df61fba2271119aa75df0f9c35f8f1e1e777cb2a09623d9c7302c75d86",
+      "bundle-7-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "bundle-3-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "synchronous-command-hold.rpt": "b43272da2a68862fd0548b53124dd323ebb357f8175361596c96011ce39b9ee0",
+      "global-setup.rpt": "c7e9f7511e9b3c70bb71ccf41b58c126c798340101332e2970fe479870fdf2ea",
+      "capture-hold.rpt": "fe21c6a32af91f0680a0d3df9132a980cf38b20797f16fce089919b4c598d2cf",
+      "bundle-6-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "bundle-2-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "scopes.txt": "64a91b4017dcfd7cf197f2238a04bad72ac6a475ce6ece84d8b47960e6db8b58",
+      "bundle-6-setup.rpt": "fead9270fcffd6bd22a63eabef3bee4922bc90ca8c6161f94395aa2ab90864da",
+      "bundle-3-setup.rpt": "d318dc756fb592910c26d6d87009054733d58ce6597ba84e903c4719a94fba38",
+      "synchronous-command-setup.rpt": "ac2a2463259c0c3849f826d8516e16d713eb5f647dd32b7f4422e3b02cb8f3b9",
+      "bundle-5-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "bundle-2-setup.rpt": "0110bf92962c253e85c243871f7e63dd6e9e32bcbde2c819e896f88ee786903a",
+      "bitmap-setup.rpt": "dab68eaf8956776816f18d557c552f7b4610482a0bf343cf004f927dc36ffb74",
+      "pixel-chain-setup.rpt": "1c13981bc037c9b8b4cfbfeb10522ae5a482cbf939cf30c182e7382d506d621d",
+      "bundle-7-setup.rpt": "f91969123258467961b767740affdd3565d8ce4021853192bfc95d980c6313f2",
+      "length-hold.rpt": "c708fbaa86abc24e6259ac9d2f8477eb69014121a5519f5ab77d7d4be04559f9",
+      "audit.log": "764abd8488dda7f2b297a77df25e079e73acd533c674894b2394e9635ad7691e",
+      "global-removal.rpt": "42946d96c71d74f377e3cdabd84990bd24db02a69c33530ae09330011bd8806e",
+      "bundle-9-setup.rpt": "80a7d5512037ee2af177d21cfd0e1631c2e58ca8aadc30f9c707db24c3f6f4ca",
+      "bundle-5-setup.rpt": "15c44a2936c34c749f97690d971f7257d2de9d2d8901817bfc2a4d6252c810b1",
+      "synchronous-bundle-setup.rpt": "67b28639ad9d93013fe1472a8cc6f8339e07df5d990e4274439d122eb5be2f96",
+      "capture-setup.rpt": "e318ab489a2c0a88ca4f06fb73fcda2ce6fdf797d150fac8bae8856620563665",
+      "cpu-chain-hold.rpt": "60cbe1088855576b60afd4f231ece233ce6db5bfd841470574608a5375a9f58e",
+      "bundle-0-setup.rpt": "9a721bf6dc47f685814173ce275b5556e9501e7d28e5ec787698e6a3d281bf53",
+      "bitmap-hold.rpt": "cdb5c2a8a77279af62a2155bd77398d65b27221100cde74faded1290499bb27f",
+      "length-setup.rpt": "2f14c54534b81b24810bc02b204fb0b22e59935a3090ab166318a15d27517110",
+      "constraints.rpt": "1543570aeff40330aa2390181d702ae5b414da1a71ea1d707546eec81685d281",
+      "bundle-0-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "global-recovery.rpt": "dd1d45e567da4bd2be5578a3adfcd802d1676b00b3cadc836042e50fb7966a07",
+      "synchronous-bundle-hold.rpt": "a8ef24e2bccea07085c83a39fb105afbb9b2e52f48ac540537fec6e5ea3de8ab",
+      "bundle-9-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "bundle-1-setup.rpt": "8f3b53143d3728ab846d568f1c4fe73b16110c707fad91b2659411f8085281bd",
+      "cpu-chain-setup.rpt": "d8bfbb5f3c74e7c97494144bf850545a3054dca5bba7511cfc2b0ad916b4141b",
+      "bundle-8-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "length-to-write-setup.rpt": "bb43ab41a6c9689b6609584d75c0f5e42a4561b0a5a25c6449cf49df6c4f6a45",
+      "coverage.rpt": "4b7b0018698afd1ba367e6db68fbbd29044003e67d3e58c6947c03b20e120a29",
+      "bundle-8-setup.rpt": "91fefe24d603aed60fc55d1c721ea7a58a25f121e7644992d427e5e8aa7bf310",
+      "bundle-1-hold.rpt": "cabd8f366c51d7b4534909948e8f712a1a82ba31c22c04d886da502e53b6fc52",
+      "global-hold.rpt": "98fd4b74dafdaa3a89d3ff4cc68e5fef4aa926c6066dde3737bbeb6222cdf3b9",
+      "reset-scopes.txt": "ce0e90735ba06ffea424302389ea545b14351a7e442bfe3046c63e61c403ea1c"
+    }
+  },
+  "selectedPayload": {
+    "capture": {
+      "setup": {
+        "minimumReportedSlackNs": 1.994,
+        "paths": [
+          {
+            "slackNs": "1.994",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.212"
+          },
+          {
+            "slackNs": "1.994",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.212"
+          },
+          {
+            "slackNs": "2.002",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.204"
+          },
+          {
+            "slackNs": "2.002",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.204"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.012",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.194"
+          },
+          {
+            "slackNs": "2.012",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.194"
+          },
+          {
+            "slackNs": "2.021",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.185"
+          },
+          {
+            "slackNs": "2.021",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.185"
+          },
+          {
+            "slackNs": "2.021",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.185"
+          },
+          {
+            "slackNs": "2.021",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.185"
+          },
+          {
+            "slackNs": "2.021",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.185"
+          },
+          {
+            "slackNs": "2.021",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.185"
+          },
+          {
+            "slackNs": "2.021",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.185"
+          },
+          {
+            "slackNs": "2.021",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.185"
+          },
+          {
+            "slackNs": "2.021",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.185"
+          }
+        ]
+      },
+      "hold": {
+        "minimumReportedSlackNs": 0.315,
+        "paths": [
+          {
+            "slackNs": "0.315",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[1]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.497"
+          },
+          {
+            "slackNs": "0.325",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[1]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.507"
+          },
+          {
+            "slackNs": "0.414",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[2]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.596"
+          },
+          {
+            "slackNs": "0.451",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[2]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.633"
+          },
+          {
+            "slackNs": "0.537",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[0]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.719"
+          },
+          {
+            "slackNs": "0.777",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[0]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.959"
+          },
+          {
+            "slackNs": "0.777",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[0]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.959"
+          },
+          {
+            "slackNs": "0.780",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[0]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.962"
+          },
+          {
+            "slackNs": "0.789",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[1]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.971"
+          },
+          {
+            "slackNs": "0.986",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[2]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.168"
+          },
+          {
+            "slackNs": "0.991",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|pending_error[1]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.173"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[6]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[5]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[4]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[8]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[7]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[3]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.090",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|settling",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.272"
+          },
+          {
+            "slackNs": "1.156",
+            "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[72]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.338"
+          },
+          {
+            "slackNs": "1.156",
+            "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[72]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.338"
+          }
+        ]
+      }
+    },
+    "length": {
+      "setup": {
+        "minimumReportedSlackNs": 11.997,
+        "paths": [
+          {
+            "slackNs": "11.997",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.677"
+          },
+          {
+            "slackNs": "11.997",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.677"
+          },
+          {
+            "slackNs": "12.005",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.669"
+          },
+          {
+            "slackNs": "12.005",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.669"
+          },
+          {
+            "slackNs": "12.006",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.668"
+          },
+          {
+            "slackNs": "12.006",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.668"
+          },
+          {
+            "slackNs": "12.006",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.668"
+          },
+          {
+            "slackNs": "12.006",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.668"
+          },
+          {
+            "slackNs": "12.006",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.668"
+          },
+          {
+            "slackNs": "12.006",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[6]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "26.936",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "14.668"
+          }
+        ]
+      },
+      "hold": {
+        "minimumReportedSlackNs": 0.78,
+        "paths": [
+          {
+            "slackNs": "0.780",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[0]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.962"
+          },
+          {
+            "slackNs": "0.789",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[1]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "0.971"
+          },
+          {
+            "slackNs": "1.388",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[1]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.570"
+          },
+          {
+            "slackNs": "1.531",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[1]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.713"
+          },
+          {
+            "slackNs": "1.531",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[1]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.713"
+          },
+          {
+            "slackNs": "1.531",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[0]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.713"
+          },
+          {
+            "slackNs": "1.674",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[0]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.856"
+          },
+          {
+            "slackNs": "1.674",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[0]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.856"
+          },
+          {
+            "slackNs": "1.932",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[3]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "2.114"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[4]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[0]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "2.185"
+          }
+        ]
+      }
+    },
+    "bitmap": {
+      "setup": {
+        "minimumReportedSlackNs": 1.994,
+        "paths": [
+          {
+            "slackNs": "1.994",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.212"
+          },
+          {
+            "slackNs": "1.994",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.212"
+          },
+          {
+            "slackNs": "2.002",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.204"
+          },
+          {
+            "slackNs": "2.002",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.204"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[1]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          },
+          {
+            "slackNs": "2.003",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[11]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|result_error[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "13.468",
+            "clockSkewNs": "-0.182",
+            "dataDelayNs": "11.203"
+          }
+        ]
+      },
+      "hold": {
+        "minimumReportedSlackNs": 1.485,
+        "paths": [
+          {
+            "slackNs": "1.485",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[27]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.667"
+          },
+          {
+            "slackNs": "1.486",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[34]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.668"
+          },
+          {
+            "slackNs": "1.487",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[35]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.669"
+          },
+          {
+            "slackNs": "1.532",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[51]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.714"
+          },
+          {
+            "slackNs": "1.545",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[16]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.727"
+          },
+          {
+            "slackNs": "1.546",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[17]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.728"
+          },
+          {
+            "slackNs": "1.575",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[19]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.757"
+          },
+          {
+            "slackNs": "1.593",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[30]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[4]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.775"
+          },
+          {
+            "slackNs": "1.622",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[33]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.804"
+          },
+          {
+            "slackNs": "1.622",
+            "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[32]",
+            "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|received_bytes[2]",
+            "launchClock": "clk_74a",
+            "latchClock": "clk_74a",
+            "relationshipNs": "0.000",
+            "clockSkewNs": "0.182",
+            "dataDelayNs": "1.804"
+          }
+        ]
+      }
+    }
+  },
+  "ordinaryLengthToWrite": [
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[31]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    },
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[63]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    },
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[29]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    },
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[61]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    },
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[28]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    },
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[60]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    },
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[30]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    },
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[62]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    },
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[21]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    },
+    {
+      "slackNs": "7.437",
+      "from": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|length[8]",
+      "to": "companion_diagnostic_core_top:ic|companion_transport_control:transport|companion_payload_buffer:payload|written[53]",
+      "launchClock": "clk_74a",
+      "latchClock": "clk_74a",
+      "relationshipNs": "13.468",
+      "clockSkewNs": "-0.182",
+      "dataDelayNs": "5.769"
+    }
+  ],
+  "globalMinimumReportedSlackNs": {
+    "setup": 0.574,
+    "hold": -4.341,
+    "recovery": 7.399,
+    "removal": 1.578
+  },
+  "globalWorstPaths": {
+    "setup": [
+      {
+        "slackNs": "0.574",
+        "from": "companion_diagnostic_core_top:ic|reset_release:bridge_release|release_pipe[2]",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[32]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "13.468",
+        "clockSkewNs": "-0.182",
+        "dataDelayNs": "12.632"
+      },
+      {
+        "slackNs": "0.574",
+        "from": "companion_diagnostic_core_top:ic|reset_release:bridge_release|release_pipe[2]",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[0]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "13.468",
+        "clockSkewNs": "-0.182",
+        "dataDelayNs": "12.632"
+      },
+      {
+        "slackNs": "0.574",
+        "from": "companion_diagnostic_core_top:ic|reset_release:bridge_release|release_pipe[2]",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[150]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "13.468",
+        "clockSkewNs": "-0.182",
+        "dataDelayNs": "12.632"
+      }
+    ],
+    "hold": [
+      {
+        "slackNs": "-4.341",
+        "from": "io_bridge_peripheral:ibs|rx_byte[7]",
+        "to": "io_bridge_peripheral:ibs|rx_byte_1[7]",
+        "launchClock": "bridge_spiclk",
+        "latchClock": "clk_74a",
+        "relationshipNs": "0.000",
+        "clockSkewNs": "4.492",
+        "dataDelayNs": "0.231"
+      },
+      {
+        "slackNs": "-4.341",
+        "from": "io_bridge_peripheral:ibs|rx_byte[6]",
+        "to": "io_bridge_peripheral:ibs|rx_byte_1[6]",
+        "launchClock": "bridge_spiclk",
+        "latchClock": "clk_74a",
+        "relationshipNs": "0.000",
+        "clockSkewNs": "4.492",
+        "dataDelayNs": "0.231"
+      },
+      {
+        "slackNs": "-4.341",
+        "from": "io_bridge_peripheral:ibs|rx_byte[5]",
+        "to": "io_bridge_peripheral:ibs|rx_byte_1[5]",
+        "launchClock": "bridge_spiclk",
+        "latchClock": "clk_74a",
+        "relationshipNs": "0.000",
+        "clockSkewNs": "4.492",
+        "dataDelayNs": "0.231"
+      }
+    ],
+    "recovery": [
+      {
+        "slackNs": "7.399",
+        "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|reset_release:bridge_release|release_pipe[2]",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[32]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "13.468",
+        "clockSkewNs": "-0.182",
+        "dataDelayNs": "5.807"
+      },
+      {
+        "slackNs": "7.399",
+        "from": "companion_diagnostic_core_top:ic|reset_release:bridge_release|release_pipe[2]",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|held_data[32]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "13.468",
+        "clockSkewNs": "-0.182",
+        "dataDelayNs": "5.807"
+      },
+      {
+        "slackNs": "7.399",
+        "from": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|reset_release:bridge_release|release_pipe[2]",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|bridge_mailboxes:transfer|cdc_mailbox:command_box|dst_data[0]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "13.468",
+        "clockSkewNs": "-0.182",
+        "dataDelayNs": "5.807"
+      }
+    ],
+    "removal": [
+      {
+        "slackNs": "1.578",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_startup:startup|cold_ready",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|reset_release:bridge_release|release_pipe[2]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "0.000",
+        "clockSkewNs": "0.182",
+        "dataDelayNs": "1.760"
+      },
+      {
+        "slackNs": "1.578",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_startup:startup|cold_ready",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|reset_release:bridge_release|release_pipe[1]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "0.000",
+        "clockSkewNs": "0.182",
+        "dataDelayNs": "1.760"
+      },
+      {
+        "slackNs": "1.578",
+        "from": "companion_diagnostic_core_top:ic|companion_diagnostic_startup:startup|cold_ready",
+        "to": "companion_diagnostic_core_top:ic|companion_top_bridge_cmd:bridge|reset_release:bridge_release|release_pipe[0]",
+        "launchClock": "clk_74a",
+        "latchClock": "clk_74a",
+        "relationshipNs": "0.000",
+        "clockSkewNs": "0.182",
+        "dataDelayNs": "1.760"
+      }
+    ]
+  },
+  "reviewToolSHA256": "1c3d1f12a1517254cb7a543b7a8efa834d383389fcb5afbed995891044dec4d8",
+  "limits": "DefaultSlow85 unplaced proposal only. SPI hold remains; external I/O and firmware readiness gates remain. No fit, frozen constraint change or device acceptance."
+}

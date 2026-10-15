@@ -1,0 +1,12 @@
+{
+  "state": "completed-diagnostic-only-not-adopted",
+  "pid": 1078915,
+  "root": "/tmp/spectrumdeck-diagnostic-supervisor14-v12-20261015.fzcdo6yt",
+  "availableBytesBeforeLaunch": 8971202560,
+  "activeQuartusBeforeLaunch": [],
+  "scope": "Read-only mapped TimeQuest scoped experiment; no fit; timer remains paused.",
+  "elapsedSeconds": 60.58,
+  "archiveSHA256": "c0b6a6cc07c18df5828acbed3660076775826be7da51c58cca9a6d14c64be082",
+  "reportFilesVerified": 43,
+  "inputsVerified": 57
+}

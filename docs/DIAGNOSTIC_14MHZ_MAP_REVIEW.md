@@ -29,3 +29,24 @@ Coverage remains identical: no generic missing/multiple clocks, loops or latches
 The map/strict flow took441.57seconds, clock review63.61seconds and CPU/RAM supplement80.95seconds. All own jobs completed; do not poll the completed roots again. Next rebind the narrow CDC/reset/payload proposal to V12 and qualify remaining ordinary/external paths before choosing a physical-fit experiment. Report a measured-reference runtime estimate before any fit.
 
 Evidence: `14mhz-pll-generation-review.json`, `diagnostic-firmware-14mhz-build-results.json`, `diagnostic-14mhz-entrypoint-results.json`, `project-export-v12-results.json`, `map-review-v12.json`, `14mhz-map-comparison-results.json` and `map-v12-launch.json`; raw`build/diagnostic-map-v12-retrieved`. VM root`/tmp/spectrumdeck-diagnostic-supervisor14-v12-20261015.fzcdo6yt` is preserved. No production clock or existing frozen reference was changed.
+
+## Scoped in-memory timing follow-up
+
+The V12 mapped experiment completed in60.58seconds. All57inputs remained unchanged and43report hashes verify; the archive is `c0b6a6cc07c18df5828acbed3660076775826be7da51c58cca9a6d14c64be082`. No frozen SDC changed. All core/APF protocol modules match the prior V9 source; the review binds the new bounds to the actual V12 clock report. The six CPU-destination mailbox maxima halve to285.724ns. Pixel325.436ns and bridge53.872ns maxima remain unchanged.
+
+All nine selected asynchronous bundle setup groups remain positive (minimum reported46.952ns). These are clock-aware maximum-delay constraints, with source/destination clock latency retained; they are not pure routing bounds. Bundle hold is excluded under the held-through-consume/returned-ack contract, so absent hold paths do not establish positive physical hold slack. Exactly18toggle-to-first-stage exclusions, nine bundle hold exclusions, and six reset-clear pins remain scoped. The effective report contains29false-path commands (two address the reset-pin collections), nine maximum delays and two payload multicycle commands. Mailbox and payload scope inventories are now kept in separate files.
+
+| Default Slow85 mapped experiment | Setup ns | Hold ns |
+|---|---:|---:|
+| Global | +0.574 | −4.341 |
+| Ordinary synchronous APF command group | +0.574 | +0.049 |
+| Ordinary CPU reset-release chain | +70.688 | +0.049 |
+| Ordinary pixel reset-release chain | +80.616 | +0.049 |
+| Exact payload length→result, setup2/hold1 | +11.997 | +0.780 |
+| Ordinary bitmap→result | +1.994 | +1.485 |
+
+Ordinary length→write setup is+7.437ns. Global recovery/removal are+7.399/+1.578ns. The remaining worst hold is original APF `rx_byte[7]`→`rx_byte_1[7]`, unchanged at−4.341ns. No SPI exception was introduced. The14MHz candidate therefore retains the reviewed mapped behavior with the tighter CDC envelope; increasing CPU speed does not repair SPI or external-I/O timing.
+
+The raw log retains the unused supervisor PLL output warning, processor-count warning and cross-PLL relationship epoch-normalization warnings. TimeQuest states the relationship difference is preserved when it normalizes launch time; this does not qualify physical PLL phase or synchronizer placement. All physical corners, effective constraints, packing, I/O and SPI requirements still need their respective review. The strict reference remains available; the proposal has not been adopted and no fit was launched.
+
+Evidence: `v12-combined-timing-preparation.json`, `v12-combined-timing-results.json`, `v12-combined-launch.json`; scripts `prepare_diagnostic_v12_combined_timing.py`, `run_diagnostic_v12_combined_timing.py`, `review_diagnostic_v12_combined_timing.py`. Next resolve the SPI last-relevant capture/external-interface contract and freeze a named physical candidate only after its readiness review. The timer remains paused.

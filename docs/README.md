@@ -11,6 +11,7 @@
 - [design/UI_SPEC.md](../design/UI_SPEC.md) — Authoritative UI & interaction specification.
 - [docs/DECISIONS.md](DECISIONS.md) — Architectural Decision Records (ADR-001..005).
 - [docs/AUDIT_TRAIL.md](AUDIT_TRAIL.md) — Evidence-labeled chronological audit log.
+- [docs/TESTKIT_IMPACT_LOG.md](TESTKIT_IMPACT_LOG.md) — Benefits, issues solved/prevented, and friction from using `pocket-testkit`.
 - [docs/issues/](issues/) — Numbered open technical blockers (`001`–`004`).
 - [docs/handoffs/TEMPLATE.md](handoffs/TEMPLATE.md) — Session handoff template.
 - [docs/outcomes/README.md](outcomes/README.md) — Cross-project verification outcome log (`outcomes.jsonl`).

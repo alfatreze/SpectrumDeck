@@ -9,4 +9,4 @@
 7. **Branch & worktree hygiene.** Check `git branch --show-current` before committing; never `git stash` or `git reset` on a shared tree.
 8. **Licensing & provenance.** No copyleft leaks into permissive boundaries; maintain `SOURCE_PROJECTS.md`, `NOTICE.md`, and `LICENSES/`. Never copy vendor Cyclone V/Analogue docs from the skill into the repo.
 9. **Decisions, issues, and audit trail.** Record ADRs in `docs/DECISIONS.md`, unresolved bugs/gaps in `docs/issues/NNN-*.md`, and finished evidence in `docs/AUDIT_TRAIL.md`.
-10. **Outcome tracking.** Record verification runs in `docs/outcomes/outcomes.jsonl` via `tools/outcomes.py` so effective methods are tracked across sessions.
+10. **Outcome & testkit impact tracking.** Record verification runs in `docs/outcomes/outcomes.jsonl` via `tools/outcomes.py`, and log concrete benefits, issues solved/prevented, and `pocket-testkit` friction in `docs/TESTKIT_IMPACT_LOG.md`.

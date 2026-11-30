@@ -1,0 +1,23 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 10
+cover: mode cover
+cover: depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv companion_legacy_command_adapter.sv companion_command_broker.sv companion_broker_top.sv
+prep -top companion_broker_top
+async2sync
+
+[files]
+../../../src/fpga/core/companion_legacy_command_adapter.sv
+../../../src/fpga/core/companion_command_broker.sv
+companion_broker_formal.svh
+companion_broker_top.sv

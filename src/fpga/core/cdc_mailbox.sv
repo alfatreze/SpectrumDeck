@@ -54,4 +54,7 @@ module cdc_mailbox #(parameter WIDTH = 32)(
             end else settle <= 0;
         end
     end
+`ifdef FORMAL
+`include "cdc_mailbox_formal.svh"
+`endif
 endmodule

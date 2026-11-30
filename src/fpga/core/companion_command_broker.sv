@@ -52,4 +52,7 @@ module companion_command_broker #(parameter [31:0] BUFFER_BASE=32'h00000000)(
    endcase
   end
  end
+`ifdef FORMAL
+`include "companion_broker_formal.svh"
+`endif
 endmodule

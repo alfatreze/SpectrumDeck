@@ -112,6 +112,7 @@ set_false_path -from {core_top:ic|ULA:ULA|*} -to {core_top:ic|osdram:osdram|*}
 
 
 
+# PROVED-BY: tests/formal/cdc_mailbox/cdc_mailbox.sby (held_data immutability + 5-edge settle window)
 # Acknowledged, stable bundled-data mailboxes. These exceptions apply only to
 # preserved holding/capture registers; local logic remains normally timed.
 # Capture waits three synchronizer stages plus two settling edges; source data
@@ -134,12 +135,14 @@ foreach prefix {ic|icb|transfer|command_box ic|icb|transfer|status_box ic|contro
     set_false_path -from $req -to $req_first
     set_false_path -from $ack -to $ack_first
 }
+# PROVED-BY: tests/formal/reset_release/reset_release.sby (asynchronous assert + 3-edge release)
 # Raw APF reset intentionally asserts these release chains asynchronously.
 # All functional reset consumers use the final local-clock release register.
 set release_nodes [get_registers {ic|supervisor_release|release_pipe* ic|icb|bridge_release|release_pipe* ic|guest_release|release_pipe* ic|controller_release|release_pipe*}]
 if {[get_collection_size $release_nodes] != 12} { error "Expected four preserved three-stage reset release chains" }
 set_false_path -from [get_registers {ic|icb|reset_n}] -to $release_nodes
 
+# PROVED-BY: tests/formal/reset_release/reset_release.sby
 # Supervisor reset asserts the new fast-domain release chain asynchronously.
 # Exempt only this reset synchronizer input, never MMIO payload/response paths.
 set mmio_release [get_registers {ic|mmio_response|fast_release|release_pipe*}]
@@ -147,6 +150,7 @@ set mmio_reset_source [get_registers "ic|supervisor_release|release_pipe\[2\]"]
 if {[get_collection_size $mmio_release] != 3 || [get_collection_size $mmio_reset_source] != 1} { error "Missing MMIO fast reset release chain" }
 set_false_path -from $mmio_reset_source -to $mmio_release
 
+# PROVED-BY: tests/formal/reset_release/reset_release.sby
 # Functional CPU reset asserts only these preserved asynchronous clear pins.
 # Never exempt release-chain data paths or final-stage CPU consumers.
 set cpu_reset_clear [get_pins {ic|cpu_functional_release|release_pipe*|clrn}]

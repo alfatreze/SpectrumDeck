@@ -1,0 +1,22 @@
+[tasks]
+bmc
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 40
+cover: mode cover
+cover: depth 50
+multiclock on
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv cdc_mailbox.sv cdc_mailbox_formal_top.sv
+prep -top cdc_mailbox_formal_top
+
+[files]
+../../../src/fpga/core/cdc_mailbox.sv
+cdc_mailbox_formal.svh
+cdc_mailbox_formal_top.sv

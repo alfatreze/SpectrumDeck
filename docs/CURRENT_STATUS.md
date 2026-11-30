@@ -11,7 +11,7 @@
 - **Local Toolchain (`host`):** `python3` (3.11), `make`, `iverilog`, `verilator`, `sby` (0.71), `yosys` (0.70+), `z3`, `clang` 23.1.5 + `ld.lld` (`ghdl` missing locally).
 
 ## Active Blockers & Next Gate
-1. **Pocket Hardware Baseline Verification (`pocket`, M0 exit):** Flash/copy `build/core.rbf_r` onto Pocket SD card alongside `dist/Cores/dave18.ZXSpectrum` to smoke-test baseline Spectrum boot (`AT-007`).
+1. **Pocket Hardware Baseline Verification (`pocket`, M0 exit):** Copy `dist/` (or extract `build/releases/alfatreze.SpectrumDeck_0.1.0-m0_2026-11-30.zip`) onto Pocket SD root with `boot.rom` in `/Assets/spectrumdeck/alfatreze.SpectrumDeck/` (clearing `/System/*_cache.bin` per KB-056 if needed) to smoke-test baseline Spectrum boot (`AT-008`).
 2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before release sign-off.
 3. **M1 Integration (`ROADMAP.md`):** Wire verified `companion_native_integration_island`, legacy command adapter, slot update router, and guest-hold FSM into `src/fpga/core/core_top.sv`.
 4. **External VHDL Z80/Spectrum Validation (deferred past M0):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).

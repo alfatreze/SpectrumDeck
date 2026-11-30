@@ -85,3 +85,12 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `quartus` (clean 4-corner pass), `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
 - **What was NOT run:** Pocket hardware boot test of Fit #3 `build/core.rbf_r`, external VHDL `T80pa` suites (missing `ghdl`).
 - **Next gate:** Pocket baseline smoke-test of `build/core.rbf_r` (`pocket`), 91-pin active I/O SDC delay audit (`docs/issues/004`), and M1 `core_top.sv` companion island integration.
+
+## AT-008 — openFPGA Pocket Core Package (`alfatreze.SpectrumDeck`) & Platform Image (2026-11-30)
+- **Summary:**
+  - Created `tools/package_pocket_release.py` to build a clean openFPGA Analogue Pocket release under `dist/Cores/alfatreze.SpectrumDeck/`, `dist/Platforms/spectrumdeck.json`, `dist/Platforms/_images/spectrumdeck.bin`, `dist/Assets/spectrumdeck/`, and SD-root zip `build/releases/alfatreze.SpectrumDeck_0.1.0-m0_2026-11-30.zip`.
+  - Reused Tau Alpha author identity (`author: "alfatreze"`) and `36×36` author `icon.bin` (`2,592` B), set `framework.version_required: "2.1"` (`check_pocket_json.py` -> `OK`, `0` errors / `0` warnings), packed Fit #3 `build/core.rbf_r` as `bitstream.rbf_r` (`check_package.py` -> `efe26492cd5891f8 SAME`), and generated a new `521×165` monochrome 90°-CCW 16-bit LE platform banner (`spectrumdeck.bin`, `171,930` B) verified visually via round-trip decode (`build/previews/platform_spectrumdeck_banner.png`).
+  - Updated `ladder.json` `json` and `package` rungs to point to `dist/Cores/alfatreze.SpectrumDeck`.
+- **Evidence label:** `host` (`check_pocket_json.py`, `check_package.py`, round-trip image decode).
+- **What was NOT run:** Live Pocket SD-card boot test (`pocket`).
+- **Next gate:** Extract release onto Pocket SD root (adding `boot.rom` under `/Assets/spectrumdeck/alfatreze.SpectrumDeck/`) and smoke-test on hardware.

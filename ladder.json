@@ -1,5 +1,5 @@
 [
-  {"name": "json",         "label": "host",             "cmd": "python3 tools/check_pocket_json.py dist/Cores/dave18.ZXSpectrum", "method": "file-checks", "technique": "pocket-json"},
+  {"name": "json",         "label": "host",             "cmd": "python3 tools/check_pocket_json.py dist/Cores/alfatreze.SpectrumDeck", "method": "file-checks", "technique": "pocket-json"},
   {"name": "lint",         "label": "host",             "cmd": "python3 tools/check_rtl_lint.py",                                 "method": "file-checks", "technique": "kb009-and-hygiene"},
   {"name": "host",         "label": "host",             "cmd": "make test-host",                                                  "method": "host-tests",  "technique": "host-contracts"},
   {"name": "fuzz",         "label": "host",             "cmd": "make test-fuzz",                                                  "method": "fuzzing",     "technique": "asan-ubsan-mprotect-companion", "target": "parser"},
@@ -8,6 +8,6 @@
   {"name": "sim",          "label": "simulation",       "cmd": "make test-sim",                                                   "method": "simulation",  "technique": "verilator-icarus-apf-monitor",  "target": "whole-core"},
   {"name": "map",          "label": "quartus",          "cmd": "make gate-map",    "manual": true},
   {"name": "fit",          "label": "quartus",          "cmd": "make fit",         "manual": true},
-  {"name": "package",      "label": "quartus",          "cmd": "python3 tools/check_package.py build/core.rbf_r $CARD/Cores/dave18.ZXSpectrum/core.rbf_r", "manual": true},
+  {"name": "package",      "label": "quartus",          "cmd": "python3 tools/check_package.py build/core.rbf_r dist/Cores/alfatreze.SpectrumDeck/bitstream.rbf_r", "manual": true},
   {"name": "pocket",       "label": "pocket",           "cmd": "(owner runs written checklist on Pocket and records result)", "manual": true}
 ]

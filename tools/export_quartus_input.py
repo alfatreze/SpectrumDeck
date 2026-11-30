@@ -3,18 +3,56 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import tarfile
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main():
-    manifest_path = ROOT / 'build/firmware/build-manifest.json'
+def validate_firmware_contract(root=ROOT):
+    """Reject stale firmware metadata or a ROM initializer that does not fit the RTL."""
+    root = Path(root)
+    manifest_path = root / 'build/firmware/build-manifest.json'
     manifest = json.loads(manifest_path.read_text())
+    firmware = root / 'src/firmware/firmware.hex'
+    firmware_sha = hashlib.sha256(firmware.read_bytes()).hexdigest()
+
+    capacity = manifest.get('romBytes')
+    if type(capacity) is not int or capacity not in (16 * 1024, 32 * 1024):
+        raise ValueError(f'Unsupported supervisor ROM capacity: {capacity!r}')
+    if manifest.get('resetVector') != 0:
+        raise ValueError(f"Supervisor reset vector must be zero, got {manifest.get('resetVector')!r}")
+    if manifest.get('firmwareHexSHA256') != firmware_sha:
+        raise ValueError('Firmware build manifest SHA does not match firmware.hex')
+
+    source_hashes = manifest.get('sourceSHA256')
+    if not isinstance(source_hashes, dict) or not source_hashes:
+        raise ValueError('Firmware build manifest has no source hash inventory')
+    for relative, expected in source_hashes.items():
+        path = root / relative
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f'Firmware source hash is stale or missing: {relative}')
+
+    top = (root / 'src/fpga/core/core_top.sv').read_text()
+    match = re.search(
+        r'sprom\s*#\(\s*\.aw\((\d+)\),\s*\.dw\(32\),\s*'
+        r'\.MEM_INIT_FILE\("../../firmware/firmware.hex"\)\s*\)\s*pico_rom\s*\(',
+        top)
+    if not match or (4 << int(match.group(1))) != capacity:
+        aw = match.group(1) if match else 'unrecognized'
+        raise ValueError(f'core_top.sv ROM depth aw={aw} does not match {capacity}-byte firmware manifest')
+
+    words = firmware.read_text().split()
+    if len(words) != capacity // 4 or any(not re.fullmatch(r'[0-9a-fA-F]{8}', word) for word in words):
+        raise ValueError(f'firmware.hex must contain exactly {capacity // 4} complete 32-bit words')
+    return manifest
+
+
+def main():
+    manifest = validate_firmware_contract()
+    manifest_path = ROOT / 'build/firmware/build-manifest.json'
     initializer = ROOT / 'src/firmware/firmware.hex'
-    if hashlib.sha256(initializer.read_bytes()).hexdigest() != manifest['firmwareHexSHA256']:
-        raise SystemExit('Build the verified firmware first')
     files = []
     for p in sorted((ROOT / 'src').rglob('*')):
         if not p.is_file():

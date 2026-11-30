@@ -27,34 +27,40 @@
 module sync_fifo #(
     parameter WIDTH = 2
 ) (
+    input wire reset,
     input wire clk_write,
     input wire clk_read,
 
     input wire write_en,
     input wire [WIDTH - 1:0] data,
     output reg [WIDTH - 1:0] data_s = 0,
-    output reg write_en_s = 0
+    output reg write_en_s = 0,
+    output wire write_ready
 );
 
+  wire write_reset_n, read_reset_n;
+  reset_release write_release(clk_write, !reset, write_reset_n);
+  reset_release read_release(clk_read, !reset, read_reset_n);
   reg read_req = 0;
-  wire empty;
+  wire empty, full;
+  assign write_ready = write_reset_n && !full;
 
   wire [WIDTH - 1:0] fifo_out;
 
   dcfifo dcfifo_component (
       .data(data),
       .rdclk(clk_read),
-      .rdreq(read_req),
+      .rdreq(read_req && read_reset_n),
       .wrclk(clk_write),
-      .wrreq(write_en),
+      .wrreq(write_en && write_ready),
       .q(fifo_out),
       .rdempty(empty),
-      .aclr(),
+      .aclr(reset),
       .eccstatus(),
       .rdfull(),
       .rdusedw(),
       .wrempty(),
-      .wrfull(),
+      .wrfull(full),
       .wrusedw()
   );
   defparam dcfifo_component.intended_device_family = "Cyclone V", dcfifo_component.lpm_numwords = 4,
@@ -62,23 +68,29 @@ module sync_fifo #(
       dcfifo_component.lpm_width = WIDTH, dcfifo_component.lpm_widthu = 2,
       dcfifo_component.overflow_checking = "ON", dcfifo_component.rdsync_delaypipe = 5,
       dcfifo_component.underflow_checking = "ON", dcfifo_component.use_eab = "ON",
-      dcfifo_component.wrsync_delaypipe = 5;
+      dcfifo_component.wrsync_delaypipe = 5,
+      dcfifo_component.read_aclr_synch = "ON",
+      dcfifo_component.write_aclr_synch = "ON";
 
   reg [1:0] read_state = 0;
 
   localparam READ_DELAY = 1;
   localparam READ_WRITE = 2;
 
-  always @(posedge clk_read) begin
+  always @(posedge clk_read or negedge read_reset_n) begin
+    if (!read_reset_n) begin
+      read_req <= 0; write_en_s <= 0; data_s <= 0; read_state <= 0;
+    end else begin
     read_req   <= 0;
     write_en_s <= 0;
 
-    if (~empty) begin
-      read_state <= READ_DELAY;
-      read_req   <= 1;
-    end
-
+    // Standard (non-showahead) FIFO: issue one read, wait for q, then publish.
+    // A new read cannot overlap the pending q observation.
     case (read_state)
+      0: if (!empty) begin
+        read_req <= 1;
+        read_state <= READ_DELAY;
+      end
       READ_DELAY: begin
         read_state <= READ_WRITE;
       end
@@ -89,6 +101,7 @@ module sync_fifo #(
         write_en_s <= 1;
       end
     endcase
+    end
   end
 
 endmodule

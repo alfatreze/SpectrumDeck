@@ -29,12 +29,35 @@ module companion_payload_buffer #(
     wire capture = owned && !complete && bridge_wr && in_window && relative<length;
     assign ready = !owned;
     function automatic [8:0] delivered(input [63:0] bitmap,input [8:0] bytes);
-        integer i;reg [8:0] total;
+        integer i;
+        reg [6:0] words,index;
+        reg [63:0] full;
+        reg [1:0] pairs [0:31];
+        reg [2:0] fours [0:15];
+        reg [3:0] eights [0:7];
+        reg [4:0] sixteens [0:3];
+        reg [5:0] thirtytwos [0:1];
+        reg [6:0] count;
+        reg [1:0] partial;
         begin
-            total=0;
-            for(i=0;i<64;i=i+1)if(bitmap[i] && i*4<bytes)
-                total=total+((bytes-i*4>=4)?9'd4:bytes-i*4);
-            delivered=total;
+            words=bytes[8:2];
+            // Full words carry weight four. Count only words inside bytes.
+            for(i=0;i<64;i=i+1)begin
+                index=i;
+                full[i]=1'b0;
+                if(bitmap[i] && index<words)full[i]=1'b1;
+            end
+            for(i=0;i<32;i=i+1)pairs[i]={1'b0,full[2*i]}+{1'b0,full[2*i+1]};
+            for(i=0;i<16;i=i+1)fours[i]={1'b0,pairs[2*i]}+{1'b0,pairs[2*i+1]};
+            for(i=0;i<8;i=i+1)eights[i]={1'b0,fours[2*i]}+{1'b0,fours[2*i+1]};
+            for(i=0;i<4;i=i+1)sixteens[i]={1'b0,eights[2*i]}+{1'b0,eights[2*i+1]};
+            for(i=0;i<2;i=i+1)thirtytwos[i]={1'b0,sixteens[2*i]}+{1'b0,sixteens[2*i+1]};
+            count={1'b0,thirtytwos[0]}+{1'b0,thirtytwos[1]};
+            // At most one partial word. Counts >=256 exhaust the buffer.
+            partial=2'b0;
+            if(!bytes[8] && bitmap[bytes[7:2]])partial=bytes[1:0];
+            // No final carry chain: full-word bytes have two zero low bits.
+            delivered={count,partial};
         end
     endfunction
     // Actual template RAM, two registered ports. Its stored word has the same

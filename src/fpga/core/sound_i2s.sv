@@ -30,6 +30,7 @@ module sound_i2s #(
     // input wire clk_74a,
     // input wire clk_audio,
     input wire audio_sclk,
+    input wire reset,
 
     // Left and right audio channels. ~~Can be in an arbitrary `clk_audio` domain~~
     input wire [CHANNEL_WIDTH - 1:0] audio_l,
@@ -132,7 +133,13 @@ module sound_i2s #(
 
   reg [31:0] audgen_sampshift;
   reg [ 4:0] audio_lrck_cnt;
-  always @(posedge audio_sclk) begin
+  wire serial_reset_n;
+  reset_release serial_release(audio_sclk, !reset, serial_reset_n);
+  always @(posedge audio_sclk or negedge serial_reset_n) begin
+    if (!serial_reset_n) begin
+      audio_dac <= 0; audio_lrck <= 0;
+      audio_lrck_cnt <= 0; audgen_sampshift <= 0;
+    end else begin
     // output the next bit
     audio_dac <= audgen_sampshift[31];
 
@@ -150,6 +157,8 @@ module sound_i2s #(
       // only shift for 16 clocks per channel
       audgen_sampshift <= {audgen_sampshift[30:0], 1'b0};
     end
+  end
+
   end
 
   initial begin

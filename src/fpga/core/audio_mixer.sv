@@ -38,6 +38,7 @@ module audio_mixer #(
     // Clocks and Reset
     input  logic          clk_74b,     //! Clock 74.25Mhz
     input  logic          clk_audio,
+    input  logic          control_clk, // mix/volume/sign producer domain
     input  logic          reset,       //! Reset
     // Controls
     // input  logic [   3:0] afilter_sw,  //! Predefined Audio Filter Switch
@@ -60,12 +61,26 @@ module audio_mixer #(
   //! SCLK:  3.072mhz (MCLK/4)
   //! ------------------------------------------------------------------------
   wire audio_sclk;
+  wire audio_locked;
+  wire audio_reset_n, controls_valid;
+  wire sample_reset_n;
+  wire [6:0] audio_controls;
+  wire audio_async_reset_n = !reset && audio_locked;
+  reset_release sample_release(clk_audio, audio_async_reset_n, sample_reset_n);
+  audio_control_cdc control_crossing (
+      .control_clk(control_clk), .audio_clk(audio_mclk),
+      .async_reset_n(audio_async_reset_n),
+      .controls({is_signed, vol_att, mix}),
+      .audio_controls(audio_controls), .controls_valid(controls_valid),
+      .audio_reset_n(audio_reset_n)
+  );
 
   mf_audio_pll audio_pll (
       .refclk  (clk_74b),
-      .rst     (0),
+      .rst     (reset),
       .outclk_0(audio_mclk),
-      .outclk_1(audio_sclk)
+      .outclk_1(audio_sclk),
+      .locked  (audio_locked)
   );
 
   //! ------------------------------------------------------------------------
@@ -114,31 +129,35 @@ module audio_mixer #(
   //! ------------------------------------------------------------------------
 
   logic [15:0] core_al_s, core_ar_s;
+  wire sample_ready;
+  reg sample_sent;
+  reg [31:0] last_sample;
+  wire [31:0] current_sample = {core_al, core_ar};
+  wire sample_changed = !sample_sent || current_sample != last_sample;
 
   sync_fifo #(
       .WIDTH(32)
   ) sync_fifo (
+      .reset(!audio_async_reset_n),
       .clk_write(clk_audio),
       .clk_read (audio_mclk),
 
-      .write_en(write_en),
-      .data({core_al, core_ar}),
+      .write_en(sample_changed && sample_reset_n),
+      .data(current_sample),
+      .write_ready(sample_ready),
       .data_s({core_al_s, core_ar_s})
   );
 
-  reg write_en = 0;
-  reg [15:0] prev_left;
-  reg [15:0] prev_right;
-
-  // Mark write when necessary
-  always @(posedge clk_audio) begin
-    prev_left  <= core_al;
-    prev_right <= core_ar;
-
-    write_en   <= 0;
-
-    if (core_al != prev_left || core_ar != prev_right) begin
-      write_en <= 1;
+  // Latest-value source: retain the last accepted sample, not the last offered
+  // sample. If full, intermediate audio values may coalesce; the latest stable
+  // value is retried when capacity returns. data/write_en are sampled together.
+  always @(posedge clk_audio or negedge sample_reset_n) begin
+    if (!sample_reset_n) begin
+      sample_sent <= 0;
+      last_sample <= 0;
+    end else if (sample_changed && sample_ready) begin
+      sample_sent <= 1;
+      last_sample <= current_sample;
     end
   end
 
@@ -150,10 +169,10 @@ module audio_mixer #(
 
   audio_filters audio_filters (
       .clk      (audio_mclk),
-      .reset    (reset),
+      .reset    (!audio_reset_n),
       // Controls
-      .att      ({1'b0, vol_att}),
-      .mix      (mix),
+      .att      ({1'b0, audio_controls[5:2]}),
+      .mix      (audio_controls[1:0]),
       // Audio Filter
       .flt_rate (aflt_rate),
       .cx       (acx),
@@ -164,7 +183,7 @@ module audio_mixer #(
       .cy1      (acy1),
       .cy2      (acy2),
       // Audio from Core
-      .is_signed(is_signed),
+      .is_signed(audio_controls[6]),
       .core_l   (core_al_s),
       .core_r   (core_ar_s),
       // Filtered Audio Output
@@ -178,9 +197,10 @@ module audio_mixer #(
 
   sound_i2s sound_i2s (
       .audio_sclk(audio_sclk),
+      .reset(!audio_async_reset_n),
 
-      .audio_l(audio_l),
-      .audio_r(audio_r),
+      .audio_l(controls_valid ? audio_l : 16'd0),
+      .audio_r(controls_valid ? audio_r : 16'd0),
 
       .audio_lrck(audio_lrck),
       .audio_dac (audio_dac)

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Exercise extracted production IOCTL/RAM/mux with actual SDRAM writes."""
-import hashlib,json,shutil,subprocess,tempfile
+import argparse,hashlib,json,shutil,subprocess,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--14mhz',action='store_true');args=parser.parse_args()
     subprocess.run(['python3',str(ROOT/'tools/extract_ioctl_test.py')],check=True)
     core=(ROOT/'src/fpga/core/core_top.sv').read_text()
     if 'wire clk_pico=clk_supervisor;' in core:clock_high_cycles=8
@@ -34,10 +35,15 @@ def main():
  wire [7:0] page_ram=0;
 '''+memory+'\nendmodule\n'
     files=[ROOT/'src/fpga/core/sdram.sv',ROOT/'src/fpga/core/ioctl_guest_port.sv',ROOT/'tests/tb_sdram_command_timing.sv',ROOT/'tests/tb_ioctl_sdram.sv']
-    out=ROOT/'build/ioctl-sdram-test';out.mkdir(parents=True,exist_ok=True)
+    if args.__dict__['14mhz']:clock_high_cycles=4
+    out=ROOT/('build/ioctl-sdram-14mhz-test' if args.__dict__['14mhz'] else 'build/ioctl-sdram-test');out.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='spectrumdeck-ioctl-sdram-') as temp:
         work=Path(temp)
         for p in files:shutil.copyfile(p,work/p.name)
+        if args.__dict__['14mhz']:
+            fixture=work/'tb_ioctl_sdram.sv';original=fixture.read_text();anchor='divide=(divide+1)%16;'
+            assert original.count(anchor)==1;fixture.write_text(original.replace(anchor,'divide=(divide+1)%8;'))
+        shutil.copyfile(work/'tb_ioctl_sdram.sv',out/'fixture-at-run.sv')
         (work/'extracted.sv').write_text(source+'\n'+common[a:b]+'\n'+mux)
         log=[]
         commands=[['verilator','--binary','--timing','-Wno-fatal','--top-module','tb_ioctl_sdram','-GHIGH_CYCLES='+str(clock_high_cycles),'--Mdir',str(work/'obj'),str(work/'extracted.sv'),*[p.name for p in files]],[str(work/'obj/Vtb_ioctl_sdram')]]
@@ -54,6 +60,7 @@ def main():
         negative=subprocess.run(commands[1],cwd=work,capture_output=True,text=True,timeout=30)
         if not negative.returncode or 'Physical write address mismatch' not in negative.stdout:raise RuntimeError('Removed-ready-guard regression not detected')
     r={'state':'passed','sourceSHA256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [*files,ROOT/'src/fpga/core/core_top.sv',ROOT/'src/fpga/apf/common.v']},'extractedSHA256':hashlib.sha256((source+'\n'+common[a:b]+'\n'+mux).encode()).hexdigest(),'output':positive,'negativeControl':{'removedRamReadyGuardDetected':True,'output':negative.stdout},'limits':['Actual extracted FSM/BRAM/mux and actual tuple/SDRAM RTL','Other guest memory masters tied idle; supplied APF completion/bridge-write stimuli','Physical WRITE scoreboard, not SDRAM readback/retention/electrical model','No fitted timing or actual Pocket qualification']}
-    r['supervisorClockModel']={'highParentCycles':clock_high_cycles,'periodParentCycles':16,'qualification':'Ideal related events, not generated vendor PLL propagation'}
+    r['supervisorClockModel']={'highParentCycles':clock_high_cycles,'periodParentCycles':8 if args.__dict__['14mhz'] else 16,'qualification':'Ideal related events, not generated vendor PLL propagation'}
+    r['fixtureSHA256']=hashlib.sha256((out/'fixture-at-run.sv').read_bytes()).hexdigest()
     (out/'results.json').write_text(json.dumps(r,indent=2)+'\n');print(positive);print('Detected removed ram_ready guard')
 if __name__=='__main__':main()

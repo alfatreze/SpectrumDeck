@@ -2809,7 +2809,8 @@ end*/
       .clk_74b  (clk_74b),
       .clk_audio(clk_aud),
 
-      // .reset()
+      .control_clk(clk_pico),
+      .reset(~reset_n),
 
       .vol_att(0),
       .mix(status[3:2]),

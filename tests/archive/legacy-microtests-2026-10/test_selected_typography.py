@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 from fontTools.ttLib import TTFont
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 from build_ui_fonts import OUT, EDITABLE, FACES, SOURCES, add_ui_arrows
 from pixel_font_sources import exact_grid_outline, read_bdf

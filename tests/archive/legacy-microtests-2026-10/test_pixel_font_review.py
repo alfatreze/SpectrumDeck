@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 import review_pixel_fonts as r
 from font_atlas import CODEPOINTS, decode

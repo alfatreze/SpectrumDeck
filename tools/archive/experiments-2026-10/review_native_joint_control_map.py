@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Joint immutable map review for an isolated physical measurement fit.
+
+Mapped estimates characterize risk; this never accepts timing, assembles,
+deploys, or hides ordinary/CDC/reset/I/O failures.
+"""
+import argparse,json,re,hashlib,fnmatch
+from pathlib import Path
+from collections import Counter
+from review_native_cpu_block_io import clocks,pad
+from review_native_fdc_byte import ramrows,margin
+ROOT=Path(__file__).resolve().parents[1]
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def main():
+ p=argparse.ArgumentParser();p.add_argument('--raw',type=Path,required=True);a=p.parse_args();r=a.raw.resolve();ev=ROOT/'research/companion/diagnostic-target'
+ prep=json.loads((ev/'native-joint-r2-preparation.json').read_text());parent=ROOT/'build/native-audio-r2-map-retrieved'
+ assert sha(r/'build/quartus-input-manifest.json')==prep['sourceManifestSHA256']
+ for n,h in prep['sourceSHA256'].items():assert sha(r/n)==h,n
+ evidence=json.loads((r/'joint-evidence-manifest.json').read_text())
+ for n,h in evidence.items():assert sha(r/n)==h,n
+ for folder in ['stage-map','map-audit-worker']:
+  status=json.loads((r/folder/'status.json').read_text());assert status['state']=='completed'
+  for n,h in status['reportSHA256'].items():assert sha(r/n)==h,n
+ log=(r/'stage-map/tool.log').read_text();assert 'Analysis & Synthesis was successful' in log and not re.search(r'^Error ',log,re.M)
+ assert not re.search(r'Ignored assignment.*(?:keep|POWER_UP)',log,re.I)
+ rom=json.loads((r/'joint-ROM-review.json').read_text());assert rom['all4096WordsMatch'] and sha(r/rom['MIFRelativePath'])==rom['MIFSHA256']
+ assert ramrows(r)==ramrows(parent) and pad(r)==pad(parent)
+ assert sorted((r/'map-clock-review/ram-pins.txt').read_text().splitlines())==sorted((parent/'map-clock-review/ram-pins.txt').read_text().splitlines())
+ old,new=clocks(parent),clocks(r);common=old.keys()&new.keys();assert all(old[n]==new[n] for n in common)
+ missing=[n for n,c in new.items() if not c];assert len(missing)==2 and all(n.endswith('gpll~PLL_RECONFIGFMAX_CAP_FF') for n in missing)
+ assert not [n for n in new if '|u765:u765|i_seek_plus_' in n],'Keep temporary unexpectedly retained as FF'
+ fast='ic|mp1|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+ new_fdc={n:c for n,c in new.items() if '|u765:u765|' in n and any(t in n for t in ['i_bytes_done','i_timeout_done','i_sector_live','i_bytes_three'])}
+ assert len(new_fdc)>=18 and all(c==fast for c in new_fdc.values()),new_fdc
+ for n in new.keys()-old.keys():
+  assert '|u765:u765|' in n or '|T80pa:cpu|' in n,n
+ constraints=(r/'map-audit/constraints.rpt').read_text();counts={c:sum(l.lstrip().startswith('; '+c+' ') for l in constraints.splitlines()) for c in ['set_false_path','set_max_delay','set_min_delay','set_multicycle_path','set_clock_groups']}
+ assert counts=={'set_false_path':2,'set_max_delay':0,'set_min_delay':0,'set_multicycle_path':0,'set_clock_groups':0}
+ vendor=[l for l in constraints.splitlines() if l.lstrip().startswith('; set_false_path ')]
+ expected_vendor=[('*rdptr_g*',r'\*ws_dgrp\|dffpipe_[a-z0-9]+:dffpipe[0-9]+\|dffe[0-9]+a\*'),('*delayed_wrptr_g*',r'\*rs_dgwp\|dffpipe_[a-z0-9]+:dffpipe[0-9]+\|dffe[0-9]+a\*')]
+ # Quartus generated generic-instance suffixes vary with elaboration order.
+ # Validate actual patterns, matched scope and clock ownership, not stale IDs.
+ for line,(source,target_regex) in zip(vendor,expected_vendor):
+  patterns=re.findall(r'\[get_keepers \{([^}]+)\}\]',line)
+  assert 'HDL-embedded SDC_STATEMENT' in line and len(patterns)==2 and patterns[0]==source and re.fullmatch(target_regex,patterns[1]),line
+  target=patterns[1]
+  nodes=[n for n in new if fnmatch.fnmatchcase(n,source) or fnmatch.fnmatchcase(n,target)]
+  assert nodes and all('|audio_mixer:audio_mixer|sync_fifo:sync_fifo|dcfifo:dcfifo_component|' in n for n in nodes)
+ coverage=(r/'map-audit/coverage.rpt').read_text();gaps={n:int(re.search('; '+n+r'\s*;\s*(\d+)\s*;',coverage)[1]) for n in ['no_clock','multiple_clock','generated_clock','loops','latches','pll_cross_check','uncertainty','no_input_delay','no_output_delay']}
+ assert all(v==0 for n,v in gaps.items() if n not in ['no_input_delay','no_output_delay']) and gaps['no_input_delay']==28 and gaps['no_output_delay']==214
+ resources={k:re.search('; '+k+r'\s*;\s*([^;]+);',(r/'src/fpga/output_files/ap_core.map.rpt').read_text())[1].strip() for k in ['Total registers','Total block memory bits','Total DSP Blocks','Total PLLs']}
+ assert resources['Total block memory bits']=='1,314,656' and resources['Total DSP Blocks']=='14' and resources['Total PLLs']=='2'
+ assert int(resources['Total registers'].replace(',',''))<17500
+ consumer={};comparisons={}
+ for corner in ['slow-0C','slow-85C','fast-0C','fast-85C']:
+  consumer[corner]={}
+  for folder in ['cpu-consumer-review','fdc-consumer-review']:
+   consumer[corner][folder]={q.stem:margin(q) for q in (r/folder/corner).glob('*.rpt')}
+  comparisons[corner]={}
+  for label,oldfile,newfile in [
+   ('CPU-F6-F0',ROOT/'build/cpu-consumer-review-retrieved/parent'/f'cpu-consumer-review/{corner}/f6-f0-setup.rpt',r/f'cpu-consumer-review/{corner}/f6-f0-setup.rpt'),
+   ('CPU-IncDecZ',ROOT/'build/cpu-consumer-review-retrieved/parent'/f'cpu-consumer-review/{corner}/main_incdec-setup.rpt',r/f'cpu-consumer-review/{corner}/main_incdec-setup.rpt'),
+   ('FDC-timeout-seek',ROOT/'build/fdc-consumer-review-retrieved/parent'/f'fdc-consumer-review/{corner}/timeout-seek-setup.rpt',r/f'fdc-consumer-review/{corner}/timeout-seek-setup.rpt'),
+   ('FDC-count-state',ROOT/'build/fdc-consumer-review-retrieved/parent'/f'fdc-consumer-review/{corner}/count-state-setup.rpt',r/f'fdc-consumer-review/{corner}/count-state-setup.rpt')]:comparisons[corner][label]={'parent':margin(oldfile),'candidate':margin(newfile)}
+ # Compare the complete CPU consumer picture, not just the targeted flag.
+ parent_cpu=ROOT/'build/cpu-consumer-review-retrieved/parent/cpu-consumer-review'
+ for corner in ['slow-0C','slow-85C']:
+  for group in ['main_flags','main_pc','main_wz','main_regfile','gs_all']:
+   before=margin(parent_cpu/corner/(group+'-setup.rpt'))
+   after=consumer[corner]['cpu-consumer-review'][group+'-setup']
+   assert after is None or after>=before-0.8,(corner,group,before,after)
+ # A meaningful structural gain is required before spending a diagnostic fit.
+ # Remaining mapped failures are explicit measured targets, not accepted timing.
+ for corner in ['slow-0C','slow-85C']:
+  c=comparisons[corner]
+  assert c['CPU-F6-F0']['candidate'] is None or c['CPU-F6-F0']['candidate']>=c['CPU-F6-F0']['parent']+0.8,c
+  assert c['CPU-IncDecZ']['candidate']>=c['CPU-IncDecZ']['parent']+0.8,c
+  assert c['FDC-timeout-seek']['candidate'] is None or c['FDC-timeout-seek']['candidate']>=0,c
+  assert c['FDC-count-state']['candidate'] is None or c['FDC-count-state']['candidate']>=c['FDC-count-state']['parent']+0.5,c
+ result={'state':'reviewed-for-measurement-fit-not-timing-acceptance','inputCount':len(prep['sourceSHA256']),'sourceManifestSHA256':prep['sourceManifestSHA256'],'mappedROM':rom,'mappedResources':resources,'coverage':gaps,'effectiveConstraintCounts':counts,'RAMClockPins':926,'RAMGroups':29,'commonRegisterClocksUnchanged':len(common),'addedRegisters':sorted(new.keys()-old.keys()),'removedRegisters':sorted(old.keys()-new.keys()),'newFDCStateClocks':new_fdc,'unresolvedPLLInternalNodes':missing,'consumerMargins':consumer,'targetComparisons':comparisons,'toolSHA256':sha(Path(__file__)),'authorization':'User explicitly requested repair continuation through fit start; isolated full-core transport physical measurement classification applies.','runtimeReference':'Latest measured full-core fit3h04m39; earlier1h27m35–4h41m plus all-corner/packing/clock audits and placement variation.','limits':'Measurement only, finite protocol exerciser retains guest hold. Negative ordinary/CDC/reset/I/O paths remain visible and prohibit release/closure. No assembly or deployment. All fitted corners, RAM packing, PLL realization, constraint coverage and physical CDC/reset/hold/I/O review required afterward.'}
+ (ev/'native-joint-r2-map-review.json').write_text(json.dumps(result,indent=2)+'\n');(r/'map-review.json').write_text(json.dumps(result,indent=2)+'\n')
+ print(json.dumps({'state':result['state'],'resources':resources,'targetComparisons':comparisons},indent=2))
+if __name__=='__main__':main()

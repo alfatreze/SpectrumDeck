@@ -5,7 +5,7 @@ import random
 import struct
 import sys
 import unittest
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
+ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools'))
 from compact_controls import encode_profile,decode_profile,seal,HEADER as CONTROL_HEADER
 from launch_recipes import encode_recipe,decode_recipe,validate_recipe,tape48_template,operation,identity,LaunchSession
 from spectrum_keyboard import key_ids,read_port

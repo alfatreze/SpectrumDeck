@@ -1,0 +1,11 @@
+[
+  {"name": "json",    "label": "host",             "cmd": "python3 tools/check_pocket_json.py dist/Cores/dave18.ZXSpectrum", "method": "file-checks", "technique": "pocket-json"},
+  {"name": "lint",    "label": "host",             "cmd": "python3 tools/check_rtl_lint.py",                                 "method": "file-checks", "technique": "kb009-and-hygiene"},
+  {"name": "host",    "label": "host",             "cmd": "make test-host",                                                  "method": "host-tests",  "technique": "host-contracts"},
+  {"name": "formal",  "label": "formal-unbounded", "cmd": "make test-formal", "manual": true},
+  {"name": "sim",     "label": "simulation",       "cmd": "make test-sim",    "manual": true},
+  {"name": "map",     "label": "quartus",          "cmd": "make gate-map",    "manual": true},
+  {"name": "fit",     "label": "quartus",          "cmd": "make fit",         "manual": true},
+  {"name": "package", "label": "quartus",          "cmd": "python3 tools/check_package.py build/core.rbf_r $CARD/Cores/dave18.ZXSpectrum/core.rbf_r", "manual": true},
+  {"name": "pocket",  "label": "pocket",           "cmd": "(owner runs written checklist on Pocket and records result)", "manual": true}
+]

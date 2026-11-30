@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
+ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools'))
 from input_profiles import InputRouter,validate_profile,duplicate_profile,resolve_profile
 
 class InputTests(unittest.TestCase):

@@ -80,3 +80,8 @@ __pycache__/
 /research/companion/supervisor-pll-qip-recovery/completed-map/
 /research/companion/supervisor-pll-qip-recovery/completed-enabled-review/
 /research/companion/supervisor-pll-qip-recovery/completed-supervisor-endpoints/
+
+# Backup files, compiled bytecode, and verification previews.
+*.bak
+*.pyc
+/build/previews/

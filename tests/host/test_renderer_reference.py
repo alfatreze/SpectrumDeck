@@ -2,7 +2,7 @@ from pathlib import Path
 import sys
 import unittest
 from PIL import Image
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
+ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools'))
 from renderer_reference import Renderer
 from font_atlas import decode,draw_text
 

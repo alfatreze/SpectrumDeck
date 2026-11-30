@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('capture',ROOT/'tools/analyze_spi_capture.py')
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 

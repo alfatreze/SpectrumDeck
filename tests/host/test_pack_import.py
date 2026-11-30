@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import zipfile
 from unittest.mock import patch
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
+ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools'))
 import pack_import as importer
 from pack_ingest import verified_publications
 

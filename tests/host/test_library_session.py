@@ -2,7 +2,7 @@ import copy
 from pathlib import Path
 import sys
 import unittest
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
+ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools'))
 from catalog import decode_catalog
 from library_session import LibrarySession
 

@@ -46,3 +46,15 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `simulation`, `formal-unbounded`, `formal-bounded`, `host`, `code-review`.
 - **What was NOT run:** External VHDL `T80pa` Z80 suites (`ZEXDOC`/`ZEXALL`/`FUSE` — blocked locally on missing `ghdl`), Quartus map/fit (Quartus hold active), and Pocket hardware test.
 - **Next gate:** Owner review of automated `simulation` ladder and decision to lift Quartus hold for structural `.map.rpt` gate (`make gate-map`) + single 4-corner full fit (`make fit`).
+
+## AT-005 — Pre-Quartus M0+M1 Hardening: Structural Map/STA Gate, M1 Formal Proofs & 91-Pin KB Checklist (2026-11-30)
+- **Summary:**
+  - Built `tools/check_map_gate.py` implementing ADR-005 structural-only Quartus Prime Lite `.map.rpt`/`.sta.rpt` gating (fatal errors `10028`/`12152`/`125093`, KB-010 CDC `ALTSHIFT_TAPS` check, inferred RAM summary + baseline uninferred node diff, Cyclone V `5CEBA4F23C8` ALM/M10K/MLAB/DSP/224-pin ceilings, STA ignored-filter/clock-coverage checks while explicitly ignoring noisy `Warning (332054)`). Verified via `tests/host/test_check_map_gate.py` on preserved core & diagnostic reports + 5 structural report mutants.
+  - Added two M1 standalone SymbiYosys harnesses under `tests/formal/` (without modifying `core_top.sv` or `ap_core.qsf`):
+    - `companion_guest_hold` (`prove` depth 12 + `cover` depth 25, `async2sync` on `companion_guest_launch_bus` + `companion_guest_launch_control` + `reset_release`, mutant kill dropping `transport_idle` guard on `commit`).
+    - `companion_slot_router` (`bmc` depth 35 + `cover` depth 45, `multiclock on` on `companion_update_event_channel` + `cdc_mailbox` + `companion_slot_update_router`, fail-closed overflow & catalog-withholding proofs, mutant kill leaking catalog slot to native).
+  - Updated `tools/run_formal.py` (`4` unbounded proofs, `2` bounded proofs, `6` covers, `7/7` mutants killed).
+  - Updated `docs/architecture/IO_PORT_CLASSIFICATION.md` and `docs/issues/004-active-io-and-spiclk-constraints.md` with the evidence-graded `analogue-pocket-dev` KB timing checklist (`KB-154`, `KB-155`, `KB-027`, `KB-011`, `KB-014`, `KB-081`, `KB-148`) across all 91 active external pins.
+- **Evidence label:** `simulation`, `formal-unbounded`, `formal-bounded`, `host`, `code-review`.
+- **What was NOT run:** Quartus synthesis/map/fit (Quartus hold active — structural gate verified offline against preserved reports + synthetic mutants), external VHDL `T80pa` suites (missing `ghdl`), and Pocket hardware test.
+- **Next gate:** Owner lifts Quartus hold -> run M0 Quartus map + `tools/check_map_gate.py` -> single 4-corner fit (`KB-011`) -> Pocket baseline -> M1 `core_top.sv` integration.

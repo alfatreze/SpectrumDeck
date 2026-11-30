@@ -45,10 +45,11 @@ def run_mutant_file(src_rel, target_old, target_new, sby_dir, sby_file, task, wo
     assert target_old in rtl_src, f'Mutant anchor not found in {src_rel}: {target_old!r}'
     (mdir / Path(src_rel).name).write_text(rtl_src.replace(target_old, target_new, 1))
 
-    # Rewrite relative ../../../src/fpga/core/<name> references inside .sby to local filename
+    # Rewrite relative ../../../src/fpga/core/<name> or ../<dir>/<name> references inside .sby to local filename
     sby_txt = (mdir / sby_file).read_text()
     for ef in [src_rel, *extra_files]:
         name = Path(ef).name
+        sby_txt = sby_txt.replace(ef, name)
         sby_txt = sby_txt.replace(f'../../../src/fpga/core/{name}', name)
         sby_txt = sby_txt.replace(f'../../../{src_rel}', name)
     (mdir / sby_file).write_text(sby_txt)
@@ -65,14 +66,24 @@ def run_mutant_file(src_rel, target_old, target_new, sby_dir, sby_file, task, wo
 
 
 def run_bmc():
-    rc, out = run_sby(FORMAL_DIR / 'cdc_mailbox', 'cdc_mailbox.sby', 'bmc', 'cdc_mailbox_bmc')
-    if rc != 0:
-        print(out)
-        raise RuntimeError('cdc_mailbox bmc failed')
-    rc, out = run_sby(FORMAL_DIR / 'cdc_mailbox', 'cdc_mailbox.sby', 'cover', 'cdc_mailbox_cover')
-    if rc != 0:
-        print(out)
-        raise RuntimeError('cdc_mailbox cover failed')
+    proofs = 0
+    covers = 0
+    mutants = 0
+
+    for name, sby_file in [
+        ('cdc_mailbox', 'cdc_mailbox.sby'),
+        ('companion_slot_router', 'companion_slot_router.sby'),
+    ]:
+        rc, out = run_sby(FORMAL_DIR / name, sby_file, 'bmc', f'{name}_bmc')
+        if rc != 0:
+            print(out)
+            raise RuntimeError(f'{name} bmc failed')
+        proofs += 1
+        rc, out = run_sby(FORMAL_DIR / name, sby_file, 'cover', f'{name}_cover')
+        if rc != 0:
+            print(out)
+            raise RuntimeError(f'{name} cover failed')
+        covers += 1
 
     killed = run_mutant_file(
         'src/fpga/core/cdc_mailbox.sv',
@@ -85,7 +96,27 @@ def run_bmc():
     )
     if not killed:
         raise RuntimeError('cdc_mailbox mutant (skip settle) survived!')
-    return 1, 1, 1
+    mutants += 1
+
+    killed = run_mutant_file(
+        'src/fpga/core/companion_slot_update_router.sv',
+        'assign native_valid=update_valid && !catalog;',
+        'assign native_valid=update_valid;',
+        FORMAL_DIR / 'companion_slot_router',
+        'companion_slot_router.sby',
+        'bmc',
+        'companion_slot_router_leak_catalog',
+        extra_files=(
+            '../../../src/fpga/core/cdc_mailbox.sv',
+            '../cdc_mailbox/cdc_mailbox_formal.svh',
+            '../../../src/fpga/core/companion_update_event_channel.sv',
+        ),
+    )
+    if not killed:
+        raise RuntimeError('companion_slot_router mutant (leak catalog to native) survived!')
+    mutants += 1
+
+    return proofs, covers, mutants
 
 
 def run_prove():
@@ -97,6 +128,7 @@ def run_prove():
         ('ce_cadence', 'ce_cadence.sby', True, True),
         ('reset_release', 'reset_release.sby', True, True),
         ('companion_broker', 'companion_broker.sby', True, True),
+        ('companion_guest_hold', 'companion_guest_hold.sby', True, True),
     ]:
         if has_prove:
             rc, out = run_sby(FORMAL_DIR / name, sby_file, 'prove', f'{name}_prove')
@@ -143,6 +175,24 @@ def run_prove():
         extra_files=('../../../src/fpga/core/companion_legacy_command_adapter.sv',),
     ):
         raise RuntimeError('companion_broker legacy_busy mutant survived!')
+    mutants += 1
+
+    # companion_guest_hold mutant (drop transport_idle check on commit)
+    if not run_mutant_file(
+        'src/fpga/core/companion_guest_launch_control.sv',
+        'verified==3\'b111 && transport_idle',
+        'verified==3\'b111',
+        FORMAL_DIR / 'companion_guest_hold',
+        'companion_guest_hold.sby',
+        'prove',
+        'companion_guest_hold_no_transport_idle',
+        extra_files=(
+            '../../../src/fpga/core/companion_guest_launch_bus.sv',
+            '../../../src/fpga/core/reset_release.sv',
+            '../reset_release/reset_release_formal.svh',
+        ),
+    ):
+        raise RuntimeError('companion_guest_hold transport_idle mutant survived!')
     mutants += 1
 
     return proofs, covers, mutants

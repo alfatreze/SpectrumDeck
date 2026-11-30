@@ -29,4 +29,7 @@ module companion_update_event_channel(
   else overflow_sync<={overflow_sync[1:0],source_overflow};
  cdc_mailbox #(.WIDTH(48)) updates(bridge_clk,bridge_reset_n,pending,ready,packet,
   cpu_clk,cpu_reset_n,update_valid,event_take,{update_slot,update_size});
+`ifdef FORMAL
+`include "companion_update_event_channel_formal.svh"
+`endif
 endmodule

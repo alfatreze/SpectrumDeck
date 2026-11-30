@@ -1,0 +1,25 @@
+[tasks]
+bmc
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 35
+cover: mode cover
+cover: depth 45
+multiclock on
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv cdc_mailbox.sv companion_update_event_channel.sv companion_slot_update_router.sv companion_slot_router_top.sv
+prep -top companion_slot_router_top
+
+[files]
+../../../src/fpga/core/cdc_mailbox.sv
+../cdc_mailbox/cdc_mailbox_formal.svh
+../../../src/fpga/core/companion_update_event_channel.sv
+companion_update_event_channel_formal.svh
+../../../src/fpga/core/companion_slot_update_router.sv
+companion_slot_router_top.sv

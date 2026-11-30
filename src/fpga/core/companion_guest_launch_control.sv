@@ -37,4 +37,7 @@ module companion_guest_launch_control(
    end
   end
  end
+`ifdef FORMAL
+`include "companion_guest_launch_control_formal.svh"
+`endif
 endmodule

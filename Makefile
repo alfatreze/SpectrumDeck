@@ -25,7 +25,7 @@ test-sim:
 	python3 tools/run_sim.py
 
 gate-map:
-	@echo "Quartus hold active: structural map gate disabled until M0 sim gate passes and owner lifts hold"; exit 1
+	python3 tools/run_quartus_vm.py --stage map
 
 fit:
-	@echo "Quartus hold active: full fit disabled until structural map gate passes and owner lifts hold"; exit 1
+	python3 tools/run_quartus_vm.py --stage fit

@@ -58,3 +58,16 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `simulation`, `formal-unbounded`, `formal-bounded`, `host`, `code-review`.
 - **What was NOT run:** Quartus synthesis/map/fit (Quartus hold active — structural gate verified offline against preserved reports + synthetic mutants), external VHDL `T80pa` suites (missing `ghdl`), and Pocket hardware test.
 - **Next gate:** Owner lifts Quartus hold -> run M0 Quartus map + `tools/check_map_gate.py` -> single 4-corner fit (`KB-011`) -> Pocket baseline -> M1 `core_top.sv` integration.
+
+## AT-006 — M0 Structural Map Gate & First 4-Corner Quartus Fit (`Fit #1`) (2026-11-30)
+- **Summary:**
+  - Owner lifted Quartus hold. Ran clean M0 synthesis + post-map SDC verification via `tools/run_quartus_vm.py` + `tools/check_post_map_sdc.tcl` + `tools/check_map_gate.py` on the build VM (`Quartus Prime Lite 25.1std.0`): `OK: map-gate profile=core alms=14530 mem_bits=1575008 mlab_bits=0 dsp=14 pins=224 rams=28 clocks=14` (`0` errors, `0` ignored SDC filters, `0` `no_clock`/`multiple_clock`/`loops`).
+  - Completed clean 4-corner full fit + assembly (`build/core.rbf_r`, `1,832,960` bytes, SHA-256 `fccbac15ca8694e814d9b3a38496f452a891fe449cd04242d340cab646f97d64`):
+    - **Footprint:** `14,157 / 18,480` ALMs (`77%`), `202 / 308` M10K blocks (`66%`), `1,575,008 / 3,153,920` block memory bits (`50%`, confirming 32 KiB `pico_rom`/`pico_ram` M10K inference), `14 / 66` DSPs (`21%`), `2 / 4` PLLs (`50%`), `224 / 224` pins, `104` IOE registers (`68` packed + `36` duplicated).
+    - **4-Corner Hold:** PASS across all 4 corners (`+0.317 ns` Slow 85C, `+0.306 ns` Slow 0C, `+0.153 ns` Fast 85C, `+0.137 ns` Fast 0C).
+    - **Setup:** PASS on 8/9 clocks including `clk_pico` (`14 MHz`, `+3.125 ns`, `50.4 MHz` Fmax) and `clk_56` (`+0.873 ns`, `69.6 MHz` Fmax) and both Fast corners (`+3.202 ns` / `+3.342 ns`); `clk_sys` (`112 MHz`, `98.73 MHz` Fmax) failed Slow 85C (`-1.201 ns`, TNS `-13.659 ns`) and Slow 0C (`-1.394 ns`, TNS `-13.960 ns`).
+    - **Recovery:** Root-caused `-4.491 ns` (`clk_74a -> clk_56`, 2 endpoints) cleanly to unexempted `clrn` pins on `dcfifo`'s internal `dffpipe_3dc:wraclr` synchronizer (`write_aclr_synch = "ON"` in `sync_fifo.sv`).
+  - Applied `# PROVED-BY:` `wraclr` async-clear exemption in `core_constraints.sdc`, switched `ap_core.qsf` `NUM_PARALLEL_PROCESSORS` to `ALL`, wired `Makefile` `gate-map`/`fit`, and added `tools/report_fit_timing.tcl` for worst-path reporting in Fit #2.
+- **Evidence label:** `quartus` (map passed, fit `bug-found` on 2 `wraclr` recovery pins + `clk_sys` Slow setup), `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
+- **What was NOT run:** Pocket hardware boot test of M0 Fit #1, external VHDL `T80pa` suites (missing `ghdl`).
+- **Next gate:** Run 4-core M0 Map Gate + Fit #2 to verify `wraclr` recovery closure and extract exact `112 MHz` `clk_sys` top failing paths.

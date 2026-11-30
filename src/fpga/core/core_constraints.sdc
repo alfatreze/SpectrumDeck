@@ -146,3 +146,10 @@ set_false_path -to $cpu_reset_clear
 set audio_reset_clears [get_pins {ic|audio_mixer|sample_release|release_pipe*|clrn ic|audio_mixer|control_crossing|source_release|release_pipe*|clrn ic|audio_mixer|control_crossing|audio_release|release_pipe*|clrn ic|audio_mixer|sync_fifo|write_release|release_pipe*|clrn ic|audio_mixer|sync_fifo|read_release|release_pipe*|clrn ic|audio_mixer|sound_i2s|serial_release|release_pipe*|clrn}]
 if {[get_collection_size $audio_reset_clears] != 18} { error "Expected six preserved three-stage audio reset release chains (18 clear pins)" }
 set_false_path -to $audio_reset_clears
+
+# PROVED-BY: tests/formal/reset_release/reset_release.sby (Altera dcfifo write_aclr_synch=ON 2-stage async-clear synchronizer)
+# Exempt only the async clear pins of dcfifo's built-in wraclr synchronizer on clk_aud (56 MHz);
+# synchronous dffe stages and FIFO pointers remain normally timed.
+set audio_fifo_wraclr [get_pins {ic|audio_mixer|sync_fifo|dcfifo_component|auto_generated|wraclr|dffe*|clrn}]
+if {[get_collection_size $audio_fifo_wraclr] != 2} { error "Expected two dcfifo wraclr async clear pins" }
+set_false_path -to $audio_fifo_wraclr

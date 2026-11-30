@@ -1,6 +1,6 @@
 # SpectrumDeck — Current Status
 
-**Updated:** 2026-11-30 · **Branch:** `spectrumdeck/reset-v2` · **Quartus Hold:** **ACTIVE (no map/fit jobs)**
+**Updated:** 2026-11-30 · **Branch:** `spectrumdeck/reset-v2` · **Quartus Hold:** **LIFTED (M0 Fit #1 complete; Fit #2 timing closure running)**
 
 ## Verified Working Baseline
 - **Host, Lint & Fuzz Gates (`host`):** `make verdict` passes `json`, `lint` (KB-009, QIP Error 125093 guard, `# PROVED-BY:` SDC guard, 32 KiB firmware-to-RTL contract), `host` (`tests/host/`, including `test_check_map_gate.py` structural `.map.rpt`/`.sta.rpt` gate verified on preserved core/diagnostic reports + 5 mutants), and `fuzz` (`tests/fuzz/fuzz_companion_parsers.c`: 9,600 structure-aware ASan+UBSan+`PROT_NONE` cases across `catalog_reader`, `controls_launch`, and `native_ioctl_service`, 2/2 mutants killed via `tools/run_fuzz.py`).
@@ -13,4 +13,4 @@
 ## Active Blockers & Next Gate
 1. **External VHDL Z80/Spectrum Validation (deferred past M0):** Running external `ZEXDOC`/`ZEXALL`/`FUSE` suites directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).
 2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before final Quartus fit sign-off.
-3. **Quartus Structural Map Gate & Full Fit (`quartus`, held):** All automated local rungs up to `simulation` pass; `gate-map` -> `fit` -> `pocket` await owner review to lift the Quartus hold.
+3. **M0 Quartus Timing Closure (`AT-006`, Fit #2 queued):** M0 Fit #1 passed structural map/SDC gates (`14,157 / 18,480` ALMs `77%`, `202 / 308` M10K `66%`, `104` IOE regs, `build/core.rbf_r` `1,832,960 B`), closed all 4 Hold corners (`+0.137` to `+0.317 ns`) and 8/9 clock domains, and isolated two remaining gaps: `2` `clk_aud` `dcfifo` `wraclr` async-clear recovery pins (`-4.491 ns`, fixed via `# PROVED-BY:` `core_constraints.sdc` exemption) and `112 MHz` `clk_sys` Slow setup (`-1.201/-1.394 ns`, TNS `-13.7 ns`). Fit #2 adds 4-core VM builds and `report_fit_timing.tcl` worst-path extraction.

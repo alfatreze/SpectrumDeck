@@ -28,3 +28,6 @@ Read `docs/PROJECT_RULES.md` and follow all 10 rules every session.
 ## 5. Git & ownership hygiene
 - Every git commit must be authored and committed solely as **Abel Santos `<alfatreze@gmail.com>`**. Never add AI agent identities or `Co-Authored-By:` trailers.
 - Record decisions in `docs/DECISIONS.md`, issues in `docs/issues/NNN-*.md`, and material results with honest evidence labels in `docs/AUDIT_TRAIL.md`, `docs/TESTKIT_IMPACT_LOG.md`, and `docs/outcomes/outcomes.jsonl`.
+
+## 6. Communication style
+- Keep user-facing replies overview-level and less technical (designer-friendly with clear architectural and decision focus); avoid granular file/code/command dumps unless explicitly requested.

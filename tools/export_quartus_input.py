@@ -62,9 +62,10 @@ def main():
         if p.suffix in {'.o', '.elf', '.bin', '.map', '.qws', '.rpt', '.summary', '.smsg'}:
             continue
         files.append(p)
-    files.extend([ROOT / 'tools/run_quartus.py', ROOT / 'tools/run_candidate_flow.py',
-                  ROOT / 'tools/audit_timing.tcl', ROOT / 'tools/run_strict_timing_audit.py',
-                  ROOT / 'tools/resume_mmio_fit.py', manifest_path])
+    files.extend([ROOT / 'tools/check_post_map_sdc.tcl',
+                  ROOT / 'tools/report_fit_timing.tcl',
+                  ROOT / 'tools/check_map_gate.py',
+                  manifest_path])
     identity = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     record = {'upstreamCommit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
               'branch': subprocess.check_output(['git', 'branch', '--show-current'], cwd=ROOT, text=True).strip(),

@@ -1,6 +1,6 @@
 # Issue 001: T80 and u765 Multicycle Timing Contract
 
-- **Status:** Formal proofs + scoped SDC complete (`formal-unbounded`); structural map gate & 4-corner full fit pending (Quartus hold active)
+- **Status:** Formal proofs + scoped SDC complete (`formal-unbounded`); M0 Fit #1 closed 4/4 hold corners and 8/9 clock domains (`wraclr` recovery fix applied); `112 MHz` `clk_sys` Slow setup (`-1.201/-1.394 ns`, TNS `-13.7 ns`) closing in Fit #2
 - **Observed (A2 Fit & Oct 16–28):** Full-core fit `A2` failed all 4 timing corners under strict single-cycle 112 MHz constraints (`T80` `F[6]->F[0]` `-2.787 ns`, `IR3->IncDecZ` `-10.732 ns` mapped; `u765` `byte_count/sector_size->state` and `timeout->seek` `-0.985 ns`). Subsequent `R3`–`R19` combinational rewrites all failed consumer or pre-map gates while swinging on unplaced map noise.
 - **Resolution (M0 Steps 1–2):**
   - `tests/formal/ce_cadence/ce_cadence.sby` (`formal-unbounded`) proved `T80pa` internal `CEN = CEN_p & ~CEN_pol` (`ic|cpu|u0|*` excluding `NMI` and `RESET_n`/`DIRSet`) and `ce_u765`/`ce_wd1793` (`turbo[0]==1`) strictly guarantee `>= 2` `clk_sys` cycles.

@@ -1,0 +1,331 @@
+#!/usr/bin/env python3
+"""Run clean M0 Quartus Prime Lite 25.1 map/fit jobs on the build VM and apply local structural gates."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SSH_HOST = "taualpha@127.0.0.1"
+SSH_PORT = "2222"
+SSH_KEY = "/Users/abel.santos/.ssh/taualpha_vm_ed25519"
+QUARTUS_BIN = "/home/taualpha/intelFPGA_lite/25.1std/quartus/bin"
+MIN_FREE_KB = 2 * 1024 * 1024  # > 2 GiB free in /tmp
+REV_TABLE = bytes(int(f"{v:08b}"[::-1], 2) for v in range(256))
+
+STA_POSTMAP_FORBIDDEN_RE = re.compile(
+    r"(Warning\s*\((?:332174|332049|332060|332043)\)|Ignored filter|could not be matched|ERROR:|Error:)",
+    re.IGNORECASE,
+)
+
+
+def ssh_base() -> list[str]:
+    return [
+        "ssh", "-i", SSH_KEY, "-p", SSH_PORT,
+        "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", SSH_HOST,
+    ]
+
+
+def run_ssh(cmd: str, check: bool = True, timeout: int = 7200) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [*ssh_base(), cmd],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=check,
+    )
+
+
+def scp_to_vm(local_path: Path, remote_path: str) -> None:
+    subprocess.run(
+        [
+            "scp", "-i", SSH_KEY, "-P", SSH_PORT,
+            "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+            str(local_path), f"{SSH_HOST}:{remote_path}",
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+def scp_from_vm(remote_path: str, local_path: Path) -> None:
+    local_path.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            "scp", "-i", SSH_KEY, "-P", SSH_PORT,
+            "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+            f"{SSH_HOST}:{remote_path}", str(local_path),
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+def vm_preflight() -> None:
+    probe = run_ssh(
+        "df -Pk /tmp | tail -n 1 && pgrep -af 'quartus_(map|fit|sta|asm|cdb|sh|stp)' || true",
+        timeout=30,
+    )
+    lines = [l.strip() for l in probe.stdout.splitlines() if l.strip()]
+    if not lines:
+        raise RuntimeError("VM /tmp disk probe returned empty output")
+    cols = lines[0].split()
+    avail_kb = int(cols[3])
+    if avail_kb < MIN_FREE_KB:
+        raise RuntimeError(f"Insufficient free space in VM /tmp: {avail_kb // 1024} MiB < 2048 MiB")
+    active = [l for l in lines[1:] if "pgrep" not in l]
+    if active:
+        raise RuntimeError(f"Active Quartus process already running on VM: {active}")
+
+
+def stage_to_vm(stage: str) -> tuple[str, dict]:
+    subprocess.run([sys.executable, str(ROOT / "tools" / "export_quartus_input.py")], cwd=ROOT, check=True)
+    manifest = json.loads((ROOT / "build" / "quartus-input-manifest.json").read_text())
+    tarball = ROOT / "build" / "quartus-input.tar.gz"
+
+    ts = time.strftime("%Y%m%d-%H%M%S")
+    remote_dir = f"/tmp/spectrumdeck-m0-{stage}-{ts}"
+    remote_tar = f"{remote_dir}/quartus-input.tar.gz"
+    run_ssh(f"mkdir -p '{remote_dir}'", timeout=30)
+    scp_to_vm(tarball, remote_tar)
+
+    key_files = [
+        "src/fpga/core/core_top.sv",
+        "src/fpga/core/core_constraints.sdc",
+        "src/fpga/ap_core.qsf",
+        "src/firmware/firmware.hex",
+    ]
+    checks = manifest["sourceSHA256"]
+    expected_lines = " ".join(f"'{checks[k]}  {k}'" for k in key_files)
+    verify_cmd = (
+        f"cd '{remote_dir}' && tar -xzf quartus-input.tar.gz && rm -f quartus-input.tar.gz && "
+        f"printf '%s\\n' {expected_lines} | sha256sum -c -"
+    )
+    res = run_ssh(verify_cmd, check=False, timeout=120)
+    if res.returncode != 0:
+        raise RuntimeError(f"Remote staging / SHA-256 verification failed:\n{res.stdout}\n{res.stderr}")
+    return remote_dir, manifest
+
+
+def summarize_four_corners(sta_path: Path) -> tuple[list[str], str]:
+    txt = sta_path.read_text(errors="replace")
+    corners: list[str] = []
+    for title in (
+        "Slow 1100mV 85C Model Setup Summary",
+        "Slow 1100mV 85C Model Hold Summary",
+        "Slow 1100mV 85C Model Recovery Summary",
+        "Slow 1100mV 85C Model Removal Summary",
+        "Slow 1100mV 0C Model Setup Summary",
+        "Slow 1100mV 0C Model Hold Summary",
+        "Slow 1100mV 0C Model Recovery Summary",
+        "Slow 1100mV 0C Model Removal Summary",
+        "Fast 1100mV 85C Model Setup Summary",
+        "Fast 1100mV 85C Model Hold Summary",
+        "Fast 1100mV 85C Model Recovery Summary",
+        "Fast 1100mV 85C Model Removal Summary",
+        "Fast 1100mV 0C Model Setup Summary",
+        "Fast 1100mV 0C Model Hold Summary",
+        "Fast 1100mV 0C Model Recovery Summary",
+        "Fast 1100mV 0C Model Removal Summary",
+    ):
+        m = re.search(
+            rf";\s+{re.escape(title)}\s+;.*?\n\+[-+]+\+\n;[^\n]+\n\+[-+]+\+\n(.*?)\n\+[-+]+\+",
+            txt,
+            re.DOTALL,
+        )
+        if not m:
+            continue
+        worst = None
+        worst_clk = ""
+        for row in m.group(1).splitlines():
+            if not row.startswith(";"):
+                continue
+            cells = [c.strip() for c in row.strip(";").split(";")]
+            if len(cells) >= 2:
+                try:
+                    slack = float(cells[1])
+                except ValueError:
+                    continue
+                if worst is None or slack < worst:
+                    worst = slack
+                    worst_clk = cells[0]
+        if worst is not None:
+            corners.append(f"{title.replace(' Model ', ' ').replace(' Summary', '')}: {worst:+.3f} ns ({worst_clk})")
+    return corners, txt
+
+
+def run_map(remote_dir: str | None) -> int:
+    vm_preflight()
+    rdir = remote_dir or stage_to_vm("map")[0]
+    out_dir = ROOT / "build" / "quartus-m0-map"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    cmd = (
+        f"cd '{rdir}/src/fpga' && "
+        f"{QUARTUS_BIN}/quartus_sh -t apf/build_id_gen.tcl && "
+        f"{QUARTUS_BIN}/quartus_map --read_settings_files=on --write_settings_files=off ap_core && "
+        f"'{QUARTUS_BIN}/quartus_sta' -t ../../tools/check_post_map_sdc.tcl > output_files/post_map_sta.log 2>&1"
+    )
+    res = run_ssh(cmd, check=False, timeout=1800)
+    (out_dir / "vm_map_run.log").write_text(res.stdout + "\n" + res.stderr)
+
+    for fname in (
+        "ap_core.map.rpt",
+        "post_map_sta.log",
+        "post_map_clocks.rpt",
+        "post_map_check_timing.rpt",
+        "post_map_sdc.rpt",
+    ):
+        try:
+            scp_from_vm(f"{rdir}/src/fpga/output_files/{fname}", out_dir / fname)
+        except subprocess.CalledProcessError:
+            if fname in ("ap_core.map.rpt", "post_map_sta.log"):
+                print(f"FAIL: missing {fname}; see {out_dir / 'vm_map_run.log'}")
+                return 1
+
+    if res.returncode != 0:
+        print(f"FAIL: quartus_map/post_map_sta failed (rc={res.returncode}); remote_dir={rdir}")
+        return 1
+
+    sta_log = (out_dir / "post_map_sta.log").read_text(errors="replace")
+    sta_bad = [
+        line.strip()
+        for line in sta_log.splitlines()
+        if "Warning (332054)" not in line and STA_POSTMAP_FORBIDDEN_RE.search(line)
+    ]
+    if sta_bad:
+        print("FAIL: post_map_sta structural/SDC warnings:")
+        for b in sta_bad:
+            print(f"  - {b}")
+        print(f"remote_dir={rdir}")
+        return 1
+
+    gate = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "check_map_gate.py"), "--map", str(out_dir / "ap_core.map.rpt"), "--profile", "core"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    print(gate.stdout.strip())
+    if gate.returncode != 0:
+        print(f"remote_dir={rdir}")
+        return gate.returncode
+
+    print(f"OK: map stage passed; remote_dir={rdir}")
+    return 0
+
+
+def run_fit(remote_dir: str | None, keep_remote: bool) -> int:
+    vm_preflight()
+    fresh = remote_dir is None
+    rdir = remote_dir or stage_to_vm("fit")[0]
+    out_dir = ROOT / "build" / "quartus-m0-fit"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    prep_steps = (
+        f"{QUARTUS_BIN}/quartus_sh -t apf/build_id_gen.tcl && "
+        f"{QUARTUS_BIN}/quartus_map --read_settings_files=on --write_settings_files=off ap_core && "
+        if fresh
+        else ""
+    )
+    cmd = (
+        f"cd '{rdir}/src/fpga' && {prep_steps}"
+        f"{QUARTUS_BIN}/quartus_fit --read_settings_files=on --write_settings_files=off ap_core && "
+        f"{QUARTUS_BIN}/quartus_sta --multicorner=on ap_core && "
+        f"{QUARTUS_BIN}/quartus_sta -t ../../tools/report_fit_timing.tcl > output_files/fit_report_timing.log 2>&1 && "
+        f"{QUARTUS_BIN}/quartus_asm --read_settings_files=on --write_settings_files=off ap_core"
+    )
+    res = run_ssh(cmd, check=False, timeout=14400)
+    (out_dir / "vm_fit_run.log").write_text(res.stdout + "\n" + res.stderr)
+
+    for fname in (
+        "ap_core.map.rpt",
+        "ap_core.fit.rpt",
+        "ap_core.sta.rpt",
+        "ap_core.asm.rpt",
+        "ap_core.rbf",
+        "fit_worst_setup_85c.rpt",
+        "fit_worst_setup_0c.rpt",
+        "fit_worst_recovery.rpt",
+        "fit_report_timing.log",
+    ):
+        try:
+            scp_from_vm(f"{rdir}/src/fpga/output_files/{fname}", out_dir / fname)
+        except subprocess.CalledProcessError:
+            pass
+
+    if not keep_remote:
+        run_ssh(f"rm -rf '{rdir}'", check=False, timeout=60)
+
+    if res.returncode != 0:
+        print(f"FAIL: quartus fit/sta/asm failed (rc={res.returncode}); see {out_dir / 'vm_fit_run.log'}")
+        return 1
+
+    rbf_path = out_dir / "ap_core.rbf"
+    if not rbf_path.is_file():
+        print(f"FAIL: missing {rbf_path}")
+        return 1
+    rev_path = ROOT / "build" / "core.rbf_r"
+    rev_bytes = rbf_path.read_bytes().translate(REV_TABLE)
+    rev_path.write_bytes(rev_bytes)
+    rbf_sha = hashlib.sha256(rev_bytes).hexdigest()
+
+    gate = subprocess.run(
+        [
+            sys.executable, str(ROOT / "tools" / "check_map_gate.py"),
+            "--map", str(out_dir / "ap_core.map.rpt"),
+            "--sta", str(out_dir / "ap_core.sta.rpt"),
+            "--profile", "core",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    print(gate.stdout.strip())
+    if gate.returncode != 0:
+        return gate.returncode
+
+    corners, _ = summarize_four_corners(out_dir / "ap_core.sta.rpt")
+    for c in corners:
+        print(f"CORNER: {c}")
+
+    fit_txt = (out_dir / "ap_core.fit.rpt").read_text(errors="replace")
+    for pat in ("Logic utilization (in ALMs)", "Total block memory bits", "Total RAM Blocks", "Total DSP Blocks"):
+        m = re.search(rf";\s*{re.escape(pat)}\s*;\s*([^;]+);", fit_txt)
+        if m:
+            print(f"FIT: {pat} = {m.group(1).strip()}")
+
+    print(f"PACKAGE: {rev_path.relative_to(ROOT)} bytes={len(rev_bytes)} sha256={rbf_sha}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--stage", choices=["map", "fit"], required=True)
+    ap.add_argument("--remote-dir", help="Reuse an existing prepared VM directory (e.g. from --stage map)")
+    ap.add_argument("--keep-remote", action="store_true", help="Keep VM scratch dir after --stage fit completes")
+    args = ap.parse_args(argv)
+    try:
+        if args.stage == "map":
+            return run_map(args.remote_dir)
+        return run_fit(args.remote_dir, keep_remote=args.keep_remote)
+    except Exception as exc:
+        print(f"FAIL: {exc}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

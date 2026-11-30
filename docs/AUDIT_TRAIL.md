@@ -36,3 +36,13 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `host`, `formal-unbounded`, `formal-bounded`, `code-review`.
 - **What was NOT run:** Whole-core simulation (`sim`), Quartus map/fit (Quartus hold active), Pocket hardware test.
 - **Next gate:** M0 Step 3 — Verilator external Z80/Spectrum validation (`ZEXDOC`/`ZEXALL`/`FUSE`) + Icarus 4-state check + APF Protocol Monitor.
+
+## AT-004 — M0 Step 3: Companion Parser Fuzzing & Dual-Simulator Supervisor + APF Monitor (2026-11-30)
+- **Summary:**
+  - Built structure-aware C parser fuzzer `tests/fuzz/fuzz_companion_parsers.c` + `tools/run_fuzz.py` compiled with ASan+UBSan (`-fsanitize=address,undefined`) and `mmap`/`mprotect(..., PROT_NONE)` tail guard pages, running 9,600 structure-aware cases (including CRC-32 repair for `SDCP`/`SDLR`) across `catalog_reader.c` (`SDEKIDX1`), `controls_launch.c` (`SDCP`/`SDLR`), and `native_ioctl_service.c`; killed `2/2` seeded OOB/underflow parser mutants.
+  - Built dual-simulator supervisor + APF Protocol Monitor harness (`tests/sim/tb_supervisor_apf_system.sv`, `tests/sim/apf_protocol_monitor.sv`, `tests/sim/sim_mf_datatable.v`, `tools/run_sim.py`) running compiled 32 KiB `src/firmware/firmware.hex` on `picorv32` + `reset_release` + `core_bridge_cmd` + `supervisor_mmio` + `controller_snapshot` + `audio_control_cdc` across 4 asynchronous clock domains (`clk_74a`, `clk_pico`, `clk_sys`, `audio_mclk`).
+  - Both compiled `Verilator` and 4-state `Icarus` passed (`SIM PASS: cmds=6 fetches=152 cont1=0xa55a audio=0x43`) and killed `2/2` mutants (`-DMUTANT_WRONG_BASE` caught in Verilator; uninitialized `audio_control_cdc.controls_valid` X-propagation caught in Icarus 4-state).
+  - Wired `fuzz` (`host`) and `sim` (`simulation`) as automatic rungs in `Makefile` (`test-fuzz`, `test-sim`) and `ladder.json`, and documented missing local `ghdl` prerequisite for VHDL `T80pa` `ZEXDOC`/`ZEXALL`/`FUSE` runs in `tests/external/README.md`.
+- **Evidence label:** `simulation`, `formal-unbounded`, `formal-bounded`, `host`, `code-review`.
+- **What was NOT run:** External VHDL `T80pa` Z80 suites (`ZEXDOC`/`ZEXALL`/`FUSE` — blocked locally on missing `ghdl`), Quartus map/fit (Quartus hold active), and Pocket hardware test.
+- **Next gate:** Owner review of automated `simulation` ladder and decision to lift Quartus hold for structural `.map.rpt` gate (`make gate-map`) + single 4-corner full fit (`make fit`).

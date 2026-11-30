@@ -35,8 +35,8 @@ derive_clock_uncertainty
 
 # PROVED-BY: tests/formal/ce_cadence/ce_cadence.sby (T80pa CEN = CEN_p & ~CEN_pol prevents consecutive active CEN edges when RESET_n == 1)
 # Scoped strictly to internal CEN-gated T80 (u0) registers; excludes T80pa outer wrapper
-# (WR_n/RD_n/MREQ_n/IORQ_n/DI_Reg/CEN_pol), raw CLK_n NMI detector, and external clk_sys paths.
-set t80_u0_regs [remove_from_collection [get_registers {ic|cpu|u0|*}] [get_registers -nowarn {ic|cpu|u0|*NMI* ic|cpu|u0|*nmi*}]]
+# (WR_n/RD_n/MREQ_n/IORQ_n/DI_Reg/CEN_pol), raw CLK_n NMI detector (OldNMI_n/NMI_s — keeping CEN-gated NMICycle in t80_u0_regs), and external clk_sys paths.
+set t80_u0_regs [remove_from_collection [get_registers {ic|cpu|u0|*}] [get_registers -nowarn {ic|cpu|u0|*OldNMI_n* ic|cpu|u0|*NMI_s*}]]
 if {[get_collection_size $t80_u0_regs] == 0} { error "Missing T80 internal u0 registers" }
 set_multicycle_path -from $t80_u0_regs -to $t80_u0_regs -setup 2
 set_multicycle_path -from $t80_u0_regs -to $t80_u0_regs -hold 1

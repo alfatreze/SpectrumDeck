@@ -71,3 +71,17 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `quartus` (map passed, fit `bug-found` on 2 `wraclr` recovery pins + `clk_sys` Slow setup), `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
 - **What was NOT run:** Pocket hardware boot test of M0 Fit #1, external VHDL `T80pa` suites (missing `ghdl`).
 - **Next gate:** Run 4-core M0 Map Gate + Fit #2 to verify `wraclr` recovery closure and extract exact `112 MHz` `clk_sys` top failing paths.
+
+## AT-007 — M0 4-Corner Quartus Timing Closure (`Fit #2` Diagnosis -> `Fit #3` Clean Green) (2026-11-30)
+- **Summary:**
+  - **Fit #2 (4 cores, `68` min fit, `build/core.rbf_r` `1,836,320` B):** Closed all 4 Recovery corners (`+2.777` to `+5.987 ns`, verifying `audio_fifo_wraclr` exemption), all 4 Hold corners, all 4 Removal corners, and both Fast Setup corners. `tools/report_fit_timing.tcl` isolated **100% of the top 25 failing paths** on Slow 85C (`-0.753 ns`) and Slow 0C (`-0.943 ns`) as `core_top:ic|T80pa:cpu|T80:u0|NMICycle -> F[0/4]`, caused by `core_constraints.sdc` excluding `{ic|cpu|u0|*NMI* ic|cpu|u0|*nmi*}` which accidentally dropped `CEN`-gated `NMICycle` (`T80.vhd:1265-1332`) alongside raw-`CLK_n` `OldNMI_n`/`NMI_s`.
+  - **SDC surgical fix:** Narrowed exclusion to `{ic|cpu|u0|*OldNMI_n* ic|cpu|u0|*NMI_s*}`, verified `tools/check_rtl_lint.py` + 4-core map gate (`alms=14530`, `mem_bits=1575008`, `pins=224`, `rams=28`, `clocks=14`, `0` ignored filters).
+  - **Fit #3 (clean 4-corner green pass):** Zero `Critical Warning (332148)` across the entire multi-corner report:
+    - `Slow 1100mV 85C`: Setup **`+0.000 ns`**, Hold **`+0.292 ns`**, Recovery **`+2.520 ns`**, Removal **`+0.830 ns`**
+    - `Slow 1100mV 0C`: Setup **`+0.017 ns`**, Hold **`+0.282 ns`**, Recovery **`+2.874 ns`**, Removal **`+0.770 ns`**
+    - `Fast 1100mV 85C`: Setup **`+3.164 ns`**, Hold **`+0.107 ns`**, Recovery **`+5.374 ns`**, Removal **`+0.300 ns`**
+    - `Fast 1100mV 0C`: Setup **`+3.344 ns`**, Hold **`+0.036 ns`**, Recovery **`+5.774 ns`**, Removal **`+0.268 ns`**
+    - **Footprint & Package:** `14,163 / 18,480` ALMs (`77%`), `202 / 308` M10K blocks (`66%`, `50%` bits), `14 / 66` DSPs (`21%`), `104` IOE registers (`68` packed + `36` duplicated), `build/core.rbf_r` (`1,830,308` bytes, SHA-256 `efe26492cd5891f8056dfa9f216fe9f555f998323413369637c7037be8d5f4ee`).
+- **Evidence label:** `quartus` (clean 4-corner pass), `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
+- **What was NOT run:** Pocket hardware boot test of Fit #3 `build/core.rbf_r`, external VHDL `T80pa` suites (missing `ghdl`).
+- **Next gate:** Pocket baseline smoke-test of `build/core.rbf_r` (`pocket`), 91-pin active I/O SDC delay audit (`docs/issues/004`), and M1 `core_top.sv` companion island integration.

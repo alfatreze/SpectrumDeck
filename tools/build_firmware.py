@@ -11,7 +11,7 @@ import subprocess
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-ROM_BYTES = 16 * 1024
+ROM_BYTES = 32 * 1024
 
 
 def tool(env, name, candidates=()):
@@ -82,11 +82,11 @@ def main():
                   for name, value in [('clang', clang), ('lld', lld), ('objcopy', objcopy)]},
         'commands': commands, 'sourceSHA256': inputs,
         'resetVector': 0, 'binaryBytes': (out / 'firmware.bin').stat().st_size,
-        'romBytes': ROM_BYTES, 'padding': 'zero-filled to complete 16KB ROM',
+        'romBytes': ROM_BYTES, 'padding': f'zero-filled to complete {ROM_BYTES // 1024}KB ROM',
         'firmwareHexSHA256': hashlib.sha256((out / 'firmware.hex').read_bytes()).hexdigest(),
     }
     (out / 'build-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    print(f"Firmware built: {manifest['binaryBytes']} bytes; _start/ELF entry verified at 0; complete 16KB initialization")
+    print(f"Firmware built: {manifest['binaryBytes']} bytes; _start/ELF entry verified at 0; complete {ROM_BYTES // 1024}KB initialization")
 
 
 if __name__ == '__main__':

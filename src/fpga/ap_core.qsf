@@ -845,8 +845,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/core_top.sv
 set_global_assignment -name VERILOG_FILE core/core_bridge_cmd.v
 # User SDC is loaded once by apf/apf_constraints.sdc through apf.qip.
 set_global_assignment -name SIGNALTAP_FILE core/stp1.stp
-set_global_assignment -name QIP_FILE core/mf_pllbase.qip
-set_global_assignment -name SIP_FILE core/mf_pllbase.sip
+set_global_assignment -name QIP_FILE core/spectrumdeck_main_pll/spectrumdeck_main_pll.qip
 set_global_assignment -name QIP_FILE core/osdram.qip
 # Upstream referenced absent core/diskram.qip; no source was loaded from it.
 set_global_assignment -name SLD_FILE db/stp1_auto_stripped.stp

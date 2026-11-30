@@ -305,6 +305,7 @@ assign sram_lb_n  = 1;
 assign dbg_tx = 1'bZ;
 assign user1 = 1'bZ;
 assign aux_scl = 1'bZ;
+assign aux_sda = 1'bZ;
 assign vpll_feed = 1'bZ;
 
 
@@ -326,16 +327,17 @@ localparam CONF_PLUS3 = "(+3) ";
 wire    pll_core_locked;
 wire    pll_core_locked_s;
 wire	  locked=pll_core_locked;
-wire	  clk_sys, clk_56;
+wire	  clk_sys, clk_56, clk_pico;
 wire	  clk_aud = clk_56;
 synch_3 s01(pll_core_locked, pll_core_locked_s, clk_74a);
 
-mf_pllbase mp1 (
+spectrumdeck_main_pll mp1 (
     .refclk         ( clk_74a ),
     .rst            ( 0 ),
     
     .outclk_0       ( clk_sys ),
-    .outclk_1       ( clk_56),
+    .outclk_1       ( clk_56 ),
+    .outclk_2       ( clk_pico ),
     
     .locked         ( pll_core_locked )
 );
@@ -1311,14 +1313,12 @@ wire pico_mem_instr;
 wire pico_mem_we;
 wire pico_mem_oe;
 wire pico_reset_n;
-reset_release supervisor_release(.clk(ce_7mp), .async_reset_n(reset_n), .reset_n(pico_reset_n));
+reset_release supervisor_release(.clk(clk_pico), .async_reset_n(reset_n), .reset_n(pico_reset_n));
 wire guest_reset_n;
 reset_release guest_release(.clk(clk_sys), .async_reset_n(reset_n), .reset_n(guest_reset_n));
 
 reg pico_mem_ready;
 
-//wire resetp=1'b0;
-wire clk_pico=ce_7mp;
   always @(posedge clk_pico) begin
     if (~pico_reset_n) pico_mem_ready <= 0;
     else begin
@@ -1360,7 +1360,7 @@ wire clk_pico=ce_7mp;
 // ROM - CPU code.
 wire [31:0] pico_rom_dout;
 sprom #(
-    .aw(12),
+    .aw(13),
     .dw(32),
     .MEM_INIT_FILE("../../firmware/firmware.hex")
 ) pico_rom (
@@ -1379,7 +1379,7 @@ wire [31:0] pico_workram_dout;
   generate
     for (gi = 0; gi < 4; gi = gi + 1) begin : picoram
       spram #(
-          .aw(12),
+          .aw(13),
           .dw(8)
       ) pico_ram (
           .clk (clk_pico),
@@ -1719,7 +1719,7 @@ wire controller_reset_n;
 reset_release controller_release(.clk(clk_74a), .async_reset_n(reset_n), .reset_n(controller_reset_n));
 controller_snapshot controller_input(
     .src_clk(clk_74a), .src_reset_n(controller_reset_n), .buttons(cont1_key[15:0]),
-    .dst_clk(ce_7mp), .dst_reset_n(pico_reset_n), .sampled_buttons(cont1_key_s)
+    .dst_clk(clk_pico), .dst_reset_n(pico_reset_n), .sampled_buttons(cont1_key_s)
 );
 
 reg [4:0] key_data;
@@ -2713,7 +2713,7 @@ core_bridge_cmd icb (
     .datatable_data         ( datatable_data ),
     .datatable_q            ( datatable_q ),
 	 
-	 .i_clk_sync				 (ce_7mp),//clk_sys),
+	 .i_clk_sync				 (clk_pico),//14MHz supervisor PLL output),
      .supervisor_reset_n(pico_reset_n),
 	 .i_write_strobe         (bridge_wstrb),
 	 .i_request_flag			 (bridge_req),
@@ -2841,7 +2841,7 @@ bram_block_dp #(
       .a_din ({bridge_wr_data[7:0], bridge_wr_data[15:8], bridge_wr_data[23:16], bridge_wr_data[31:24]}),		
       //.a_dout(),
 
-      // IOCTL consumes this registered read port on ce_7mp.
+      // IOCTL consumes this registered read port on clk_pico.
       .b_clk (clk_pico),
       .b_wr  (1'b0),
       .b_addr(ioctl_addr[31:2]),
@@ -2931,7 +2931,7 @@ end
 reg rom_loaded;
 reg bridge_req;
 reg bridge_wstrb;
-always @(posedge ce_7mp or negedge pico_reset_n) begin //clk_sys) begin
+always @(posedge clk_pico or negedge pico_reset_n) begin
 if (!pico_reset_n) begin
 	ioctl_addr<=32'h0;
 	ioctl_id<=16'h0;

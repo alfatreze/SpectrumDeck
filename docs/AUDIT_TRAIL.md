@@ -25,3 +25,14 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `formal-unbounded`, `formal-bounded`, `host`, `code-review`.
 - **What was NOT run:** Whole-core simulation (`sim`), Quartus map/fit (Quartus hold active), Pocket hardware test.
 - **Next gate:** M0 Step 2 — narrow `core_constraints.sdc` to proven `ce`-gated cones and wire 14 MHz PLL, `audio_control_cdc`, and 32 KiB ROM/RAM in `src/fpga/core/`.
+
+## AT-003 — M0 Step 2: Versioned 14 MHz PLL, 32 KiB ROM/RAM, Scoped Proven SDC & I/O Classification (2026-11-30)
+- **Summary:**
+  - Vendored 3-output `112/56/14 MHz` `spectrumdeck_main_pll` into `src/fpga/core/spectrumdeck_main_pll/` (stripped Quartus Error 125093 QIP self-include) and updated `src/fpga/ap_core.qsf`.
+  - Wired `clk_pico` (14 MHz `mp1.outclk_2`) across `core_top.sv` (`supervisor_release`, `pico_mem_ready`, `u_cpu`, `pico_rom`, `pico_ram`, `osd_*`, `mmio_response`, `controller_input`, `icb.i_clk_sync`, `audio_mixer.control_clk`, `bridgeram`, IOCTL FSM), keeping guest/video `ce_7mp` untouched; added `assign aux_sda = 1'bZ;`.
+  - Upgraded `core_top.sv` (`aw=13`), `src/firmware/system.ld` (`32K`), and `tools/build_firmware.py` (`ROM_BYTES=32768`), rebuilt `firmware.hex` (`14,137` B), and verified `validate_firmware_contract()`.
+  - Replaced unsound blanket MCPs in `src/fpga/core/core_constraints.sdc` with strictly `# PROVED-BY:` scoped rules (`t80_u0_regs`, `u765_ce_regs`, `wd_ce_*`) plus `audio_mixer|control_crossing|settings` and 6 audio `reset_release` clear pins.
+  - Upgraded `tools/check_rtl_lint.py` with QIP self-include, `# PROVED-BY:` SDC, forbidden legacy MCP, and 32 KiB firmware contract checks; published `docs/architecture/IO_PORT_CLASSIFICATION.md` (224-pin breakdown) and updated `docs/issues/001..004`.
+- **Evidence label:** `host`, `formal-unbounded`, `formal-bounded`, `code-review`.
+- **What was NOT run:** Whole-core simulation (`sim`), Quartus map/fit (Quartus hold active), Pocket hardware test.
+- **Next gate:** M0 Step 3 — Verilator external Z80/Spectrum validation (`ZEXDOC`/`ZEXALL`/`FUSE`) + Icarus 4-state check + APF Protocol Monitor.

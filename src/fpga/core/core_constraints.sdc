@@ -33,54 +33,37 @@ derive_clock_uncertainty
 # ULA.CPUClk is contention state used for clock enables, not a register clock.
 # No fabricated 3.5 MHz base clock or blanket 56->112 MHz multicycle allowance.
 
-# Effective clock is only half of the system clock, so allow 2 clock cycles for the paths in the T80 cpu
-set_multicycle_path -from {ic|cpu|*} -setup 2
-set_multicycle_path -from {ic|cpu|*} -hold 1
+# PROVED-BY: tests/formal/ce_cadence/ce_cadence.sby (T80pa CEN = CEN_p & ~CEN_pol prevents consecutive active CEN edges when RESET_n == 1)
+# Scoped strictly to internal CEN-gated T80 (u0) registers; excludes T80pa outer wrapper
+# (WR_n/RD_n/MREQ_n/IORQ_n/DI_Reg/CEN_pol), raw CLK_n NMI detector, and external clk_sys paths.
+set t80_u0_regs [remove_from_collection [get_registers {ic|cpu|u0|*}] [get_registers -nowarn {ic|cpu|u0|*NMI* ic|cpu|u0|*nmi*}]]
+if {[get_collection_size $t80_u0_regs] == 0} { error "Missing T80 internal u0 registers" }
+set_multicycle_path -from $t80_u0_regs -to $t80_u0_regs -setup 2
+set_multicycle_path -from $t80_u0_regs -to $t80_u0_regs -hold 1
 
-set_multicycle_path -to   {ic|cpu|*} -setup 2
-set_multicycle_path -to   {ic|cpu|*} -hold 1
+# PicoRV32 runs on mp1 outclk_2 (14 MHz PLL): ordinary single-cycle timing.
 
-# PicoRV32 advances on every ce_7mp edge: use ordinary single-cycle timing.
+# PROVED-BY: tests/formal/ce_cadence/ce_cadence.sby (ce_wd1793 >= 2 clk_sys cycles via turbo[0]==1)
+# Scoped strictly to ce-gated wd1793 internal registers; excludes raw clk_sys sbuf, edsk_rtl_0, layout_r*, and reset.
+set wd_ce_from [get_registers {ic|wd1793|disk_track* ic|wd1793|edsk_addr* ic|wd1793|state[*] ic|wd1793|wait_time[*]}]
+set wd_ce_to   [get_registers {ic|wd1793|state[*] ic|wd1793|wait_time[*]}]
+if {[get_collection_size $wd_ce_from] == 0 || [get_collection_size $wd_ce_to] == 0} { error "Missing wd1793 ce-gated registers" }
+set_multicycle_path -from $wd_ce_from -to $wd_ce_to -setup 2
+set_multicycle_path -from $wd_ce_from -to $wd_ce_to -hold 1
 
-# The CE is only active in every 2 clocks, so allow 2 clock cycles
-set_multicycle_path -from {ic|tape|*} -setup 2
-set_multicycle_path -from {ic|tape|*} -hold 1
+# PROVED-BY: tests/formal/ce_cadence/ce_cadence.sby (ce_u765 >= 2 clk_sys cycles via turbo[0]==1)
+# Scoped strictly to ce-gated u765 internal registers; excludes raw clk_sys sbuf,
+# image_track_offsets, buff_wait, img_mounted (i_current_sector_pos), and reset paths.
+set u765_ce_regs [remove_from_collection [get_registers {ic|u765|i_* ic|u765|state[*] ic|u765|pcn[*] ic|u765|ncn[*] ic|u765|status[*]}] [get_registers -nowarn {ic|u765|i_current_sector_pos*}]]
+if {[get_collection_size $u765_ce_regs] == 0} { error "Missing u765 ce-gated registers" }
+set_multicycle_path -from $u765_ce_regs -to $u765_ce_regs -setup 2
+set_multicycle_path -from $u765_ce_regs -to $u765_ce_regs -hold 1
 
-set_multicycle_path -from {ic|wd1793|sbuf|*} -setup 2
-set_multicycle_path -from {ic|wd1793|sbuf|*} -hold 1
-set_multicycle_path -from {ic|wd1793|edsk_rtl_0|*} -setup 2
-set_multicycle_path -from {ic|wd1793|edsk_rtl_0|*} -hold 1
-set_multicycle_path -from {ic|wd1793|layout_r*} -setup 2
-set_multicycle_path -from {ic|wd1793|layout_r*} -hold 1
-set_multicycle_path -from {ic|wd1793|disk_track*} -setup 2
-set_multicycle_path -from {ic|wd1793|disk_track*} -hold 1
-set_multicycle_path -from {ic|wd1793|edsk_addr*} -setup 2
-set_multicycle_path -from {ic|wd1793|edsk_addr*} -hold 1
-set_multicycle_path -to   {ic|wd1793|state[*]} -setup 2
-set_multicycle_path -to   {ic|wd1793|state[*]} -hold 1
-set_multicycle_path -to   {ic|wd1793|wait_time[*]} -setup 2
-set_multicycle_path -to   {ic|wd1793|wait_time[*]} -hold 1
+# Removed unsound legacy MCPs/false-paths after M0 Step 1 RTL audit (raw clk_sys/clk_aud updates):
+# ic|tape|*, ic|wd1793|sbuf|*, ic|wd1793|edsk_rtl_0|*, ic|wd1793|layout_r*, ic|wd1793|s_seekerr,
+# ic|u765|sbuf|*, ic|u765|image_track_offsets_rtl_0|*, ic|load, ic|turbosound|*.
 
-set_false_path -to {ic|wd1793|s_seekerr}
-
-set_multicycle_path -from {ic|u765|sbuf|*} -setup 2
-set_multicycle_path -from {ic|u765|sbuf|*} -hold 1
-set_multicycle_path -from {ic|u765|image_track_offsets_rtl_0|*} -setup 2
-set_multicycle_path -from {ic|u765|image_track_offsets_rtl_0|*} -hold 1
-set_multicycle_path -to   {ic|u765|pcn[*]} -setup 2
-set_multicycle_path -to   {ic|u765|pcn[*]} -hold 1
-set_multicycle_path -to   {ic|u765|ncn[*]} -setup 2
-set_multicycle_path -to   {ic|u765|ncn[*]} -hold 1
-set_multicycle_path -to   {ic|u765|state[*]} -setup 2
-set_multicycle_path -to   {ic|u765|state[*]} -hold 1
-set_multicycle_path -to   {ic|u765|status[*]} -setup 2
-set_multicycle_path -to   {ic|u765|status[*]} -hold 1
-
-set_multicycle_path -from {ic|load} -setup 2
-set_multicycle_path -from {ic|load} -hold 1
-
-set_multicycle_path -to   {ic|turbosound|*} -setup 2
-set_multicycle_path -to   {ic|turbosound|*} -hold 1
+# LEGACY-STATIC-CONFIG: queued for endpoint review at M0 structural map gate.
 
 set_false_path -from {ic|init_reset}
 set_false_path -from {core_top:ic|pause_z80}
@@ -119,7 +102,7 @@ set_false_path -from {core_top:ic|ULA:ULA|*} -to {core_top:ic|osdram:osdram|*}
 # is immutable until acknowledgement returns through three source-clock edges.
 # 20 ns max delay (including TimeQuest clock latency terms) is conservative
 # against the >=5 receiving-edge window. Review actual skew at fitted sign-off.
-foreach prefix {ic|icb|transfer|command_box ic|icb|transfer|status_box ic|controller_input|transfer} {
+foreach prefix {ic|icb|transfer|command_box ic|icb|transfer|status_box ic|controller_input|transfer ic|audio_mixer|control_crossing|settings} {
     set held [get_registers "$prefix|held_data*" ]
     set captured [get_registers "$prefix|dst_data*" ]
     set req [get_registers "$prefix|request_toggle" ]
@@ -156,3 +139,10 @@ set_false_path -from $mmio_reset_source -to $mmio_release
 set cpu_reset_clear [get_pins {ic|cpu_functional_release|release_pipe*|clrn}]
 if {[get_collection_size $cpu_reset_clear] != 3} { error "Expected three functional CPU reset clear pins" }
 set_false_path -to $cpu_reset_clear
+
+# PROVED-BY: tests/formal/reset_release/reset_release.sby
+# Audio domain reset release chains assert asynchronously via (!reset && audio_locked);
+# exempt only async clear pins, keeping synchronous release_pipe[0]->[1]->[2] timed.
+set audio_reset_clears [get_pins {ic|audio_mixer|sample_release|release_pipe*|clrn ic|audio_mixer|control_crossing|source_release|release_pipe*|clrn ic|audio_mixer|control_crossing|audio_release|release_pipe*|clrn ic|audio_mixer|sync_fifo|write_release|release_pipe*|clrn ic|audio_mixer|sync_fifo|read_release|release_pipe*|clrn ic|audio_mixer|sound_i2s|serial_release|release_pipe*|clrn}]
+if {[get_collection_size $audio_reset_clears] != 18} { error "Expected six preserved three-stage audio reset release chains (18 clear pins)" }
+set_false_path -to $audio_reset_clears

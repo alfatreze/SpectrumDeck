@@ -1,7 +1,8 @@
 # Issue 003: Combined Companion Firmware Exceeds 16 KiB ROM
 
-- **Status:** Open (blocking M1/M2 firmware integration)
-- **Observed:** Combined supervisor + boot + catalog + controls RV32I firmware measured **21,395 ROM bytes** (Oct 11 measurement), exceeding the 16 KiB `sprom` (`aw=12`, 4,096 × 32-bit words) currently instantiated in `src/fpga/core/core_top.sv`. `tools/export_quartus_input.py` (`validate_firmware_contract`) enforces exact `aw` ↔ manifest capacity matching.
-- **Expected:** Upgrade embedded supervisor ROM/RAM in `src/fpga/core/core_top.sv` to 32 KiB (`aw=13`, 8,192 × 32-bit words) with verified Cyclone V M10K inference (KB-052/KB-058/KB-073) and clean `build_firmware.py` manifest generation.
-- **Evidence / History:** `docs/archive/baseline-repair-2026-10/FIRMWARE_BUDGET_REVIEW.md`, `docs/archive/baseline-repair-2026-10/SUPERVISOR_MEMORY_CANDIDATE.md`.
-- **Next Step:** Wire 32 KiB M10K ROM/RAM in `src/fpga/core/core_top.sv` and verify M10K RAM inference in the structural map gate.
+- **Status:** Resolved in `src/fpga/` and `src/firmware/` (M0 Step 2); Cyclone V M10K inference confirmation pending at M0 map gate
+- **Fix Applied:**
+  - Updated `src/fpga/core/core_top.sv` `pico_rom` (`sprom`) and `picoram[*].pico_ram` (`spram`) from `.aw(12)` (16 KiB) to `.aw(13)` (32 KiB).
+  - Updated `src/firmware/system.ld` (`LENGTH = 32K` for `ROM` and `RAM`) and `tools/build_firmware.py` (`ROM_BYTES = 32 * 1024`).
+  - Rebuilt `firmware.hex` (`14,137` bytes padded to `32,768` bytes) and verified `export_quartus_input.validate_firmware_contract()` passes (also enforced on every `make verdict` run by `tools/check_rtl_lint.py`).
+- **Remaining Gate:** Confirm `8192 × 32` M10K ROM + `4 × 8192 × 8` RAM inference in M0 structural `.map.rpt` gate (KB-052/KB-058/KB-073).

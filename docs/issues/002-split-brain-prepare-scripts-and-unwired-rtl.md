@@ -1,7 +1,8 @@
-# Issue 002: Split-Brain `prepare_*.py` Builds & Unwired Companion RTL in `src/fpga/core/`
+# Issue 002: Split-Brain `prepare_*.py` Builds & Unwired RTL in `src/fpga/core/`
 
-- **Status:** Open (blocking M0/M1 integration)
-- **Observed:** `core_top.sv` in git still clocks PicoRV32 from gated fabric `ce_7mp` (`wire clk_pico=ce_7mp;`), lacks the 14 MHz supervisor PLL, uses a 16 KiB ROM, and does not wire `companion_native_integration_island.sv`, `companion_legacy_command_adapter.sv`, `companion_slot_update_router.sv`, or a graphical cover renderer. Prior Oct 16–28 experiments bypassed `src/` via 100+ `tools/prepare_*.py` regex-patching scripts, causing stale manifests (`8/198`), missing commas (`audio-r1`), and dropped PLL wiring.
-- **Expected:** All synthesizable RTL, QSF/QIP lists, and SDC constraints live directly in versioned `src/fpga/`. `prepare_*.py` scripts are retired (archived under `tools/archive/`).
-- **Evidence / History:** `docs/architecture/COMPANION_SPECTRUM_INTEGRATION_REVIEW.md`, `docs/DECISIONS.md` (ADR-002).
-- **Next Step:** Wire the 14 MHz PLL, `audio_control_cdc`, `companion_native_integration_island`, and 32 KiB ROM/RAM directly into `src/fpga/core/` and `src/fpga/ap_core.qsf`, then verify with `make verdict` + Verilator whole-core sim.
+- **Status:** Partially resolved (M0 PLL, audio CDC, and 32 KiB ROM/RAM wired in `src/fpga/`; M1 companion island integration still pending)
+- **M0 Step 2 Completed:**
+  - Vendored 3-output `112/56/14 MHz` `spectrumdeck_main_pll` (with QIP Error 125093 self-include removed) into `src/fpga/core/spectrumdeck_main_pll/` and updated `src/fpga/ap_core.qsf`.
+  - Wired `clk_pico` (`mp1.outclk_2`, 14 MHz) across `core_top.sv` (`supervisor_release`, `pico_mem_ready`, `u_cpu`, `pico_rom`, `pico_ram`, `osd_cpu_port`, `osd_ram`, `mmio_response`, `controller_input`, `core_bridge_cmd icb`, `audio_mixer.control_clk`, `bridgeram`, and IOCTL FSM), leaving guest/video `ce_7mp` untouched.
+  - Confirmed `audio_control_cdc.sv` is included via `src/fpga/core/audio.qip` and added its `# PROVED-BY:` SDC rules in `src/fpga/core/core_constraints.sdc`.
+- **Remaining (M1):** Wire `companion_native_integration_island.sv`, `companion_legacy_command_adapter.sv`, `companion_slot_update_router.sv`, and the APF boot/guest-hold FSM into `src/fpga/core/core_top.sv` and `src/fpga/ap_core.qsf`.

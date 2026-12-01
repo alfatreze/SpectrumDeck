@@ -101,3 +101,18 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `host` (`check_pocket_json.py` + `check_package.py` on mounted card).
 - **What was NOT run:** Power-on Pocket hardware boot test (`pocket` — awaiting user run on physical device).
 - **Next gate:** Insert ejected SD card into Analogue Pocket, launch `Computer -> SpectrumDeck -> SpectrumDeck (0.1.0-m0)`, and report boot/video/audio/input result.
+
+## AT-010 — APF `0x0140` Ready-to-Run Deadlock Fix, `112 MHz` Timing Closure & Fit #5 Green Package (2026-12-01)
+- **Summary:**
+  - Hardware test of Fit #3 (`efe26492`) on Analogue Pocket failed APF boot with `"Error in framework, core not ready to run"`.
+  - **Root cause (`docs/issues/005`):** In `src/fpga/core/core_bridge_cmd.v`, `!bridge_reset_n` unconditionally overwrote `tstate <= TARG_ST_IDLE`, canceling `TARG_ST_READYTORUN` (`0x0140`) before Pocket could send `0x0011` (*Reset Exit*). Fixed in `eaa9acb` alongside wiring `.target_dataslot_err_s` and `.rst(1'b0)` in `src/fpga/core/core_top.sv`, and upgraded `tests/sim/tb_supervisor_apf_system.sv` to require `0x636D_0140` + `0x6F6B_0000` ack before `0x0011`.
+  - **Timing closure (`75387e1`):** Fit #4 (`eaa9acb`) passed APF boot sim and 14/16 timing checks, dipping to `-0.410 ns` (Slow 85 °C) / `-0.243 ns` (Slow 0 °C) on two `112 MHz` clusters (`sdram.sv` refresh comparator -> `SDRAM_A`/`SDRAM_BA`; `T80pa` -> `u765.sv`). Pre-registering `sdram.sv` comparators/`new_addr` and registering `rd`/`wr` strobes in `u765.sv` cleared `VERDICT OK` locally with zero new SDC exceptions.
+  - **Fit #5 Result:** `check_map_gate.py` `PASS` (`14,441` ALMs, `1,575,008` mem bits, `28` RAMs, `14` clocks), **16/16 timing checks GREEN**:
+    - `Slow 1100mV 85C`: `+0.002 ns` setup, `+0.323 ns` hold, `+3.165 ns` rec, `+0.819 ns` rem
+    - `Slow 1100mV 0C`: `+0.275 ns` setup, `+0.310 ns` hold, `+3.512 ns` rec, `+0.720 ns` rem
+    - `Fast 1100mV 85C / 0C`: `+3.193 / +3.322 ns` setup, `+0.155 / +0.081 ns` hold, `+5.851 / +6.183 ns` rec, `+0.295 / +0.263 ns` rem
+    - Footprint & Package: `14,024 / 18,480` ALMs (`76%`), `202 / 308` M10Ks (`66%`), `14 / 66` DSPs (`21%`), `0` `Critical Warning (332148)`, `build/core.rbf_r` (`1,824,388 B`, SHA-256 `447e1aa227251a897a87e356bf104958e233517424deed5c8a82950cc040bcda`).
+  - Repackaged `dist/Cores/alfatreze.SpectrumDeck/` and `build/releases/alfatreze.SpectrumDeck_0.1.0-m0_2026-11-30.zip` (`check_pocket_json.py` `OK`, `check_package.py` `SAME`).
+- **Evidence label:** `quartus` (Fit #5 green across 16 checks), `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
+- **What was NOT run:** Pocket hardware boot test of Fit #5 `build/core.rbf_r` (`pocket`).
+- **Next gate:** Re-install updated package onto Pocket SD card (`tools/install_pocket_core.py`) after user confirmation and verify hardware boot.

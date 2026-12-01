@@ -676,13 +676,22 @@ sdram ram
 );
 
 wire vram_we = (ram_addr[24:16] == 1) & ram_addr[14];
+reg [14:0] vram_waddr_r = 15'd0;
+reg  [7:0] vram_wdata_r = 8'd0;
+reg        vram_wren_r  = 1'b0;
+always @(posedge clk_sys) begin
+	vram_waddr_r <= {ram_addr[15], ram_addr[13:0]};
+	vram_wdata_r <= ram_din;
+	vram_wren_r  <= ram_we & vram_we;
+end
+
 dpram #(.ADDRWIDTH(15)) vram
 (
 	.clock(clk_sys),
 
-	.address_a({ram_addr[15], ram_addr[13:0]}),
-	.data_a(ram_din),
-	.wren_a(ram_we & vram_we),
+	.address_a(vram_waddr_r),
+	.data_a(vram_wdata_r),
+	.wren_a(vram_wren_r),
 
 	.address_b(vram_addr),
 	.q_b(vram_dout)

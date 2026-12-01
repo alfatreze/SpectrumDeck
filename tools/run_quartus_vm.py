@@ -177,7 +177,7 @@ def run_map(remote_dir: str | None) -> int:
         f"{QUARTUS_BIN}/quartus_map --read_settings_files=on --write_settings_files=off ap_core && "
         f"'{QUARTUS_BIN}/quartus_sta' -t ../../tools/check_post_map_sdc.tcl > output_files/post_map_sta.log 2>&1"
     )
-    res = run_ssh(cmd, check=False, timeout=1800)
+    res = run_ssh(cmd, check=False, timeout=3600)
     (out_dir / "vm_map_run.log").write_text(res.stdout + "\n" + res.stderr)
 
     for fname in (

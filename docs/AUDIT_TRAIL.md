@@ -160,3 +160,15 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `quartus` (clean 4-corner pass), `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
 - **What was NOT run:** Pocket hardware boot/probe verification of `0.2.0-m1` (`c11a5332fe7044e1`).
 - **Next gate:** After owner confirmation, install `0.2.0-m1` onto `/Volumes/Pock` via `tools/install_pocket_core.py --yes` and verify `SPECTRUMDECK M1` guest hold + `0x0181` companion probe + `A` release to Spectrum 128K on Pocket hardware.
+
+## AT-015 — M1 Pocket Hardware Sign-Off (`0.2.0-m1`, Fit #3, 2026-12-01)
+- **Summary:**
+  - Installed packaged M1 Fit #3 release (`alfatreze.SpectrumDeck`, `0.2.0-m1`, `bitstream.rbf_r` SHA-256 `c11a5332fe7044e1`) onto `/Volumes/Pock` via `tools/install_pocket_core.py --yes` (`build/card-backups/Pock-20261201-215910`, `14` files SHA-256 verified `SAME`, `5` `/System/*_cache.bin` caches cleared, safely ejected).
+  - Verified live execution on physical Analogue Pocket across three hardware captures on `/Volumes/Pock/Memories/Screenshots/`:
+    - `20261201_225914.png`: Booted cleanly into `SPECTRUMDECK M1` pre-launch gate with `GUEST: HELD (Z80 RESET)` (black held guest canvas) and `TRANSPORT: OK (16B)` from the live `0x0181` companion transport probe.
+    - `20261201_225928.png`: Pressing `A` streamed `boot.rom` via `native_ioctl_transfer` and released the Z80 cleanly via `guest_release_native()` into Spectrum 128K (`© 1986 Sinclair Research Ltd`).
+    - `20261201_230045.png`: Re-entry returned cleanly to `SPECTRUMDECK M1` with Z80 held and `TRANSPORT: OK (16B)` green.
+  - Closes M1 hardware exit gate (`ROADMAP.md`); active milestone advances to **M2** (`ADR-006`..`ADR-009`).
+- **Evidence label:** `pocket` (physical Analogue Pocket M1 hold, `0x0181` transport probe, and `boot.rom` + Z80 release verification of `c11a5332fe70`), `quartus`, `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
+- **What was NOT run:** M2 `320×240` SRAM framebuffer UI and Tier 1/2 core fixes.
+- **Next gate:** Begin **M2** (`320×240` SRAM framebuffer/scanout/compositor RTL, Helios-lite pure-C UI, `ADR-006`..`ADR-009`).

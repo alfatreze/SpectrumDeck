@@ -136,3 +136,12 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `quartus` (M1 `--stage map` gate passed; `--stage fit` running), `simulation` (M1 `VERDICT OK`), `code-review` (M2 Tau Alpha/Helios architectural audit).
 - **What was NOT run:** M1 4-corner Quartus `--stage fit` completion (`task-1720` in flight) and M1 Pocket hardware boot test; M2 RTL/C implementation not started.
 - **Next gate:** Collect M1 `--stage fit` results -> repackage (`0.2.0-m1`) and hardware-validate M1 on Pocket; in parallel, audit inherited ZX Spectrum core + MiSTer upstream improvements.
+
+## AT-013 — Original Core / MiSTer Upstream Audit & Bug-Fix Schedule (`ADR-009`, 2026-12-01)
+- **Summary:**
+  - Audited inherited `dave18/OpenFPGA_ZX-Spectrum` (`e1c5b61`, v0.7.0), its embedded 2016–2019 `MiSTer-devel/ZX-Spectrum_MISTer` core modules, Fit #5 Quartus resource/timing breakdowns (`build/quartus-m0-fit/`), and upstream GitHub issues/commits (`2024–2026`).
+  - Documented Pocket adapter bugs (`ula.sv` 258/322 px active widths & `dave18` #8 sliver, permanent FDD LED box, broken `mode512` 7 MHz clamp, Kempston `#1F` active under `menu_state`, broken Port `#FE` Issue 2/3, mixed unsigned/signed `pre_l`/`pre_r` audio overflow wrap, NMI audio reset, `sound_i2s` MSB typo, `AUTO_KEY` 14 MHz timing, `pause_z80` download deadlock) and upstream MiSTer backports (`128K .sna`, `.z80` AY restore, YM2149 R13 & noise LFSR, T80 flags, `wd1793` Type I sector fix, custom `.tap` resume, `smart_tape` `seek_pending` 112 MHz pipelining).
+  - Owner approved `ADR-009`: schedule Tier 1 adapter fixes into M2, Tier 2 MiSTer accuracy backports into M3, and gate General Sound (`gs.v` + `cram0` `psram.sv`: `64` M10Ks, `1,368` ALMs) behind reversible `ENABLE_GENERAL_SOUND = 0` by default.
+- **Evidence label:** `code-review` (source + upstream commit/issue + Fit #5 report audit; no RTL edits applied yet).
+- **What was NOT run:** RTL edits and synthesis benchmarks for M2/M3 fixes (scheduled after M1 Quartus fit & Pocket validation).
+- **Next gate:** Collect M1 `--stage fit` results (`task-1720`) -> repackage & Pocket-verify M1 -> begin M2 with `ADR-006`..`ADR-009`.

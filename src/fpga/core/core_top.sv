@@ -474,7 +474,7 @@ wire        reset  = status[0] | cold_reset | warm_reset | shdw_reset | Fn[10] |
 // Functional resets assert immediately; release into the actual CPU domain.
 wire cpu_functional_reset_n;
 reset_release cpu_functional_release(
-    .clk(clk_sys), .async_reset_n(guest_reset_n && !reset),
+    .clk(clk_sys), .async_reset_n(guest_reset_n && !reset && integration_guest_reset_n),
     .reset_n(cpu_functional_reset_n)
 );
 
@@ -1343,7 +1343,7 @@ reg pico_mem_ready;
       .resetn(pico_reset_n),
       .mem_valid(pico_mem_valid),	//output
       .mem_instr(pico_mem_instr),	//output
-      .mem_ready(pico_mem_ready),	//input
+      .mem_ready(integration_selected ? integration_ready : pico_mem_ready),	//input
       .mem_addr(pico_address),		//output
       .mem_wdata(pico_mem_wr),		//output
       .mem_wstrb(pico_mem_wstrb),	//output
@@ -1465,13 +1465,17 @@ supervisor_mmio #(.WORDS(MMIO_WORDS), .ADDRESSES(MMIO_ADDRESSES)) mmio_response 
     .response_ready(mmio_response_ready), .response_data(mmio_response_data)
 );
 always_comb begin
-    case (pico_address[31:28])
-        4'h0: pico_mem_rd = pico_rom_dout;
-        4'h1: pico_mem_rd = pico_workram_dout;
-        4'h2: pico_mem_rd = osd_response_data;
-        4'h3, 4'h4: pico_mem_rd = mmio_response_data;
-        default: pico_mem_rd = 0;
-    endcase
+    if (integration_selected) begin
+        pico_mem_rd = integration_read_data;
+    end else begin
+        case (pico_address[31:28])
+            4'h0: pico_mem_rd = pico_rom_dout;
+            4'h1: pico_mem_rd = pico_workram_dout;
+            4'h2: pico_mem_rd = osd_response_data;
+            4'h3, 4'h4: pico_mem_rd = mmio_response_data;
+            default: pico_mem_rd = 0;
+        endcase
+    end
 end
 
 /*
@@ -1494,49 +1498,45 @@ begin
 end
 */
 
-reg old_dataslot_update;
 reg pico_dataslot_update;
 reg [15:0] pico_dataslot_id;
 reg [31:0] pico_dataslot_size_l;
 reg [15:0] pico_dataslot_size_u;
 reg dataslot_ack;
-reg pico_ioctl_complete_ack;
 
 
 
 always @(posedge clk_pico or negedge pico_reset_n) begin
 	if (!pico_reset_n) begin
 		pico_dataslot_update<=0;
-		old_dataslot_update<=0;
+		pico_dataslot_size_l<=0;
+		pico_dataslot_size_u<=0;
+		pico_dataslot_id<=0;
 	end
 	else
 	begin
-		if (dataslot_update_s & ~old_dataslot_update) begin
-			pico_dataslot_update<=dataslot_update_s;
-			pico_dataslot_size_l<=dataslot_update_size_s;
+		if (integration_native_valid && !pico_dataslot_update) begin
+			pico_dataslot_update<=1'b1;
+			pico_dataslot_size_l<=integration_native_size;
 			pico_dataslot_size_u<=16'b0; // APF update packet supplies a 32-bit size.
-			pico_dataslot_id<=dataslot_update_id_s;
+			pico_dataslot_id<=integration_native_slot;
 		end else if (dataslot_ack) begin
 			pico_dataslot_update<=0;
 		end
-		old_dataslot_update<=dataslot_update_s;
 	end
 end
 
 initial begin
-	ioctl_download_req<=0;
 	ioctl_upload_req<=0;
 end
 
 always @(posedge clk_pico or negedge pico_reset_n) //_comb
 begin	
 	if (!pico_reset_n) begin
-		ioctl_download_req<=0;
 		ioctl_upload_req<=0;
 		rom_loaded<=0;
 		dataslot_ack<=0;
 		status_ack<=0;
-		pico_ioctl_complete_ack<=0;
 //		u765_debug_assert<=0;
 	end else if (pico_mem_wstrb != 0 && pico_mem_valid) begin
 		case (pico_address)
@@ -1659,16 +1659,9 @@ begin
 				mod<=pico_mem_wr[18:16];
 			end
 			
-			32'h4000_00_00: ioctl_size_req<=pico_mem_wr;
-			32'h4000_00_04: ioctl_addr_h_req<=pico_mem_wr[15:0];
-			32'h4000_00_08: ioctl_addr_l_req<=pico_mem_wr;
-			32'h4000_00_0c: ioctl_id_req<=pico_mem_wr[15:0];
-			32'h4000_00_10: ioctl_download_req<=pico_mem_wr[0];
 			32'h4000_00_14: ioctl_upload_req<=pico_mem_wr[0];
 			32'h4000_00_18: rom_loaded<=pico_mem_wr[0];
 			32'h4000_00_1c: dataslot_ack<=pico_mem_wr[0];
-			32'h4000_00_20: pico_ioctl_complete_ack<=pico_mem_wr[0];
-			32'h4000_00_24: ioctl_index<=pico_mem_wr[7:0];
 			
 			//32'h4000_01_00: sd_buff_addr<=pico_mem_wr[8:0];
 			32'h4000_01_0c: {img_readonly,img_mounted[0]}<=pico_mem_wr[1:0];
@@ -1713,14 +1706,7 @@ end
 
 ////////////////////   HID   ////////////////////
 
-wire [15:0] cont1_key_s;
-
-wire controller_reset_n;
-reset_release controller_release(.clk(clk_74a), .async_reset_n(reset_n), .reset_n(controller_reset_n));
-controller_snapshot controller_input(
-    .src_clk(clk_74a), .src_reset_n(controller_reset_n), .buttons(cont1_key[15:0]),
-    .dst_clk(clk_pico), .dst_reset_n(pico_reset_n), .sampled_buttons(cont1_key_s)
-);
+wire [15:0] cont1_key_s = integration_sampled_pad[15:0];
 
 reg [4:0] key_data;
 initial begin
@@ -2625,7 +2611,162 @@ end
 	 
 	 wire					o_ack_flag;
 
-core_bridge_cmd icb (
+wire            icb_bridge_reset_n;
+wire            icb_actual_accept;
+wire    [197:0] icb_actual_packet;
+wire            icb_target_idle;
+wire            icb_terminal_receipt;
+wire            icb_update_event;
+wire    [15:0]  icb_update_id;
+wire    [31:0]  icb_update_size;
+reg             icb_host_finished;
+always @(posedge clk_74a or negedge icb_bridge_reset_n) begin
+    if (!icb_bridge_reset_n) icb_host_finished <= 1'b0;
+    else if (icb_actual_accept) icb_host_finished <= 1'b0;
+    else if (icb_terminal_receipt) icb_host_finished <= 1'b1;
+end
+
+wire            integration_selected;
+wire            integration_ready;
+wire    [31:0]  integration_read_data;
+wire            integration_error;
+wire            integration_configured;
+wire    [31:0]  integration_sampled_pad;
+wire            integration_reserved;
+wire            integration_legacy_active;
+wire            integration_busy;
+wire            integration_front_idle;
+wire            integration_native_fault;
+wire            integration_guest_fault;
+wire            integration_guest_run;
+wire            integration_guest_reset_n;
+wire            integration_bridge_strobe;
+wire    [197:0] integration_bridge_packet;
+wire    [31:0]  integration_bridge_ticket;
+wire            integration_bridge_companion;
+
+wire            integration_update_valid;
+wire    [15:0]  integration_update_slot;
+wire    [31:0]  integration_update_size;
+wire            integration_update_overflow;
+wire            integration_native_valid;
+wire    [15:0]  integration_native_slot;
+wire    [31:0]  integration_native_size;
+wire            integration_catalog_valid;
+wire    [15:0]  integration_catalog_slot;
+wire    [31:0]  integration_catalog_size;
+
+wire    [15:0]  bridge_target_id = integration_bridge_packet[197:182];
+wire    [31:0]  bridge_target_offset = integration_bridge_packet[181:150];
+wire    [15:0]  bridge_target_offset_48 = integration_bridge_packet[149:134];
+wire    [31:0]  bridge_target_addr = integration_bridge_packet[133:102];
+wire    [31:0]  bridge_target_length = integration_bridge_packet[101:70];
+wire            bridge_target_read = integration_bridge_packet[69];
+wire            bridge_target_read_48 = integration_bridge_packet[68];
+wire            bridge_target_write = integration_bridge_packet[67];
+wire            bridge_target_write_48 = integration_bridge_packet[66];
+wire            bridge_target_getfile = integration_bridge_packet[65];
+wire            bridge_target_openfile = integration_bridge_packet[64];
+wire    [31:0]  bridge_target_param_struct = integration_bridge_packet[63:32];
+wire    [31:0]  bridge_target_resp_struct = integration_bridge_packet[31:0];
+
+companion_native_integration_island #(
+    .NATIVE_WINDOW(24'h500000),
+    .OWNER_WINDOW(24'h500001),
+    .TRANSPORT_WINDOW(24'h500002),
+    .GUEST_WINDOW(24'h500003),
+    .BUFFER_BASE(32'h60000000),
+    .CLOCK_HZ(32'd14_000_000)
+) integration (
+    .cpu_clk                ( clk_pico ),
+    .reset_n                ( pico_reset_n ),
+    .bridge_clk             ( clk_74a ),
+    .bridge_reset_n         ( icb_bridge_reset_n ),
+    .guest_clk              ( clk_sys ),
+    .cpu_address            ( pico_address ),
+    .cpu_data               ( pico_mem_wr ),
+    .cpu_strobes            ( pico_mem_wstrb ),
+    .cpu_valid              ( pico_mem_valid ),
+    .selected               ( integration_selected ),
+    .ready                  ( integration_ready ),
+    .read_data              ( integration_read_data ),
+    .error                  ( integration_error ),
+    .configured             ( integration_configured ),
+    .pad_word               ( cont1_key ),
+    .sampled_pad            ( integration_sampled_pad ),
+    .loader_idle            ( ioctl_state == 0 && !ioctl_download && !ioctl_complete && !ioctl_download_req && !ioctl_old_download_req && !integration_legacy_active ),
+    .loader_download        ( ioctl_download ),
+    .loader_complete        ( ioctl_complete ),
+    .loader_error           ( ioctl_error ),
+    .loader_strobe          ( bridge_wstrb ),
+    .loader_packet          ( {target_dataslot_id, target_dataslot_slotoffset, target_dataslot_slotoffset_48, target_dataslot_bridgeaddr, target_dataslot_length, target_dataslot_read, target_dataslot_read_48, target_dataslot_write, target_dataslot_write_48, target_dataslot_getfile, target_dataslot_openfile, target_buffer_param_struct, target_buffer_resp_struct} ),
+    .loader_lifetime        ( ioctl_download_req || ioctl_state != 0 || ioctl_download || ioctl_complete ),
+    .loader_received        ( o_ack_flag ),
+    .loader_ack             ( target_dataslot_ack_s ),
+    .loader_done            ( target_dataslot_done_s ),
+    .loader_result_error    ( target_dataslot_err_s ),
+    .native_request         ( ioctl_download_req ),
+    .native_ack             ( pico_ioctl_complete_ack ),
+    .native_size            ( ioctl_size_req ),
+    .native_low             ( ioctl_addr_l_req ),
+    .native_high            ( ioctl_addr_h_req ),
+    .native_slot            ( ioctl_id_req ),
+    .native_index           ( ioctl_index ),
+    .reserved               ( integration_reserved ),
+    .legacy_active          ( integration_legacy_active ),
+    .busy                   ( integration_busy ),
+    .front_idle             ( integration_front_idle ),
+    .native_fault           ( integration_native_fault ),
+    .guest_fault            ( integration_guest_fault ),
+    .guest_run              ( integration_guest_run ),
+    .guest_reset_n          ( integration_guest_reset_n ),
+    .bridge_strobe          ( integration_bridge_strobe ),
+    .bridge_packet          ( integration_bridge_packet ),
+    .actual_accept          ( icb_actual_accept ),
+    .actual_packet          ( icb_actual_packet ),
+    .target_idle            ( icb_target_idle ),
+    .bridge_done            ( target_dataslot_done ),
+    .bridge_error           ( target_dataslot_err ),
+    .host_finished          ( icb_host_finished ),
+    .external_fault         ( integration_update_overflow ),
+    .bridge_ticket          ( integration_bridge_ticket ),
+    .bridge_companion       ( integration_bridge_companion ),
+    .bridge_write           ( bridge_wr ),
+    .bridge_address         ( bridge_addr ),
+    .bridge_data            ( bridge_wr_data )
+);
+
+companion_update_event_channel integration_updates (
+    .bridge_clk             ( clk_74a ),
+    .bridge_reset_n         ( icb_bridge_reset_n ),
+    .event_valid            ( icb_update_event ),
+    .event_slot             ( icb_update_id ),
+    .event_size             ( icb_update_size ),
+    .cpu_clk                ( clk_pico ),
+    .cpu_reset_n            ( pico_reset_n ),
+    .event_take             ( integration_update_valid && (integration_catalog_valid || !pico_dataslot_update) ),
+    .update_valid           ( integration_update_valid ),
+    .update_slot            ( integration_update_slot ),
+    .update_size            ( integration_update_size ),
+    .overflow               ( integration_update_overflow )
+);
+
+companion_slot_update_router #(
+    .CATALOG_ENABLED        ( 0 ),
+    .CATALOG_SLOT           ( 16'h0000 )
+) integration_slot_router (
+    .update_valid           ( integration_update_valid ),
+    .update_slot            ( integration_update_slot ),
+    .update_size            ( integration_update_size ),
+    .native_valid           ( integration_native_valid ),
+    .native_slot            ( integration_native_slot ),
+    .native_size            ( integration_native_size ),
+    .catalog_valid          ( integration_catalog_valid ),
+    .catalog_slot           ( integration_catalog_slot ),
+    .catalog_size           ( integration_catalog_size )
+);
+
+core_bridge_cmd #(.DIRECT_BRIDGE_CMD(1)) icb (
 
     .clk                ( clk_74a ),
     .reset_n            ( reset_n ),
@@ -2656,9 +2797,9 @@ core_bridge_cmd icb (
     .dataslot_update_id         ( dataslot_update_id ),
     .dataslot_update_size       ( dataslot_update_size ),
 	 
-	 .dataslot_update_s            ( dataslot_update_s ),
-    .dataslot_update_id_s        ( dataslot_update_id_s ),
-    .dataslot_update_size_s       ( dataslot_update_size_s ),
+	 .dataslot_update_s            ( ),
+    .dataslot_update_id_s        ( ),
+    .dataslot_update_size_s       ( ),
     
     .dataslot_allcomplete   ( dataslot_allcomplete ),
 
@@ -2686,40 +2827,47 @@ core_bridge_cmd icb (
 
     .osnotify_inmenu        ( osnotify_inmenu ),
     
-    .target_dataslot_read_s     ( target_dataslot_read ),
-    .target_dataslot_write_s      ( target_dataslot_write ),
-	 .target_dataslot_read_48_s     ( target_dataslot_read_48 ),
-    .target_dataslot_write_48_s      ( target_dataslot_write_48 ),
-    .target_dataslot_getfile_s    ( target_dataslot_getfile ),
-    .target_dataslot_openfile_s   ( target_dataslot_openfile ),
+    .target_dataslot_read_s       ( bridge_target_read ),
+    .target_dataslot_write_s      ( bridge_target_write ),
+	 .target_dataslot_read_48_s    ( bridge_target_read_48 ),
+    .target_dataslot_write_48_s   ( bridge_target_write_48 ),
+    .target_dataslot_getfile_s    ( bridge_target_getfile ),
+    .target_dataslot_openfile_s   ( bridge_target_openfile ),
     
     .target_dataslot_ack        ( target_dataslot_ack ),
-	 .target_dataslot_ack_s        ( target_dataslot_ack_s ),
+	 .target_dataslot_ack_s        ( ),
     .target_dataslot_done       ( target_dataslot_done ),
-	 .target_dataslot_done_s       ( target_dataslot_done_s ),
+	 .target_dataslot_done_s       ( ),
     .target_dataslot_err        ( target_dataslot_err ),
-    .target_dataslot_err_s      ( target_dataslot_err_s ),
+    .target_dataslot_err_s      ( ),
 
-    .target_dataslot_id_s         ( target_dataslot_id ),
-    .target_dataslot_slotoffset_s ( target_dataslot_slotoffset ),
-	 .target_dataslot_slotoffset_48_s ( target_dataslot_slotoffset_48 ),
-    .target_dataslot_bridgeaddr_s ( target_dataslot_bridgeaddr ),
-    .target_dataslot_length_s     ( target_dataslot_length ),
+    .target_dataslot_id_s         ( bridge_target_id ),
+    .target_dataslot_slotoffset_s ( bridge_target_offset ),
+	 .target_dataslot_slotoffset_48_s ( bridge_target_offset_48 ),
+    .target_dataslot_bridgeaddr_s ( bridge_target_addr ),
+    .target_dataslot_length_s     ( bridge_target_length ),
 
-    .target_buffer_param_struct ( target_buffer_param_struct ),
-    .target_buffer_resp_struct  ( target_buffer_resp_struct ),
+    .target_buffer_param_struct ( bridge_target_param_struct ),
+    .target_buffer_resp_struct  ( bridge_target_resp_struct ),
     
     .datatable_addr         ( datatable_addr ),
     .datatable_wren         ( datatable_wren ),
     .datatable_data         ( datatable_data ),
     .datatable_q            ( datatable_q ),
 	 
-	 .i_clk_sync				 (clk_pico),//14MHz supervisor PLL output),
-     .supervisor_reset_n(pico_reset_n),
-	 .i_write_strobe         (bridge_wstrb),
-	 .i_request_flag			 (bridge_req),
-	 .o_ack_flag				 (o_ack_flag)
-
+	 .i_clk_sync				 (clk_74a),
+     .supervisor_reset_n(icb_bridge_reset_n),
+	 .i_write_strobe         (integration_bridge_strobe),
+	 .i_request_flag			 (1'b0),
+	 .o_ack_flag				 (),
+    .bridge_reset_n_out     ( icb_bridge_reset_n ),
+    .actual_accept_out      ( icb_actual_accept ),
+    .actual_packet_out      ( icb_actual_packet ),
+    .target_idle_out        ( icb_target_idle ),
+    .terminal_receipt_out   ( icb_terminal_receipt ),
+    .update_event_out       ( icb_update_event ),
+    .update_id_out          ( icb_update_id ),
+    .update_size_out        ( icb_update_size )
 
 );
 
@@ -2799,8 +2947,8 @@ end*/
 
   // Buffer audio to have better fitting on audio route
   always @(posedge clk_aud) begin
-    audio_buffer_l <= pause_z80?16'h0:audio_l;
-	 audio_buffer_r <= pause_z80?16'h0:audio_r;
+    audio_buffer_l <= (pause_z80 || !integration_guest_reset_n)?16'h0:audio_l;
+	 audio_buffer_r <= (pause_z80 || !integration_guest_reset_n)?16'h0:audio_r;
   end
 
   audio_mixer #(
@@ -2886,14 +3034,15 @@ bram_block_dp #(
  wire sna_wait;
  reg [7:0] ioctl_dout;
  reg [9:0] ioctl_bytes_to_send;
- reg [7:0] ioctl_index;
+ wire [7:0] ioctl_index;
+ wire pico_ioctl_complete_ack;
  
-reg [31:0] ioctl_size_req;
-reg [15:0] ioctl_addr_h_req;
-reg [31:0] ioctl_addr_l_req;
+wire [31:0] ioctl_size_req;
+wire [15:0] ioctl_addr_h_req;
+wire [31:0] ioctl_addr_l_req;
 reg [47:0] ioctl_addr_offset;
-reg [15:0] ioctl_id_req;
-reg ioctl_download_req;
+wire [15:0] ioctl_id_req;
+wire ioctl_download_req;
 reg ioctl_upload_req;
 reg ioctl_old_download_req;
 reg ioctl_old_upload_req;
@@ -2923,7 +3072,6 @@ initial begin
 	ioctl_id<=16'h0;
 	rom_loaded<=0;
 	ioctl_state<=0;
-	ioctl_download_req<=0;
 	ioctl_old_download_req<=0;
 	ioctl_old_upload_req<=0;
 	ioctl_download<=0;

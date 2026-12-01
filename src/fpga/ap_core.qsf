@@ -855,7 +855,6 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/reset_release.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/cdc_mailbox.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/bridge_mailboxes.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/track_time_rom.sv
-set_global_assignment -name SYSTEMVERILOG_FILE core/controller_snapshot.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/ioctl_guest_port.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/video_handoff.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/saa_bus_port.sv
@@ -865,3 +864,20 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/supervisor_mmio.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/sector_request_port.sv
 
 set_global_assignment -name SYSTEMVERILOG_FILE core/supervisor_osd_port.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_command_broker.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_command_mailbox.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_payload_buffer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_payload_mailbox.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_payload_reader.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_transport_control.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_supervisor_adapter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_diagnostic_bus.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_diagnostic_pad.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_millisecond_clock.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_guest_launch_control.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_guest_launch_bus.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_legacy_command_adapter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_native_ioctl_bus.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_native_integration_island.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_update_event_channel.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/companion_slot_update_router.sv

@@ -15,7 +15,7 @@
 // because it should report PLL lock status
 //
 
-module core_bridge_cmd (
+module core_bridge_cmd #(parameter DIRECT_BRIDGE_CMD = 0) (
 
 input   wire            clk,
 output  reg             reset_n,
@@ -111,7 +111,16 @@ input	  wire				i_clk_sync,
 input wire supervisor_reset_n,
 input   wire				i_write_strobe,
 input	  wire				i_request_flag,
-output  wire				o_ack_flag
+output  wire				o_ack_flag,
+
+output  wire            bridge_reset_n_out,
+output  wire            actual_accept_out,
+output  wire    [197:0] actual_packet_out,
+output  wire            target_idle_out,
+output  wire            terminal_receipt_out,
+output  wire            update_event_out,
+output  wire    [15:0]  update_id_out,
+output  wire    [31:0]  update_size_out
 
 );
 
@@ -261,22 +270,53 @@ wire command_valid, status_taken, supervisor_status_valid;
 wire [197:0] bridge_command;
 wire [53:0] supervisor_status;
 reg [31:0] target_buffer_param_local, target_buffer_resp_local;
-bridge_mailboxes transfer (
-    .supervisor_clk(i_clk_sync), .bridge_clk(clk),
-    .supervisor_reset_n(supervisor_reset_n), .bridge_reset_n(bridge_reset_n),
-    .write_strobe(i_write_strobe),
-    .command({target_dataslot_id_s, target_dataslot_slotoffset_s,
+wire target_idle_int = bridge_reset_n && (tstate == TARG_ST_IDLE) &&
+    !target_dataslot_read && !target_dataslot_read_48 &&
+    !target_dataslot_write && !target_dataslot_write_48 &&
+    !target_dataslot_getfile && !target_dataslot_openfile &&
+    !target_dataslot_read_queue && !target_dataslot_read_48_queue &&
+    !target_dataslot_write_queue && !target_dataslot_write_48_queue &&
+    !target_dataslot_getfile_queue && !target_dataslot_openfile_queue;
+assign bridge_reset_n_out   = bridge_reset_n;
+assign actual_accept_out    = command_valid;
+assign actual_packet_out    = bridge_command;
+assign target_idle_out      = target_idle_int;
+assign terminal_receipt_out = bridge_reset_n && (tstate == TARG_ST_WAITRESULT_DSO) && (target_0[31:16] == 16'h6F6B);
+assign update_event_out     = (hstate == ST_PARSE) && (host_cmd == 16'h008A);
+assign update_id_out        = host_20[15:0];
+assign update_size_out      = host_24;
+generate
+if (DIRECT_BRIDGE_CMD) begin : direct_cmd
+    assign command_valid = bridge_reset_n && i_write_strobe && target_idle_int;
+    assign bridge_command = {target_dataslot_id_s, target_dataslot_slotoffset_s,
         target_dataslot_slotoffset_48_s, target_dataslot_bridgeaddr_s,
         target_dataslot_length_s, target_dataslot_read_s, target_dataslot_read_48_s,
         target_dataslot_write_s, target_dataslot_write_48_s,
         target_dataslot_getfile_s, target_dataslot_openfile_s,
-        target_buffer_param_struct, target_buffer_resp_struct}),
-    .command_received(o_ack_flag), .command_valid(command_valid), .bridge_command(bridge_command),
-    .bridge_status({dataslot_update, dataslot_update_id, dataslot_update_size,
-        target_dataslot_ack, target_dataslot_done, target_dataslot_err}),
-    .status_taken(status_taken), .supervisor_status_valid(supervisor_status_valid),
-    .supervisor_status(supervisor_status)
-);
+        target_buffer_param_struct, target_buffer_resp_struct};
+    assign o_ack_flag = command_valid;
+    assign status_taken = 1'b0;
+    assign supervisor_status_valid = 1'b0;
+    assign supervisor_status = 54'b0;
+end else begin : mailbox_cmd
+    bridge_mailboxes transfer (
+        .supervisor_clk(i_clk_sync), .bridge_clk(clk),
+        .supervisor_reset_n(supervisor_reset_n), .bridge_reset_n(bridge_reset_n),
+        .write_strobe(i_write_strobe),
+        .command({target_dataslot_id_s, target_dataslot_slotoffset_s,
+            target_dataslot_slotoffset_48_s, target_dataslot_bridgeaddr_s,
+            target_dataslot_length_s, target_dataslot_read_s, target_dataslot_read_48_s,
+            target_dataslot_write_s, target_dataslot_write_48_s,
+            target_dataslot_getfile_s, target_dataslot_openfile_s,
+            target_buffer_param_struct, target_buffer_resp_struct}),
+        .command_received(o_ack_flag), .command_valid(command_valid), .bridge_command(bridge_command),
+        .bridge_status({dataslot_update, dataslot_update_id, dataslot_update_size,
+            target_dataslot_ack, target_dataslot_done, target_dataslot_err}),
+        .status_taken(status_taken), .supervisor_status_valid(supervisor_status_valid),
+        .supervisor_status(supervisor_status)
+    );
+end
+endgenerate
 assign {dataslot_update_s, dataslot_update_id_s, dataslot_update_size_s,
     target_dataslot_ack_s, target_dataslot_done_s, target_dataslot_err_s} = supervisor_status;
 

@@ -102,7 +102,7 @@ set_false_path -from {core_top:ic|ULA:ULA|*} -to {core_top:ic|osdram:osdram|*}
 # is immutable until acknowledgement returns through three source-clock edges.
 # 20 ns max delay (including TimeQuest clock latency terms) is conservative
 # against the >=5 receiving-edge window. Review actual skew at fitted sign-off.
-foreach prefix {ic|icb|transfer|command_box ic|icb|transfer|status_box ic|controller_input|transfer ic|audio_mixer|control_crossing|settings} {
+foreach prefix {ic|integration|transport|command_link|request_box ic|integration|transport|command_link|receipt_box ic|integration|transport|result_link|completed ic|integration|transport|result_link|release_command ic|integration|transport|drain_link ic|integration|pad|transfer ic|integration_updates|updates ic|audio_mixer|control_crossing|settings} {
     set held [get_registers "$prefix|held_data*" ]
     set captured [get_registers "$prefix|dst_data*" ]
     set req [get_registers "$prefix|request_toggle" ]
@@ -121,9 +121,20 @@ foreach prefix {ic|icb|transfer|command_box ic|icb|transfer|status_box ic|contro
 # PROVED-BY: tests/formal/reset_release/reset_release.sby (asynchronous assert + 3-edge release)
 # Raw APF reset intentionally asserts these release chains asynchronously.
 # All functional reset consumers use the final local-clock release register.
-set release_nodes [get_registers {ic|supervisor_release|release_pipe* ic|icb|bridge_release|release_pipe* ic|guest_release|release_pipe* ic|controller_release|release_pipe*}]
-if {[get_collection_size $release_nodes] != 12} { error "Expected four preserved three-stage reset release chains" }
+set release_nodes [get_registers {ic|supervisor_release|release_pipe* ic|icb|bridge_release|release_pipe* ic|guest_release|release_pipe*}]
+if {[get_collection_size $release_nodes] != 9} { error "Expected three preserved three-stage reset release chains" }
 set_false_path -from [get_registers {ic|icb|reset_n}] -to $release_nodes
+
+# PROVED-BY: tests/formal/companion_slot_router/companion_slot_router.sby (latched bridge overflow synchronized into clk_pico)
+set update_overflow_src [get_registers {ic|integration_updates|source_overflow}]
+set update_overflow_dst [get_registers {ic|integration_updates|overflow_sync[0]}]
+if {[get_collection_size $update_overflow_src] != 1 || [get_collection_size $update_overflow_dst] != 1} { error "Missing companion update overflow synchronizer" }
+set_false_path -from $update_overflow_src -to $update_overflow_dst
+
+# PROVED-BY: tests/formal/companion_guest_hold/companion_guest_hold.sby (guest hold reset release synchronizer)
+set guest_hold_clear [get_pins {ic|integration|guest|control|guest_release|release_pipe*|clrn}]
+if {[get_collection_size $guest_hold_clear] != 3} { error "Expected three guest-hold reset release clear pins" }
+set_false_path -to $guest_hold_clear
 
 # PROVED-BY: tests/formal/reset_release/reset_release.sby
 # Supervisor reset asserts the new fast-domain release chain asynchronously.

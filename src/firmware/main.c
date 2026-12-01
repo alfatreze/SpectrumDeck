@@ -1568,27 +1568,104 @@ uint32_t disk_type;
 //uint32_t disk_size;
 uint32_t disk_rw;
 
+static void native_owner_claim(void) {
+	while ((OWNER_RW(OWNER_STATUS) & 1u) == 0u) {}
+	OWNER_RW(OWNER_CTRL) = 1u;
+}
+
+static void native_owner_release(void) {
+	while ((OWNER_RW(OWNER_STATUS) & 4u) == 0u) {}
+	OWNER_RW(OWNER_CTRL) = 2u;
+}
+
+static void native_ioctl_set_index(uint32_t index) {
+	native_owner_claim();
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_INDEX) = index;
+	native_owner_release();
+}
+
+static void native_ioctl_transfer(uint32_t slot, uint32_t size, uint32_t addr_h, uint32_t addr_l, uint32_t index, int write_index, int set_rom_loaded) {
+	native_owner_claim();
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) = 0u;
+	if (write_index) NATIVE_IOCTL_RW(NATIVE_IOCTL_INDEX) = index;
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_SIZE) = size;
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_ADDR_U) = addr_h;
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_ADDR_L) = addr_l;
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_ID) = slot;
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_DL) = 1u;
+	while (NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) == 0u) {}
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_DL) = 0u;
+	if (set_rom_loaded) IOCTL_RW(ROM_LOADED) = 1u;
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) = 1u;
+	while (NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) != 0u) {}
+	NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) = 0u;
+	native_owner_release();
+}
+
+static int companion_probe_transport_slot(uint32_t slot, uint32_t len) {
+	uint32_t st;
+	uint32_t ticket;
+	uint32_t info;
+	uint32_t err;
+	uint32_t bytes;
+	uint32_t i;
+	if (TRANS_RW(TRANS_STATUS) & 0x40u) TRANS_RW(TRANS_CTRL) = 8u;
+	while ((TRANS_RW(TRANS_STATUS) & 0x23u) != 0x23u) {}
+	TRANS_RW(TRANS_SLOT) = slot;
+	TRANS_RW(TRANS_OFF_LO) = 0u;
+	TRANS_RW(TRANS_OFF_HI) = 0u;
+	TRANS_RW(TRANS_BYTES) = len;
+	TRANS_RW(TRANS_CTRL) = 1u;
+	do {
+		st = TRANS_RW(TRANS_STATUS);
+	} while ((st & 0x54u) == 0u);
+	if ((st & 0x50u) != 0u || (st & 0x04u) == 0u) {
+		if (st & 0x40u) TRANS_RW(TRANS_CTRL) = 8u;
+		return 0xFF;
+	}
+	ticket = TRANS_RW(TRANS_TICKET);
+	info = TRANS_RW(TRANS_INFO);
+	err = (info >> 16) & 7u;
+	bytes = info & 0x1ffu;
+	TRANS_RW(TRANS_ACCESS) = ticket;
+	if (err == 0u) {
+		for (i = 0u; i < bytes; i++) {
+			uint32_t w;
+			TRANS_RW(TRANS_COPY_O) = i;
+			w = TRANS_RW(TRANS_COPY_B);
+			if (w & 0x100u) err = 7u;
+		}
+	}
+	TRANS_RW(TRANS_CTRL) = 2u;
+	while ((TRANS_RW(TRANS_STATUS) & 1u) == 0u) {}
+	return (int)err;
+}
+
+static int guest_release_native(void) {
+	uint32_t epoch;
+	if (GUEST_RW(GUEST_STATUS) & 0x10u) GUEST_RW(GUEST_STATUS) = 1u;
+	GUEST_RW(GUEST_CTRL) = 1u;
+	epoch = GUEST_RW(GUEST_EPOCH);
+	GUEST_RW(GUEST_EPOCH) = epoch;
+	GUEST_RW(GUEST_EVIDENCE) = 7u;
+	GUEST_RW(GUEST_CTRL) = 4u;
+	GUEST_RW(GUEST_CTRL) = 8u;
+	return (GUEST_RW(GUEST_STATUS) & 2u) != 0u;
+}
+
 void readSector(unsigned int address, unsigned int size,unsigned int type) {	
 //	if (size>512) return;	//max supported sector size is 512 bytes
 	//if (address+size > disk_size) return;	//sector request beyond disk size limit
-	
-	IOCTL_RW(COMPLETE_ACK)=0;
-	IOCTL_RW(SET_SIZE)=size;
+	uint32_t addr_l;
+	uint32_t addr_h;
 	if (address>=0x80000) {
-		IOCTL_RW(SET_ADDR_L)=(address-0x80000)*0x200;
-		IOCTL_RW(SET_ADDR_U)=(address >> 23);
+		addr_l=(address-0x80000)*0x200;
+		addr_h=(address >> 23);
 	} else {
-		IOCTL_RW(SET_ADDR_L)=address*0x200;
-		IOCTL_RW(SET_ADDR_U)=0x0;
+		addr_l=address*0x200;
+		addr_h=0x0;
 	}
-	
-	IOCTL_RW(SET_ID)=type;
-	IOCTL_RW(DOWNLOAD)=1;
-	
-	while (IOCTL_RW(COMPLETE_ACK)==0) {	//wait until download finishes		
-	}
-	IOCTL_RW(DOWNLOAD)=0;	
-	IOCTL_RW(COMPLETE_ACK)=1;
+	native_ioctl_transfer(type, size, addr_h, addr_l, 0u, 0, 0);
 }
 
 void mountDSK() {
@@ -1658,17 +1735,6 @@ int main(void)
 	
 	pause_on=0;
 	setOSDSize(256,128);
-	clearOSD(0);
-	
-	drawBorder();
-	
-	
-	
-	currmenu=0;
-	numitems=writeMenu();
-	cursorpos=1;
-	oldpos=1;
-	updateCursor();
 	menu_on=0;
 	IO_RW(IO_MENU_ON)=menu_on;
 	
@@ -1714,20 +1780,41 @@ int main(void)
 	
 	//int y=0;
 	
-	//load the ROM into memory
-	IOCTL_RW(COMPLETE_ACK)=0;
-	IOCTL_RW(SET_SIZE)=0x34000;
-	IOCTL_RW(SET_ADDR_U)=0x0;
-	IOCTL_RW(SET_ADDR_L)=0x0;
-	IOCTL_RW(SET_ID)=0x200;
-	IOCTL_RW(DOWNLOAD)=1;
-	
-	while (IOCTL_RW(COMPLETE_ACK)==0) {	//wait until download finishes		
+	// SpectrumDeck M1 companion pre-launch gate (Z80 held cleanly in reset)
+	clearOSD(0);
+	drawBorder();
+	writeTitle("SPECTRUMDECK M1");
+	writeString("GUEST: HELD (Z80 RESET)",16,32);
+	{
+		int probe_err=companion_probe_transport_slot(0x200u,16u);
+		if (probe_err==0) writeString("TRANSPORT: OK (16B)    ",16,48);
+		else writeString("TRANSPORT: ERR         ",16,48);
 	}
-	IOCTL_RW(DOWNLOAD)=0;
-	IOCTL_RW(ROM_LOADED)=1;
-	IOCTL_RW(COMPLETE_ACK)=1;
-	
+	writeString("A: LAUNCH SPECTRUM",16,72);
+	writeString("B: RETEST TRANSPORT",16,88);
+	IO_RW(IO_MENU_ON)=1;
+
+	while (readJoypad()!=0u) {}
+	while (1) {
+		uint32_t boot_mask=readJoypad();
+		if (boot_mask & FACE_B) {
+			int probe_err=companion_probe_transport_slot(0x200u,16u);
+			if (probe_err==0) writeString("TRANSPORT: OK (16B)    ",16,48);
+			else writeString("TRANSPORT: ERR         ",16,48);
+			while (readJoypad()!=0u) {}
+		}
+		if (boot_mask & FACE_A) {
+			break;
+		}
+	}
+	writeString("LOADING BOOT ROM...    ",16,104);
+	native_ioctl_transfer(0x200u,0x34000u,0u,0u,0u,0,1);
+	guest_release_native();
+	IO_RW(IO_MENU_ON)=0;
+	currmenu=0;
+	cursorpos=1;
+	oldpos=1;
+
 	//bring core out of init_reset	
 	status0 &= 0xfffffffe;	//clear reset flag
 	IO_RW(IO_STATUS0)=status0;			
@@ -1738,7 +1825,6 @@ int main(void)
 		if (IOCTL_RW(REQ_ACK)==1) {		//Core has loaded a dataslot
 			
 			IOCTL_RW(REQ_ACK)=1;		//Acknowledge dataslot change
-			IOCTL_RW(COMPLETE_ACK)=0;		//reset download complete ackknowledge
 			dataslot_id=IOCTL_RW(SET_ID);			//read in datalot_id
 			dataslot_size_u=IOCTL_RW(SET_ADDR_U);		//read in top 16 bits of file size
 			dataslot_size_l=IOCTL_RW(SET_ADDR_L);		//read in lower 32 bits of file size
@@ -1747,16 +1833,7 @@ int main(void)
 			//first we need to load in the filename
 			//so we can access cfg files (not for VHD images though)
 			if (dataslot_id!=3) {
-				IOCTL_RW(SET_ADDR_L)=0xFFFFFFFF;			//address FFFFFFFF signals filename load
-				IOCTL_RW(SET_ADDR_U)=0x0;			//address FFFFFFFF signals filename load
-				IOCTL_RW(SET_ID)=dataslot_id;
-				IOCTL_RW(DOWNLOAD)=1;	
-	
-				while (IOCTL_RW(COMPLETE_ACK)==0) {	//wait until download finishes			
-				}
-	
-				IOCTL_RW(DOWNLOAD)=0;	//Turn off download request
-				IOCTL_RW(COMPLETE_ACK)=1;	//Acknowledge load complete
+				native_ioctl_transfer(dataslot_id,0u,0x0u,0xFFFFFFFFu,0u,0,0);
 				
 				unsigned int data;
 				int i;
@@ -1814,7 +1891,6 @@ int main(void)
 			
 			
 			
-			IOCTL_RW(COMPLETE_ACK)=0;		//reset download complete ackknowledge			
 			switch (dataslot_id) {
 				case 1:			//Disk image
 					if (strcmp(ext,"TRD")==0) ioctl_index=0x00;
@@ -1822,12 +1898,12 @@ int main(void)
 					if (strcmp(ext,"DSK")==0) ioctl_index=0x80;
 					if (strcmp(ext,"MGT")==0) ioctl_index=0xC0;					
 					ioctl_index+=dataslot_id;
-					IOCTL_RW(SET_INDEX)=ioctl_index;
+					native_ioctl_set_index(ioctl_index);
 					mountDSK();
 				break;
 				case 3:			//VHD image					
 					ioctl_index=dataslot_id;
-					IOCTL_RW (SET_INDEX)=ioctl_index;
+					native_ioctl_set_index(ioctl_index);
 					mountVHD();
 				break;
 				default:   //tape/snapshots				
@@ -1839,16 +1915,7 @@ int main(void)
 					if (strcmp(ext,"SNA")==0) ioctl_index=0x40;
 					if (strcmp(ext,"VHD")==0) ioctl_index=0x00;										
 					ioctl_index+=dataslot_id;
-					IOCTL_RW(SET_INDEX)=ioctl_index;
-					IOCTL_RW(SET_SIZE)=dataslot_size_l;
-					IOCTL_RW(SET_ADDR_U)=0x0;
-					IOCTL_RW(SET_ADDR_L)=0x0;
-					IOCTL_RW(SET_ID)=dataslot_id;
-					IOCTL_RW(DOWNLOAD)=1;	
-					while (IOCTL_RW(COMPLETE_ACK)==0) {	//wait until download finishes		
-					}
-					IOCTL_RW(DOWNLOAD)=0;	//Turn off download request
-					IOCTL_RW(COMPLETE_ACK)=1;	//Acknowledge load complete
+					native_ioctl_transfer(dataslot_id,dataslot_size_l,0u,0u,ioctl_index,1,0);
 				break;
 				
 			}

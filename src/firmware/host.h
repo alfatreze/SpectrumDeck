@@ -177,19 +177,47 @@ typedef unsigned char uint8_t;
 
 
 
-#define BRIDGE 0x50000000		
-#define BRIDGE_RW(x) *(volatile unsigned int *)(BRIDGE+x)
-#define TARGET_0 0x00
-#define TARGET_4 0x04
-#define TARGET_8 0x08
-#define TARGET_20 0x20
-#define TARGET_24 0x24
-#define TARGET_28 0x28
-#define TARGET_2C 0x2c
-#define TARGET_40 0x40
-#define TARGET_44 0x44
-#define TARGET_48 0x48
-#define TARGET_4C 0x4c
+#define NATIVE_IOCTL_BASE 0x50000000
+#define NATIVE_IOCTL_RW(x) (*(volatile unsigned int *)(NATIVE_IOCTL_BASE + (x)))
+#define NATIVE_IOCTL_SIZE   0x00
+#define NATIVE_IOCTL_ADDR_U 0x04
+#define NATIVE_IOCTL_ADDR_L 0x08
+#define NATIVE_IOCTL_ID     0x0c
+#define NATIVE_IOCTL_DL     0x10
+#define NATIVE_IOCTL_ACK    0x20
+#define NATIVE_IOCTL_ERR    0x24
+#define NATIVE_IOCTL_INDEX  0x24
+
+#define OWNER_BASE 0x50000100
+#define OWNER_RW(x) (*(volatile unsigned int *)(OWNER_BASE + (x)))
+#define OWNER_CTRL   0x00
+#define OWNER_STATUS 0x04
+#define OWNER_ABI    0x08
+#define OWNER_FAULT  0x0c
+
+#define TRANS_BASE 0x50000200
+#define TRANS_RW(x) (*(volatile unsigned int *)(TRANS_BASE + (x)))
+#define TRANS_SLOT   0x00
+#define TRANS_OFF_LO 0x04
+#define TRANS_OFF_HI 0x08
+#define TRANS_BYTES  0x0c
+#define TRANS_CTRL   0x10
+#define TRANS_STATUS 0x14
+#define TRANS_TICKET 0x18
+#define TRANS_INFO   0x1c
+#define TRANS_ACCESS 0x20
+#define TRANS_COPY_O 0x24
+#define TRANS_COPY_B 0x28
+#define TRANS_MS     0x2c
+#define TRANS_ABI    0x30
+
+#define GUEST_BASE 0x50000300
+#define GUEST_RW(x) (*(volatile unsigned int *)(GUEST_BASE + (x)))
+#define GUEST_CTRL     0x00
+#define GUEST_EPOCH    0x04
+#define GUEST_EVIDENCE 0x08
+#define GUEST_STATUS   0x0c
+#define GUEST_ABI      0x10
 
 #define UPDATED_SLOTS	0x80
 

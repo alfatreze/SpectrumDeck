@@ -12,6 +12,13 @@ SRCS = [
     'src/companion/controls_launch.c',
     'src/companion/native_ioctl_service.c',
 ]
+UI_SRCS = [
+    'src/companion/catalog_reader.c',
+    'src/companion/view_core.c',
+    'src/companion/sd_gfx.c',
+    'src/companion/sd_font_art.c',
+    'src/companion/sd_shell.c',
+]
 CFLAGS = [
     '-std=c99', '-O1', '-g', '-Wall', '-Wextra',
     '-fsanitize=address,undefined', '-fno-omit-frame-pointer',
@@ -29,14 +36,24 @@ def compile_and_run(extra_sources, out_bin):
     )
 
 
-def run_mutant(name, target_rel, old, new):
+def compile_and_run_ui(extra_sources, out_bin):
+    cmd = ['clang', *CFLAGS, str(ROOT / 'tests/fuzz/fuzz_companion_ui.c'),
+           *(str(p) for p in extra_sources), '-o', str(out_bin)]
+    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    return subprocess.run(
+        [str(out_bin), str(ROOT / 'fixtures/library-v1'), str(ROOT / 'assets/fonts/spectrumdeck-v1')],
+        capture_output=True, text=True, timeout=60,
+    )
+
+
+def run_mutant(name, target_rel, old, new, src_list=SRCS, runner=compile_and_run):
     mdir = WORK / 'mutants' / name
     if mdir.exists():
         shutil.rmtree(mdir)
     mdir.mkdir(parents=True, exist_ok=True)
     sources = []
     mutated = False
-    for rel in SRCS:
+    for rel in src_list:
         src = ROOT / rel
         if rel == target_rel:
             text = src.read_text()
@@ -48,7 +65,7 @@ def run_mutant(name, target_rel, old, new):
         else:
             sources.append(src)
     assert mutated
-    res = compile_and_run(sources, mdir / 'fuzz_mutant')
+    res = runner(sources, mdir / 'fuzz_mutant')
     return res.returncode != 0
 
 
@@ -58,6 +75,11 @@ def main():
     if res.returncode != 0:
         print(res.stdout + res.stderr)
         print('FAIL: fuzz_companion_parsers failed')
+        return 1
+    ui_res = compile_and_run_ui([ROOT / r for r in UI_SRCS], WORK / 'fuzz_companion_ui')
+    if ui_res.returncode != 0:
+        print(ui_res.stdout + ui_res.stderr)
+        print('FAIL: fuzz_companion_ui failed')
         return 1
 
     # Mutant 1: disable catalog_reader string_offset + string_bytes == file_bytes check
@@ -82,7 +104,31 @@ def main():
         print('FAIL: controls_launch mutant survived!')
         return 1
 
-    print('OK: 9600 structure-aware fuzz cases (ASan+UBSan+PROT_NONE) passed; 2/2 mutants killed')
+    # Mutant 3: disable view_core cover reuse match (forces redundant cover reload on view switch)
+    m3 = run_mutant(
+        'view_cover_reuse',
+        'src/companion/view_core.c',
+        'return sd_memcmp(vm->cover_reuse_id, id, 16u) == 0;',
+        'return false;',
+        src_list=UI_SRCS, runner=compile_and_run_ui,
+    )
+    if not m3:
+        print('FAIL: view_cover_reuse mutant survived!')
+        return 1
+
+    # Mutant 4: disable SDEKART1 tile CRC verification
+    m4 = run_mutant(
+        'art_crc_bypass',
+        'src/companion/sd_font_art.c',
+        'if ((crc ^ 0xFFFFFFFFu) != tile_crc) {',
+        'if (false) {',
+        src_list=UI_SRCS, runner=compile_and_run_ui,
+    )
+    if not m4:
+        print('FAIL: art_crc_bypass mutant survived!')
+        return 1
+
+    print('OK: 9600+2000 structure-aware fuzz cases (ASan+UBSan+PROT_NONE) passed; 4/4 mutants killed')
     return 0
 
 

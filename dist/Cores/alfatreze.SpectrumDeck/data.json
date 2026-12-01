@@ -55,7 +55,7 @@
             {
                 "name": "ROM",
                 "id": "0x200",
-                "required": true,
+                "required": false,
                 "deferload": true,
                 "parameters": 10,
                 "filename": "boot.rom",
@@ -73,6 +73,72 @@
                 "filename": "",
                 "extensions": [
                     "cfg"
+                ]
+            },
+            {
+                "name": "Library Index",
+                "id": "0x1000",
+                "required": false,
+                "deferload": true,
+                "parameters": 10,
+                "filename": "index.bin",
+                "extensions": [
+                    "bin"
+                ]
+            },
+            {
+                "name": "Cover Artwork",
+                "id": "0x1001",
+                "required": false,
+                "deferload": true,
+                "parameters": 10,
+                "filename": "artwork.bin",
+                "extensions": [
+                    "bin"
+                ]
+            },
+            {
+                "name": "Font 12R",
+                "id": "0x1002",
+                "required": false,
+                "deferload": true,
+                "parameters": 10,
+                "filename": "tamzen-12-regular.bin",
+                "extensions": [
+                    "bin"
+                ]
+            },
+            {
+                "name": "Font 12B",
+                "id": "0x1003",
+                "required": false,
+                "deferload": true,
+                "parameters": 10,
+                "filename": "tamzen-12-bold.bin",
+                "extensions": [
+                    "bin"
+                ]
+            },
+            {
+                "name": "Font 14B",
+                "id": "0x1004",
+                "required": false,
+                "deferload": true,
+                "parameters": 10,
+                "filename": "tamzen-14-bold.bin",
+                "extensions": [
+                    "bin"
+                ]
+            },
+            {
+                "name": "Font 20B",
+                "id": "0x1005",
+                "required": false,
+                "deferload": true,
+                "parameters": 10,
+                "filename": "tamzen-20-bold.bin",
+                "extensions": [
+                    "bin"
                 ]
             }
         ]

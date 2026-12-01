@@ -36,7 +36,7 @@ AUTHOR = "alfatreze"
 SHORTNAME = "SpectrumDeck"
 CORE_DIR_NAME = f"{AUTHOR}.{SHORTNAME}"
 PLATFORM_ID = "spectrumdeck"
-DEFAULT_VERSION = "0.2.0-m1"
+DEFAULT_VERSION = "0.3.0-m2"
 DEFAULT_DATE = "2026-12-01"
 
 
@@ -139,7 +139,7 @@ def build_core_json(version: str, date_release: str) -> dict:
             "metadata": {
                 "platform_ids": [PLATFORM_ID],
                 "shortname": SHORTNAME,
-                "description": "ZX Spectrum core with SpectrumDeck architecture (M0)",
+                "description": "ZX Spectrum core with SpectrumDeck architecture (M2)",
                 "author": AUTHOR,
                 "url": "https://github.com/alfatreze/SpectrumDeck",
                 "version": version,
@@ -211,23 +211,40 @@ def main(argv: list[str] | None = None) -> int:
     if icon_src != icon_out:
         icon_out.write_bytes(icon_bytes)
 
-    # Stage JSON metadata & sidecar files
+    # Stage JSON metadata & sidecar files (preserve authoritative SpectrumDeck data.json!)
     (core_out / "core.json").write_text(json.dumps(build_core_json(args.version, args.date), indent=4) + "\n")
-    for fname in ("audio.json", "data.json", "input.json", "interact.json", "variants.json", "video.json"):
+    for fname in ("audio.json", "input.json", "interact.json", "variants.json", "video.json"):
         src_json = DEFAULT_TEMPLATE_CORE / fname
         if not src_json.is_file():
             print(f"FAIL: missing template config {src_json}")
             return 1
         parsed = json.loads(src_json.read_text())
         (core_out / fname).write_text(json.dumps(parsed, indent=4) + "\n")
+    if not (core_out / "data.json").is_file():
+        print(f"FAIL: missing {core_out / 'data.json'}")
+        return 1
+
+    # Stage core Tamzen font strikes + M2 fixture catalog/artwork for SD packaging
+    font_dir = ROOT / "assets" / "fonts" / "spectrumdeck-v1"
+    for font_name in ("tamzen-12-regular.bin", "tamzen-12-bold.bin", "tamzen-14-bold.bin", "tamzen-20-bold.bin"):
+        font_src = font_dir / font_name
+        if not font_src.is_file():
+            print(f"FAIL: missing core font {font_src}")
+            return 1
+        shutil.copyfile(font_src, assets_core / font_name)
+    fixture_dir = ROOT / "fixtures" / "library-v1"
+    for asset_name in ("index.bin", "artwork.bin"):
+        asset_src = fixture_dir / asset_name
+        if asset_src.is_file():
+            shutil.copyfile(asset_src, assets_core / asset_name)
 
     info_lines = [
         f"{SHORTNAME} ({args.version})",
         f"Author: {AUTHOR}",
         "",
-        "* M1 Companion Transport & Guest-Hold FSM (16/16 timing checks clean)",
+        "* M2 256 KB Async SRAM 320x240 Cover UI & Helios-lite Companion",
         "* Supports 48K / 128K / +2A / +3 / Pentagon modes",
-        "* Requires boot.rom placed in /Assets/spectrumdeck/alfatreze.SpectrumDeck/",
+        "* Non-blocking missing-ROM recovery screen (boot.rom in /Assets/spectrumdeck/alfatreze.SpectrumDeck/)",
         "* Media slots: Disk, Tape, Snapshot (.z80/.sna), DivMMC (.vhd)",
     ]
     (core_out / "info.txt").write_text("\n".join(info_lines) + "\n")

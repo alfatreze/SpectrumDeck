@@ -63,30 +63,57 @@ def main():
     objcopy = tool('SPECTRUMDECK_OBJCOPY', 'llvm-objcopy', [llvm / 'llvm-objcopy'])
     nm = tool('SPECTRUMDECK_NM', 'llvm-nm', [llvm / 'llvm-nm'])
     src = ROOT / 'src/firmware'
-    commands = [
-        [clang, '--target=riscv32', '-march=rv32imc', '-std=c99', '-O3', '-Os', '-fno-inline', '-mno-relax', '-Wall', '-Werror', '-c', str(src / 'main.c'), '-o', str(out / 'main.o')],
-        [clang, '--target=riscv32', '-march=rv32imc', '-mno-relax', '-Wall', '-Werror', '-c', str(src / 'start.S'), '-o', str(out / 'start.o')],
-        [lld, '--no-relax', '-T', str(src / 'system.ld'), str(out / 'main.o'), str(out / 'start.o'), '-o', str(out / 'firmware.elf'), '-Map=' + str(out / 'firmware.map')],
-        [objcopy, '--keep-section=.text', '--keep-section=.data', '--output-target=binary', str(out / 'firmware.elf'), str(out / 'firmware.bin')],
+    comp = ROOT / 'src/companion'
+    common_flags = ['--target=riscv32', '-march=rv32imc', '-std=c99', '-O3', '-Os',
+                    '-ffunction-sections', '-fdata-sections', '-fno-builtin',
+                    '-fno-inline', '-mno-relax', '-Wall', '-Werror']
+    comp_sources = [
+        src / 'companion_bridge.c',
+        comp / 'catalog_reader.c',
+        comp / 'view_core.c',
+        comp / 'sd_gfx.c',
+        comp / 'sd_font_art.c',
+        comp / 'sd_shell.c',
     ]
+    objs = [out / 'start.o', out / 'main.o']
+    commands = [
+        [clang, *common_flags, '-c', str(src / 'main.c'), '-o', str(out / 'main.o')],
+        [clang, '--target=riscv32', '-march=rv32imc', '-mno-relax', '-Wall', '-Werror', '-c', str(src / 'start.S'), '-o', str(out / 'start.o')],
+    ]
+    for s in comp_sources:
+        obj = out / (s.stem + '.o')
+        objs.append(obj)
+        commands.append([clang, *common_flags, '-I', str(comp), '-c', str(s), '-o', str(obj)])
+    commands.append([lld, '--no-relax', '--gc-sections', '-T', str(src / 'system.ld'),
+                     *(str(o) for o in objs), '-o', str(out / 'firmware.elf'), '-Map=' + str(out / 'firmware.map')])
+    commands.append([objcopy, '--keep-section=.text', '--keep-section=.data', '--output-target=binary',
+                     str(out / 'firmware.elf'), str(out / 'firmware.bin')])
     for command in commands:
         subprocess.run(command, cwd=src, check=True)
     check_reset_vector(out / 'firmware.elf', nm)
+    syms = {}
+    for line in subprocess.check_output([nm, '--defined-only', str(out / 'firmware.elf')], text=True).splitlines():
+        parts = line.split()
+        if len(parts) == 3:
+            syms[parts[2]] = int(parts[0], 16)
+    ram_used = syms.get('_bss_end', 0) - syms.get('_data_start', 0)
     write_hex(out / 'firmware.bin', out / 'firmware.hex')
     shutil.copyfile(out / 'firmware.hex', src / 'firmware.hex')
     inputs = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
-              for p in sorted(src.iterdir()) if p.suffix in {'.c', '.h', '.S', '.ld'}}
+              for folder in (src, comp)
+              for p in sorted(folder.iterdir()) if p.suffix in {'.c', '.h', '.S', '.ld'}}
     manifest = {
         'builtAtUTC': datetime.now(timezone.utc).isoformat(),
         'tools': {name: subprocess.check_output([value, '--version'], text=True).splitlines()[0]
                   for name, value in [('clang', clang), ('lld', lld), ('objcopy', objcopy)]},
         'commands': commands, 'sourceSHA256': inputs,
         'resetVector': 0, 'binaryBytes': (out / 'firmware.bin').stat().st_size,
+        'ramBytes': ram_used, 'ramCapacity': 32 * 1024,
         'romBytes': ROM_BYTES, 'padding': f'zero-filled to complete {ROM_BYTES // 1024}KB ROM',
         'firmwareHexSHA256': hashlib.sha256((out / 'firmware.hex').read_bytes()).hexdigest(),
     }
     (out / 'build-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    print(f"Firmware built: {manifest['binaryBytes']} bytes; _start/ELF entry verified at 0; complete {ROM_BYTES // 1024}KB initialization")
+    print(f"Firmware built: rom={manifest['binaryBytes']}/{ROM_BYTES}B ram={ram_used}/32768B; _start/ELF entry verified at 0")
 
 
 if __name__ == '__main__':

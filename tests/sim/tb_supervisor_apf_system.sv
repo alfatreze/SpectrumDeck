@@ -280,6 +280,7 @@ module tb_supervisor_apf_system;
                 32'h2xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
                 32'h3xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
                 32'h4xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
+                32'h7xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
                 default:       pico_mem_ready <= 1'b0;
             endcase
         end

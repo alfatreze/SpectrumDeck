@@ -1,0 +1,555 @@
+/* SPDX-License-Identifier: MIT
+ * Zero-allocation M2 companion UI shell (Library, Details, Empty, Recovery).
+ */
+#include "sd_shell.h"
+#include "sd_mem.h"
+#include "wordmark_sprite.h"
+
+static bool index_read_adapter(void *ctx, uint32_t offset, void *out, uint32_t n) {
+    const sd_shell *sh = (const sd_shell *)ctx;
+    if (!sh || !sh->plat.slot_read) {
+        return false;
+    }
+    return sh->plat.slot_read(sh->plat.slot_ctx, SD_SLOT_INDEX, offset, out, n);
+}
+
+static void fmt_u32_2(char *dst, uint32_t v) {
+    dst[0] = (char)('0' + ((v / 10u) % 10u));
+    dst[1] = (char)('0' + (v % 10u));
+}
+
+static void fmt_counter(char out[16], uint32_t cur_1based, uint32_t total) {
+    if (total > 99u) {
+        total = 99u;
+    }
+    if (cur_1based > 99u) {
+        cur_1based = 99u;
+    }
+    fmt_u32_2(out, cur_1based);
+    out[2] = ' ';
+    out[3] = '/';
+    out[4] = ' ';
+    fmt_u32_2(out + 5, total);
+    out[7] = '\0';
+}
+
+static const char *model_name(uint16_t model_id) {
+    switch (model_id) {
+    case 1u: return "48K";
+    case 2u: return "128K";
+    case 3u: return "Pentagon";
+    default: return "Spectrum";
+    }
+}
+
+static const sd_catalog_game *selected_game(const sd_shell *sh) {
+    if (!sh->has_catalog || sh->page.count == 0u || sh->sel_index < sh->page.first) {
+        return NULL;
+    }
+    uint32_t rel = sh->sel_index - sh->page.first;
+    if (rel >= sh->page.count) {
+        return NULL;
+    }
+    return &sh->page.rows[rel];
+}
+
+static void load_collection_label(sd_shell *sh) {
+    if (!sh->has_catalog || !sh->cat.has_nav || sh->active_collection == 0u) {
+        sd_memcpy(sh->collection_label, "ALL GAMES", 10u);
+        return;
+    }
+    uint8_t bit = (uint8_t)(sh->active_collection - 1u);
+    uint32_t off = (bit < 32u) ? sh->cat.collection_names[bit] : 0xFFFFFFFFu;
+    if (off == 0xFFFFFFFFu) {
+        sd_memcpy(sh->collection_label, "ALL GAMES", 10u);
+        return;
+    }
+    uint8_t buf[24];
+    uint32_t avail = sh->cat.string_bytes > off ? sh->cat.string_bytes - off : 0u;
+    if (avail > sizeof(buf) - 1u) {
+        avail = sizeof(buf) - 1u;
+    }
+    if (avail > 0u && sh->cat.read(sh->cat.context, sh->cat.string_offset + off, buf, avail)) {
+        uint32_t len = 0u;
+        while (len < avail && buf[len] != 0u) {
+            sh->collection_label[len] = (char)buf[len];
+            len++;
+        }
+        sh->collection_label[len] = '\0';
+        if (len > 0u) {
+            return;
+        }
+    }
+    sd_memcpy(sh->collection_label, "COLLECTION", 11u);
+}
+
+static bool game_matches_filter(const sd_shell *sh, const sd_catalog_game *g) {
+    if (sh->active_collection == 0u) {
+        return true;
+    }
+    uint32_t bit = (uint32_t)(sh->active_collection - 1u);
+    return (g->collection_mask & (1u << bit)) != 0u;
+}
+
+static void sync_selection_assets(sd_shell *sh) {
+    const sd_catalog_game *g = selected_game(sh);
+    if (!g) {
+        sh->has_cover = false;
+        sh->has_release = false;
+        sd_vw_clear_cover_key(&sh->vm);
+        sd_gfx_clear_cover_palette(&sh->gfx);
+        return;
+    }
+
+    uint32_t rel_idx = g->first_release + g->default_release;
+    sh->has_release = (sd_catalog_get_release(&sh->cat, rel_idx, &sh->sel_release) == SD_CAT_OK);
+
+    if (sd_vw_cover_matches(&sh->vm, g->id)) {
+        sh->has_cover = true;
+        sd_gfx_set_cover_palette(&sh->gfx, sh->cover_pal);
+        return;
+    }
+
+    if (sh->has_art && g->art_bytes > 0u) {
+        uint16_t cw = 0u;
+        uint16_t ch = 0u;
+        if (sd_art_load_cover(&sh->art, &sh->gfx, sh->plat.slot_read, sh->plat.slot_ctx,
+                              SD_SLOT_ARTWORK, g->art_offset, g->art_bytes,
+                              sh->cover_pal, &cw, &ch)) {
+            sh->art_load_count++;
+            sh->has_cover = true;
+            sd_vw_set_cover_key(&sh->vm, g->id, cw, ch);
+            sd_gfx_set_cover_palette(&sh->gfx, sh->cover_pal);
+            return;
+        }
+    }
+
+    sh->has_cover = false;
+    sd_vw_clear_cover_key(&sh->vm);
+    sd_gfx_clear_cover_palette(&sh->gfx);
+}
+
+static void load_page_for_selection(sd_shell *sh) {
+    if (!sh->has_catalog || sh->cat.games == 0u) {
+        sh->page.count = 0u;
+        sync_selection_assets(sh);
+        return;
+    }
+    uint32_t new_first = (sh->sel_index / SD_CATALOG_PAGE_ROWS) * SD_CATALOG_PAGE_ROWS;
+    if (sh->page.count == 0u || sh->page.first != new_first) {
+        if (sd_catalog_get_page(&sh->cat, new_first, &sh->page) != SD_CAT_OK) {
+            sh->has_catalog = false;
+            sh->page.count = 0u;
+        } else {
+            sh->page_first = new_first;
+        }
+    }
+    sync_selection_assets(sh);
+}
+
+static void draw_wordmark_header(sd_shell *sh) {
+    if (sh->fonts.has_wordmark) {
+        sd_gfx_expand_mono(&sh->gfx, 12u, 10u, SD_WORDMARK_W, SD_WORDMARK_H,
+                           SD_SRAM_WORDMARK_ADDR, SD_WORDMARK_STRIDE, SD_WORDMARK_BYTES, SD_COL_RED);
+    } else {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 12, 24, 220u, SD_COL_RED, "SpectrumDeck");
+    }
+    for (uint16_t i = 0u; i < 4u; i++) {
+        sd_gfx_fill_rect(&sh->gfx, (uint16_t)(12u + i * 16u), 34u, 16u, 3u, (uint8_t)(SD_COL_RED + i));
+    }
+}
+
+static void draw_cover_card(sd_shell *sh, uint16_t card_x, uint16_t card_y, uint8_t card_bg) {
+    sd_gfx_fill_rect(&sh->gfx, card_x, card_y, 80u, 104u, card_bg);
+    if (sh->has_cover && sh->vm.cover_w > 0u && sh->vm.cover_h > 0u) {
+        sd_gfx_set_cover_palette(&sh->gfx, sh->cover_pal);
+        uint16_t cx = (uint16_t)(card_x + (80u - sh->vm.cover_w) / 2u);
+        uint16_t cy = (uint16_t)(card_y + (104u - sh->vm.cover_h) / 2u);
+        sd_gfx_blit_indexed(&sh->gfx, cx, cy, sh->vm.cover_w, sh->vm.cover_h,
+                            SD_SRAM_COVER_ADDR, sh->vm.cover_w,
+                            (uint32_t)sh->vm.cover_w * (uint32_t)sh->vm.cover_h);
+    } else {
+        const sd_catalog_game *g = selected_game(sh);
+        const char *label = g ? g->title : "NO COVER";
+        sd_font_draw_wrapped(&sh->fonts, &sh->gfx, SD_FONT_12B,
+                             (int16_t)(card_x + 6u), (int16_t)(card_y + 24u), 68u, 14u, 5u,
+                             SD_COL_MUTED_INK, label);
+    }
+}
+
+static void try_launch_guest(sd_shell *sh) {
+    if (sh->plat.check_boot_rom) {
+        sh->has_boot_rom = sh->plat.check_boot_rom(sh->plat.slot_ctx);
+    }
+    if (!sh->has_boot_rom) {
+        sd_vw_switch(&sh->vm, SD_VIEW_RECOVERY, sh, true);
+        return;
+    }
+    sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+    sh->launch_requested = true;
+}
+
+static void cycle_collection(sd_shell *sh, int32_t dir) {
+    if (!sh->has_catalog || !sh->cat.has_nav || sh->cat.games == 0u) {
+        return;
+    }
+    uint8_t cur = sh->active_collection;
+    for (uint32_t step = 0u; step < 33u; step++) {
+        int32_t next = (int32_t)cur + dir;
+        if (next < 0) {
+            next = 32;
+        } else if (next > 32) {
+            next = 0;
+        }
+        cur = (uint8_t)next;
+        if (cur == 0u || sh->cat.collection_names[cur - 1u] != 0xFFFFFFFFu) {
+            break;
+        }
+    }
+    sh->active_collection = cur;
+    load_collection_label(sh);
+    if (cur > 0u) {
+        /* Jump to first matching game if current doesn't match. */
+        const sd_catalog_game *g = selected_game(sh);
+        if (!g || !game_matches_filter(sh, g)) {
+            sd_catalog_page probe;
+            for (uint32_t base = 0u; base < sh->cat.games; base += SD_CATALOG_PAGE_ROWS) {
+                if (sd_catalog_get_page(&sh->cat, base, &probe) != SD_CAT_OK) {
+                    break;
+                }
+                for (uint32_t r = 0u; r < probe.count; r++) {
+                    if (game_matches_filter(sh, &probe.rows[r])) {
+                        sh->sel_index = base + r;
+                        load_page_for_selection(sh);
+                        sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    sd_vw_invalidate(&sh->vm, SD_DIRTY_HEADER | SD_DIRTY_LIST);
+}
+
+/* ---- LIBRARY VIEW ---- */
+static void lib_enter(void *ctx) {
+    sd_shell *sh = (sd_shell *)ctx;
+    load_page_for_selection(sh);
+}
+
+static void lib_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_INK);
+    draw_wordmark_header(sh);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 52, 220u, SD_COL_MUTED_INK, sh->collection_label);
+    char cnt[16];
+    fmt_counter(cnt, sh->sel_index + 1u, sh->cat.games);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 268, 52, 48u, SD_COL_MUTED_INK, cnt);
+
+    draw_cover_card(sh, 12u, 62u, SD_COL_DARK_CARD);
+
+    for (uint8_t row = 0u; row < sh->page.count; row++) {
+        uint16_t ry = (uint16_t)(62u + (uint16_t)row * 28u);
+        uint32_t gi = sh->page.first + row;
+        bool is_sel = (gi == sh->sel_index);
+        if (is_sel) {
+            sd_gfx_fill_rect(&sh->gfx, 104u, ry, 204u, 26u, SD_COL_PAPER);
+        }
+        char row_text[64];
+        row_text[0] = is_sel ? '>' : ' ';
+        row_text[1] = ' ';
+        size_t tlen = sd_strlen(sh->page.rows[row].title);
+        if (tlen > sizeof(row_text) - 3u) {
+            tlen = sizeof(row_text) - 3u;
+        }
+        sd_memcpy(row_text + 2, sh->page.rows[row].title, tlen);
+        row_text[2u + tlen] = '\0';
+        sd_font_draw_text(&sh->fonts, &sh->gfx, is_sel ? SD_FONT_14B : SD_FONT_12B,
+                          110, (int16_t)(ry + 18u), 192u,
+                          is_sel ? SD_COL_INK : SD_COL_PAPER, row_text);
+    }
+
+    const sd_catalog_game *g = selected_game(sh);
+    if (g && sh->has_release) {
+        char meta[64];
+        const char *m = model_name(sh->sel_release.model);
+        size_t ml = sd_strlen(m);
+        sd_memcpy(meta, m, ml);
+        sd_memcpy(meta + ml, " / ", 3u);
+        size_t pl = sd_strlen(sh->sel_release.path);
+        if (pl > sizeof(meta) - ml - 4u) {
+            pl = sizeof(meta) - ml - 4u;
+        }
+        sd_memcpy(meta + ml + 3u, sh->sel_release.path, pl);
+        meta[ml + 3u + pl] = '\0';
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 104, 207, 204u, SD_COL_MUTED_INK, meta);
+    }
+    sd_gfx_fill_rect(&sh->gfx, 12u, 214u, 296u, 1u, SD_COL_DARK_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 229, 296u, SD_COL_PAPER,
+                      "A Play   X Details   Start Boot");
+}
+
+static bool lib_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    if (!sh->has_catalog || sh->cat.games == 0u) {
+        return false;
+    }
+    uint32_t next = sh->sel_index;
+    if (btn & SD_BTN_DOWN) {
+        next = (sh->sel_index + 1u < sh->cat.games) ? (sh->sel_index + 1u) : 0u;
+    } else if (btn & SD_BTN_UP) {
+        next = (sh->sel_index > 0u) ? (sh->sel_index - 1u) : (sh->cat.games - 1u);
+    } else if (btn & SD_BTN_R) {
+        next = (sh->sel_index + SD_CATALOG_PAGE_ROWS < sh->cat.games) ?
+               (sh->sel_index + SD_CATALOG_PAGE_ROWS) : (sh->cat.games - 1u);
+    } else if (btn & SD_BTN_L) {
+        next = (sh->sel_index >= SD_CATALOG_PAGE_ROWS) ? (sh->sel_index - SD_CATALOG_PAGE_ROWS) : 0u;
+    } else if (btn & SD_BTN_LEFT) {
+        cycle_collection(sh, -1);
+        return true;
+    } else if (btn & SD_BTN_RIGHT) {
+        cycle_collection(sh, 1);
+        return true;
+    } else if (btn & SD_BTN_X) {
+        sd_vw_switch(&sh->vm, SD_VIEW_DETAILS, sh, true);
+        return true;
+    } else if (btn & (SD_BTN_A | SD_BTN_START)) {
+        try_launch_guest(sh);
+        return true;
+    }
+
+    if (next != sh->sel_index) {
+        sh->sel_index = next;
+        load_page_for_selection(sh);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+        return true;
+    }
+    return false;
+}
+
+/* ---- DETAILS VIEW ---- */
+static void details_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    const sd_catalog_game *g = selected_game(sh);
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_BLUE);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 14, 22, 140u, SD_COL_BLUE, "DETAILS");
+    if (g) {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_20B, 14, 44, 294u, SD_COL_INK, g->title);
+    }
+    draw_cover_card(sh, 14u, 54u, SD_COL_LIGHT_LINE);
+
+    if (sh->has_release) {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 106, 70, 198u, SD_COL_INK,
+                          model_name(sh->sel_release.model));
+        sd_font_draw_wrapped(&sh->fonts, &sh->gfx, SD_FONT_12R, 106, 92, 198u, 16u, 4u,
+                             SD_COL_MUTED_PAPER, sh->sel_release.path);
+    } else {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 106, 92, 198u, SD_COL_MUTED_PAPER,
+                          "Release metadata unavailable");
+    }
+    sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
+                      "A Play   B Back   Start Boot");
+}
+
+static bool details_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    if (btn & SD_BTN_B) {
+        sd_vw_back(&sh->vm, sh);
+        return true;
+    }
+    if (btn & (SD_BTN_A | SD_BTN_START)) {
+        try_launch_guest(sh);
+        return true;
+    }
+    return false;
+}
+
+/* ---- EMPTY LIBRARY VIEW ---- */
+static void empty_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_clear_cover_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_INK);
+    draw_wordmark_header(sh);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_20B, 12, 88, 296u, SD_COL_PAPER, "No library yet");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 116, 296u, SD_COL_MUTED_INK,
+                      "Copy index & artwork onto SD card");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 134, 296u, SD_COL_MUTED_INK,
+                      "or press Start to boot Spectrum.");
+    sd_gfx_fill_rect(&sh->gfx, 12u, 156u, 244u, 26u, SD_COL_PAPER);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 20, 173, 228u, SD_COL_INK,
+                      "Start  Advanced / Boot Spectrum");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 228, 296u, SD_COL_MUTED_INK,
+                      "GUEST: HELD IN RESET");
+}
+
+static void mount_catalog_and_art(sd_shell *sh) {
+    sh->has_catalog = false;
+    sh->has_art = false;
+    sh->has_cover = false;
+    sh->has_release = false;
+    sd_vw_clear_cover_key(&sh->vm);
+
+    if (sh->catalog_file_bytes >= 64u) {
+        if (sd_catalog_open(&sh->cat, index_read_adapter, sh, sh->catalog_file_bytes) == SD_CAT_OK &&
+            sh->cat.games > 0u) {
+            sh->has_catalog = true;
+            sh->sel_index = 0u;
+            sh->active_collection = 0u;
+            load_collection_label(sh);
+        }
+    } else if (sh->plat.slot_read) {
+        /* Infer catalog byte size from SDEKIDX1 header bytes 12..15 when host doesn't pass size. */
+        uint8_t hdr[64];
+        if (sh->plat.slot_read(sh->plat.slot_ctx, SD_SLOT_INDEX, 0u, hdr, sizeof(hdr)) &&
+            sd_memcmp(hdr, "SDEKIDX1", 8u) == 0) {
+            uint32_t total = (uint32_t)hdr[12] | ((uint32_t)hdr[13] << 8) |
+                             ((uint32_t)hdr[14] << 16) | ((uint32_t)hdr[15] << 24);
+            if (total >= 64u &&
+                sd_catalog_open(&sh->cat, index_read_adapter, sh, total) == SD_CAT_OK &&
+                sh->cat.games > 0u) {
+                sh->has_catalog = true;
+                sh->sel_index = 0u;
+                sh->active_collection = 0u;
+                load_collection_label(sh);
+            }
+        }
+    }
+    sh->has_art = sd_art_mount(&sh->art, sh->plat.slot_read, sh->plat.slot_ctx, SD_SLOT_ARTWORK);
+}
+
+static bool empty_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    if (btn & (SD_BTN_A | SD_BTN_START)) {
+        try_launch_guest(sh);
+        return true;
+    }
+    if (btn & SD_BTN_B) {
+        mount_catalog_and_art(sh);
+        if (sh->has_catalog) {
+            sd_vw_switch(&sh->vm, SD_VIEW_LIBRARY, sh, false);
+        } else {
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+        }
+        return true;
+    }
+    return false;
+}
+
+/* ---- RECOVERY VIEW ---- */
+static void recovery_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_clear_cover_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_RED);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 16, 24, 140u, SD_COL_RED, "RECOVERY");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_20B, 16, 62, 288u, SD_COL_INK, "Missing Spectrum ROM");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 16, 96, 288u, SD_COL_MUTED_PAPER,
+                      "Place valid 48K/128K boot.rom in");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 16, 114, 288u, SD_COL_MUTED_PAPER,
+                      "Assets/spectrumdeck/alfatreze.SpectrumDeck");
+    sd_gfx_fill_rect(&sh->gfx, 16u, 144u, 244u, 26u, SD_COL_INK);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 24, 161, 228u, SD_COL_PAPER,
+                      "A Retry   B Back to Library");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 16, 228, 288u, SD_COL_MUTED_PAPER,
+                      "B Back   GUEST: HELD");
+}
+
+static bool recovery_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    if (btn & (SD_BTN_A | SD_BTN_START)) {
+        try_launch_guest(sh);
+        return true;
+    }
+    if (btn & SD_BTN_B) {
+        if (!sd_vw_back(&sh->vm, sh)) {
+            sd_vw_switch(&sh->vm, sh->has_catalog ? SD_VIEW_LIBRARY : SD_VIEW_EMPTY, sh, false);
+        }
+        return true;
+    }
+    return false;
+}
+
+static void render_and_present(sd_shell *sh) {
+    if (sd_vw_step_frame(&sh->vm, sh)) {
+        sd_gfx_present(&sh->gfx, SD_GFX_MODE_LIBRARY, 50000u);
+    }
+}
+
+bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
+                   const sd_shell_platform *plat, uint32_t catalog_file_bytes) {
+    if (!sh || !gfx_ops || !plat) {
+        return false;
+    }
+    sd_gfx probe_gfx;
+    sd_gfx_init(&probe_gfx, gfx_ops, gfx_ctx);
+    if (!sd_gfx_probe_blit_ready(&probe_gfx)) {
+        return false;
+    }
+    sd_memset(sh, 0u, sizeof(*sh));
+    sh->plat = *plat;
+    sh->catalog_file_bytes = catalog_file_bytes;
+    sh->gfx = probe_gfx;
+
+    sd_vw_init(&sh->vm);
+    static const sd_view_hooks k_lib = {lib_enter, NULL, lib_render, lib_input};
+    static const sd_view_hooks k_det = {NULL, NULL, details_render, details_input};
+    static const sd_view_hooks k_emp = {NULL, NULL, empty_render, empty_input};
+    static const sd_view_hooks k_rec = {NULL, NULL, recovery_render, recovery_input};
+    sd_vw_register(&sh->vm, SD_VIEW_LIBRARY, &k_lib);
+    sd_vw_register(&sh->vm, SD_VIEW_DETAILS, &k_det);
+    sd_vw_register(&sh->vm, SD_VIEW_EMPTY, &k_emp);
+    sd_vw_register(&sh->vm, SD_VIEW_RECOVERY, &k_rec);
+
+    sd_fonts_load_all(&sh->fonts, &sh->gfx, sh->plat.slot_read, sh->plat.slot_ctx,
+                      sh->plat.fallback_font_8x8);
+    mount_catalog_and_art(sh);
+
+    if (sh->plat.check_boot_rom) {
+        sh->has_boot_rom = sh->plat.check_boot_rom(sh->plat.slot_ctx);
+    }
+    sh->prev_pad = sh->plat.read_pad ? sh->plat.read_pad(sh->plat.slot_ctx) : 0u;
+
+    sd_vw_switch(&sh->vm, sh->has_catalog ? SD_VIEW_LIBRARY : SD_VIEW_EMPTY, sh, false);
+    render_and_present(sh);
+    return true;
+}
+
+bool sd_shell_step_buttons(sd_shell *sh, uint32_t pad_now) {
+    if (!sh) {
+        return false;
+    }
+    uint32_t newly_pressed = pad_now & ~sh->prev_pad;
+    sh->prev_pad = pad_now;
+    if (newly_pressed != 0u) {
+        sd_vw_handle_input(&sh->vm, sh, newly_pressed);
+    }
+    if (!sh->launch_requested) {
+        render_and_present(sh);
+    }
+    return sh->launch_requested;
+}
+
+bool sd_shell_poll_step(sd_shell *sh) {
+    if (!sh) {
+        return false;
+    }
+    if (sh->plat.yield_tick) {
+        sh->plat.yield_tick(sh->plat.slot_ctx);
+    }
+    uint32_t pad_now = sh->plat.read_pad ? sh->plat.read_pad(sh->plat.slot_ctx) : 0u;
+    return sd_shell_step_buttons(sh, pad_now);
+}

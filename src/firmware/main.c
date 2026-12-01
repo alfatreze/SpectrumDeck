@@ -2,6 +2,7 @@
 #include "host.h"
 #include "main.h"
 #include "charfontb.h"
+#include "companion_bridge.h"
 
 int osd_width;
 int osd_char_width;
@@ -1601,43 +1602,80 @@ static void native_ioctl_transfer(uint32_t slot, uint32_t size, uint32_t addr_h,
 	native_owner_release();
 }
 
-static int companion_probe_transport_slot(uint32_t slot, uint32_t len) {
-	uint32_t st;
-	uint32_t ticket;
-	uint32_t info;
-	uint32_t err;
-	uint32_t bytes;
-	uint32_t i;
-	if (TRANS_RW(TRANS_STATUS) & 0x40u) TRANS_RW(TRANS_CTRL) = 8u;
-	while ((TRANS_RW(TRANS_STATUS) & 0x23u) != 0x23u) {}
-	TRANS_RW(TRANS_SLOT) = slot;
-	TRANS_RW(TRANS_OFF_LO) = 0u;
-	TRANS_RW(TRANS_OFF_HI) = 0u;
-	TRANS_RW(TRANS_BYTES) = len;
-	TRANS_RW(TRANS_CTRL) = 1u;
-	do {
-		st = TRANS_RW(TRANS_STATUS);
-	} while ((st & 0x54u) == 0u);
-	if ((st & 0x50u) != 0u || (st & 0x04u) == 0u) {
-		if (st & 0x40u) TRANS_RW(TRANS_CTRL) = 8u;
-		return 0xFF;
+static int companion_transport_read(uint32_t slot, uint32_t offset, unsigned char *dst, uint32_t len) {
+	uint32_t done = 0u;
+	if (len == 0u) {
+		return 1;
 	}
-	ticket = TRANS_RW(TRANS_TICKET);
-	info = TRANS_RW(TRANS_INFO);
-	err = (info >> 16) & 7u;
-	bytes = info & 0x1ffu;
-	TRANS_RW(TRANS_ACCESS) = ticket;
-	if (err == 0u) {
-		for (i = 0u; i < bytes; i++) {
-			uint32_t w;
-			TRANS_RW(TRANS_COPY_O) = i;
-			w = TRANS_RW(TRANS_COPY_B);
-			if (w & 0x100u) err = 7u;
+	while (done < len) {
+		uint32_t chunk = len - done;
+		if (chunk > 256u) {
+			chunk = 256u;
 		}
+		uint32_t st;
+		uint32_t ticket;
+		uint32_t info;
+		uint32_t err;
+		uint32_t bytes;
+		uint32_t i;
+		if (TRANS_RW(TRANS_STATUS) & 0x40u) TRANS_RW(TRANS_CTRL) = 8u;
+		while ((TRANS_RW(TRANS_STATUS) & 0x23u) != 0x23u) {}
+		TRANS_RW(TRANS_SLOT) = slot;
+		TRANS_RW(TRANS_OFF_LO) = offset + done;
+		TRANS_RW(TRANS_OFF_HI) = 0u;
+		TRANS_RW(TRANS_BYTES) = chunk;
+		TRANS_RW(TRANS_CTRL) = 1u;
+		do {
+			st = TRANS_RW(TRANS_STATUS);
+		} while ((st & 0x54u) == 0u);
+		if ((st & 0x50u) != 0u || (st & 0x04u) == 0u) {
+			if (st & 0x40u) TRANS_RW(TRANS_CTRL) = 8u;
+			return 0;
+		}
+		ticket = TRANS_RW(TRANS_TICKET);
+		info = TRANS_RW(TRANS_INFO);
+		err = (info >> 16) & 7u;
+		bytes = info & 0x1ffu;
+		TRANS_RW(TRANS_ACCESS) = ticket;
+		if (err == 0u && bytes >= chunk) {
+			for (i = 0u; i < chunk; i++) {
+				uint32_t w;
+				TRANS_RW(TRANS_COPY_O) = i;
+				w = TRANS_RW(TRANS_COPY_B);
+				if (w & 0x100u) err = 7u;
+				else if (dst) dst[done + i] = (unsigned char)(w & 0xffu);
+			}
+		} else {
+			err = 7u;
+		}
+		TRANS_RW(TRANS_CTRL) = 2u;
+		while ((TRANS_RW(TRANS_STATUS) & 1u) == 0u) {}
+		if (err != 0u) {
+			return 0;
+		}
+		done += chunk;
 	}
-	TRANS_RW(TRANS_CTRL) = 2u;
-	while ((TRANS_RW(TRANS_STATUS) & 1u) == 0u) {}
-	return (int)err;
+	return 1;
+}
+
+static int companion_probe_transport_slot(uint32_t slot, uint32_t len) {
+	return companion_transport_read(slot, 0u, (unsigned char *)0, len) ? 0 : 0xFF;
+}
+
+int fw_slot_read(unsigned int slot, unsigned int offset, unsigned char *out, unsigned int len) {
+	return companion_transport_read((uint32_t)slot, (uint32_t)offset, out, (uint32_t)len);
+}
+
+unsigned int fw_read_joypad(void) {
+	return (unsigned int)readJoypad();
+}
+
+int fw_check_boot_rom(void) {
+	return companion_probe_transport_slot(0x200u, 16u) == 0 ? 1 : 0;
+}
+
+const unsigned char *fw_get_fallback_charfont(void) {
+	return &charfont[32][0];
 }
 
 static int guest_release_native(void) {
@@ -1779,34 +1817,36 @@ int main(void)
 	
 	//int y=0;
 	
-	// SpectrumDeck M1 companion pre-launch gate (Z80 held cleanly in reset)
-	clearOSD(0);
-	drawBorder();
-	writeTitle("SPECTRUMDECK M1");
-	writeString("GUEST: HELD (Z80 RESET)",16,32);
-	{
-		int probe_err=companion_probe_transport_slot(0x200u,16u);
-		if (probe_err==0) writeString("TRANSPORT: OK (16B)    ",16,48);
-		else writeString("TRANSPORT: ERR         ",16,48);
-	}
-	writeString("A: LAUNCH SPECTRUM",16,72);
-	writeString("B: RETEST TRANSPORT",16,88);
-	IO_RW(IO_MENU_ON)=1;
-
-	while (readJoypad()!=0u) {}
-	while (1) {
-		uint32_t boot_mask=readJoypad();
-		if (boot_mask & FACE_B) {
+	// SpectrumDeck M2 graphical companion (fast-fail to M1 rescue OSD if 0x7000_0000 absent)
+	if (!sd_fw_run_companion(0)) {
+		clearOSD(0);
+		drawBorder();
+		writeTitle("SPECTRUMDECK M1");
+		writeString("GUEST: HELD (Z80 RESET)",16,32);
+		{
 			int probe_err=companion_probe_transport_slot(0x200u,16u);
 			if (probe_err==0) writeString("TRANSPORT: OK (16B)    ",16,48);
 			else writeString("TRANSPORT: ERR         ",16,48);
-			while (readJoypad()!=0u) {}
 		}
-		if (boot_mask & FACE_A) {
-			break;
+		writeString("A: LAUNCH SPECTRUM",16,72);
+		writeString("B: RETEST TRANSPORT",16,88);
+		IO_RW(IO_MENU_ON)=1;
+
+		while (readJoypad()!=0u) {}
+		while (1) {
+			uint32_t boot_mask=readJoypad();
+			if (boot_mask & FACE_B) {
+				int probe_err=companion_probe_transport_slot(0x200u,16u);
+				if (probe_err==0) writeString("TRANSPORT: OK (16B)    ",16,48);
+				else writeString("TRANSPORT: ERR         ",16,48);
+				while (readJoypad()!=0u) {}
+			}
+			if (boot_mask & FACE_A) {
+				break;
+			}
 		}
+		writeString("LOADING BOOT ROM...    ",16,104);
 	}
-	writeString("LOADING BOOT ROM...    ",16,104);
 	native_ioctl_transfer(0x200u,0x34000u,0u,0u,0u,0,1);
 	guest_release_native();
 	IO_RW(IO_MENU_ON)=0;

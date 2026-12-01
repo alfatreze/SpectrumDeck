@@ -12,7 +12,7 @@
 - **Local Toolchain (`host`):** `python3` (3.11), `make`, `iverilog`, `verilator`, `sby` (0.71), `yosys` (0.70+), `z3`, `clang` 23.1.5 + `ld.lld` (`ghdl` missing locally).
 
 ## Active Blockers & Next Gate
-1. **M1 Integration (`ROADMAP.md` — Active Next Milestone):** Wire verified `companion_native_integration_island`, legacy command adapter, slot update router, and guest-hold FSM into `src/fpga/core/core_top.sv`.
-2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before release sign-off.
-3. **M1 Integration (`ROADMAP.md`):** Wire verified `companion_native_integration_island`, legacy command adapter, slot update router, and guest-hold FSM into `src/fpga/core/core_top.sv`.
+1. **M1 Validation (`ROADMAP.md` — Active Milestone, `13ae278`):** M1 companion integration is implemented and passed `make verdict` (`VERDICT OK`) plus Quartus structural `--stage map` (`15,436` mapped ALMs, `29` RAMs, `0` SDC/MLAB issues). Full 4-corner `--stage fit` is running on the VM (`task-1720`); next gate is fit completion -> repackage (`0.2.0-m1`) -> Pocket hardware test.
+2. **M2 Architecture Locked (`ADR-006`..`ADR-008`, pending M1 sign-off):** `320×240` SRAM UI design locked with per-cover 224-color palette (`SDEKART1` v1.1), ~400 B wordmark sprite + 4 pinned Tamzen strikes (`34 KB` in SRAM staging), Helios-lite pure-C view/dirty-region engine, and `SDEKIDX1` v1.1 A–Z jump + collection-name tables. Original-core & upstream MiSTer improvement audit running in parallel.
+3. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before release sign-off.
 4. **External VHDL Z80/Spectrum Validation (deferred past M0):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).

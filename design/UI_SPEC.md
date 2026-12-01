@@ -78,9 +78,11 @@ Proposed palette (interpretations, not historically measured inks): ink `#101010
 
 Accepted typography (10 October 2026): **Departure Mono 22 px for the SpectrumDeck wordmark**; **Tamzen 20 px bold headings, 14 px bold game titles, 12 px body/controls and 9 px nonessential micro labels**. Larger-text body uses Tamzen 14 px regular. Tamzen uses distinct native bitmap strikes; Departure Mono is baked from its exact 11 px outline grid at 2×. No runtime font rescaling. Seven selected atlases total 58,640 bytes and include original arrow icons, explicit metrics, source hashes and retained licences. The selected host assets and previews are implemented. Figma font application is pending font availability in its font service; the Moodboard records this choice. Physical Pocket legibility remains a hardware gate.
 
+**M2 delivery update (1 December 2026, ADR-006..008):** On-device firmware renders the static **Departure Mono 22 px** wordmark as a ~400 B 1-bit sprite (saving ~10 KB of staging RAM), pins the **4 core Tamzen strikes** (`12R`, `12B`, `14B`, `20B` ≈ `34 KB`) in SRAM staging (`9R` and `14R` remain optional/streamed later, with a minimal 1-bit rescue font in ROM), and adds a build-time fixed-string pixel-fit gate plus unified UTF-8/Latin-1 text folding (`?` fallback).
+
 ## 6. Screen specification
 
-Canvas is 320×240 logical pixels. Outer inset 12 pixels; footer begins at y=212. Header baseline around y=24. Touch target guidelines do not map directly to D-pad selection; focus rows are 26–30 pixels high for legibility and stable navigation. Artwork is an 80×104 precompiled tile. All graphics can be reduced to indexed pixels and a 1-bit coverage mask.
+Canvas is 320×240 logical pixels. Outer inset 12 pixels; footer begins at y=212. Header baseline around y=24. Touch target guidelines do not map directly to D-pad selection; focus rows are 26–30 pixels high for legibility and stable navigation. Artwork fits proportionally within an 80×104 tile (preserving non-square box aspect ratio per ADR-006, using a per-cover 224-color palette + cover reuse key on Library/Details). All graphics can be reduced to indexed pixels and a 1-bit coverage mask, with screen transitions managed by a Helios-lite view/dirty-region engine (`vw_switch()` + vblank double-buffer swap, ADR-008).
 
 | Screen | Layout / purpose | Primary action and recovery |
 |---|---|---|

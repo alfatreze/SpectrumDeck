@@ -49,6 +49,8 @@ The decoder validates length, both CRCs, bounded counts, strides, exact contiguo
 
 This Python decoder loads the whole index and is a host oracle. Its 10,000-record test verifies addressing and ownership, **not** the firmware memory ceiling. Firmware must read the header/record windows, retain bounded page state, incrementally verify CRCs and validate a requested string in a bounded buffer. It must not copy this host allocation strategy. A validated cached record cannot bypass checking a subsequently refreshed publication generation.
 
+**M2 Locked Extension (`SDEKIDX1` v1.1, ADR-008, 2026-12-01):** Add a precomputed 27-entry A–Z letter jump table (`#`, `A`–`Z`) and a collection-name table mapping `collectionMask` bits `0–31`; enforce CP437-safe SD paths for any external loose files while preserving full UTF-8/Latin-1 metadata in the index.
+
 ## Shared indexed artwork
 
 `SDEKART1` is a companion artwork container with a 40-byte header, one 768-byte RGB888 palette, then fixed-size tiles. It needs no Pocket image codec or scaling.
@@ -63,7 +65,9 @@ This Python decoder loads the whole index and is a host oracle. Its 10,000-recor
 
 The header CRC is computed with its field zeroed. Payload includes palette and all tiles. Each tile has a 16-byte header: `TILE` (4 bytes), width/height/stride/reserved (four u16), pixel CRC32 (u32); followed by 8,320 row-major indexed bytes. Tile address = `40 + 768 + tileIndex × 8336`. Cover references point to that tile header, length 8,336. Selected artwork is checked before drawing; a missing reference is `(0,0)` and gets a typographic fallback. Corruption should trigger a fallback while leaving library navigation available.
 
-Indices 0–31 are reserved for the UI. The fixture duplicates its six colours at 32–37 for artwork and uses no per-cover palettes. The first 20-cover file is 167,528 bytes; it cannot be read wholesale into the SRAM staging area. Stream one validated tile or bounded chunks; keep front buffers owned by scanout.
+Indices 0–31 are reserved for the UI. The `v1.0` fixture duplicates its six colours at 32–37 for artwork and uses no per-cover palettes. The first 20-cover file is 167,528 bytes; it cannot be read wholesale into the SRAM staging area. Stream one validated tile or bounded chunks; keep front buffers owned by scanout.
+
+**M2 Locked Extension (`SDEKART1` v1.1, ADR-006, 2026-12-01):** Each cover `TILE` carries its own 672-byte RGB888 palette (224 entries for indices `32–255`, offline median-cut + Floyd-Steinberg quantized, ~9.0 KB total per cover), swapped atomically with the frame via the double-buffered hardware palette. Preserve original cover aspect ratios inside `80×104` (stored width/height <= 80×104, no crop/stretch) and retain a firmware cover reuse key across Library <-> Details switches. Any P1 multi-cover grid view will use separate shared-palette thumbnails.
 
 ## Packed fonts
 
@@ -86,6 +90,8 @@ Each glyph record is 24 bytes: codepoint/bitmap-relative offset/byte length (thr
 Total is 36,159 bytes, including record/header overhead. This is a packaged SD asset budget, not an allocation of supervisor RAM or M10K. Cache only needed glyphs/sizes under a measured RAM budget. The conservative font metrics reveal a layout difference from the Figma 12 px/16 px line treatment; use 17 px while qualifying body text, or explicitly validate tighter spacing with accents/descenders. Figma styles have not been changed by this work.
 
 `atlas-proof.png` renders **decoded binary glyphs**, enlarged 2× with nearest-neighbour sampling for inspection. `library-native.png` renders a 320×240 fixture with the same glyph decoder; `library-preview.png` is its 3× inspection image. These are host output proofs, not FPGA screen captures. Inspect on the physical Pocket before approving sizes. Keep the supplied `OFL.txt` alongside distributed font binaries.
+
+**M2 Locked Delivery Plan (ADR-007 & ADR-008, 2026-12-01):** Bake the static `Departure Mono 22 px` wordmark as a ~400 B 1-bit sprite instead of staging its 196-glyph atlas on-device, pin the 4 core `Tamzen` strikes (`12R`, `12B`, `14B`, `20B` ≈ `34 KB`) in SRAM staging (`9R`/`14R` optional later, minimal 1-bit rescue font in ROM), and add a build-time UI string-fit test, single-source UTF-8/Latin-1 folding (`?` fallback), and hardware pixel read-back verification.
 
 ## Publication and next integration
 

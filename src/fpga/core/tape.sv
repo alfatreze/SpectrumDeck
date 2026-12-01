@@ -87,6 +87,10 @@ reg  [4:0]  seek_index;
 reg  [24:0] seek_remaining;
 reg  [24:0] seek_size;
 reg  [24:0] read_cnt;
+reg         read_cnt_nz = 0;
+reg         tick_nz = 0;
+reg         bitcnt_le1 = 1;
+reg         bitcnt_nz = 1;
 reg         read_done;
 reg   [7:0] data;
 reg         rd_req;
@@ -143,12 +147,13 @@ always @(posedge clk_sys) begin : playback
 
 	end
 
-	active <= !play_pause && read_cnt;
-	available <= |read_cnt;
+	active <= !play_pause && read_cnt_nz;
+	available <= read_cnt_nz;
 
 	old_ready <= tape_ready;
 	if(tape_ready & ~old_ready) begin
 		read_cnt <= tape_size;
+		read_cnt_nz <= |tape_size;
 		addr <= 0;
 		size <= tape_size;
 		blk_list[0] <= tape_size;
@@ -168,12 +173,14 @@ always @(posedge clk_sys) begin : playback
 		if(tzx_loop_next) begin
 			addr <= tzx_loop_addr;
 			read_cnt <= read_cnt + (addr - tzx_loop_addr);
+			read_cnt_nz <= |(read_cnt + (addr - tzx_loop_addr));
 		end
 		if(~old_read_done & read_done) begin
 			tzx_ack <= tzx_req;
 			read_cnt <= read_cnt - 1'd1;
+			read_cnt_nz <= (read_cnt != 25'd1);
 			addr <= addr + 1'b1;
-		end else if (read_cnt && read_done && (tzx_req ^ tzx_ack)) begin
+		end else if (read_cnt_nz && read_done && (tzx_req ^ tzx_ack)) begin
 			read_done <= 0;
 		end
 	end
@@ -183,12 +190,17 @@ always @(posedge clk_sys) begin : playback
 		seek_lookup_pending <= 0;
 		old_stdload<= 0;
 		read_cnt   <= 0;
+		read_cnt_nz <= 1'b0;
 		read_done  <= 1;
 		play_pause <= 1;
 		hdrsz    <= 0;
+		tick     <= 0;
+		tick_nz  <= 1'b0;
 		state    <= 0;
 		reload32 <= 0;
 		bitcnt   <= 1;
+		bitcnt_le1 <= 1'b1;
+		bitcnt_nz  <= 1'b1;
 		blk_type <= 0;
 		skip     <= 0;
 		turboskip <= 0;
@@ -209,6 +221,7 @@ always @(posedge clk_sys) begin : playback
         end else if(!rd_en) begin
             addr <= seek_size - seek_remaining;
             read_cnt <= seek_remaining;
+            read_cnt_nz <= |seek_remaining;
             read_done <= 1;
             rd_req <= 0;
             hdrsz <= 0;
@@ -233,12 +246,14 @@ always @(posedge clk_sys) begin : playback
 					else blocksz[15:8] <= din_r;
 				hdrsz <= hdrsz - 1'b1;
 				read_cnt <= read_cnt - 1'b1;
+				read_cnt_nz <= (read_cnt != 25'd1);
 				addr <= addr + 1'b1;
 			end
 
-			if(!play_pause & (read_cnt || state)) begin
-				if(tick) begin
+			if(!play_pause & (read_cnt_nz || state)) begin
+				if(tick_nz) begin
 					tick <= tick - 1'b1;
+					tick_nz <= (tick != 13'd1);
 					if(tick == 1) audio_out <= ~audio_out;
 				end else begin
 					case(state)
@@ -258,6 +273,7 @@ always @(posedge clk_sys) begin : playback
 								end else begin
 									if(pilot) begin
 										tick <= 2168;
+										tick_nz <= 1'b1;
 										pilot <= pilot - 1'b1;
 									end else begin
 										blk_type <= din_r[7];
@@ -273,14 +289,17 @@ always @(posedge clk_sys) begin : playback
 						2: begin
 								if(pilot) begin
 									tick  <= 2168;
+									tick_nz <= 1'b1;
 									pilot <= pilot - 1'b1;
 								end else begin
 									tick  <= 667;
+									tick_nz <= 1'b1;
 									state <= state + 1'b1;
 								end
 							end
 						3: begin
 								tick <= 735;
+								tick_nz <= 1'b1;
 								state <= state + 1'b1;
 							end
 						4: begin  //data
@@ -289,8 +308,11 @@ always @(posedge clk_sys) begin : playback
 										read_done <= 0;
 										data <= din_r;
 										read_cnt <= read_cnt - 1'b1;
+										read_cnt_nz <= (read_cnt != 25'd1);
 										addr <= addr + 1'b1;
 										bitcnt <= 8;
+										bitcnt_le1 <= 1'b0;
+										bitcnt_nz <= 1'b1;
 										if(skip || turboskip) begin
 											blocksz <= blocksz - 1'b1;
 											timeout <= 0;
@@ -301,8 +323,8 @@ always @(posedge clk_sys) begin : playback
 									end
 								end else begin
 									turboskip <= 0;
-									if(!read_cnt || !timeout) begin
-										if(blk_type && read_cnt) begin
+									if(!read_cnt_nz || !timeout) begin
+										if(blk_type && read_cnt_nz) begin
 											blk_num <= blk_num + 1'b1;
 											blk_list[blk_num + 1'b1] <= read_cnt;
 											play_pause <= ~skip;
@@ -317,9 +339,10 @@ always @(posedge clk_sys) begin : playback
 								end
 							end
 						5: begin
-								if(bitcnt) begin
+								if(bitcnt_nz) begin
 									if(data[7]) tick <= 1710;
 										else tick <= 855;
+									tick_nz <= 1'b1;
 									state <= state + 1'b1;
 								end else begin
 									blocksz <= blocksz - 1'b1;
@@ -329,8 +352,11 @@ always @(posedge clk_sys) begin : playback
 						6: begin
 								if(data[7]) tick <= 1710;
 									else tick <= 855;
+								tick_nz <= 1'b1;
 								data   <= {data[6:0], 1'b0};
 								bitcnt <= bitcnt - 1'b1;
+								bitcnt_le1 <= (bitcnt <= 32'd2) && bitcnt_nz;
+								bitcnt_nz <= (bitcnt != 32'd1);
 								state  <= state - 1'b1;
 							end
 						7: begin //turbo mode
@@ -372,6 +398,7 @@ always @(posedge clk_sys) begin : playback
 				end
 				state <= 0;
 				tick <= 0;
+				tick_nz <= 1'b0;
 			end
 
 			old_next <= next;
@@ -380,6 +407,7 @@ always @(posedge clk_sys) begin : playback
 				auto_blk   <= 0;
 				skip <= 1;
 				tick <= 0;
+				tick_nz <= 1'b0;
 			end
 		end
 
@@ -392,26 +420,35 @@ always @(posedge clk_sys) begin : playback
 				if(hdrsz == 6) freq[15:8] <= din_r;
 				read_done <= 0;
 				read_cnt  <= read_cnt - 1'd1;
+				read_cnt_nz <= (read_cnt != 25'd1);
 				addr <= addr + 1'b1;
 				hdrsz <= hdrsz - 1'd1;
 			end
 
-			if(!hdrsz && read_cnt && !play_pause) begin
-				if((bitcnt <= 1) || (reload32 != 0)) begin
+			if(!hdrsz && read_cnt_nz && !play_pause) begin
+				if(bitcnt_le1 || (reload32 != 0)) begin
 
 					if(read_done) begin
 						if(reload32 != 0) begin
 							bitcnt   <= {din_r, bitcnt[31:8]};
+							bitcnt_le1 <= ({din_r, bitcnt[31:8]} <= 32'd1);
+							bitcnt_nz  <= |{din_r, bitcnt[31:8]};
 							reload32 <= reload32 - 1'd1;
 						end else begin
-							if(din_r != 0) bitcnt <= {24'd0, din_r};
-								else reload32 <= 4;
+							if(din_r != 0) begin
+								bitcnt <= {24'd0, din_r};
+								bitcnt_le1 <= (din_r == 8'd1);
+								bitcnt_nz <= 1'b1;
+							end else begin
+								reload32 <= 4;
+							end
 
 							audio_out <= ~audio_out;
 						end
 
 						read_done <= 0;
 						read_cnt  <= read_cnt - 1'd1;
+						read_cnt_nz <= (read_cnt != 25'd1);
 						addr <= addr + 1'b1;
 					end
 				end else begin
@@ -419,6 +456,8 @@ always @(posedge clk_sys) begin : playback
 					if(clk_play_cnt > CLOCK) begin	
 						clk_play_cnt <= clk_play_cnt - CLOCK;
 						bitcnt <= bitcnt - 1'd1;
+						bitcnt_le1 <= (bitcnt <= 32'd2) && bitcnt_nz;
+						bitcnt_nz <= (bitcnt != 32'd1);
 					end
 				end
 			end

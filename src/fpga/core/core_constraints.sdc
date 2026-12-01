@@ -46,7 +46,7 @@ set_multicycle_path -from $t80_u0_regs -to $t80_u0_regs -hold 1
 # PROVED-BY: tests/formal/ce_cadence/ce_cadence.sby (ce_wd1793 >= 2 clk_sys cycles via turbo[0]==1)
 # Scoped strictly to ce-gated wd1793 internal registers; excludes raw clk_sys sbuf, edsk_rtl_0, layout_r*, and reset.
 set wd_ce_from [get_registers {ic|wd1793|disk_track* ic|wd1793|edsk_addr* ic|wd1793|state[*] ic|wd1793|wait_time[*]}]
-set wd_ce_to   [get_registers {ic|wd1793|state[*] ic|wd1793|wait_time[*]}]
+set wd_ce_to   [get_registers {ic|wd1793|edsk_addr* ic|wd1793|state[*] ic|wd1793|wait_time[*]}]
 if {[get_collection_size $wd_ce_from] == 0 || [get_collection_size $wd_ce_to] == 0} { error "Missing wd1793 ce-gated registers" }
 set_multicycle_path -from $wd_ce_from -to $wd_ce_to -setup 2
 set_multicycle_path -from $wd_ce_from -to $wd_ce_to -hold 1

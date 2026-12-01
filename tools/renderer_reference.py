@@ -1,122 +1,407 @@
-"""Indexed/coverage renderer oracle. No FPGA, SRAM or scanout timing claim."""
+"""Indexed/coverage renderer oracle and M2 visual-review generator.
+
+No FPGA, SRAM or scanout timing claim; mirrors the M2 64-entry command ring,
+0..31 UI palette reservation, per-cover 32..255 palettes (ADR-006), wordmark sprite +
+4 core Tamzen strikes (ADR-007), and Helios-style screen composition.
+"""
 from collections import deque
 import hashlib
 import json
+import struct
 from pathlib import Path
 from PIL import Image
-import font_atlas
 import catalog
+import font_atlas
+import text_fold
 
-ROOT=Path(__file__).resolve().parents[1]
-WIDTH,HEIGHT=320,240
+ROOT = Path(__file__).resolve().parents[1]
+WIDTH, HEIGHT = 320, 240
+SPRITE_HEADER = struct.Struct('<8s4H')
 
-def check(condition,message):
-    if not condition:raise ValueError(message)
+# Reserved UI palette slots 0..31 (UI_SPEC.md section 5); indices 32..255 belong to active cover.
+UI_PALETTE_12 = [
+    (0x10, 0x10, 0x10),  # 0: Ink black background
+    (0xF5, 0xF3, 0xE8),  # 1: Cream paper
+    (0xB7, 0xB7, 0xAA),  # 2: Muted label on ink
+    (0xFF, 0x51, 0x4B),  # 3: SpectrumDeck red accent / rail
+    (0xEF, 0xD3, 0x47),  # 4: Yellow chapter accent
+    (0x57, 0xB8, 0x79),  # 5: Green chapter accent
+    (0x48, 0xBB, 0xCE),  # 6: Cyan connector accent
+    (0x5D, 0x8F, 0xDB),  # 7: Blue chapter rail
+    (0x1C, 0x1C, 0x1E),  # 8: Elevated dark card fill
+    (0x3A, 0x3A, 0x3C),  # 9: Dark hairline divider
+    (0xD2, 0xCE, 0xC2),  # 10: Light divider / card on paper
+    (0x5C, 0x5C, 0x56),  # 11: Secondary dark text on paper
+]
+UI_PALETTE_32 = UI_PALETTE_12 + [(0, 0, 0)] * (32 - len(UI_PALETTE_12))
+
+# Build-time fixed-string pixel-fit contract (font_file, label, max_width_px).
+UI_FIXED_STRINGS = [
+    ('tamzen-12-regular.bin', 'ALL GAMES', 140),
+    ('tamzen-12-regular.bin', 'A Play   X Details   Start Menu', 296),
+    ('tamzen-12-regular.bin', 'DETAILS', 140),
+    ('tamzen-14-bold.bin', '48K / FIXTURE TILE', 196),
+    ('tamzen-12-regular.bin', 'A Play   B Back   Y Controls', 296),
+    ('tamzen-20-bold.bin', 'No library yet', 296),
+    ('tamzen-12-regular.bin', 'Copy index & artwork onto SD card', 296),
+    ('tamzen-12-regular.bin', 'Start  Advanced / Boot Spectrum', 296),
+    ('tamzen-20-bold.bin', 'Missing Spectrum ROM', 288),
+    ('tamzen-12-regular.bin', 'Place valid 48K/128K boot.rom in', 288),
+    ('tamzen-12-regular.bin', 'A Retry   B Back to Library', 288),
+]
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def measure_text(atlas, value):
+    folded = text_fold.fold_text(value)
+    return sum(atlas['glyphs'].get(ord(ch), atlas['glyphs'][0xfffd])[1] for ch in folded)
+
+
+def fit_text(atlas, value, max_width):
+    folded = text_fold.fold_text(value)
+    if measure_text(atlas, folded) <= max_width:
+        return folded
+    ellipsis = '...'
+    trimmed = folded
+    while trimmed and measure_text(atlas, trimmed + ellipsis) > max_width:
+        trimmed = trimmed[:-1]
+    return (trimmed.rstrip() + ellipsis) if trimmed else '?'
+
+
+def wrap_text(atlas, value, max_width, max_lines=3):
+    words = text_fold.fold_text(value).split()
+    lines, cur = [], ''
+    for word in words:
+        cand = f'{cur} {word}'.strip()
+        if measure_text(atlas, cand) <= max_width or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = word
+            if len(lines) == max_lines - 1:
+                break
+    if len(lines) < max_lines and cur:
+        rest_start = len(' '.join(lines).split())
+        rem_words = words[rest_start:]
+        lines.append(fit_text(atlas, ' '.join(rem_words), max_width))
+    return lines
+
+
+def decode_wordmark_sprite(blob):
+    check(len(blob) >= SPRITE_HEADER.size, 'short wordmark sprite')
+    magic, w, h, stride, reserved = SPRITE_HEADER.unpack_from(blob)
+    check(magic == b'SDEKSPR1' and reserved == 0 and stride == (w + 7) // 8, 'invalid wordmark sprite')
+    bitmap = blob[SPRITE_HEADER.size:]
+    check(len(bitmap) == stride * h, 'wordmark bitmap length mismatch')
+    return {'width': w, 'height': h, 'stride': stride, 'bitmap': bitmap}
+
 
 class Renderer:
     def __init__(self):
-        self.front=bytearray(WIDTH*HEIGHT);self.back=bytearray(WIDTH*HEIGHT)
-        self.front_coverage=bytearray(WIDTH*HEIGHT//8);self.back_coverage=bytearray(WIDTH*HEIGHT//8)
-        self.palette=[(0,0,0)]*256;self.back_palette=list(self.palette)
-        self.clip=(0,0,WIDTH,HEIGHT);self.queue=deque();self.pending=False;self.frames=0
+        self.front = bytearray(WIDTH * HEIGHT)
+        self.back = bytearray(WIDTH * HEIGHT)
+        self.front_coverage = bytearray(WIDTH * HEIGHT // 8)
+        self.back_coverage = bytearray(WIDTH * HEIGHT // 8)
+        self.palette = [(0, 0, 0)] * 256
+        self.back_palette = list(self.palette)
+        self.clip = (0, 0, WIDTH, HEIGHT)
+        self.queue = deque()
+        self.pending = False
+        self.frames = 0
 
-    def submit(self,operation,**args):
-        check(not self.pending,'frame pending');check(len(self.queue)<32,'queue full')
-        check(operation in ('clip','fill','clear','blit','text','palette'),'command')
-        # Validate and copy at admission; caller mutations cannot change queued data.
-        if operation in ('clip','fill','clear','blit'):
-            check(set(args)==({'x','y','w','h','pixels'} if operation=='blit' else {'x','y','w','h','color'} if operation=='fill' else {'x','y','w','h'}),'rectangle fields')
-            for key in ('x','y','w','h'):check(type(args[key]) is int and -32768<=args[key]<=32767,'coordinate')
-            check(args['w']>=0 and args['h']>=0,'negative extent')
-        if operation=='fill':check(type(args['color']) is int and 0<=args['color']<256,'color')
-        if operation=='blit':
-            check(args['w']*args['h']<=8320 and len(args['pixels'])==args['w']*args['h'],'blit length')
-            args['pixels']=bytes(args['pixels'])
-        if operation=='text':
-            check(set(args)=={'x','baseline','text','font','color'},'text fields')
-            check(type(args['x']) is int and type(args['baseline']) is int and -32768<=args['x']<=32767 and -32768<=args['baseline']<=32767,'text coordinate')
-            check(isinstance(args['text'],str) and len(args['text'].encode())<=255 and '\0' not in args['text'],'text bound')
-            check(type(args['color']) is int and 0<=args['color']<256,'color')
-            args['font']=font_atlas.decode(bytes(args['font']))
-        if operation=='palette':
-            check(set(args)=={'colors'} and len(args['colors'])==256,'palette length')
-            args['colors']=[tuple(color) for color in args['colors']]
-            check(all(len(color)==3 and all(type(c) is int and 0<=c<256 for c in color) for color in args['colors']),'palette RGB')
-        self.queue.append((operation,args))
+    def submit(self, operation, **args):
+        check(not self.pending, 'frame pending')
+        check(len(self.queue) < 64, 'queue full')
+        check(operation in ('clip', 'fill', 'clear', 'blit', 'expand_mono', 'text', 'palette'), 'command')
+        if operation in ('clip', 'fill', 'clear', 'blit'):
+            expected = (
+                {'x', 'y', 'w', 'h', 'pixels'}
+                if operation == 'blit'
+                else {'x', 'y', 'w', 'h', 'color'}
+                if operation == 'fill'
+                else {'x', 'y', 'w', 'h'}
+            )
+            check(set(args) == expected, 'rectangle fields')
+            for key in ('x', 'y', 'w', 'h'):
+                check(type(args[key]) is int and -32768 <= args[key] <= 32767, 'coordinate')
+            check(args['w'] >= 0 and args['h'] >= 0, 'negative extent')
+        if operation == 'fill':
+            check(type(args['color']) is int and 0 <= args['color'] < 256, 'color')
+        if operation == 'blit':
+            check(args['w'] * args['h'] <= 8320 and len(args['pixels']) == args['w'] * args['h'], 'blit length')
+            args['pixels'] = bytes(args['pixels'])
+        if operation == 'expand_mono':
+            check(set(args) == {'x', 'y', 'w', 'h', 'stride', 'bitmap', 'color'}, 'expand_mono fields')
+            for key in ('x', 'y', 'w', 'h', 'stride'):
+                check(type(args[key]) is int and -32768 <= args[key] <= 32767, 'expand_mono coordinate')
+            check(args['w'] >= 0 and args['h'] >= 0 and args['stride'] >= (args['w'] + 7) // 8, 'expand_mono bounds')
+            check(type(args['color']) is int and 0 <= args['color'] < 256, 'color')
+            args['bitmap'] = bytes(args['bitmap'])
+            check(len(args['bitmap']) >= args['stride'] * args['h'], 'expand_mono bitmap short')
+        if operation == 'text':
+            check(set(args) == {'x', 'baseline', 'text', 'font', 'color'}, 'text fields')
+            check(
+                type(args['x']) is int
+                and type(args['baseline']) is int
+                and -32768 <= args['x'] <= 32767
+                and -32768 <= args['baseline'] <= 32767,
+                'text coordinate',
+            )
+            check(isinstance(args['text'], str) and len(args['text'].encode()) <= 255 and '\0' not in args['text'], 'text bound')
+            check(type(args['color']) is int and 0 <= args['color'] < 256, 'color')
+            args['font'] = font_atlas.decode(bytes(args['font']))
+        if operation == 'palette':
+            check(set(args) == {'colors'} and len(args['colors']) == 256, 'palette length')
+            args['colors'] = [tuple(color) for color in args['colors']]
+            check(all(len(color) == 3 and all(type(c) is int and 0 <= c < 256 for c in color) for color in args['colors']), 'palette RGB')
+        self.queue.append((operation, args))
 
-    def _pixel(self,x,y,color,covered=True):
-        cx,cy,cw,ch=self.clip
-        if not (0<=x<WIDTH and 0<=y<HEIGHT and cx<=x<cx+cw and cy<=y<cy+ch):return
-        offset=y*WIDTH+x;mask=1<<(offset&7)
-        if covered:self.back[offset]=color;self.back_coverage[offset//8]|=mask
-        else:self.back_coverage[offset//8]&=255^mask
+    def _pixel(self, x, y, color, covered=True):
+        cx, cy, cw, ch = self.clip
+        if not (0 <= x < WIDTH and 0 <= y < HEIGHT and cx <= x < cx + cw and cy <= y < cy + ch):
+            return
+        offset = y * WIDTH + x
+        mask = 1 << (offset & 7)
+        if covered:
+            self.back[offset] = color
+            self.back_coverage[offset // 8] |= mask
+        else:
+            self.back_coverage[offset // 8] &= 255 ^ mask
 
-    def drain(self,budget=1):
-        check(type(budget) is int and budget>=0,'command budget')
-        for _ in range(min(budget,len(self.queue))):
-            operation,args=self.queue.popleft()
-            if operation=='palette':self.back_palette=args['colors'];continue
-            if operation=='clip':
-                x,y,w,h=(args[k] for k in ('x','y','w','h'));left=max(0,x);top=max(0,y)
-                self.clip=(left,top,max(0,min(WIDTH,x+w)-left),max(0,min(HEIGHT,y+h)-top));continue
-            if operation=='text':
-                x=args['x'];font=args['font']
-                for char in args['text']:
-                    bitmap,advance,bx,by=font['glyphs'].get(ord(char),font['glyphs'][0xfffd])
+    def drain(self, budget=1):
+        check(type(budget) is int and budget >= 0, 'command budget')
+        for _ in range(min(budget, len(self.queue))):
+            operation, args = self.queue.popleft()
+            if operation == 'palette':
+                self.back_palette = args['colors']
+                continue
+            if operation == 'clip':
+                x, y, w, h = (args[k] for k in ('x', 'y', 'w', 'h'))
+                left = max(0, x)
+                top = max(0, y)
+                self.clip = (left, top, max(0, min(WIDTH, x + w) - left), max(0, min(HEIGHT, y + h) - top))
+                continue
+            if operation == 'expand_mono':
+                x, y, w, h, stride, bitmap, color = (args[k] for k in ('x', 'y', 'w', 'h', 'stride', 'bitmap', 'color'))
+                for gy in range(h):
+                    for gx in range(w):
+                        if bitmap[gy * stride + (gx >> 3)] & (1 << (gx & 7)):
+                            self._pixel(x + gx, y + gy, color)
+                continue
+            if operation == 'text':
+                x = args['x']
+                font = args['font']
+                for ch in text_fold.fold_text(args['text']):
+                    bitmap, advance, bx, by = font['glyphs'].get(ord(ch), font['glyphs'][0xfffd])
                     for gy in range(bitmap.height):
                         for gx in range(bitmap.width):
-                            if bitmap.getpixel((gx,gy)):self._pixel(x+bx+gx,args['baseline']+by+gy,args['color'])
-                    x+=advance
+                            if bitmap.getpixel((gx, gy)):
+                                self._pixel(x + bx + gx, args['baseline'] + by + gy, args['color'])
+                    x += advance
                 continue
-            # Iterate the screen/clip intersection, never a giant off-screen extent.
-            x,y,w,h=(args[k] for k in ('x','y','w','h'));cx,cy,cw,ch=self.clip
-            for py in range(max(0,y,cy),min(HEIGHT,y+h,cy+ch)):
-                for px in range(max(0,x,cx),min(WIDTH,x+w,cx+cw)):
-                    color=args['pixels'][(py-y)*w+px-x] if operation=='blit' else args.get('color',0)
-                    self._pixel(px,py,color,operation!='clear')
+            x, y, w, h = (args[k] for k in ('x', 'y', 'w', 'h'))
+            cx, cy, cw, ch = self.clip
+            for py in range(max(0, y, cy), min(HEIGHT, y + h, cy + ch)):
+                for px in range(max(0, x, cx), min(WIDTH, x + w, cx + cw)):
+                    color = args['pixels'][(py - y) * w + px - x] if operation == 'blit' else args.get('color', 0)
+                    self._pixel(px, py, color, operation != 'clear')
         return len(self.queue)
 
     def present(self):
-        check(not self.queue and not self.pending,'presentation requires drained queue');self.pending=True
+        check(not self.queue and not self.pending, 'presentation requires drained queue')
+        self.pending = True
 
     def vsync(self):
-        if not self.pending:return False
-        self.front,self.back=self.back,self.front
-        self.front_coverage,self.back_coverage=self.back_coverage,self.front_coverage
-        self.palette,self.back_palette=self.back_palette,self.palette
-        self.pending=False;self.frames+=1;self.clip=(0,0,WIDTH,HEIGHT);return True
+        if not self.pending:
+            return False
+        self.front, self.back = self.back, self.front
+        self.front_coverage, self.back_coverage = self.back_coverage, self.front_coverage
+        self.palette, self.back_palette = self.back_palette, self.palette
+        self.pending = False
+        self.frames += 1
+        self.clip = (0, 0, WIDTH, HEIGHT)
+        return True
 
-    def image(self,guest=None):
-        if guest is None:guest=Image.new('RGB',(WIDTH,HEIGHT),(0,0,0))
-        check(guest.size==(WIDTH,HEIGHT),'guest dimensions');result=guest.convert('RGB').copy()
-        for offset,index in enumerate(self.front):
-            if self.front_coverage[offset//8] & (1<<(offset&7)):result.putpixel((offset%WIDTH,offset//WIDTH),self.palette[index])
+    def image(self, guest=None):
+        if guest is None:
+            guest = Image.new('RGB', (WIDTH, HEIGHT), (0, 0, 0))
+        check(guest.size == (WIDTH, HEIGHT), 'guest dimensions')
+        result = guest.convert('RGB').copy()
+        for offset, index in enumerate(self.front):
+            if self.front_coverage[offset // 8] & (1 << (offset & 7)):
+                result.putpixel((offset % WIDTH, offset // WIDTH), self.palette[index])
         return result
 
-def golden_library():
-    fixture=ROOT/'fixtures/library-v1';data=(fixture/'artwork.bin').read_bytes()
-    index=catalog.decode_catalog((fixture/'index.bin').read_bytes());catalog.decode_artwork(data,index)
-    palette=[tuple(data[40+i*3:43+i*3]) for i in range(256)]
-    # Reference reserves UI colors in a copy and remaps cover colors explicitly.
-    colors=[(16,16,16),(245,243,232),(114,114,110),(238,42,36),(247,208,29),(51,181,95),(47,145,214)]+[(0,0,0)]*249
-    cover=data[824:824+8320];used=set(cover);check(len(used)<=249,'cover palette budget')
-    remap={old:new for new,old in enumerate(sorted(used),7)}
-    for old,new in remap.items():colors[new]=palette[old]
-    r=Renderer();r.submit('palette',colors=colors);r.submit('fill',x=0,y=0,w=320,h=240,color=0)
-    fontroot=ROOT/'assets/fonts/spectrumdeck-v1'
-    def text(x,y,value,font='tamzen-12-regular',color=1):r.submit('text',x=x,baseline=y,text=value,font=(fontroot/f'{font}.bin').read_bytes(),color=color)
-    text(12,29,'SpectrumDeck','departure-22')
-    for i in range(4):r.submit('fill',x=12+i*16,y=37,w=16,h=3,color=3+i)
-    text(12,54,'LIBRARY  /  ALL GAMES','tamzen-9-regular',2)
-    r.submit('blit',x=12,y=64,w=80,h=104,pixels=bytes(remap[p] for p in cover))
-    text(108,78,'Orbit Station','tamzen-14-bold');text(108,96,'48K  /  2 releases','tamzen-9-regular',2)
-    text(108,122,'Original UI fixture');text(108,139,'Launch unavailable',color=2)
-    r.submit('fill',x=108,y=153,w=104,h=22,color=1);text(118,168,'VIEW DETAILS',color=0)
-    text(12,201,'01 / 20','tamzen-9-regular',2);text(12,226,'A Details   B Back   X Controls','tamzen-9-regular')
-    r.drain(32);r.present();r.vsync()
-    output=ROOT/'design/renderer-reference';output.mkdir(exist_ok=True)
-    r.image().save(output/'library-native.png');r.image().resize((960,720),Image.Resampling.NEAREST).save(output/'library-preview.png')
-    manifest={'qualification':'host golden fixture; no FPGA scanout or Pocket validation','dimensions':[320,240],'frontSHA256':hashlib.sha256(r.front+r.front_coverage).hexdigest(),'frameBuffersBytes':2*(WIDTH*HEIGHT+WIDTH*HEIGHT//8),'paletteBytes':2*768,'fontSelection':'Tamzen + Departure Mono','queueLimit':32}
-    (output/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');print(json.dumps(manifest))
 
-if __name__=='__main__':golden_library()
+def _palette_with_cover(art_bytes, tile_meta_entry):
+    off = tile_meta_entry['offset'] + catalog.TILE.size
+    pal672 = art_bytes[off : off + 672]
+    colors = list(UI_PALETTE_32)
+    for idx in range(224):
+        colors.append((pal672[idx * 3], pal672[idx * 3 + 1], pal672[idx * 3 + 2]))
+    tw, th = tile_meta_entry['width'], tile_meta_entry['height']
+    pix = art_bytes[off + 672 : off + 672 + tw * th]
+    return colors, tw, th, pix
+
+
+def _rel(path):
+    try:
+        return str(path.resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        return path.name
+
+
+def _commit(r, out_dir, name):
+    r.drain(64)
+    r.present()
+    r.vsync()
+    native = out_dir / f'{name}-native.png'
+    preview = out_dir / f'{name}-preview.png'
+    im = r.image()
+    im.save(native)
+    im.resize((960, 720), Image.Resampling.NEAREST).save(preview)
+    return {
+        'native': _rel(native),
+        'preview': _rel(preview),
+        'frontSHA256': hashlib.sha256(r.front + r.front_coverage).hexdigest(),
+    }
+
+
+def build_visual_review(out_dir=ROOT / 'build/previews'):
+    """Render all 4 distinct M2 UI states with core Tamzen strikes & per-cover v1.1 artwork."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fixture = ROOT / 'fixtures/library-v1'
+    index_blob = (fixture / 'index.bin').read_bytes()
+    art_blob = (fixture / 'artwork.bin').read_bytes()
+    cat = catalog.decode_catalog(index_blob)
+    art_meta = catalog.decode_artwork(art_blob, cat)
+
+    fontroot = ROOT / 'assets/fonts/spectrumdeck-v1'
+    sprite_blob = (fontroot / 'wordmark-sprite.bin').read_bytes()
+    sprite = decode_wordmark_sprite(sprite_blob)
+    f12r = (fontroot / 'tamzen-12-regular.bin').read_bytes()
+    f12b = (fontroot / 'tamzen-12-bold.bin').read_bytes()
+    f14b = (fontroot / 'tamzen-14-bold.bin').read_bytes()
+    f20b = (fontroot / 'tamzen-20-bold.bin').read_bytes()
+    a12r = font_atlas.decode(f12r)
+    a14b = font_atlas.decode(f14b)
+
+    # Pick tile 1 (72x104 non-square aspect!) so aspect-ratio centering is visibly demonstrated
+    sel_idx = 1
+    sel_game = cat['games'][sel_idx]
+    cover_colors, tw, th, cover_pix = _palette_with_cover(art_blob, art_meta['tileMeta'][sel_idx])
+
+    screens = {}
+
+    # 1. LIBRARY screen (black ink canvas, wordmark sprite + 4 stripes, cover left, 5 list rows right)
+    r = Renderer()
+    r.submit('palette', colors=cover_colors)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=0)
+    r.submit('expand_mono', x=12, y=10, w=sprite['width'], h=sprite['height'],
+             stride=sprite['stride'], bitmap=sprite['bitmap'], color=3)
+    for i in range(4):
+        r.submit('fill', x=12 + i * 16, y=34, w=16, h=3, color=3 + i)
+    r.submit('text', x=12, baseline=52, text='ALL GAMES', font=f12r, color=2)
+    r.submit('text', x=268, baseline=52, text=f'{sel_idx + 1:02d} / {len(cat["games"]):02d}', font=f12r, color=2)
+    r.submit('fill', x=12, y=62, w=80, h=104, color=8)
+    r.submit('blit', x=12 + (80 - tw) // 2, y=62 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
+    for row in range(5):
+        gi = row
+        g = cat['games'][gi]
+        ry = 62 + row * 28
+        selected = (gi == sel_idx)
+        if selected:
+            r.submit('fill', x=104, y=ry, w=204, h=26, color=1)
+        label = fit_text(a14b, ('\u2192 ' if selected else '  ') + g['title'], 192)
+        r.submit('text', x=110, baseline=ry + 18, text=label, font=f14b if selected else f12b, color=0 if selected else 1)
+    meta_line = fit_text(a12r, f'48K / {sel_game["releaseCount"]} release / {sel_game["details"]}', 204)
+    r.submit('text', x=104, baseline=207, text=meta_line, font=f12r, color=2)
+    r.submit('fill', x=12, y=214, w=296, h=1, color=9)
+    r.submit('text', x=12, baseline=229, text='A Play   X Details   Start Menu', font=f12r, color=1)
+    screens['library'] = _commit(r, out_dir, 'library')
+    screens['library'].update({'coverReuseKey': sel_game['id'], 'coverSize': [tw, th]})
+
+    # 2. DETAILS screen (paper canvas, blue chapter rail, cover right/left & wrapped metadata)
+    r = Renderer()
+    r.submit('palette', colors=cover_colors)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=240, color=7)
+    r.submit('text', x=14, baseline=22, text='DETAILS', font=f12b, color=7)
+    r.submit('text', x=14, baseline=44, text=fit_text(font_atlas.decode(f20b), sel_game['title'], 294), font=f20b, color=0)
+    r.submit('fill', x=14, y=54, w=80, h=104, color=10)
+    r.submit('blit', x=14 + (80 - tw) // 2, y=54 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
+    r.submit('text', x=106, baseline=70, text='48K / FIXTURE TILE', font=f14b, color=0)
+    for li, line in enumerate(wrap_text(font_atlas.decode(f12r), sel_game['details'], 198, max_lines=5)):
+        r.submit('text', x=106, baseline=92 + li * 16, text=line, font=f12r, color=11)
+    r.submit('text', x=14, baseline=182, text=cat['releases'][sel_game['firstRelease']]['path'], font=f12r, color=11)
+    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=229, text='A Play   B Back   Y Controls', font=f12r, color=0)
+    screens['details'] = _commit(r, out_dir, 'details')
+    screens['details'].update({'coverReuseKey': sel_game['id'], 'coverSize': [tw, th]})
+
+    # 3. EMPTY LIBRARY screen (wordmark + setup guidance, guest held)
+    r = Renderer()
+    r.submit('palette', colors=UI_PALETTE_32 + [(0, 0, 0)] * 224)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=0)
+    r.submit('expand_mono', x=12, y=10, w=sprite['width'], h=sprite['height'],
+             stride=sprite['stride'], bitmap=sprite['bitmap'], color=3)
+    for i in range(4):
+        r.submit('fill', x=12 + i * 16, y=34, w=16, h=3, color=3 + i)
+    r.submit('text', x=12, baseline=88, text='No library yet', font=f20b, color=1)
+    r.submit('text', x=12, baseline=116, text='Copy index & artwork onto SD card', font=f12r, color=2)
+    r.submit('text', x=12, baseline=134, text='or use Desktop Companion to publish.', font=f12r, color=2)
+    r.submit('fill', x=12, y=156, w=232, h=26, color=1)
+    r.submit('text', x=20, baseline=173, text='Start  Advanced / Boot Spectrum', font=f12b, color=0)
+    r.submit('text', x=12, baseline=228, text='GUEST: HELD IN RESET', font=f12r, color=2)
+    screens['empty'] = _commit(r, out_dir, 'empty')
+
+    # 4. RECOVERY screen (paper canvas, red rail, actionable cause & next action)
+    r = Renderer()
+    r.submit('palette', colors=UI_PALETTE_32 + [(0, 0, 0)] * 224)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=240, color=3)
+    r.submit('text', x=16, baseline=24, text='RECOVERY', font=f12b, color=3)
+    r.submit('text', x=16, baseline=62, text='Missing Spectrum ROM', font=f20b, color=0)
+    r.submit('text', x=16, baseline=96, text='Place valid 48K/128K boot.rom in', font=f12r, color=11)
+    r.submit('text', x=16, baseline=114, text='Assets/zxspectrum/common/boot.rom.', font=f12r, color=11)
+    r.submit('fill', x=16, y=144, w=244, h=26, color=0)
+    r.submit('text', x=24, baseline=161, text='A Retry   B Back to Library', font=f12b, color=1)
+    r.submit('text', x=16, baseline=228, text='B Back   GUEST: HELD', font=f12r, color=11)
+    screens['recovery'] = _commit(r, out_dir, 'recovery')
+
+    input_files = [
+        fixture / 'index.bin',
+        fixture / 'artwork.bin',
+        fontroot / 'wordmark-sprite.bin',
+        fontroot / 'tamzen-12-regular.bin',
+        fontroot / 'tamzen-12-bold.bin',
+        fontroot / 'tamzen-14-bold.bin',
+        fontroot / 'tamzen-20-bold.bin',
+        Path(__file__),
+    ]
+    inputs_sha = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in input_files}
+
+    manifest = {
+        'qualification': 'host golden preview (M2 visual-review); hardware photos remain authoritative for Pocket gamma',
+        'dimensions': [WIDTH, HEIGHT],
+        'queueLimit': 64,
+        'coreFonts': ['wordmark-sprite.bin', 'tamzen-12-regular.bin', 'tamzen-12-bold.bin', 'tamzen-14-bold.bin', 'tamzen-20-bold.bin'],
+        'inputsSHA256': inputs_sha,
+        'screens': screens,
+    }
+    (out_dir / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    print(json.dumps({'screens': list(screens), 'out': _rel(out_dir)}))
+    return manifest
+
+
+def golden_library():
+    return build_visual_review()
+
+
+if __name__ == '__main__':
+    build_visual_review()

@@ -1,7 +1,7 @@
-"""SpectrumDeck v1 catalog compiler and defensive host reference decoder.
+"""SpectrumDeck v1.1 catalog compiler and defensive host reference decoder.
 
-No third-party dependencies. Firmware must port the bounds checks before use.
-Paths are relative to one caller-selected Assets root; symlinks are not trusted.
+No third-party dependencies for catalog compilation/decoding (Pillow used only by quantize_cover_image).
+Firmware must port the bounds checks before use. Paths are relative to one caller-selected Assets root.
 """
 import argparse
 import hashlib
@@ -15,8 +15,13 @@ from pathlib import Path, PurePosixPath
 HEADER = struct.Struct('<8sHH9IHH3I')
 GAME = struct.Struct('<16s4IHHIIHHII8s')
 RELEASE = struct.Struct('<32sIIHH7I8s')
+NAV_HEADER = struct.Struct('<4s27I32I8s')
 ART_HEADER = struct.Struct('<8sHH4H5I')
 TILE = struct.Struct('<4s4HI')
+FLAG_V11_NAV = 1
+INVALID_U32 = 0xffffffff
+TILE_V10_BYTES = TILE.size + 8320
+TILE_V11_BYTES = TILE.size + 672 + 8320
 FORMATS = {'fixture': 0, 'tap': 1, 'tzx': 2, 'z80': 3, 'sna': 4,
            'dsk': 5, 'trd': 6, 'vhd': 7, 'szx': 8}
 MODELS = {'48k': 1, '128k': 2, 'pentagon': 3}
@@ -50,6 +55,10 @@ def relative_path(value):
     require(all(p not in ('', '.', '..') for p in parts), 'unsafe path')
     require(not PurePosixPath(value).is_absolute(), 'absolute path')
     require(not any(ord(c) < 32 or ord(c) == 127 for c in value), 'control character in path')
+    try:
+        value.encode('cp437')
+    except UnicodeEncodeError as exc:
+        raise ValueError('non-CP437 path') from exc
     return value
 
 
@@ -72,13 +81,53 @@ def sort_alias(title):
                    if not unicodedata.combining(c)).casefold()
 
 
-def compile_catalog(manifest, root, allow_fixtures=False, artwork=None):
-    keys(manifest, ('schemaVersion', 'generation', 'games'))
+def _az_bucket(title):
+    alias = sort_alias(title)
+    if alias and 'a' <= alias[0] <= 'z':
+        return ord(alias[0]) - ord('a') + 1
+    return 0
+
+
+def quantize_cover_image(image):
+    """Aspect-preserve and median-cut + Floyd-Steinberg quantize into 224 colors (32..255)."""
+    from PIL import Image
+    rgb = image.convert('RGB')
+    require(rgb.width > 0 and rgb.height > 0, 'empty cover image')
+    scale = min(80.0 / rgb.width, 104.0 / rgb.height)
+    tw = max(1, min(80, int(rgb.width * scale + 0.5)))
+    th = max(1, min(104, int(rgb.height * scale + 0.5)))
+    resized = rgb.resize((tw, th), Image.Resampling.LANCZOS) if (rgb.width, rgb.height) != (tw, th) else rgb
+    quant = resized.quantize(colors=224, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
+    raw_pal = quant.getpalette() or []
+    pal672 = bytearray(672)
+    nbytes = min(672, len(raw_pal))
+    pal672[:nbytes] = bytes(raw_pal[:nbytes])
+    pixels = bytes(32 + p for p in quant.tobytes())
+    require(len(pixels) == tw * th and all(32 <= b <= 255 for b in pixels), 'quantize bounds error')
+    return tw, th, bytes(pal672), pixels
+
+
+def compile_catalog(manifest, root, allow_fixtures=False, artwork=None, minor=1):
+    keys(manifest, ('schemaVersion', 'generation', 'games'), ('collections',))
     require(type(manifest['schemaVersion']) is int and manifest['schemaVersion'] == 1,
             'unsupported authoring version')
+    require(minor in (0, 1), 'unsupported target minor')
     generation = integer(manifest['generation'], 'generation')
     games = manifest['games']
     require(isinstance(games, list) and len(games) <= MAX_GAMES, 'invalid game count')
+    collections = manifest.get('collections')
+    if collections is not None:
+        require(isinstance(collections, list) and len(collections) <= 32, 'invalid collections list')
+        for item in collections:
+            require(len(text(item, 'collection', 64)) > 0, 'empty collection name')
+
+    tile_bytes = TILE_V10_BYTES
+    if artwork is not None:
+        require(len(artwork) >= ART_HEADER.size, 'short artwork header')
+        art_minor = ART_HEADER.unpack_from(artwork)[2]
+        require(art_minor in (0, 1), 'unsupported artwork minor')
+        tile_bytes = TILE_V11_BYTES if art_minor == 1 else TILE_V10_BYTES
+
     strings = bytearray()
     interned = {}
 
@@ -90,7 +139,8 @@ def compile_catalog(manifest, root, allow_fixtures=False, artwork=None):
         return interned[value]
 
     game_records, release_records, seen_games, seen_hashes = [], [], set(), set()
-    for game in games:
+    az_jump = [INVALID_U32] * 27
+    for idx, game in enumerate(games):
         keys(game, ('id', 'title', 'details', 'releases'),
              ('defaultRelease', 'collectionMask', 'coverTile'))
         identity = uuid.UUID(game['id']).bytes
@@ -98,6 +148,9 @@ def compile_catalog(manifest, root, allow_fixtures=False, artwork=None):
         seen_games.add(identity)
         title = game['title']
         require(text(title, 'title', 255), 'empty title')
+        bucket = _az_bucket(title)
+        if az_jump[bucket] == INVALID_U32:
+            az_jump[bucket] = idx
         detail = text(game['details'], 'details')
         releases = game['releases']
         require(isinstance(releases, list) and 0 < len(releases) <= 65535, 'invalid releases')
@@ -115,26 +168,38 @@ def compile_catalog(manifest, root, allow_fixtures=False, artwork=None):
             require(digest.hex() == release['sha256'], 'media digest mismatch')
             require(digest not in seen_hashes, 'duplicate release hash')
             seen_hashes.add(digest)
-            # No automatic recipe, dependencies or compatibility claim in this first compiler.
+            # No automatic recipe, dependencies or compatibility claim in this compiler.
             release_records.append(RELEASE.pack(digest, intern(relative_path(release['path'])),
                 length, FORMATS[release['format']], MODELS[release['model']],
                 0, 0, 0, 0, 0, 0, intern(release['label']), bytes(8)))
         cover = game.get('coverTile')
         art_offset = art_length = 0
         if cover is not None:
-            integer(cover, 'cover tile', (MAX_BYTES-ART_HEADER.size-768)//(TILE.size+8320)-1)
-            art_offset, art_length = ART_HEADER.size + 768 + cover * (TILE.size + 8320), TILE.size + 8320
+            integer(cover, 'cover tile', (MAX_BYTES-ART_HEADER.size-768)//tile_bytes-1)
+            art_offset = ART_HEADER.size + 768 + cover * tile_bytes
+            art_length = tile_bytes
         game_records.append(GAME.pack(identity, intern(title), intern(sort_alias(title)),
             intern(game['details']), first, len(releases), 0, art_offset, art_length,
             default, 0, integer(game.get('collectionMask', 0), 'collection mask'), len(detail), bytes(8)))
+
+    nav_blob = b''
+    flags = 0
+    if minor >= 1:
+        col_offsets = [INVALID_U32] * 32
+        if collections:
+            for bit, name in enumerate(collections):
+                col_offsets[bit] = intern(name)
+        nav_blob = NAV_HEADER.pack(b'NAV1', *az_jump, *col_offsets, bytes(8))
+        flags = FLAG_V11_NAV
+
     game_offset = HEADER.size
     release_offset = game_offset + len(game_records) * GAME.size
     string_offset = release_offset + len(release_records) * RELEASE.size
-    payload = b''.join(game_records + release_records) + strings
+    payload = b''.join(game_records + release_records) + strings + nav_blob
     require(len(payload) + HEADER.size <= MAX_BYTES, 'catalog exceeds v1 size bound')
-    fields = [b'SDEKIDX1', 1, 0, HEADER.size, HEADER.size+len(payload), generation,
+    fields = [b'SDEKIDX1', 1, minor, HEADER.size, HEADER.size+len(payload), generation,
               len(games), len(release_records), game_offset, release_offset, string_offset,
-              len(strings), GAME.size, RELEASE.size, CRC(payload), 0, 0]
+              len(strings), GAME.size, RELEASE.size, CRC(payload), 0, flags]
     fields[-2] = CRC(HEADER.pack(*fields))
     data = HEADER.pack(*fields) + payload
     decoded = decode_catalog(data)
@@ -150,19 +215,21 @@ def decode_catalog(data):
     (magic, major, minor, hb, total, generation, ng, nr, go, ro, so, ns,
      gs, rs, payload_crc, header_crc, flags) = HEADER.unpack_from(data)
     require(magic == b'SDEKIDX1' and major == 1, 'unsupported catalog')
-    require(hb == 64 and total == len(data) and flags == 0, 'invalid header')
+    require(hb == 64 and total == len(data), 'invalid header')
+    require(flags == 0 or (minor >= 1 and flags == FLAG_V11_NAV), 'unknown flags')
     header = bytearray(data[:hb])
     struct.pack_into('<I', header, 56, 0)
     require(CRC(header) == header_crc and CRC(data[hb:]) == payload_crc, 'catalog CRC mismatch')
     require(ng <= MAX_GAMES and nr <= MAX_GAMES * 16, 'record count exceeds bounds')
     require(gs >= GAME.size and rs >= RELEASE.size, 'short record stride')
-    require(go == hb and ro == go + ng*gs and so == ro + nr*rs and total == so+ns,
+    nav_bytes = NAV_HEADER.size if (flags & FLAG_V11_NAV) else 0
+    require(go == hb and ro == go + ng*gs and so == ro + nr*rs and total == so+ns+nav_bytes,
             'invalid or overlapping sections')
 
     def string(offset):
         require(offset < ns, 'string offset out of range')
         require(offset == 0 or data[so+offset-1] == 0, 'string offset is not a string boundary')
-        end = data.find(b'\0', so+offset, min(total, so+offset+MAX_TEXT+1))
+        end = data.find(b'\0', so+offset, min(so+ns, so+offset+MAX_TEXT+1))
         require(end >= 0, 'unterminated or overlong string')
         return data[so+offset:end].decode('utf-8', errors='strict')
 
@@ -189,15 +256,32 @@ def decode_catalog(data):
         next_release += count
         details = string(detail)
         require(len(details.encode('utf-8')) == dl, 'detail length mismatch')
-        require((ao == al == 0) or (al == TILE.size+8320 and ao >= ART_HEADER.size+768
-                 and (ao-ART_HEADER.size-768) % al == 0), 'invalid artwork reference')
+        valid_art = (ao == al == 0) or (
+            ao >= ART_HEADER.size + 768 and al in (TILE_V10_BYTES, TILE_V11_BYTES)
+            and (ao - ART_HEADER.size - 768) % al == 0
+        )
+        require(valid_art, 'invalid artwork reference')
         require(text(string(title), 'title', 255), 'empty title')
         games.append({'id': str(uuid.UUID(bytes=identity)), 'title': string(title),
                       'sort': string(sort), 'details': details, 'firstRelease': first,
                       'releaseCount': count, 'defaultRelease': default,
                       'collectionMask': collections, 'artOffset': ao, 'artLength': al})
     require(next_release == nr, 'orphan releases')
-    return {'version': [major, minor], 'generation': generation, 'games': games, 'releases': releases}
+
+    out = {'version': [major, minor], 'generation': generation, 'games': games, 'releases': releases}
+    if flags & FLAG_V11_NAV:
+        nav = NAV_HEADER.unpack_from(data, so + ns)
+        require(nav[0] == b'NAV1' and nav[-1] == bytes(8), 'invalid NAV1 header/reserved')
+        az_jump = list(nav[1:28])
+        for jmp in az_jump:
+            require(jmp == INVALID_U32 or jmp < ng, 'azJump out of bounds')
+        col_map = {}
+        for bit, off in enumerate(nav[28:60]):
+            if off != INVALID_U32:
+                col_map[bit] = string(off)
+        out['azJump'] = az_jump
+        out['collections'] = col_map
+    return out
 
 
 def encode_artwork(palette, tiles):
@@ -209,24 +293,61 @@ def encode_artwork(palette, tiles):
     return ART_HEADER.pack(*fields) + payload
 
 
+def encode_artwork_v11(ui_palette_768, tiles_v11):
+    """Encode SDEKART1 v1.1 container with per-cover 672 B RGB888 palettes (32..255) & aspect fit."""
+    require(len(ui_palette_768) == 768, 'invalid base UI palette length')
+    blocks = []
+    for tw, th, pal672, pix in tiles_v11:
+        require(1 <= tw <= 80 and 1 <= th <= 104, 'invalid tile aspect dimensions')
+        require(len(pal672) == 672 and len(pix) == tw * th, 'invalid per-cover palette or pixels')
+        require(all(32 <= b <= 255 for b in pix), 'cover pixel uses reserved UI index (<32)')
+        body = pal672 + pix + bytes(8320 - len(pix))
+        blocks.append(TILE.pack(b'TILE', tw, th, tw, 1, CRC(body)) + body)
+    payload = ui_palette_768 + b''.join(blocks)
+    fields = [b'SDEKART1', 1, 1, 80, 104, 80, 256, 2, len(tiles_v11),
+              ART_HEADER.size + len(payload), CRC(payload), 0]
+    fields[-1] = CRC(ART_HEADER.pack(*fields))
+    return ART_HEADER.pack(*fields) + payload
+
+
 def decode_artwork(data, catalog):
     require(ART_HEADER.size <= len(data) <= MAX_BYTES, 'invalid artwork length')
     magic, major, minor, w, h, stride, colors, pv, count, total, pc, hc = ART_HEADER.unpack_from(data)
-    require((magic, major, minor, w, h, stride, colors, pv) ==
-            (b'SDEKART1', 1, 0, 80, 104, 80, 256, 1), 'unsupported artwork')
+    require((magic, major, w, h, stride, colors) == (b'SDEKART1', 1, 80, 104, 80, 256), 'unsupported artwork')
+    require((minor == 0 and pv == 1) or (minor == 1 and pv == 2), 'unsupported artwork version')
+    tile_stride = TILE_V11_BYTES if minor == 1 else TILE_V10_BYTES
     header = bytearray(data[:ART_HEADER.size])
     struct.pack_into('<I', header, 36, 0)
-    require(total == len(data) == ART_HEADER.size+768+count*(TILE.size+8320), 'artwork bounds mismatch')
+    require(total == len(data) == ART_HEADER.size + 768 + count * tile_stride, 'artwork bounds mismatch')
     require(CRC(header) == hc and CRC(data[ART_HEADER.size:]) == pc, 'artwork CRC mismatch')
+    tile_meta = []
     for i in range(count):
-        offset = ART_HEADER.size+768+i*(TILE.size+8320)
-        tag, tw, th, ts, reserved, crc = TILE.unpack_from(data, offset)
-        require((tag, tw, th, ts, reserved) == (b'TILE', 80, 104, 80, 0), 'invalid tile header')
-        require(CRC(data[offset+TILE.size:offset+TILE.size+8320]) == crc, 'tile CRC mismatch')
+        offset = ART_HEADER.size + 768 + i * tile_stride
+        tag, tw, th, ts, flags, crc = TILE.unpack_from(data, offset)
+        if minor == 0:
+            require((tag, tw, th, ts, flags) == (b'TILE', 80, 104, 80, 0), 'invalid tile header')
+            require(CRC(data[offset + TILE.size:offset + TILE_V10_BYTES]) == crc, 'tile CRC mismatch')
+        else:
+            require(tag == b'TILE' and 1 <= tw <= 80 and 1 <= th <= 104 and ts == tw and flags == 1,
+                    'invalid v1.1 tile header')
+            body = data[offset + TILE.size:offset + TILE_V11_BYTES]
+            require(CRC(body) == crc, 'tile CRC mismatch')
+            pix_start = offset + TILE.size + 672
+            pix_end = pix_start + tw * th
+            require(all(b >= 32 for b in data[pix_start:pix_end]), 'reserved UI palette index in cover')
+            require(all(b == 0 for b in data[pix_end:offset + TILE_V11_BYTES]), 'nonzero tile padding')
+        tile_meta.append({'offset': offset, 'width': tw, 'height': th})
     for game in catalog['games']:
         if game['artLength']:
-            require(game['artOffset']+game['artLength'] <= total, 'missing cover tile')
-    return {'tiles': count, 'paletteVersion': pv}
+            require(game['artLength'] == tile_stride and game['artOffset'] + game['artLength'] <= total,
+                    'missing cover tile')
+    return {
+        'version': [major, minor],
+        'tiles': count,
+        'paletteVersion': pv,
+        'tileStride': tile_stride,
+        'tileMeta': tile_meta,
+    }
 
 
 def main():
@@ -238,13 +359,14 @@ def main():
     build.add_argument('--output', required=True, type=Path)
     build.add_argument('--artwork', type=Path)
     build.add_argument('--allow-fixtures', action='store_true')
+    build.add_argument('--minor', type=int, choices=(0, 1), default=1)
     inspect = sub.add_parser('inspect')
     inspect.add_argument('index', type=Path)
     inspect.add_argument('--artwork', type=Path)
     args = parser.parse_args()
     if args.command == 'compile':
         data = compile_catalog(json.loads(args.manifest.read_text()), args.assets_root, args.allow_fixtures,
-                               args.artwork.read_bytes() if args.artwork else None)
+                               args.artwork.read_bytes() if args.artwork else None, minor=args.minor)
         decode_catalog(data)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(data)

@@ -64,7 +64,7 @@ def main():
     m1 = run_mutant(
         'catalog_oob',
         'src/companion/catalog_reader.c',
-        '(uint64_t)c->string_offset+c->string_bytes!=c->file_bytes) return SD_CAT_INVALID;',
+        '(uint64_t)c->string_offset+c->string_bytes+nav_bytes!=c->file_bytes) return SD_CAT_INVALID;',
         '0) return SD_CAT_INVALID;',
     )
     if not m1:

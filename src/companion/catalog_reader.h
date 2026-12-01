@@ -18,7 +18,9 @@ typedef struct {
     void *context;
     uint32_t file_bytes, generation, games, releases;
     uint32_t game_offset, release_offset, string_offset, string_bytes;
-    uint16_t game_stride, release_stride;
+    uint16_t game_stride, release_stride, minor;
+    bool has_nav;
+    uint32_t az_jump[27], collection_names[32];
     uint8_t header[64];
     bool valid;
 } sd_catalog;

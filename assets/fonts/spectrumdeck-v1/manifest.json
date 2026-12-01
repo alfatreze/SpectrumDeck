@@ -486,5 +486,21 @@
       }
     }
   },
-  "unsupportedSymbols": "Four original UI arrow glyphs supplement Tamzen; other unsupported text uses visible fallback"
+  "unsupportedSymbols": "Four original UI arrow glyphs supplement Tamzen; other unsupported text uses visible fallback",
+  "coreM2Strikes": [
+    "tamzen-12-regular.bin",
+    "tamzen-12-bold.bin",
+    "tamzen-14-bold.bin",
+    "tamzen-20-bold.bin"
+  ],
+  "coreM2TotalBytes": 34124,
+  "wordmarkSprite": {
+    "file": "wordmark-sprite.bin",
+    "width": 164,
+    "height": 20,
+    "stride": 21,
+    "bytes": 436,
+    "bitmapBytes": 420,
+    "sha256": "ecc4d73e7c19a15e255c0c2cfa995b81b12765553d6e18d3c9a491ceebbdd417"
+  }
 }

@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "generation": 1,
+  "collections": ["Featured", "Arcade", "Adventure"],
   "games": [
     {
       "id": "d5619f4e-15df-5485-aceb-ab5a66fc3cf9",

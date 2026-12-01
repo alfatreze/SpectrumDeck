@@ -72,26 +72,49 @@ static bool game_fields(sd_catalog *c,const uint8_t *g,uint32_t *next) {
        u16(g+34) || u16(g+46) || !zero(g+56,8) || u32(g+52)>4096) return false;
     if(next && first!=*next) return false;
     if(next) *next=first+count;
-    if((art || bytes) && (bytes!=8336 || art<808 || (art-808)%8336)) return false;
+    if((art || bytes) &&
+       !((bytes==8336u && art>=808u && (art-808u)%8336u==0u) ||
+         (bytes==9008u && art>=808u && (art-808u)%9008u==0u))) return false;
     return true;
 }
-enum { M_HEADER, M_CRC, M_GAMES, M_RELEASES, M_RECHECK, M_FINISHED };
+enum { M_HEADER, M_CRC, M_GAMES, M_RELEASES, M_NAV, M_RECHECK, M_FINISHED };
+static bool nav_fields(sd_catalog *c, const uint8_t *n) {
+    static const uint8_t nav_magic[4]={'N','A','V','1'};
+    if(!equal(n,nav_magic,4) || !zero(n+240,8)) return false;
+    for(unsigned i=0;i<27;i++) {
+        uint32_t v=u32(n+4+i*4);
+        if(v!=0xffffffffu && v>=c->games) return false;
+        c->az_jump[i]=v;
+    }
+    for(unsigned i=0;i<32;i++) {
+        uint32_t v=u32(n+112+i*4);
+        if(v!=0xffffffffu && v>=c->string_bytes) return false;
+        c->collection_names[i]=v;
+    }
+    return true;
+}
 static sd_catalog_result mount_header(sd_catalog *c) {
     uint8_t work[64];
     const uint8_t *h=c->header;
     static const uint8_t magic[8]={'S','D','E','K','I','D','X','1'};
-    if(!equal(h,magic,8) || u16(h+8)!=1 || u32(h+12)!=64 || u32(h+16)!=c->file_bytes || u32(h+60)) return SD_CAT_INVALID;
+    uint16_t minor=u16(h+10);uint32_t flags=u32(h+60);
+    if(!equal(h,magic,8) || u16(h+8)!=1 || u32(h+12)!=64 || u32(h+16)!=c->file_bytes ||
+       (flags && !(minor>=1u && flags==1u))) return SD_CAT_INVALID;
     for(unsigned i=0;i<64;i++) work[i]=h[i];
     for(unsigned i=56;i<60;i++) work[i]=0;
     if((crc_update(0xffffffffu,work,64)^0xffffffffu)!=u32(h+56)) return SD_CAT_INVALID;
+    c->minor=minor;c->has_nav=(flags & 1u)!=0u;
+    for(unsigned i=0;i<27;i++) c->az_jump[i]=0xffffffffu;
+    for(unsigned i=0;i<32;i++) c->collection_names[i]=0xffffffffu;
     c->generation=u32(h+20);c->games=u32(h+24);c->releases=u32(h+28);
     c->game_offset=u32(h+32);c->release_offset=u32(h+36);
     c->string_offset=u32(h+40);c->string_bytes=u32(h+44);
     c->game_stride=u16(h+48);c->release_stride=u16(h+50);
+    uint32_t nav_bytes=c->has_nav?248u:0u;
     if(c->games>100000 || c->releases>1600000 || c->game_stride<64 || c->release_stride<80 ||
        c->game_offset!=64 || (uint64_t)64+c->games*(uint64_t)c->game_stride!=c->release_offset ||
        (uint64_t)c->release_offset+c->releases*(uint64_t)c->release_stride!=c->string_offset ||
-       (uint64_t)c->string_offset+c->string_bytes!=c->file_bytes) return SD_CAT_INVALID;
+       (uint64_t)c->string_offset+c->string_bytes+nav_bytes!=c->file_bytes) return SD_CAT_INVALID;
     return SD_CAT_OK;
 }
 static bool release_fields(const uint8_t *r) {
@@ -163,7 +186,14 @@ sd_catalog_result sd_catalog_mount_step(sd_catalog_mount *m,uint32_t read_budget
                 if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
                 if(result==SD_CAT_OK && !release_fields(work))result=SD_CAT_INVALID;
                 m->record++;
-            } else m->phase=M_RECHECK;
+            } else m->phase=c->has_nav?M_NAV:M_RECHECK;
+            break;
+        case M_NAV:
+            read_budget--;
+            result=mount_read(m,c->string_offset+c->string_bytes,work,248);
+            if(result==SD_CAT_PENDING)return SD_CAT_PENDING;
+            if(result==SD_CAT_OK && !nav_fields(c,work))result=SD_CAT_INVALID;
+            m->phase=M_RECHECK;
             break;
         case M_RECHECK:
             read_budget--;

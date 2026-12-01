@@ -19,7 +19,7 @@ test-formal:
 	python3 tools/run_formal.py --mode all
 
 visual-review:
-	python3 -c "import sys; sys.path.insert(0, 'tools'); import renderer_reference; renderer_reference.golden_library()"
+	python3 -c "import sys; sys.path.insert(0, 'tools'); import renderer_reference; renderer_reference.build_visual_review()"
 
 test-sim:
 	python3 tools/run_sim.py

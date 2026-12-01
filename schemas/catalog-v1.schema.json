@@ -8,6 +8,11 @@
   "properties": {
     "schemaVersion": {"const": 1},
     "generation": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "collections": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[^\\u0000]*$"}
+    },
     "games": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/game"}}
   },
   "$defs": {

@@ -36,8 +36,8 @@ AUTHOR = "alfatreze"
 SHORTNAME = "SpectrumDeck"
 CORE_DIR_NAME = f"{AUTHOR}.{SHORTNAME}"
 PLATFORM_ID = "spectrumdeck"
-DEFAULT_VERSION = "0.1.0-m0"
-DEFAULT_DATE = "2026-11-30"
+DEFAULT_VERSION = "0.2.0-m1"
+DEFAULT_DATE = "2026-12-01"
 
 
 def load_font(path: str, size: int, index: int = 0) -> ImageFont.FreeTypeFont:
@@ -225,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{SHORTNAME} ({args.version})",
         f"Author: {AUTHOR}",
         "",
-        "* Hardware-validated Cyclone V M0 baseline (4 timing corners clean)",
+        "* M1 Companion Transport & Guest-Hold FSM (16/16 timing checks clean)",
         "* Supports 48K / 128K / +2A / +3 / Pentagon modes",
         "* Requires boot.rom placed in /Assets/spectrumdeck/alfatreze.SpectrumDeck/",
         "* Media slots: Disk, Tape, Snapshot (.z80/.sna), DivMMC (.vhd)",

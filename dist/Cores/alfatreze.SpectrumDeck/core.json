@@ -9,8 +9,8 @@
             "description": "ZX Spectrum core with SpectrumDeck architecture (M0)",
             "author": "alfatreze",
             "url": "https://github.com/alfatreze/SpectrumDeck",
-            "version": "0.1.0-m0",
-            "date_release": "2026-11-30"
+            "version": "0.2.0-m1",
+            "date_release": "2026-12-01"
         },
         "framework": {
             "target_product": "Analogue Pocket",

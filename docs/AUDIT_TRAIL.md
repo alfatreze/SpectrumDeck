@@ -145,3 +145,18 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `code-review` (source + upstream commit/issue + Fit #5 report audit; no RTL edits applied yet).
 - **What was NOT run:** RTL edits and synthesis benchmarks for M2/M3 fixes (scheduled after M1 Quartus fit & Pocket validation).
 - **Next gate:** Collect M1 `--stage fit` results (`task-1720`) -> repackage & Pocket-verify M1 -> begin M2 with `ADR-006`..`ADR-009`.
+
+## AT-014 — M1 4-Corner Quartus Timing Closure (`Fit #1`..`Fit #3`) & `0.2.0-m1` Package (2026-12-01)
+- **Summary:**
+  - **M1 Fit #1 (`13ae278`, `14,768 / 18,480` ALMs [80%], `203 / 308` M10Ks [66%], `build/core.rbf_r` `1,850,244 B` `3caa4384`):** Passed 14/16 timing checks (zero M1 companion paths failing). Slow setup on `clk_sys` (`112 MHz`) dipped to `-0.553 ns` (`TNS -3.032 ns`) at Slow 85 °C and `-0.400 ns` (`TNS -1.045 ns`) at Slow 0 °C across legacy `smart_tape` comparator chains (`28/30` paths) and `wd1793:edsk_addr[1]->[2]` (`2/30` paths, missing `edsk_addr*` in `wd_ce_to`).
+  - **Timing closure step 1 (`333c26f`):** Pre-registered `read_cnt_nz`, `tick_nz`, `bitcnt_le1`, `bitcnt_nz` flags in `src/fpga/core/tape.sv` and added `ic|wd1793|edsk_addr*` to `wd_ce_to` in `src/fpga/core/core_constraints.sdc` (`# PROVED-BY: ce_cadence.sby`), verified full `make verdict` (`VERDICT OK`). **M1 Fit #2** cleared every `tape.sv` and `wd1793` path (`Slow 0 °C -0.016 ns` / `TNS -0.027 ns`, `Slow 85 °C -0.374 ns` / `TNS -2.636 ns`, `14,746` ALMs), isolating all 30 remaining worst paths to the 32-M10K `dpram:vram` Port A write-enable fanout.
+  - **Timing closure step 2 (`75999ee`):** Registered `vram` Port A write inputs (`vram_waddr_r`, `vram_wdata_r`, `vram_wren_r`) on `112 MHz` `clk_sys` (`src/fpga/core/core_top.sv`) and verified `json`/`lint`/`sim` (`VERDICT OK`).
+  - **M1 Fit #3 (`75999ee` — CLEAN 16/16 GREEN PASS):** Zero `Critical Warning (332148)` across the entire 4-corner report:
+    - `Slow 1100mV 85C`: Setup **`+0.238 ns`**, Hold **`+0.308 ns`**, Recovery **`+2.664 ns`**, Removal **`+0.822 ns`**
+    - `Slow 1100mV 0C`: Setup **`+0.234 ns`**, Hold **`+0.292 ns`**, Recovery **`+2.998 ns`**, Removal **`+0.767 ns`**
+    - `Fast 1100mV 85C`: Setup **`+2.941 ns`**, Hold **`+0.088 ns`**, Recovery **`+5.518 ns`**, Removal **`+0.291 ns`**
+    - `Fast 1100mV 0C`: Setup **`+3.108 ns`**, Hold **`+0.030 ns`**, Recovery **`+5.881 ns`**, Removal **`+0.260 ns`**
+    - **Footprint & Package:** `14,730 / 18,480` ALMs (`80%`), `203 / 308` M10K blocks (`66%`, `50%` bits), `14 / 66` DSPs (`21%`), `29` inferred RAMs, `0` MLAB bits, `build/core.rbf_r` (`1,864,640 B`, SHA-256 `c11a5332fe7044e1bb125265c7ce08254ba78b34e1306843e02646bf69f2ca06`), repackaged as `0.2.0-m1` (`check_pocket_json.py` `OK`, `check_package.py` `SAME`).
+- **Evidence label:** `quartus` (clean 4-corner pass), `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
+- **What was NOT run:** Pocket hardware boot/probe verification of `0.2.0-m1` (`c11a5332fe7044e1`).
+- **Next gate:** After owner confirmation, install `0.2.0-m1` onto `/Volumes/Pock` via `tools/install_pocket_core.py --yes` and verify `SPECTRUMDECK M1` guest hold + `0x0181` companion probe + `A` release to Spectrum 128K on Pocket hardware.

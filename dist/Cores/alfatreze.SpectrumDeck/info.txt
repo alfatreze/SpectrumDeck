@@ -1,7 +1,7 @@
-SpectrumDeck (0.1.0-m0)
+SpectrumDeck (0.2.0-m1)
 Author: alfatreze
 
-* Hardware-validated Cyclone V M0 baseline (4 timing corners clean)
+* M1 Companion Transport & Guest-Hold FSM (16/16 timing checks clean)
 * Supports 48K / 128K / +2A / +3 / Pentagon modes
 * Requires boot.rom placed in /Assets/spectrumdeck/alfatreze.SpectrumDeck/
 * Media slots: Disk, Tape, Snapshot (.z80/.sna), DivMMC (.vhd)

@@ -202,8 +202,19 @@ end
 
 ////
 
-wire       rd = nWR & ~nRD;
-wire       wr = ~nWR & nRD;
+wire       rd_raw = nWR & ~nRD;
+wire       wr_raw = ~nWR & nRD;
+reg        rd = 1'b0;
+reg        wr = 1'b0;
+always @(posedge clk_sys) begin
+    if (reset) begin
+        rd <= 1'b0;
+        wr <= 1'b0;
+    end else begin
+        rd <= rd_raw;
+        wr <= wr_raw;
+    end
+end
 reg [7:0] i_total_sectors;
 
 reg  [7:0] m_status;  //main status register

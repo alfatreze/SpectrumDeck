@@ -87,6 +87,15 @@ wire [2:0] CMD_AUTO_REFRESH    = 3'b001;
 wire [2:0] CMD_LOAD_MODE       = 3'b000;
 
 reg [15:0] refresh_count = startup_refresh_max - sdram_startup_cycles;
+reg        refresh_due   = 1'b0;
+reg        refresh_over  = 1'b0;
+reg        st_precharge  = 1'b0;
+reg        st_ref1       = 1'b0;
+reg        st_ref2       = 1'b0;
+reg        st_mode       = 1'b0;
+reg        st_ext        = 1'b0;
+reg        st_done       = 1'b0;
+reg [24:0] new_addr      = 25'd0;
 reg  [2:0] command;
 reg [24:0] save_addr;
 
@@ -128,6 +137,14 @@ always @(posedge clk) begin
 	SDRAM_DQ <= 16'bZ;
 	command  <= CMD_NOP;
 	refresh_count  <= refresh_count+1'b1;
+	refresh_due  <= (state != STATE_STARTUP) && (refresh_count >= cycles_per_refresh - 16'd1);
+	refresh_over <= (state != STATE_STARTUP) && (refresh_count >= cycles_per_refresh);
+	st_precharge <= (state == STATE_STARTUP) && (refresh_count == startup_refresh_max - 16'd64);
+	st_ref1      <= (state == STATE_STARTUP) && (refresh_count == startup_refresh_max - 16'd55);
+	st_ref2      <= (state == STATE_STARTUP) && (refresh_count == startup_refresh_max - 16'd46);
+	st_mode      <= (state == STATE_STARTUP) && (refresh_count == startup_refresh_max - 16'd37);
+	st_ext       <= (state == STATE_STARTUP) && (refresh_count == startup_refresh_max - 16'd28);
+	st_done      <= (state == STATE_STARTUP) && (refresh_count == startup_refresh_max);
 
 	data_ready_delay <= {1'b0, data_ready_delay[CAS_LATENCY+1:1]};
 
@@ -138,32 +155,35 @@ always @(posedge clk) begin
 			SDRAM_A    <= 0;
 			SDRAM_BA   <= 0;
 
-			if (refresh_count == startup_refresh_max-63) begin
+			if (st_precharge) begin
 				command     <= CMD_PRECHARGE;
 				SDRAM_A[10] <= 1;  // all banks
 				SDRAM_BA    <= 2'b00;
 			end
-			if (refresh_count == startup_refresh_max-54) begin
+			if (st_ref1) begin
 				command     <= CMD_AUTO_REFRESH;
 			end
-			if (refresh_count == startup_refresh_max-45) begin
+			if (st_ref2) begin
 				command     <= CMD_AUTO_REFRESH;
 			end
-			if (refresh_count == startup_refresh_max-36) begin
+			if (st_mode) begin
 				command     <= CMD_LOAD_MODE;
 				SDRAM_A     <= MODE;
 			end
 
-			if (refresh_count == startup_refresh_max-27) begin
+			if (st_ext) begin
 				command     <= CMD_LOAD_MODE;
 				SDRAM_BA    <= 2'b10; // extended mode: full array, full drive
 				SDRAM_A     <= 0;
 			end
 
-			if(!refresh_count) begin
+			if(st_done) begin
 				state   <= STATE_IDLE;
 				ready   <= 1;
 				refresh_count <= 46; // elapsed since second startup refresh
+				refresh_due   <= 1'b0;
+				refresh_over  <= 1'b0;
+				st_done       <= 1'b0;
 			end
 		end
 
@@ -178,29 +198,33 @@ always @(posedge clk) begin
 		STATE_IDLE_1: begin
 			state      <= STATE_IDLE;
 			// mask possible refresh to reduce colliding.
-			if(refresh_count > cycles_per_refresh) begin
+			if(refresh_over) begin
 				state    <= STATE_IDLE_9;
 				command  <= CMD_AUTO_REFRESH;
 				refresh_count <= 0;
+				refresh_due   <= 1'b0;
+				refresh_over  <= 1'b0;
 			end
 		end
 
 		STATE_IDLE: begin
 			// Priority is to issue a refresh if one is outstanding
-			if(refresh_count >= cycles_per_refresh) begin
+			if(refresh_due) begin
 				state <= STATE_IDLE_9;
 				command <= CMD_AUTO_REFRESH;
 				refresh_count <= 0;
+				refresh_due   <= 1'b0;
+				refresh_over  <= 1'b0;
 			end
 			else if(new_rd | new_we) begin	//three cycles exceed the 18 ns tRCD limit
 				new_we   <= 0;
 				new_rd   <= 0;
-				save_addr<= addr;
+				save_addr<= new_addr;
 				save_we  <= new_we;
 				state    <= STATE_OPEN_1;
 				command  <= CMD_ACTIVE;
-				SDRAM_A  <= addr[13:1];
-				SDRAM_BA <= addr[24:23];
+				SDRAM_A  <= new_addr[13:1];
+				SDRAM_BA <= new_addr[24:23];
 			end
 		end
 
@@ -228,16 +252,24 @@ always @(posedge clk) begin
 
 
 	old_we <= we;
-	if(we & ~old_we) {ready, new_we, new_data} <= {1'b0, 1'b1, din};
+	if(we & ~old_we) {ready, new_we, new_data, new_addr} <= {1'b0, 1'b1, din, addr};
 
 	old_rd <= rd;
 	if(rd & ~old_rd) begin
 		if(ready & ~save_we & (save_addr[24:1] == addr[24:1])) save_addr <= addr;
-			else {ready, new_rd} <= {1'b0, 1'b1};
+			else {ready, new_rd, new_addr} <= {1'b0, 1'b1, addr};
 	end
 	if(init) begin
 		state <= STATE_STARTUP;
 		refresh_count <= startup_refresh_max - sdram_startup_cycles;
+		refresh_due <= 1'b0;
+		refresh_over <= 1'b0;
+		st_precharge <= 1'b0;
+		st_ref1 <= 1'b0;
+		st_ref2 <= 1'b0;
+		st_mode <= 1'b0;
+		st_ext <= 1'b0;
+		st_done <= 1'b0;
 		command <= CMD_NOP;
 		SDRAM_DQ <= 16'bZ;
 		data_ready_delay <= 0;

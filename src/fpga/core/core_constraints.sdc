@@ -124,6 +124,9 @@ foreach prefix {ic|integration|transport|command_link|request_box ic|integration
 set release_nodes [get_registers {ic|supervisor_release|release_pipe* ic|icb|bridge_release|release_pipe* ic|guest_release|release_pipe*}]
 if {[get_collection_size $release_nodes] != 9} { error "Expected three preserved three-stage reset release chains" }
 set_false_path -from [get_registers {ic|icb|reset_n}] -to $release_nodes
+set gfx_56_release_nodes [get_registers {ic|gfx_56_release|release_pipe*}]
+if {[get_collection_size $gfx_56_release_nodes] != 3} { error "Expected preserved gfx_56 three-stage reset release chain" }
+set_false_path -from [get_registers {ic|icb|reset_n}] -to $gfx_56_release_nodes
 
 # PROVED-BY: tests/formal/companion_slot_router/companion_slot_router.sby (latched bridge overflow synchronized into clk_pico)
 set update_overflow_src [get_registers {ic|integration_updates|source_overflow}]

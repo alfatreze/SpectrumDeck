@@ -881,3 +881,8 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/companion_native_ioctl_bus.s
 set_global_assignment -name SYSTEMVERILOG_FILE core/companion_native_integration_island.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/companion_update_event_channel.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/companion_slot_update_router.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/sd_sram_ctrl.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/sd_draw_engine.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/sd_scanout.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/sd_compositor.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/sd_gfx_subsystem.sv

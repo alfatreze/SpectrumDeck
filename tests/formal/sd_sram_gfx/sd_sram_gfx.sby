@@ -1,0 +1,22 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 12
+cover: mode cover
+cover: depth 20
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv sd_sram_ctrl.sv sd_sram_gfx_top.sv
+prep -top sd_sram_gfx_top
+async2sync
+
+[files]
+../../../src/fpga/core/sd_sram_ctrl.sv
+sd_sram_ctrl_formal.svh
+sd_sram_gfx_top.sv

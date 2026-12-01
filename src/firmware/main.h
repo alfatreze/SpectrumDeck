@@ -131,8 +131,8 @@ const char keyboard[5] [14] = {
 
 
 #define AUTO_KEY_MAX 9
-#define AUTO_KEY_DELAY 29000
-#define AUTO_KEY_REPEAT 2000
+#define AUTO_KEY_DELAY 58000
+#define AUTO_KEY_REPEAT 4000
 
 const int auto_key[AUTO_KEY_MAX] [2] = {	
 	{255,255},

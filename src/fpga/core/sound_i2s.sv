@@ -83,11 +83,11 @@ module sound_i2s #(
 
   // Can center unsigned in signed interval by flipping high bit
   wire [CHANNEL_WIDTH - 1:0] sign_converted_audio_l = {
-    audio_l[CHANNEL_WIDTH-1:CHANNEL_WIDTH-1], audio_l[CHANNEL_WIDTH-2:0]
+    ~audio_l[CHANNEL_WIDTH-1], audio_l[CHANNEL_WIDTH-2:0]
   };
 
   wire [CHANNEL_WIDTH - 1:0] sign_converted_audio_r = {
-    audio_r[CHANNEL_WIDTH-1:CHANNEL_WIDTH-1], audio_r[CHANNEL_WIDTH-2:0]
+    ~audio_r[CHANNEL_WIDTH-1], audio_r[CHANNEL_WIDTH-2:0]
   };
 
   wire [31:0] audgen_sampdata;

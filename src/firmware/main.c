@@ -1272,8 +1272,7 @@ void processInput()
 	
 	
 	
-	//if ((mask & START) && (!(mask & L_TRIG)) && (joyclear==1))	{
-	if ((mask & START) && (joyclear==1))	{
+	if ((mask & START) && !(mask & L_TRIG) && (joyclear==1))	{
 		if (menu_on) {
 			menu_on=0;
 			IO_RW(IO_MENU_ON)=0;
@@ -1291,7 +1290,7 @@ void processInput()
 		joyclear=0;
 	}
 	
-	if ((mask & SELECT) && (joyclear==1))	{
+	if ((mask & SELECT) && !(mask & L_TRIG) && (joyclear==1))	{
 		if (kb_on) {
 			kb_on=0;
 			IO_RW(IO_KB_ON)=0;

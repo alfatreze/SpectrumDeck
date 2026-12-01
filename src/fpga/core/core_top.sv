@@ -6,7 +6,9 @@
 
 `default_nettype none
 
-module core_top (
+module core_top #(
+    parameter bit ENABLE_GENERAL_SOUND = 1'b0
+) (
 
 //
 // physical connections
@@ -295,12 +297,20 @@ assign dram_ras_n = 'h1;
 assign dram_cas_n = 'h1;
 assign dram_we_n = 'h1;
 */
-assign sram_a = 'h0;
-assign sram_dq = {16{1'bZ}};
-assign sram_oe_n  = 1;
-assign sram_we_n  = 1;
-assign sram_ub_n  = 1;
-assign sram_lb_n  = 1;
+wire [16:0] gfx_sram_a;
+wire [15:0] gfx_sram_dq_out;
+wire        gfx_sram_dq_oe;
+wire        gfx_sram_oe_n;
+wire        gfx_sram_we_n;
+wire        gfx_sram_ub_n;
+wire        gfx_sram_lb_n;
+
+assign sram_a    = gfx_sram_a;
+assign sram_dq   = gfx_sram_dq_oe ? gfx_sram_dq_out : 16'hZZZZ;
+assign sram_oe_n = gfx_sram_oe_n;
+assign sram_we_n = gfx_sram_we_n;
+assign sram_ub_n = gfx_sram_ub_n;
+assign sram_lb_n = gfx_sram_lb_n;
 
 assign dbg_tx = 1'bZ;
 assign user1 = 1'bZ;
@@ -812,19 +822,21 @@ wire        psg_rd  = psg_sel & addr[14];
 reg         psg_reset;
 reg         psg_active;
 
-wire        aud_reset = reset | psg_reset;
+wire        aud_reset = reset;
+
+reg aud_p1, aud_p2, aud_p3;
+always @(posedge clk_aud) begin
+	aud_p1 <= pause;
+	aud_p2 <= aud_p1;
+	aud_p3 <= aud_p2;
+end
 
 reg  ce_ym;  //3.5MHz
 always @(posedge clk_aud) begin
 	reg [3:0] counter = 0;
-	reg p1,p2,p3;
-	
-	p1 <= pause;
-	p2 <= p1;
-	p3 <= p2;
 
 	counter <=  counter + 1'd1;
-	ce_ym   <= !counter & ~p3;
+	ce_ym   <= !counter & ~aud_p3;
 end
 
 // Turbosound FM: dual YM2203 chips
@@ -853,7 +865,7 @@ always @(posedge clk_aud) begin
 	counter <=  counter + 1'd1;
 	if(counter == 6) counter <= 0;
 	
-	ce_saa <= !counter;
+	ce_saa <= !counter & ~aud_p3;
 end
 
 wire [7:0] saa_l;
@@ -882,147 +894,108 @@ saa1099 saa1099
 	.out_r(saa_r)
 );
 
-wire [7:0] gs_dout;
-wire [14:0] gs_l, gs_r;
+wire        gs_sel;
+wire  [7:0] gs_dout;
+wire signed [14:0] gs_l, gs_r;
 
-reg ce_gs = 0;
-always @(posedge clk_aud) ce_gs <= ~ce_gs;
+generate
+if (ENABLE_GENERAL_SOUND) begin : gen_general_sound
+	reg ce_gs = 0;
+	always @(posedge clk_aud) if (~aud_p3) ce_gs <= ~ce_gs;
 
-gs #("core/gs105b.mif") gs
-(
-	.RESET(aud_reset),
-	.CLK(clk_aud),
-	.CE(ce_gs),
+	wire [20:0] gs_mem_addr;
+	wire  [7:0] gs_mem_dout;
+	wire  [7:0] gs_mem_din;
+	wire        gs_mem_rd;
+	wire        gs_mem_wr;
+	wire        gs_mem_busy;
+	wire        gs_mem_ready = ~gs_mem_busy;
+	reg   [7:0] gs_mem_mask;
 
-	.A(addr[3]),
-	.DI(cpu_dout),
-	.DO(gs_dout),
-	.CS_n(~nM1 | nIORQ | ~gs_sel),
-	.WR_n(nWR),
-	.RD_n(nRD),
+	always_comb begin
+		gs_mem_mask = 0;
+		case(status[21:20])
+			0: if(gs_mem_addr[20:19]) gs_mem_mask = 8'hFF;
+			1: if(gs_mem_addr[20])    gs_mem_mask = 8'hFF;
+		 2,3:                        gs_mem_mask = 0;
+		endcase
+	end
 
-	.MEM_ADDR(gs_mem_addr),
-	.MEM_DI(gs_mem_din),
-	.MEM_DO(gs_mem_dout | gs_mem_mask),
-	.MEM_RD(gs_mem_rd),
-	.MEM_WR(gs_mem_wr),
-	.MEM_WAIT(~gs_mem_ready),
+	gs #("core/gs105b.mif") gs
+	(
+		.RESET(aud_reset),
+		.CLK(clk_aud),
+		.CE(ce_gs),
 
-	.OUTL(gs_l),
-	.OUTR(gs_r)
-);
+		.A(addr[3]),
+		.DI(cpu_dout),
+		.DO(gs_dout),
+		.CS_n(~nM1 | nIORQ | ~gs_sel),
+		.WR_n(nWR),
+		.RD_n(nRD),
 
-wire [20:0] gs_mem_addr;
-wire  [7:0] gs_mem_dout;
-wire  [7:0] gs_mem_din;
-wire        gs_mem_rd;
-wire        gs_mem_wr;
-wire        gs_mem_busy;
-wire        gs_mem_ready=~gs_mem_busy;
-reg   [7:0] gs_mem_mask;
+		.MEM_ADDR(gs_mem_addr),
+		.MEM_DI(gs_mem_din),
+		.MEM_DO(gs_mem_dout | gs_mem_mask),
+		.MEM_RD(gs_mem_rd),
+		.MEM_WR(gs_mem_wr),
+		.MEM_WAIT(~gs_mem_ready),
 
-always_comb begin
-	gs_mem_mask = 0;
-	case(status[21:20])
-		0: if(gs_mem_addr[20:19]) gs_mem_mask = 8'hFF;
-		1: if(gs_mem_addr[20])    gs_mem_mask = 8'hFF;
-	 2,3:                        gs_mem_mask = 0;
-	endcase
+		.OUTL(gs_l),
+		.OUTR(gs_r)
+	);
+
+	psram #(
+		.CLOCK_SPEED(56)
+	) u_psram (
+		.clk(clk_aud),
+		.bank_sel(1'b0),
+		.addr({1'b0,gs_mem_addr}),
+		.write_en(gs_mem_wr),
+		.data_in({gs_mem_din,gs_mem_din}),
+		.write_high_byte(1'b0),
+		.write_low_byte(1'b1),
+
+		.read_en(gs_mem_rd),
+		.read_avail(),
+		.data_out(gs_mem_dout[7:0]),
+
+		.busy(gs_mem_busy),
+
+		// PSRAM signals
+		.cram_a(cram0_a),
+		.cram_dq(cram0_dq),
+		.cram_wait(cram0_wait),
+		.cram_clk(cram0_clk),
+		.cram_adv_n(cram0_adv_n),
+		.cram_cre(cram0_cre),
+		.cram_ce0_n(cram0_ce0_n),
+		.cram_ce1_n(cram0_ce1_n),
+		.cram_oe_n(cram0_oe_n),
+		.cram_we_n(cram0_we_n),
+		.cram_ub_n(cram0_ub_n),
+		.cram_lb_n(cram0_lb_n)
+	);
+
+	assign gs_sel = (addr[7:0] ==? 'b1011?011) & ~&status[21:20];
+end else begin : gen_no_general_sound
+	assign gs_sel      = 1'b0;
+	assign gs_dout     = 8'hFF;
+	assign gs_l        = 15'sd0;
+	assign gs_r        = 15'sd0;
+	assign cram0_a     = 6'h0;
+	assign cram0_dq    = 16'hZZZZ;
+	assign cram0_clk   = 1'b0;
+	assign cram0_adv_n = 1'b1;
+	assign cram0_cre   = 1'b0;
+	assign cram0_ce0_n = 1'b1;
+	assign cram0_ce1_n = 1'b1;
+	assign cram0_oe_n  = 1'b1;
+	assign cram0_we_n  = 1'b1;
+	assign cram0_ub_n  = 1'b1;
+	assign cram0_lb_n  = 1'b1;
 end
-
-/*assign DDRAM_CLK = clk_aud;
-ddram ddram
-(
-	.*,
-
-	.addr(gs_mem_addr),
-	.dout(gs_mem_dout),
-	.din(gs_mem_din),
-	.we(gs_mem_wr),
-	.rd(gs_mem_rd),
-	.ready(gs_mem_ready)
-);*/
-
-
-/*assign	cram0_a[21:16]={1'b0,gs_mem_addr[20:16]};
-assign	gs_mem_dout=cram0_dq[7:0];
-assign	cram0_dq=gs_mem_wr?{gs_mem_din,gs_mem_din}:gs_mem_rd?{16{1'bZ}}:gs_mem_addr[15:0];
-assign	cram0_ub_n=0;
-assign	cram0_lb_n=0;
-assign	cram0_we_n=~gs_mem_wr;
-assign	cram0_oe_n=~gs_mem_rd;
-assign	cram0_ce0_n=0;
-assign	cram0_ce1_n=0;
-assign	cram0_cre=0;
-assign	cram0_clk = 0;
-assign	cram0_adv_n = 1;
-*/
-  // Generate a clock enable signal in the 32MHz domain that is aligned with
-  // the corresponding clk_8mhz_1mhz_ph[12]_en signals in the 8MHz domain.
-  /*reg [3:0] clk_32mhz_cntr;
-  wire clk_32mhz_1mhz_ph12_en;
-  assign clk_32mhz_1mhz_ph12_en = clk_32mhz_cntr[3:0] == 0;
-  always @(posedge clk_32mhz) begin
-    if (rst) clk_32mhz_cntr <= 10; // XXX: This is a bit arbitrary but BAD: 13,0,15 GOOD: 10
-    else clk_32mhz_cntr <= clk_32mhz_cntr + 1;
-  end*/
-
-  // Then use it to synchronize transactions of the PSRAM controller to the two
-  // phases of the C64 core. Since clk_8mhz and clk_32mhz are 'related
-  // clocks' the tools should take care of the rest (I hope).
-  /*wire psram_wen;
-  assign psram_wen = clk_32mhz_1mhz_ph12_en & (ext_rom_cart_we | c64_cart_we);
-  wire psram_ren;
-  assign psram_ren = clk_32mhz_1mhz_ph12_en & ~(ext_rom_cart_we | c64_cart_we);*/
-
-  psram #(
-    .CLOCK_SPEED(56)
-  ) u_psram (
-    .clk(clk_aud),
-    .bank_sel(1'b0),
-    .addr({1'b0,gs_mem_addr}),
-    .write_en(gs_mem_wr),
-    .data_in({gs_mem_din,gs_mem_din}),
-    .write_high_byte(1'b0),
-    .write_low_byte(1'b1),
-
-    .read_en(gs_mem_rd),
-    .read_avail(),
-    .data_out(gs_mem_dout[7:0]),
-
-    .busy(gs_mem_busy),
-
-    // PSRAM signals
-    .cram_a(cram0_a),
-    .cram_dq(cram0_dq),
-    .cram_wait(cram0_wait),
-    .cram_clk(cram0_clk),
-    .cram_adv_n(cram0_adv_n),
-    .cram_cre(cram0_cre),
-    .cram_ce0_n(cram0_ce0_n),
-    .cram_ce1_n(cram0_ce1_n),
-    .cram_oe_n(cram0_oe_n),
-    .cram_we_n(cram0_we_n),
-    .cram_ub_n(cram0_ub_n),
-    .cram_lb_n(cram0_lb_n)
-  );
-
-
-//output  wire    [21:16] cram0_a,
-//inout   wire    [15:0]  cram0_dq,
-//input   wire            cram0_wait,
-//output  wire            cram0_clk,
-//output  wire            cram0_adv_n,
-//output  wire            cram0_cre,
-//output  wire            cram0_ce0_n,
-//output  wire            cram0_ce1_n,
-//output  wire            cram0_oe_n,
-//output  wire            cram0_we_n,
-//output  wire            cram0_ub_n,
-//output  wire            cram0_lb_n,
-
-
-wire gs_sel = (addr[7:0] ==? 'b1011?011) & ~&status[21:20];
+endgenerate
 
 localparam [3:0] comp_f = 4;
 localparam [3:0] comp_a = 2;
@@ -1041,8 +1014,19 @@ endfunction
 reg [15:0] audio_l, audio_r;
 always @(posedge clk_aud) begin
 	reg [15:0] pre_l, pre_r;
-	pre_l <= {ts_l,4'd0} + {{3{gs_l[14]}}, gs_l[13:1]} + {2'b00, saa_l, 6'd0} + {3'b000, ear_out, mic_out, tape_aud, 10'd0};
-	pre_r <= {ts_r,4'd0} + {{3{gs_r[14]}}, gs_r[13:1]} + {2'b00, saa_r, 6'd0} + {3'b000, ear_out, mic_out, tape_aud, 10'd0};
+	reg signed [17:0] sum_l, sum_r;
+
+	sum_l = $signed({{2{ts_l[11]}}, ts_l, 4'd0}) +
+	        $signed({{5{gs_l[14]}}, gs_l[13:1]}) +
+	        $signed({4'b0000, saa_l, 6'd0}) +
+	        $signed({5'b00000, ear_out, mic_out, tape_aud, 10'd0});
+	sum_r = $signed({{2{ts_r[11]}}, ts_r, 4'd0}) +
+	        $signed({{5{gs_r[14]}}, gs_r[13:1]}) +
+	        $signed({4'b0000, saa_r, 6'd0}) +
+	        $signed({5'b00000, ear_out, mic_out, tape_aud, 10'd0});
+
+	pre_l <= (sum_l > 18'sd32767) ? 16'sh7FFF : (sum_l < -18'sd32768) ? 16'sh8000 : sum_l[15:0];
+	pre_r <= (sum_r > 18'sd32767) ? 16'sh7FFF : (sum_r < -18'sd32768) ? 16'sh8000 : sum_r[15:0];
 
 	audio_l <= compr(pre_l);
 	audio_r <= compr(pre_r);
@@ -1133,42 +1117,62 @@ wire       snow_ena = status[25] & &turbo & ~plus3;
 wire       I,R,G,B;
 wire [7:0] ulap_color;
 	
-//ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]));
-ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]),	.HOut(ULA_HC),.VOut(ULA_VC),.borderon(~status[4]));
+reg [1:0] gfx_mode_sys;
+always @(posedge clk_sys) gfx_mode_sys <= gfx_committed_mode;
 
-wire ce_sys = ce_7mp | (mode512 & ce_7mn);
-reg ce_sys1;
+//ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]));
+ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]), .HOut(ULA_HC), .VOut(ULA_VC), .borderon((gfx_mode_sys == 2'd1) ? 1'b1 : ~status[4]));
+
+reg ce_7mp_s1, ce_7mn_s1;
 always @(posedge clk_sys) begin
-	reg [1:0] ce_sys2;
-	ce_sys2 <= {ce_sys2[0],ce_sys};
-	ce_sys1 <= |ce_sys2;
+	reg [1:0] p_d, n_d;
+	p_d <= {p_d[0], ce_7mp};
+	n_d <= {n_d[0], ce_7mn};
+	ce_7mp_s1 <= |p_d;
+	ce_7mn_s1 <= |n_d;
 end
 
 wire CLK_VIDEO = clk_56;
 
-reg ce_pix;
+reg ce_pix_7m, ce_pix_sub;
 always @(posedge CLK_VIDEO) begin
-	reg ce1;
-	ce1 <= ce_sys1;
-	ce_pix <= ce1;
+	reg p1, n1;
+	p1 <= ce_7mp_s1;
+	n1 <= ce_7mn_s1;
+	ce_pix_7m <= p1;
+	ce_pix_sub <= n1;
 end
+
+wire [7:0] ula_r_raw, ula_g_raw, ula_b_raw;
+assign {ula_g_raw, ula_r_raw, ula_b_raw} =
+	(!ulap_ena) ? {G, G, {6{I & G}}, R, R, {6{I & R}}, B, B, {6{I & B}}} :
+	(!ulap_mono) ? {{2{ulap_color[7:5]}}, ulap_color[7:6], {2{ulap_color[4:2]}}, ulap_color[4:3], {4{ulap_color[1:0]}}} :
+	{3{ulap_color}};
+
+reg [7:0] r_sub, g_sub, b_sub;
+wire [8:0] r_avg = {1'b0, r_sub} + {1'b0, ula_r_raw};
+wire [8:0] g_avg = {1'b0, g_sub} + {1'b0, ula_g_raw};
+wire [8:0] b_avg = {1'b0, b_sub} + {1'b0, ula_b_raw};
 
 reg [7:0] Rx, Gx, Bx;
 reg       hs,vs,hbl,vbl;
-always @(posedge CLK_VIDEO) if (ce_pix) begin
-	hs <= HSync;
-	if(~hs & HSync) vs <= VSync;
+always @(posedge CLK_VIDEO) begin
+	if (ce_pix_sub) begin
+		r_sub <= ula_r_raw;
+		g_sub <= ula_g_raw;
+		b_sub <= ula_b_raw;
+	end
+	if (ce_pix_7m) begin
+		hs <= HSync;
+		if(~hs & HSync) vs <= VSync;
 
-	//hbl <= HBlank;
-	//vbl <= VBlank;
-	hbl <= PHBlank;
-	vbl <= PVBlank;
+		hbl <= PHBlank;
+		vbl <= PVBlank;
 
-	casex({ulap_ena, ulap_mono})
-		'b0X: {Gx,Rx,Bx} <= {G, G, {6{I & G}}, R, R, {6{I & R}}, B, B, {6{I & B}}};
-		'b10: {Gx,Rx,Bx} <= {{2{ulap_color[7:5]}}, ulap_color[7:6], {2{ulap_color[4:2]}}, ulap_color[4:3], {4{ulap_color[1:0]}}};
-		'b11: {Gx,Rx,Bx} <= {3{ulap_color}};
-	endcase
+		Rx <= mode512 ? r_avg[8:1] : ula_r_raw;
+		Gx <= mode512 ? g_avg[8:1] : ula_g_raw;
+		Bx <= mode512 ? b_avg[8:1] : ula_b_raw;
+	end
 end
 
 reg [9:0] vcrop;
@@ -1230,25 +1234,13 @@ wire [8:0] ULA_VC;
 wire osd_out;
 wire [14:0] osd_address=((ULA_VC-OSDY)*256) + (ULA_HC-OSDX) ;
 
-reg fdc_led;
-always @(posedge CLK_VIDEO) begin
- if (ULA_VC==240) fdc_led<=fdc_sel;
-end
-
-//Translation of 4 bit colour (Bright bit + 3 bit GBR)
-//wire [23:0] video_translate=I?{R,R,R,R,R,R,R,R,G,G,G,G,G,G,G,G,B,B,B,B,B,B,B,B}:{R,R,1'b0,R,R,3'b000,G,G,1'b0,G,G,3'b000,B,B,1'b0,B,B,3'b000};
 wire [23:0] video_translate={Rx,Gx,Bx};
 wire in_OSD_Area=((ULA_HC >= OSDX) && (ULA_HC < OSDX+OSDW) && (ULA_VC >= OSDY) && (ULA_VC < OSDY+OSDH));
 
-wire in_LED_Area=((ULA_HC >= 280) && (ULA_HC < 296) && (ULA_VC >= 200) && (ULA_VC < 208) && (!status[42]));
-wire [23:0] LED_State=fdc_led?24'hff0000:24'h400000;
-
 wire [23:0] video_inc_OSD_mask=in_OSD_Area?video_translate & 24'b010111110101111101011111:video_translate;
 wire [23:0] video_inc_OSD=(in_OSD_Area & osd_out)?24'b111111111111111111111111:video_inc_OSD_mask;
-//wire [23:0] video_final=osd_active?video_inc_OSD:video_translate;
 wire [23:0] video_pre_led=osd_active?video_inc_OSD:video_translate;
-wire [23:0] video_final=in_LED_Area?LED_State:video_pre_led;
-//wire vblank_frame=new_border_mode?{10'd0,status[4],10'd0,3'd0}:24'd0;		//change scaler slot if needed
+wire [23:0] comp_rgb;
 // APF RGB and sync are presented by video_output_stage.
 
 
@@ -1257,7 +1249,7 @@ wire [23:0] video_final=in_LED_Area?LED_State:video_pre_led;
   reg [2:0] hs_delay;
   reg vs_prev;
   reg de_prev;
-wire [23:0] video_slot_rgb = {10'b0, status[4], 10'b0, 3'b0};
+wire [23:0] video_slot_rgb = {10'b0, (gfx_mode_sys == 2'd1) ? 1'b0 : status[4], 10'b0, 3'b0};
 
   always @(posedge ce_7mp) begin//pix_clk) begin
     video_hs_reg  <= 0;
@@ -1267,7 +1259,7 @@ wire [23:0] video_slot_rgb = {10'b0, status[4], 10'b0, 3'b0};
     if (de) begin
       video_de_reg  <= 1;
 
-      video_rgb_reg <= video_final;
+      video_rgb_reg <= comp_rgb;
     end else if (de_prev && ~de) begin
       video_rgb_reg <= video_slot_rgb;
     end
@@ -1325,6 +1317,39 @@ wire pico_reset_n;
 reset_release supervisor_release(.clk(clk_pico), .async_reset_n(reset_n), .reset_n(pico_reset_n));
 wire guest_reset_n;
 reset_release guest_release(.clk(clk_sys), .async_reset_n(reset_n), .reset_n(guest_reset_n));
+wire gfx_56_reset_n;
+reset_release gfx_56_release(.clk(clk_56), .async_reset_n(reset_n), .reset_n(gfx_56_reset_n));
+
+wire        gfx_selected = pico_mem_valid && (pico_address[31:28] == 4'h7);
+wire        gfx_ready;
+wire [31:0] gfx_rdata;
+
+sd_gfx_subsystem u_gfx (
+    .clk_pico        (clk_pico),
+    .pico_reset_n    (pico_reset_n),
+    .clk_56          (clk_56),
+    .gfx_56_reset_n  (gfx_56_reset_n),
+    .selected        (gfx_selected),
+    .addr            (pico_address),
+    .wdata           (pico_mem_wr),
+    .wstrb           (pico_mem_wstrb),
+    .ready           (gfx_ready),
+    .rdata           (gfx_rdata),
+    .de              (de),
+    .vbl             (vbl),
+    .ce_pix_7m       (ce_pix_7m),
+    .guest_rgb       (video_pre_led),
+    .comp_rgb        (comp_rgb),
+    .committed_mode  (gfx_committed_mode),
+    .sram_a          (gfx_sram_a),
+    .sram_dq_out     (gfx_sram_dq_out),
+    .sram_dq_oe      (gfx_sram_dq_oe),
+    .sram_dq_in      (sram_dq),
+    .sram_oe_n       (gfx_sram_oe_n),
+    .sram_we_n       (gfx_sram_we_n),
+    .sram_ub_n       (gfx_sram_ub_n),
+    .sram_lb_n       (gfx_sram_lb_n)
+);
 
 reg pico_mem_ready;
 
@@ -1352,7 +1377,7 @@ reg pico_mem_ready;
       .resetn(pico_reset_n),
       .mem_valid(pico_mem_valid),	//output
       .mem_instr(pico_mem_instr),	//output
-      .mem_ready(integration_selected ? integration_ready : pico_mem_ready),	//input
+      .mem_ready(integration_selected ? integration_ready : gfx_selected ? gfx_ready : pico_mem_ready),	//input
       .mem_addr(pico_address),		//output
       .mem_wdata(pico_mem_wr),		//output
       .mem_wstrb(pico_mem_wstrb),	//output
@@ -1476,6 +1501,8 @@ supervisor_mmio #(.WORDS(MMIO_WORDS), .ADDRESSES(MMIO_ADDRESSES)) mmio_response 
 always_comb begin
     if (integration_selected) begin
         pico_mem_rd = integration_read_data;
+    end else if (gfx_selected) begin
+        pico_mem_rd = gfx_rdata;
     end else begin
         case (pico_address[31:28])
             4'h0: pico_mem_rd = pico_rom_dout;
@@ -1916,7 +1943,14 @@ mouse mouse( .*, .reset(cold_reset), .addr(addr[10:8]), .sel(), .dout(mouse_data
 wire       kemp_sel = addr[5:0] == 6'h1F;
 //reg  [7:0] kemp_dout;
 
-wire [7:0] kemp_dout =  vkb_state?8'h00:{2'b00, joyk}; //disable kempton input when virtual keyboard is active
+wire [1:0] gfx_committed_mode;
+
+reg ui_suppress_kemp;
+always @(posedge clk_sys) begin
+	ui_suppress_kemp <= menu_state | debug_state | (gfx_committed_mode != 2'd0);
+end
+
+wire [7:0] kemp_dout = (vkb_state != 2'b00 || ui_suppress_kemp) ? 8'h00 : {2'b00, joyk}; //disable kempton input when virtual keyboard or UI is active
 
 /*reg        kemp_mode = 0;
 always @(posedge clk_sys) begin
@@ -2405,7 +2439,7 @@ end
 
 //wire tape_aud    = ~status[1] & (tape_act ? ~tape_vin : tape_adc_act & ~tape_adc);
 wire tape_aud    = ~status[1] & (tape_act ? ~tape_vin : 1'b0);
-wire ula_tape_in = tape_act ? ~tape_vin : 1'b0;
+wire ula_tape_in = tape_act ? ~tape_vin : (ear_out | (~status[7] & mic_out));
 //wire ula_tape_in = tape_act ? ~tape_vin : tape_adc_act ? ~tape_adc : (ear_out | (~status[7] & mic_out));
 /*
 wire tape_adc, tape_adc_act;
@@ -2956,8 +2990,8 @@ end*/
 
   // Buffer audio to have better fitting on audio route
   always @(posedge clk_aud) begin
-    audio_buffer_l <= (pause_z80 || !integration_guest_reset_n)?16'h0:audio_l;
-	 audio_buffer_r <= (pause_z80 || !integration_guest_reset_n)?16'h0:audio_r;
+    audio_buffer_l <= (aud_p3 || pause_z80 || !integration_guest_reset_n)?16'h0:audio_l;
+	 audio_buffer_r <= (aud_p3 || pause_z80 || !integration_guest_reset_n)?16'h0:audio_r;
   end
 
   audio_mixer #(

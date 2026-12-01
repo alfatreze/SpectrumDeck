@@ -161,9 +161,9 @@ always @(posedge clk_sys) begin
 				else if (hc_next == 370) HSync <= 0;			
 			if (borderon) begin
 				if (hc_next == 302) PHBlank <= 1;
-					else if (hc_next == 428) PHBlank <= 0;
+					else if (hc_next == 430) PHBlank <= 0;
 			end else begin
-				if (hc_next == 270) PHBlank <= 1;
+				if (hc_next == 268) PHBlank <= 1;
 					else if (hc_next == 12) PHBlank <= 0;
 			end
 		end else if(m128) begin
@@ -175,7 +175,7 @@ always @(posedge clk_sys) begin
 				if (hc_next == 302) PHBlank <= 1;
 					else if (hc_next == 438) PHBlank <= 0;
 			end else begin
-				if (hc_next == 270) PHBlank <= 1;
+				if (hc_next == 268) PHBlank <= 1;
 					else if (hc_next == 12) PHBlank <= 0;
 			end
 		end else begin
@@ -187,9 +187,9 @@ always @(posedge clk_sys) begin
 				else if (hc_next == 368) HSync <= 0; //ULA 5C
 			if (borderon) begin
 				if (hc_next == 302) PHBlank <= 1;
-					else if (hc_next == 428) PHBlank <= 0;
+					else if (hc_next == 430) PHBlank <= 0;
 			end else begin
-				if (hc_next == 270) PHBlank <= 1;
+				if (hc_next == 268) PHBlank <= 1;
 					else if (hc_next == 12) PHBlank <= 0;
 			end
 		end
@@ -212,8 +212,8 @@ always @(posedge clk_sys) begin
 			if (vc_next == 248) VSync <= 1;			
 				else if (vc_next == 256) VSync <= 0;
 			if (borderon) begin
-				if (vc_next == 211) PVBlank <= 1;
-					else if (vc_next == 291) PVBlank <= 0;
+				if (vc_next == 210 && hc_next == 302) PVBlank <= 1;
+					else if (vc_next == 290 && hc_next == 302) PVBlank <= 0;
 			end else begin
 				if (vc_next == 192) PVBlank <= 1;
 					else if (vc_next == 0) PVBlank <= 0;
@@ -224,8 +224,8 @@ always @(posedge clk_sys) begin
 			if (vc_next == 240) VSync <= 1;			
 				else if (vc_next == 244) VSync <= 0;			
 			if (borderon) begin
-				if (vc_next == 216) PVBlank <= 1;
-					else if (vc_next == 287) PVBlank <= 0;
+				if (vc_next == 215 && hc_next == 302) PVBlank <= 1;
+					else if (vc_next == 286 && hc_next == 302) PVBlank <= 0;
 			end else begin
 				if (vc_next == 192) PVBlank <= 1;
 					else if (vc_next == 0) PVBlank <= 0;
@@ -236,8 +236,8 @@ always @(posedge clk_sys) begin
 			if (vc_next == 240) VSync <= 1;			
 				else if (vc_next == 244) VSync <= 0;
 			if (borderon) begin
-				if (vc_next == 216) PVBlank <= 1;
-					else if (vc_next == 288) PVBlank <= 0;
+				if (vc_next == 215 && hc_next == 302) PVBlank <= 1;
+					else if (vc_next == 287 && hc_next == 302) PVBlank <= 0;
 			end else begin
 				if (vc_next == 192) PVBlank <= 1;
 					else if (vc_next == 0) PVBlank <= 0;

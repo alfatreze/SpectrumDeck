@@ -129,6 +129,7 @@ def run_prove():
         ('reset_release', 'reset_release.sby', True, True),
         ('companion_broker', 'companion_broker.sby', True, True),
         ('companion_guest_hold', 'companion_guest_hold.sby', True, True),
+        ('sd_sram_gfx', 'sd_sram_gfx.sby', True, True),
     ]:
         if has_prove:
             rc, out = run_sby(FORMAL_DIR / name, sby_file, 'prove', f'{name}_prove')
@@ -193,6 +194,19 @@ def run_prove():
         ),
     ):
         raise RuntimeError('companion_guest_hold transport_idle mutant survived!')
+    mutants += 1
+
+    # sd_sram_gfx mutant (drop front-buffer write immunity guard)
+    if not run_mutant_file(
+        'src/fpga/core/sd_sram_ctrl.sv',
+        'if (draw_we && is_front_word(front_buf_sel, draw_addr)) begin',
+        'if (1\'b0 && draw_we && is_front_word(front_buf_sel, draw_addr)) begin',
+        FORMAL_DIR / 'sd_sram_gfx',
+        'sd_sram_gfx.sby',
+        'prove',
+        'sd_sram_ctrl_no_front_guard',
+    ):
+        raise RuntimeError('sd_sram_ctrl front-buffer write guard mutant survived!')
     mutants += 1
 
     return proofs, covers, mutants

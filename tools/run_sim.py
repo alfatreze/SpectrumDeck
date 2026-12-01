@@ -42,10 +42,22 @@ RTL_FILES = [
 ]
 
 
-def stage_dir(work, mutations=None):
+GFX_RTL_FILES = [
+    'src/fpga/apf/common.v',
+    'src/fpga/core/reset_release.sv',
+    'src/fpga/core/sd_sram_ctrl.sv',
+    'src/fpga/core/sd_draw_engine.sv',
+    'src/fpga/core/sd_scanout.sv',
+    'src/fpga/core/sd_compositor.sv',
+    'src/fpga/core/sd_gfx_subsystem.sv',
+    'tests/sim/tb_sd_gfx_subsystem.sv',
+]
+
+
+def stage_dir(work, mutations=None, rtl_files=RTL_FILES):
     mutations = mutations or {}
     staged = []
-    for rel in RTL_FILES:
+    for rel in rtl_files:
         src = ROOT / rel
         dst = work / src.name
         text = src.read_text(errors='replace')
@@ -55,36 +67,37 @@ def stage_dir(work, mutations=None):
             text = text.replace(old, new, 1)
         dst.write_text(text)
         staged.append(dst.name)
-    shutil.copyfile(ROOT / 'src/firmware/firmware.hex', work / 'firmware.hex')
+    if rtl_files is RTL_FILES:
+        shutil.copyfile(ROOT / 'src/firmware/firmware.hex', work / 'firmware.hex')
     return staged
 
 
-def run_verilator(work, staged, extra_flags=()):
+def run_verilator(work, staged, extra_flags=(), top='tb_supervisor_apf_system'):
     cmd = [
         'verilator', '--binary', '--timing', '-Wno-fatal', *extra_flags,
-        '--top-module', 'tb_supervisor_apf_system',
+        '--top-module', top,
         '--Mdir', str(work / 'obj'),
         *staged,
     ]
     c = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=180)
     if c.returncode != 0:
         return c.returncode, c.stdout + c.stderr
-    r = subprocess.run([str(work / 'obj/Vtb_supervisor_apf_system')],
-                       cwd=work, capture_output=True, text=True, timeout=60)
+    r = subprocess.run([str(work / f'obj/V{top}')],
+                       cwd=work, capture_output=True, text=True, timeout=120)
     return r.returncode, r.stdout + r.stderr
 
 
-def run_icarus(work, staged, extra_flags=()):
+def run_icarus(work, staged, extra_flags=(), top='tb_supervisor_apf_system'):
     cmd = [
         'iverilog', '-g2012', '-DICARUS_4STATE', *extra_flags,
-        '-s', 'tb_supervisor_apf_system', '-o', str(work / 'sim.vvp'),
+        '-s', top, '-o', str(work / 'sim.vvp'),
         *staged,
     ]
     c = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=60)
     if c.returncode != 0:
         return c.returncode, c.stdout + c.stderr
     r = subprocess.run(['vvp', str(work / 'sim.vvp')],
-                       cwd=work, capture_output=True, text=True, timeout=60)
+                       cwd=work, capture_output=True, text=True, timeout=120)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -132,7 +145,41 @@ def main():
             print('FAIL: uninitialized audio_control_cdc controls_valid X-prop mutant survived in Icarus 4-state!')
             return 1
 
-    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line}); 2/2 mutants killed')
+    # M2: Full 320x240 SRAM graphics subsystem (Verilator + Icarus 4-state + KB-014 mutant)
+    with tempfile.TemporaryDirectory(prefix='sd_gfx_verilator_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=GFX_RTL_FILES)
+        rc, out = run_verilator(w, staged, top='tb_sd_gfx_subsystem')
+        if rc != 0 or 'GFX_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Verilator sd_gfx_subsystem simulation failed')
+            return 1
+        gfx_line = next(l for l in out.splitlines() if 'GFX_SIM PASS:' in l)
+
+    with tempfile.TemporaryDirectory(prefix='sd_gfx_icarus_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=GFX_RTL_FILES)
+        rc, out = run_icarus(w, staged, top='tb_sd_gfx_subsystem')
+        if rc != 0 or 'GFX_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Icarus 4-state sd_gfx_subsystem simulation failed')
+            return 1
+
+    # Mutant 3: drop KB-014 zero-outside-DE guard in sd_compositor
+    with tempfile.TemporaryDirectory(prefix='sd_gfx_mut3_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=GFX_RTL_FILES, mutations={
+            'src/fpga/core/sd_compositor.sv': (
+                'if (!de_d1) begin\n                comp_rgb <= 24\'d0;',
+                'if (1\'b0 && !de_d1) begin\n                comp_rgb <= 24\'d0;',
+            ),
+        })
+        rc, _ = run_verilator(w, staged, top='tb_sd_gfx_subsystem')
+        if rc == 0:
+            print('FAIL: sd_compositor KB-014 zero-outside-DE mutant survived in Verilator!')
+            return 1
+
+    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line}); 3/3 mutants killed')
     return 0
 
 

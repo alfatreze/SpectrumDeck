@@ -195,7 +195,9 @@ module audio_mixer #(
   //! Pocket I2S Output
   //! ------------------------------------------------------------------------
 
-  sound_i2s sound_i2s (
+  sound_i2s #(
+      .SIGNED_INPUT(1)
+  ) sound_i2s (
       .audio_sclk(audio_sclk),
       .reset(!audio_async_reset_n),
 

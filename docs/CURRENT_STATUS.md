@@ -1,8 +1,9 @@
 # SpectrumDeck — Current Status
 
-**Updated:** 2026-12-01 · **Branch:** `spectrumdeck/reset-v2` · **Quartus Hold:** **LIFTED (M0 4-Corner Fit #5 PASSED GREEN)**
+**Updated:** 2026-12-01 · **Branch:** `spectrumdeck/reset-v2` · **Quartus Hold:** **LIFTED — M0 COMPLETE (Hardware-Validated on Analogue Pocket)**
 
 ## Verified Working Baseline
+- **Pocket Hardware Baseline (`pocket`, `AT-011`):** Installed Fit #5 `alfatreze.SpectrumDeck` (`0.1.0-m0`, `bitstream.rbf_r` SHA-256 `447e1aa227251a89`) onto `/Volumes/Pock` via `tools/install_pocket_core.py` and verified live boot on Analogue Pocket into the Spectrum 128K screen with responsive `START` (OSD Menu) and `SELECT` (Virtual Keyboard) controls (full 14 MHz PLL -> APF `0x0140`/`0x0011` handshake -> `controller_snapshot` -> `supervisor_mmio` -> `supervisor_osd_port` -> SDRAM ROM load -> video scanout confirmed on silicon).
 - **Host, Lint & Fuzz Gates (`host`):** `make verdict` passes `json`, `lint` (KB-009, QIP Error 125093 guard, `# PROVED-BY:` SDC guard, 32 KiB firmware-to-RTL contract), `host` (`tests/host/`, 101 tests including `test_check_map_gate.py` + 5 mutants), and `fuzz` (`tests/fuzz/fuzz_companion_parsers.c`: 9,600 structure-aware ASan+UBSan+`PROT_NONE` cases across `catalog_reader`, `controls_launch`, and `native_ioctl_service`, 2/2 mutants killed via `tools/run_fuzz.py`).
 - **Formal Verification (`formal-unbounded` + `formal-bounded`):** SymbiYosys (`z3`) passes 4 unbounded k-induction proofs (`ce_cadence`, `reset_release`, `companion_broker`, `companion_guest_hold`), 2 bounded multiclock proofs (`cdc_mailbox` depth 40, `companion_slot_router` depth 35), 6 covers, and kills 7/7 mutants (`tools/run_formal.py`).
 - **Dual-Simulator Supervisor + APF Monitor (`simulation`):** `tools/run_sim.py` (`make test-sim`) passes both compiled `Verilator` and 4-state `Icarus` across 4 clock domains (`clk_74a`, `clk_pico` 14 MHz, `clk_sys` 112 MHz, `audio_mclk`), executing compiled 32 KiB `src/firmware/firmware.hex` with full APF `0x0140` Ready-to-Run handshake before `0x0011` Reset Exit (`SIM PASS: cmds=8 fetches=153`) under `apf_protocol_monitor` (`KB-001`, `KB-008`, `KB-255`, 3-stage `'CM'->'OK'` handshake, 4-state `X`-hygiene) and kills 2/2 mutants (`MUTANT_WRONG_BASE` in Verilator + uninitialized `audio_control_cdc.controls_valid` in Icarus 4-state).
@@ -11,7 +12,7 @@
 - **Local Toolchain (`host`):** `python3` (3.11), `make`, `iverilog`, `verilator`, `sby` (0.71), `yosys` (0.70+), `z3`, `clang` 23.1.5 + `ld.lld` (`ghdl` missing locally).
 
 ## Active Blockers & Next Gate
-1. **Pocket Hardware Baseline Verification (`pocket`, M0 exit):** Re-install updated `dist/Cores/alfatreze.SpectrumDeck/` (`447e1aa227251a89`) onto Pocket SD card (`tools/install_pocket_core.py`) and smoke-test APF `0x0140` Ready-to-Run boot on real hardware (`docs/issues/005`).
+1. **M1 Integration (`ROADMAP.md` — Active Next Milestone):** Wire verified `companion_native_integration_island`, legacy command adapter, slot update router, and guest-hold FSM into `src/fpga/core/core_top.sv`.
 2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before release sign-off.
 3. **M1 Integration (`ROADMAP.md`):** Wire verified `companion_native_integration_island`, legacy command adapter, slot update router, and guest-hold FSM into `src/fpga/core/core_top.sv`.
 4. **External VHDL Z80/Spectrum Validation (deferred past M0):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).

@@ -1,6 +1,6 @@
 # SpectrumDeck Roadmap
 
-**Updated:** 2026-11-30 · **Architecture:** [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md) · **UI Contract:** [UI_SPEC.md](design/UI_SPEC.md) · **Live State:** [CURRENT_STATUS.md](docs/CURRENT_STATUS.md)
+**Updated:** 2026-12-01 · **Architecture:** [TECHNICAL_SPEC.md](TECHNICAL_SPEC.md) · **UI Contract:** [UI_SPEC.md](design/UI_SPEC.md) · **Live State:** [CURRENT_STATUS.md](docs/CURRENT_STATUS.md)
 
 ## Ground Truth & Strategy Reset (Nov 2026)
 - **What works today:**
@@ -16,8 +16,8 @@
 
 | Milestone | Scope | Depends on | Concrete Exit Gate |
 |---|---|---|---|
-| **M0** Governance, Hygiene & Timing-Contract Reset *(active)* | Workspace cleanup, `make verdict`, SymbiYosys `ce_cpu`/`ce_u765` proofs, 14 MHz PLL + `audio_control_cdc` + 32 KiB ROM/RAM wired in `src/fpga/`, external Z80/Spectrum validation, clean full fit | Current checkpoint | `make verdict` (`json`, `lint`, `host`, `formal`, `sim`, `map`) passes; 4-corner full fit passes; baseline Spectrum boots on Pocket |
-| **M1** Companion Transport & Guest-Hold FSM | Wire `companion_native_integration_island`, legacy adapter, slot router, and APF boot/guest-hold FSM in `core_top.sv` | M0 | SymbiYosys arbiter/CDC proofs + APF Protocol Monitor sim + Pocket boot with Z80 cleanly held and native Spectrum selectable |
+| **M0** Governance, Hygiene & Timing-Contract Reset *(complete — hardware-validated on Pocket)* | Workspace cleanup, `make verdict`, SymbiYosys `ce_cpu`/`ce_u765` proofs, 14 MHz PLL + `audio_control_cdc` + 32 KiB ROM/RAM wired in `src/fpga/`, clean 4-corner fit, Pocket boot | Baseline complete | `make verdict` passes; Fit #5 (`447e1aa2`) passed 16/16 checks; Spectrum 128K + `START`/`SELECT` verified on Pocket (`AT-011`) |
+| **M1** Companion Transport & Guest-Hold FSM *(next)* | Wire `companion_native_integration_island`, legacy adapter, slot router, and APF boot/guest-hold FSM in `core_top.sv` | M0 | SymbiYosys arbiter/CDC proofs + APF Protocol Monitor sim + Pocket boot with Z80 cleanly held and native Spectrum selectable |
 | **M2** Graphical Library Spike (`320x240` Cover UI) | Cyclone V M10K/MLAB-budgeted SRAM framebuffer/scanout compositor (KB-073), 32 KiB firmware loading real catalog/fonts/20 covers | M1 | `make visual-review` snapshots verified; zero SRAM front-buffer tearing; full fit + Pocket visual/latency check (`<=100 ms` nav / `<=250 ms` cover) |
 | **M3** Direct Launch & Advanced Native Mode | SNA/Z80 snapshot & TAP direct launch via unified IOCTL arbiter, Advanced native Spectrum boot, cancel/error recovery | M2 | Clean-room spec harness + Verilator differential trace + real-title Pocket launch without physical keyboard; guest regression passes |
 | **M4** Controls, Action Tray & Durable Persistence | Single input owner, per-release presets, physical capture/layers, live action tray, A/B CRC persistence | M3 | Hardware-validated persistence via KB-001/004/008/254/255 nonvolatile slot + size table (or `interact.json` persist for simple settings); power-loss recovery tested on Pocket |

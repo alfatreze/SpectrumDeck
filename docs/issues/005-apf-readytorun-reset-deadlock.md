@@ -1,6 +1,6 @@
 # Issue 005: APF Ready-to-Run (`0x0140`) Boot Deadlock on Hardware
 
-- **Status:** Fixed in RTL (`eaa9acb`), 4-corner Quartus Fit #5 green after `sdram`/`u765` timing closure (`75387e1`), and repackaged (`core.rbf_r` SHA-256 `447e1aa227251a897a87e356bf104958e233517424deed5c8a82950cc040bcda`); pending Pocket hardware re-test.
+- **Status:** Resolved & hardware-validated on Analogue Pocket (Fit #5 `447e1aa227251a89` booted cleanly into Spectrum 128K with working `START` OSD menu and `SELECT` virtual keyboard).
 - **Symptom:** Launching `alfatreze.SpectrumDeck` (`0.1.0-m0`) on Analogue Pocket hardware failed during APF framework boot with `"Error in framework, core not ready to run"`.
 - **Root Cause:**
   1. In `src/fpga/core/core_bridge_cmd.v`, `bridge_reset_n` tracks `reset_n`, which only transitions `0 -> 1` after the Pocket host sends `0x0011` (*Reset Exit*). However, the Pocket host waits for the core to emit target command `0x0140` (*Ready to Run*, `target_0 <= 32'h636D_0140`) before sending `0x0011`. When PLL lock asserted `status_setup_done`, `TARG_ST_IDLE` cleared `status_setup_done_queue` and scheduled `tstate <= TARG_ST_READYTORUN`, but the trailing `if (!bridge_reset_n)` block unconditionally forced `tstate <= TARG_ST_IDLE`, silently dropping `0x0140` forever.

@@ -116,3 +116,12 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `quartus` (Fit #5 green across 16 checks), `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
 - **What was NOT run:** Pocket hardware boot test of Fit #5 `build/core.rbf_r` (`pocket`).
 - **Next gate:** Re-install updated package onto Pocket SD card (`tools/install_pocket_core.py`) after user confirmation and verify hardware boot.
+
+## AT-011 — M0 Pocket Hardware Boot Sign-Off (`Fit #5`, 2026-12-01)
+- **Summary:**
+  - Installed repackaged Fit #5 core (`alfatreze.SpectrumDeck`, `0.1.0-m0`, `bitstream.rbf_r` SHA-256 `447e1aa227251a89`) onto `/Volumes/Pock` via `tools/install_pocket_core.py --yes` (`build/card-backups/Pock-20261201-094606`, `14` files SHA-256 verified, `5` `/System/*_cache.bin` caches cleared, safely ejected).
+  - User verified live boot on physical Analogue Pocket past the APF framework check into the Spectrum 128K menu screen, and confirmed both `START` (OSD Menu) and `SELECT` (Virtual Keyboard) respond normally (D-pad/A/B appear inactive on the 128K menu solely because the inherited core defaults to Kempston joystick mode).
+  - Closes M0 hardware exit gate (`ROADMAP.md`, `docs/issues/005`); full game/audio/tape playback remains an optional user smoke-check while active milestone moves to M1.
+- **Evidence label:** `pocket` (physical Analogue Pocket boot + `START`/`SELECT` OSD verification of `447e1aa2`), `quartus`, `simulation`, `formal-unbounded`, `formal-bounded`, `host`.
+- **What was NOT run:** Live in-game audio/tape playback check, external VHDL `T80pa` suites (missing `ghdl`).
+- **Next gate:** Begin **M1** (`companion_native_integration_island`, legacy adapter, slot update router, and guest-hold FSM wiring into `core_top.sv`).

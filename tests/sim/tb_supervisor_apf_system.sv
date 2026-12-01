@@ -172,8 +172,8 @@ module tb_supervisor_apf_system;
         .bridge_wr(bridge_wr),
         .bridge_wr_data(bridge_wr_data),
         .status_boot_done(pll_core_locked),
-        .status_setup_done(1'b1),
-        .status_running(1'b0),
+        .status_setup_done(pll_core_locked),
+        .status_running(reset_n),
         .dataslot_requestread(),
         .dataslot_requestread_id(),
         .dataslot_requestread_ack(1'b1),
@@ -318,9 +318,22 @@ module tb_supervisor_apf_system;
         end
     endtask
 
+    reg        seen_dataslot_update = 1'b0;
+    reg [15:0] seen_dataslot_id = 16'h0;
+    reg [31:0] seen_dataslot_size = 32'h0;
+    always @(posedge clk_pico) begin
+        if (pico_reset_n && dataslot_update_s) begin
+            seen_dataslot_update <= 1'b1;
+            seen_dataslot_id <= dataslot_update_id_s;
+            seen_dataslot_size <= dataslot_update_size_s;
+        end
+    end
+
     reg [31:0] resp;
     reg [31:0] rd_val;
     integer wait_cycles;
+    integer rtr_tries;
+    reg seen_rtr;
 
     initial begin
         // Wait 5 clk_74a edges then assert PLL lock
@@ -340,11 +353,29 @@ module tb_supervisor_apf_system;
         bridge_write(32'hF8002004, 32'h00004000);
 `endif
 
-        // 3. Send APF boot sequence: 00B1 (unimplemented -> 0xFFFF) -> 008A -> 008F -> 0090 -> 0011 Reset Exit
+        // 3. Send APF boot sequence: 00B1 (unimplemented -> 0xFFFF) -> 008A -> 008F -> 0090
         send_host_cmd(16'h00B1, 32'h00000000, 32'h0, 16'hFFFF, resp);
         send_host_cmd(16'h008A, 32'h00000001, 32'h00004000, 16'h0000, resp);
         send_host_cmd(16'h008F, 32'h0, 32'h0, 16'h0000, resp);
         send_host_cmd(16'h0090, 32'h67000000, 32'h20261130, 16'h0000, resp);
+
+        // 3b. Wait for target command 0x0140 (Ready to Run) BEFORE sending 0x0011 Reset Exit
+        seen_rtr = 1'b0;
+        rd_val = 32'h0;
+        for (rtr_tries = 0; rtr_tries < 30; rtr_tries = rtr_tries + 1) begin
+            bridge_read_word(32'hF8001000, rd_val);
+            if (rd_val === 32'h636D_0140) begin
+                seen_rtr = 1'b1;
+                rtr_tries = 100;
+            end
+        end
+        if (!seen_rtr) begin
+            $display("SIM FAIL: missing APF 0x0140 Ready-to-Run (target_0=0x%08x)", rd_val);
+            $fatal(1);
+        end
+        bridge_write(32'hF8001000, 32'h6F6B_0000);
+
+        // 3c. Only AFTER 0x0140 acknowledge, send 0x0011 Reset Exit
         send_host_cmd(16'h0011, 32'h0, 32'h0, 16'h0000, resp);
 
         // 4. Verify datatable readback via APF Protocol Monitor (KB-008 + KB-001/255)
@@ -368,17 +399,19 @@ module tb_supervisor_apf_system;
         @(negedge clk_74a);
         cont1_key <= 16'hA55A;
 
-        // 6. Wait for PicoRV32 reset release, instruction fetches from 32 KiB firmware.hex, and audio CDC
+        // 6. Wait for PicoRV32 reset release, dataslot update, instruction fetches, and audio CDC
         wait_cycles = 0;
         while ((pico_fetch_count < 32'd150 || cont1_key_s !== 16'hA55A || !controls_valid ||
-                audio_controls !== 7'b1_0000_00) && wait_cycles < 2000) begin
+                audio_controls !== 7'b1_0000_00 || !seen_dataslot_update) && wait_cycles < 2000) begin
             @(negedge clk_pico);
             wait_cycles = wait_cycles + 1;
         end
         if (pico_fetch_count < 32'd150 || cont1_key_s !== 16'hA55A || !controls_valid ||
-            audio_controls !== 7'b1_0000_00) begin
-            $display("SIM FAIL: fetches=%0d cont1_key_s=0x%04x audio_valid=%b audio_ctrl=0x%02x",
-                     pico_fetch_count, cont1_key_s, controls_valid, audio_controls);
+            audio_controls !== 7'b1_0000_00 || !seen_dataslot_update ||
+            seen_dataslot_id !== 16'h0001 || seen_dataslot_size !== 32'h00004000) begin
+            $display("SIM FAIL: fetches=%0d cont1_key_s=0x%04x audio_valid=%b audio_ctrl=0x%02x ds=%b id=0x%04x sz=0x%08x",
+                     pico_fetch_count, cont1_key_s, controls_valid, audio_controls,
+                     seen_dataslot_update, seen_dataslot_id, seen_dataslot_size);
             $fatal(1);
         end
 
@@ -392,6 +425,18 @@ module tb_supervisor_apf_system;
         end
         if (audio_controls !== 7'b1_0000_11) begin
             $display("SIM FAIL: audio_control_cdc mix update did not arrive (got 0x%02x)", audio_controls);
+            $fatal(1);
+        end
+
+        // 8. Verify 0x0010 Reset Enter drops reset_n=0 and 0x0011 Reset Exit restores reset_n=1
+        send_host_cmd(16'h0010, 32'h0, 32'h0, 16'h0000, resp);
+        if (reset_n !== 1'b0) begin
+            $display("SIM FAIL: 0x0010 Reset Enter left reset_n=%b", reset_n);
+            $fatal(1);
+        end
+        send_host_cmd(16'h0011, 32'h0, 32'h0, 16'h0000, resp);
+        if (reset_n !== 1'b1) begin
+            $display("SIM FAIL: 0x0011 Reset Exit left reset_n=%b", reset_n);
             $fatal(1);
         end
 

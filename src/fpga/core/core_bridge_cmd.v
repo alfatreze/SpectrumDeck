@@ -224,6 +224,7 @@ reg				target_dataslot_openfile;
 initial begin
     hstate <= ST_IDLE;
     tstate <= TARG_ST_IDLE;
+    target_0 <= 0;
     host_cmd_start <= 0;
     status_setup_done_1 <= 0;
     reset_n <= 0;
@@ -564,7 +565,7 @@ always @(posedge clk) begin
             status_setup_done_queue <= 0;
             tstate <= TARG_ST_READYTORUN;
             
-        end else if(target_dataslot_read_queue) begin
+        end else if(bridge_reset_n && target_dataslot_read_queue) begin
             target_dataslot_read_queue <= 0;
             target_0[15:0] <= 16'h0180;
             
@@ -575,7 +576,7 @@ always @(posedge clk) begin
             
             tstate <= TARG_ST_DATASLOTOP;
 				
-			end else if(target_dataslot_read_48_queue) begin
+			end else if(bridge_reset_n && target_dataslot_read_48_queue) begin
             target_dataslot_read_48_queue <= 0;
             target_0[15:0] <= 16'h0181;
             
@@ -586,7 +587,7 @@ always @(posedge clk) begin
             
             tstate <= TARG_ST_DATASLOTOP;
             
-        end else if(target_dataslot_write_queue) begin
+        end else if(bridge_reset_n && target_dataslot_write_queue) begin
             target_dataslot_write_queue <= 0;
             target_0[15:0] <= 16'h0184;
             
@@ -597,7 +598,7 @@ always @(posedge clk) begin
             
             tstate <= TARG_ST_DATASLOTOP;
 				
-			end else if(target_dataslot_write_48_queue) begin
+			end else if(bridge_reset_n && target_dataslot_write_48_queue) begin
             target_dataslot_write_48_queue <= 0;
             target_0[15:0] <= 16'h0185;
             
@@ -608,7 +609,7 @@ always @(posedge clk) begin
             
             tstate <= TARG_ST_DATASLOTOP;
             
-        end else if(target_dataslot_getfile_queue) begin
+        end else if(bridge_reset_n && target_dataslot_getfile_queue) begin
             target_dataslot_getfile_queue <= 0;
             target_0[15:0] <= 16'h0190;
             
@@ -617,7 +618,7 @@ always @(posedge clk) begin
                                                     // which will contain the requested filename before command completion
             tstate <= TARG_ST_DATASLOTOP;
             
-        end else if(target_dataslot_openfile_queue) begin
+        end else if(bridge_reset_n && target_dataslot_openfile_queue) begin
             target_dataslot_openfile_queue <= 0;
             target_0[15:0] <= 16'h0192;
             
@@ -680,7 +681,9 @@ always @(posedge clk) begin
         target_dataslot_openfile <= 0;
     end
     if (!bridge_reset_n) begin
-        tstate <= TARG_ST_IDLE;
+        if (tstate == TARG_ST_DATASLOTOP || tstate == TARG_ST_WAITRESULT_DSO) begin
+            tstate <= TARG_ST_IDLE;
+        end
         target_dataslot_ack <= 0;
         target_dataslot_done <= 0;
         target_dataslot_err <= 0;

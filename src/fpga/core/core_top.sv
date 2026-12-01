@@ -333,7 +333,7 @@ synch_3 s01(pll_core_locked, pll_core_locked_s, clk_74a);
 
 spectrumdeck_main_pll mp1 (
     .refclk         ( clk_74a ),
-    .rst            ( 0 ),
+    .rst            ( 1'b0 ),
     
     .outclk_0       ( clk_sys ),
     .outclk_1       ( clk_56 ),
@@ -2698,6 +2698,7 @@ core_bridge_cmd icb (
     .target_dataslot_done       ( target_dataslot_done ),
 	 .target_dataslot_done_s       ( target_dataslot_done_s ),
     .target_dataslot_err        ( target_dataslot_err ),
+    .target_dataslot_err_s      ( target_dataslot_err_s ),
 
     .target_dataslot_id_s         ( target_dataslot_id ),
     .target_dataslot_slotoffset_s ( target_dataslot_slotoffset ),

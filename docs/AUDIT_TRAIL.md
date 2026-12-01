@@ -94,3 +94,10 @@ Chronological evidence ledger. Prior history (Oct 10–28, 2026) is preserved in
 - **Evidence label:** `host` (`check_pocket_json.py`, `check_package.py`, round-trip image decode).
 - **What was NOT run:** Live Pocket SD-card boot test (`pocket`).
 - **Next gate:** Extract release onto Pocket SD root (adding `boot.rom` under `/Assets/spectrumdeck/alfatreze.SpectrumDeck/`) and smoke-test on hardware.
+
+## AT-009 — Verified SD-Card Install (`alfatreze.SpectrumDeck` -> `/Volumes/Pock`) (2026-12-01)
+- **Summary:**
+  - Created `tools/install_pocket_core.py` implementing Tau Alpha's `CARD_INSTALL_PROCEDURE.md` workflow: pre-flight JSON/bitstream validation, SHA-256-verified backup (`build/card-backups/Pock-20261201-000120/`), SHA-256-verified copy of all 14 package files (`Cores/alfatreze.SpectrumDeck/*`, `Platforms/spectrumdeck.json`, `Platforms/_images/spectrumdeck.bin`, `boot.rom` carried from `dave18.ZXSpectrum`, and `Manic Miner.tzx` carried into `Assets/spectrumdeck/common/`), on-card `check_pocket_json.py` + `check_package.py` verification (`efe26492cd5891f8 SAME`), clearing of all 5 `/System/*_cache.bin` catalog caches (`KB-056`), scoped macOS metadata cleanup (`18` `._*`/`.DS_Store` files), and safe `diskutil eject /Volumes/Pock`.
+- **Evidence label:** `host` (`check_pocket_json.py` + `check_package.py` on mounted card).
+- **What was NOT run:** Power-on Pocket hardware boot test (`pocket` — awaiting user run on physical device).
+- **Next gate:** Insert ejected SD card into Analogue Pocket, launch `Computer -> SpectrumDeck -> SpectrumDeck (0.1.0-m0)`, and report boot/video/audio/input result.

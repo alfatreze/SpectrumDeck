@@ -17,7 +17,14 @@ UI_SRCS = [
     'src/companion/view_core.c',
     'src/companion/sd_gfx.c',
     'src/companion/sd_font_art.c',
+    'src/companion/sd_save_store.c',
+    'src/companion/sd_input_router.c',
+    'src/companion/sd_m4_views.c',
     'src/companion/sd_shell.c',
+]
+M4_SRCS = [
+    'src/companion/sd_save_store.c',
+    'src/companion/sd_input_router.c',
 ]
 CFLAGS = [
     '-std=c99', '-O1', '-g', '-Wall', '-Wextra',
@@ -44,6 +51,13 @@ def compile_and_run_ui(extra_sources, out_bin):
         [str(out_bin), str(ROOT / 'fixtures/library-v1'), str(ROOT / 'assets/fonts/spectrumdeck-v1')],
         capture_output=True, text=True, timeout=60,
     )
+
+
+def compile_and_run_m4(extra_sources, out_bin):
+    cmd = ['clang', *CFLAGS, str(ROOT / 'tests/fuzz/fuzz_m4_runtime.c'),
+           *(str(p) for p in extra_sources), '-o', str(out_bin)]
+    subprocess.run(cmd, check=True, capture_output=True, text=True)
+    return subprocess.run([str(out_bin)], capture_output=True, text=True, timeout=60)
 
 
 def run_mutant(name, target_rel, old, new, src_list=SRCS, runner=compile_and_run):
@@ -80,6 +94,12 @@ def main():
     if ui_res.returncode != 0:
         print(ui_res.stdout + ui_res.stderr)
         print('FAIL: fuzz_companion_ui failed')
+        return 1
+
+    m4_res = compile_and_run_m4([ROOT / r for r in M4_SRCS], WORK / 'fuzz_m4_runtime')
+    if m4_res.returncode != 0:
+        print(m4_res.stdout + m4_res.stderr)
+        print('FAIL: fuzz_m4_runtime failed')
         return 1
 
     # Mutant 1: disable catalog_reader string_offset + string_bytes == file_bytes check
@@ -128,7 +148,31 @@ def main():
         print('FAIL: art_crc_bypass mutant survived!')
         return 1
 
-    print('OK: 9600+2000 structure-aware fuzz cases (ASan+UBSan+PROT_NONE) passed; 4/4 mutants killed')
+    # Mutant 5: disable sd_save_store payload CRC32 check
+    m5 = run_mutant(
+        'save_crc_bypass',
+        'src/companion/sd_save_store.c',
+        'if ((~crc) != pcrc) return false;',
+        'if (false) return false;',
+        src_list=M4_SRCS, runner=compile_and_run_m4,
+    )
+    if not m5:
+        print('FAIL: save_crc_bypass mutant survived!')
+        return 1
+
+    # Mutant 6: bypass sd_input_router neutral_required gate
+    m6 = run_mutant(
+        'router_neutral_bypass',
+        'src/companion/sd_input_router.c',
+        'if (r->neutral_required) {',
+        'if (false && r->neutral_required) {',
+        src_list=M4_SRCS, runner=compile_and_run_m4,
+    )
+    if not m6:
+        print('FAIL: router_neutral_bypass mutant survived!')
+        return 1
+
+    print('OK: 9600+2000+4000 structure-aware fuzz cases (ASan+UBSan+PROT_NONE) passed; 6/6 mutants killed')
     return 0
 
 

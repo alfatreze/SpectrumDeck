@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT
- * Zero-allocation M2 companion UI shell (Library, Details, Empty, Recovery).
+ * Zero-allocation M2/M3/M4 companion UI shell, live Action Tray, Controls, VKB, and Settings.
  */
 #ifndef SPECTRUMDECK_SD_SHELL_H
 #define SPECTRUMDECK_SD_SHELL_H
@@ -7,6 +7,8 @@
 #include "catalog_reader.h"
 #include "sd_font_art.h"
 #include "sd_gfx.h"
+#include "sd_input_router.h"
+#include "sd_save_store.h"
 #include "view_core.h"
 
 #include <stdbool.h>
@@ -50,6 +52,9 @@ typedef struct {
     void (*yield_tick)(void *ctx);
     const uint8_t *fallback_font_8x8;
     int (*open_release_slot)(void *ctx, uint16_t slot_id, const char *rel_path);
+    sd_save_ops save_ops;
+    void *save_ctx;
+    uint32_t (*now_ms)(void *ctx);
 } sd_shell_platform;
 
 typedef struct {
@@ -107,11 +112,48 @@ typedef struct {
     uint32_t launch_bytes;
     char launch_status[48];
     uint32_t art_load_count;
+
+    /* M4 runtime: durable A/B saves, single-owner router, loading curtain, overlay views */
+    sd_save_store save;
+    sd_input_router router;
+    bool guest_running;
+    bool loading_curtain_active;
+    uint8_t active_game_id[16];
+    char loading_title[48];
+    char loading_stage[32];
+    char save_banner[32];
+    uint8_t tray_sel;
+    uint8_t ctrl_sel;
+    uint8_t ctrl_scroll;
+    uint8_t ctrl_return_view;
+    uint8_t bind_btn_idx;
+    uint8_t bind_field;
+    sd_btn_binding bind_edit;
+    uint8_t vkb_row;
+    uint8_t vkb_col;
+    bool vkb_caps;
+    bool vkb_sym;
+    uint8_t settings_sel;
+    uint8_t settings_return_view;
+    uint8_t tape_action_idx;
+    uint8_t reset_action_idx;
+    bool pending_settings_apply;
+    bool pending_stop_to_library;
+    uint32_t pending_fkey;
 } sd_shell;
 
 bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
                    const sd_shell_platform *plat, uint32_t catalog_file_bytes);
 bool sd_shell_poll_step(sd_shell *sh);
 bool sd_shell_step_buttons(sd_shell *sh, uint32_t pad_now);
+
+void sd_shell_register_m4_views(sd_shell *sh);
+void sd_shell_draw_cover_card_at(sd_shell *sh, uint16_t card_x, uint16_t card_y, uint8_t card_bg);
+void sd_shell_render_current(sd_shell *sh);
+void sd_shell_set_loading_stage(sd_shell *sh, const char *stage);
+void sd_shell_finish_launch(sd_shell *sh, bool has_autokey, bool is_48k, uint32_t now_ms);
+void sd_shell_enter_action_tray(sd_shell *sh);
+void sd_shell_stop_to_library(sd_shell *sh);
+bool sd_shell_step_live(sd_shell *sh, uint32_t pad_now, uint32_t now_ms, sd_guest_input_out *out_guest);
 
 #endif

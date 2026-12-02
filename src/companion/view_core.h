@@ -13,6 +13,13 @@ typedef enum {
     SD_VIEW_DETAILS = 2,
     SD_VIEW_EMPTY = 3,
     SD_VIEW_RECOVERY = 4,
+    SD_VIEW_LOADING = 5,
+    SD_VIEW_ACTION_TRAY = 6,
+    SD_VIEW_CONTROLS = 7,
+    SD_VIEW_BINDING = 8,
+    SD_VIEW_VKB = 9,
+    SD_VIEW_SETTINGS = 10,
+    SD_VIEW_CONFIRM_STOP = 11,
     SD_VIEW_COUNT
 } sd_view_id;
 

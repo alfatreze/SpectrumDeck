@@ -1,0 +1,125 @@
+/* SPDX-License-Identifier: MIT
+ * Zero-allocation dual-generation A/B CRC32 persistence engine over 16 KiB BRAM.
+ */
+#ifndef SPECTRUMDECK_SD_SAVE_STORE_H
+#define SPECTRUMDECK_SD_SAVE_STORE_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+enum {
+    SD_SAVE_TOTAL_BYTES = 16384u,
+    SD_SAVE_GEN_BYTES = 8192u,
+    SD_SAVE_HDR_BYTES = 32u,
+    SD_SAVE_MAX_PAYLOAD = SD_SAVE_GEN_BYTES - SD_SAVE_HDR_BYTES,
+    SD_SAVE_VERSION = 1u,
+    SD_SAVE_MAX_PROFILES = 24u,
+    SD_SAVE_MAX_BUTTONS = 10u,
+    SD_SAVE_MAX_ACTIONS = 4u
+};
+
+enum {
+    SD_BIND_NONE = 0u,
+    SD_BIND_ZX_KEY = 1u,
+    SD_BIND_KEMPSTON = 2u,
+    SD_BIND_LAYER = 3u
+};
+
+enum {
+    SD_BEHAV_HOLD = 0u,
+    SD_BEHAV_PULSE = 1u,
+    SD_BEHAV_TOGGLE = 2u
+};
+
+enum {
+    SD_BIND_FLAG_CAPS = 1u << 0,
+    SD_BIND_FLAG_SYM = 1u << 1
+};
+
+enum {
+    SD_PRESET_KEMPSTON = 0u,
+    SD_PRESET_SINCLAIR_1 = 1u,
+    SD_PRESET_SINCLAIR_2 = 2u,
+    SD_PRESET_CURSOR = 3u,
+    SD_PRESET_QAOP_SPACE = 4u,
+    SD_PRESET_CUSTOM = 5u
+};
+
+enum {
+    SD_ESC_START_SELECT_300 = 0u,
+    SD_ESC_SELECT_600 = 1u,
+    SD_ESC_L_START_300 = 2u
+};
+
+typedef enum {
+    SD_SAVE_OK = 0,
+    SD_SAVE_DEFAULTED = 1,
+    SD_SAVE_RECOVERED_PREV = 2,
+    SD_SAVE_SESSION_ONLY = 3
+} sd_save_status;
+
+typedef struct {
+    uint8_t escape_mode;
+    uint8_t border_mode;
+    uint8_t fast_tape;
+    uint8_t tape_sound;
+    uint8_t psg_mode;
+    uint8_t psg_stereo;
+    uint8_t stereo_mix;
+    uint8_t cpu_speed;
+    uint8_t default_preset;
+    uint8_t reserved[7];
+} sd_global_settings;
+
+typedef struct {
+    uint8_t kind;
+    uint8_t behavior;
+    uint8_t code;
+    uint8_t flags;
+} sd_btn_binding;
+
+typedef struct {
+    sd_btn_binding bind;
+    char label[12];
+} sd_quick_action;
+
+typedef struct {
+    uint8_t game_id[16];
+    uint8_t preset_id;
+    uint8_t pad[3];
+    sd_btn_binding bindings[SD_SAVE_MAX_BUTTONS];
+    sd_quick_action actions[SD_SAVE_MAX_ACTIONS];
+} sd_release_profile;
+
+typedef struct {
+    sd_global_settings global;
+    uint8_t profile_count;
+    uint8_t pad[3];
+    sd_release_profile profiles[SD_SAVE_MAX_PROFILES];
+} sd_persist_data;
+
+typedef struct {
+    bool (*read_bytes)(void *ctx, uint32_t off, uint8_t *dst, uint32_t len);
+    bool (*write_bytes)(void *ctx, uint32_t off, const uint8_t *src, uint32_t len);
+    bool (*is_ready)(void *ctx);
+} sd_save_ops;
+
+typedef struct {
+    sd_save_ops ops;
+    void *ctx;
+    sd_persist_data data;
+    uint32_t active_gen;
+    uint8_t active_slot; /* 0 = Gen A (0x0000), 1 = Gen B (0x2000) */
+    bool dirty;
+    sd_save_status last_status;
+} sd_save_store;
+
+uint32_t sd_save_crc32(const uint8_t *data, uint32_t len);
+void sd_save_defaults(sd_persist_data *data);
+void sd_save_fill_preset(uint8_t preset_id, sd_btn_binding out_bindings[SD_SAVE_MAX_BUTTONS],
+                         sd_quick_action out_actions[SD_SAVE_MAX_ACTIONS]);
+sd_save_status sd_save_load(sd_save_store *st, const sd_save_ops *ops, void *ctx);
+sd_save_status sd_save_commit(sd_save_store *st);
+sd_release_profile *sd_save_find_or_create_profile(sd_persist_data *data, const uint8_t game_id[16]);
+
+#endif

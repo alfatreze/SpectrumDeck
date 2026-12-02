@@ -48,6 +48,26 @@ UI_FIXED_STRINGS = [
     ('tamzen-20-bold.bin', 'Missing Spectrum ROM', 288),
     ('tamzen-12-regular.bin', 'Place valid 48K/128K boot.rom in', 288),
     ('tamzen-12-regular.bin', 'A Retry   B Back to Library', 288),
+    ('tamzen-12-bold.bin', 'LOADING LAUNCH', 198),
+    ('tamzen-12-regular.bin', 'Hold Start+Select for Action Tray once running', 296),
+    ('tamzen-12-bold.bin', 'GAME RUNNING', 108),
+    ('tamzen-12-regular.bin', 'Virtual Keyboard', 210),
+    ('tamzen-12-regular.bin', 'Controls & Binding', 210),
+    ('tamzen-12-regular.bin', 'Core Settings', 210),
+    ('tamzen-12-regular.bin', 'Return to Library', 210),
+    ('tamzen-12-regular.bin', 'A Select   B Resume', 212),
+    ('tamzen-12-bold.bin', 'ZX KEYBOARD', 110),
+    ('tamzen-12-regular.bin', 'A Key   X Caps   Y Sym   B Tray', 236),
+    ('tamzen-14-bold.bin', 'CONTROLS', 150),
+    ('tamzen-12-regular.bin', 'A Edit   Y Save   B Back', 292),
+    ('tamzen-14-bold.bin', 'BIND POCKET: A', 290),
+    ('tamzen-12-regular.bin', 'A Apply   Left/Right Change   B Cancel', 292),
+    ('tamzen-14-bold.bin', 'CORE SETTINGS', 160),
+    ('tamzen-12-regular.bin', 'Left/Right Edit   A Trigger   B Back', 292),
+    ('tamzen-12-bold.bin', 'END SESSION', 160),
+    ('tamzen-20-bold.bin', 'Return to Library?', 288),
+    ('tamzen-12-bold.bin', 'A  Stop Game & Open Library', 236),
+    ('tamzen-12-regular.bin', 'B  Keep Playing', 288),
 ]
 
 
@@ -255,13 +275,13 @@ def _rel(path):
         return path.name
 
 
-def _commit(r, out_dir, name):
+def _commit(r, out_dir, name, background=None):
     r.drain(64)
     r.present()
     r.vsync()
     native = out_dir / f'{name}-native.png'
     preview = out_dir / f'{name}-preview.png'
-    im = r.image()
+    im = r.image(background)
     im.save(native)
     im.resize((960, 720), Image.Resampling.NEAREST).save(preview)
     return {
@@ -269,6 +289,17 @@ def _commit(r, out_dir, name):
         'preview': _rel(preview),
         'frontSHA256': hashlib.sha256(r.front + r.front_coverage).hexdigest(),
     }
+
+
+def _mock_spectrum_bg():
+    """Simulated bordered 256x192 ZX Spectrum frame inside 320x240 for overlay previews."""
+    bg = Image.new('RGB', (WIDTH, HEIGHT), (24, 96, 132))
+    for y in range(24, 216):
+        for x in range(32, 288):
+            band = (x + y) // 24
+            col = (210, 210, 210) if y < 64 else ((18, 28, 48) if (band & 1) == 0 else (34, 52, 86))
+            bg.putpixel((x, y), col)
+    return bg
 
 
 def build_visual_review(out_dir=ROOT / 'build/previews'):
@@ -373,6 +404,176 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('text', x=24, baseline=161, text='A Retry   B Back to Library', font=f12b, color=1)
     r.submit('text', x=16, baseline=228, text='B Back   GUEST: HELD', font=f12r, color=11)
     screens['recovery'] = _commit(r, out_dir, 'recovery')
+
+    a12b = font_atlas.decode(f12b)
+    spectrum_bg = _mock_spectrum_bg()
+    ui_only_pal = UI_PALETTE_32 + [(0, 0, 0)] * 224
+
+    # 5. M4 SEAMLESS LOADING CURTAIN
+    r = Renderer()
+    r.submit('palette', colors=cover_colors)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=0)
+    r.submit('expand_mono', x=12, y=10, w=sprite['width'], h=sprite['height'],
+             stride=sprite['stride'], bitmap=sprite['bitmap'], color=3)
+    for i in range(4):
+        r.submit('fill', x=12 + i * 16, y=34, w=16, h=3, color=3 + i)
+    r.submit('fill', x=12, y=62, w=80, h=104, color=8)
+    r.submit('blit', x=12 + (80 - tw) // 2, y=62 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
+    r.submit('text', x=108, baseline=76, text='LOADING LAUNCH', font=f12b, color=6)
+    r.submit('text', x=108, baseline=102, text=fit_text(a14b, sel_game['title'], 198), font=f14b, color=1)
+    r.submit('text', x=108, baseline=130, text='Auto-loading tape...', font=f12r, color=4)
+    for i in range(4):
+        r.submit('fill', x=108 + i * 36, y=146, w=32, h=4, color=3 + i)
+    r.submit('fill', x=12, y=214, w=296, h=1, color=9)
+    r.submit('text', x=12, baseline=229, text='Hold Start+Select for Action Tray once running', font=f12r, color=2)
+    screens['m4_loading_curtain'] = _commit(r, out_dir, 'm4_loading_curtain')
+
+    # 6. M4 ACTION TRAY (256x192 safe live overlay)
+    r = Renderer()
+    r.submit('palette', colors=ui_only_pal)
+    r.submit('clear', x=0, y=0, w=320, h=240)
+    r.submit('fill', x=12, y=10, w=232, h=172, color=0)
+    r.submit('fill', x=12, y=10, w=3, h=172, color=4)
+    r.submit('fill', x=15, y=10, w=229, h=1, color=9)
+    r.submit('fill', x=15, y=181, w=229, h=1, color=9)
+    r.submit('fill', x=243, y=10, w=1, h=172, color=9)
+    r.submit('text', x=22, baseline=26, text='GAME RUNNING', font=f12b, color=5)
+    r.submit('text', x=130, baseline=26, text=fit_text(a12r, sel_game['title'], 106), font=f12r, color=2)
+    tray_rows = [
+        '> Send: Fire 1', '  Send: Start', '  Send: Pause', '  Send: Space',
+        '  Virtual Keyboard', '  Controls & Binding', '  Core Settings', '  Return to Library'
+    ]
+    for row, txt in enumerate(tray_rows):
+        ry = 34 + row * 16
+        if row == 0:
+            r.submit('fill', x=18, y=ry, w=220, h=15, color=1)
+        fg = 0 if row == 0 else (3 if row == 7 else 1)
+        r.submit('text', x=22, baseline=ry + 11, text=fit_text(a12b if row == 0 else a12r, txt, 210),
+                 font=f12b if row == 0 else f12r, color=fg)
+    r.submit('text', x=22, baseline=174, text='A Select   B Resume', font=f12r, color=2)
+    screens['m4_action_tray'] = _commit(r, out_dir, 'm4_action_tray', background=spectrum_bg)
+
+    # 7. M4 NATIVE VIRTUAL KEYBOARD (4x10 overlay, 256x192 safe)
+    r = Renderer()
+    r.submit('palette', colors=ui_only_pal)
+    r.submit('clear', x=0, y=0, w=320, h=240)
+    r.submit('fill', x=4, y=96, w=248, h=92, color=0)
+    r.submit('fill', x=4, y=96, w=248, h=1, color=9)
+    r.submit('fill', x=4, y=187, w=248, h=1, color=9)
+    r.submit('text', x=10, baseline=110, text='ZX KEYBOARD', font=f12b, color=4)
+    r.submit('text', x=108, baseline=110, text='[CS]', font=f12b, color=9)
+    r.submit('text', x=142, baseline=110, text='[SS]', font=f12b, color=9)
+    r.submit('text', x=180, baseline=110, text='B Back', font=f12r, color=2)
+    vkb_rows = [
+        ' 1   2   3   4   5   6   7   8   9   0 ',
+        ' Q   W   E   R   T   Y   U   I   O   P ',
+        ' A   S   D   F   G   H   J   K   L  ENT',
+        ' CS  Z   X   C   V   B   N   M   SS SPC',
+    ]
+    for ri, rtxt in enumerate(vkb_rows):
+        ry = 116 + ri * 14
+        r.submit('text', x=8, baseline=ry + 11, text=rtxt, font=f12r, color=1)
+    r.submit('fill', x=8, y=130, w=20, h=13, color=4)
+    r.submit('text', x=8, baseline=141, text=' Q ', font=f12b, color=0)
+    r.submit('text', x=10, baseline=183, text='A Key   X Caps   Y Sym   B Tray', font=f12r, color=2)
+    screens['m4_vkb'] = _commit(r, out_dir, 'm4_vkb', background=spectrum_bg)
+
+    # 8. M4 CONTROLS & PRESETS VIEW
+    r = Renderer()
+    r.submit('palette', colors=ui_only_pal)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=240, color=4)
+    r.submit('text', x=14, baseline=24, text='CONTROLS', font=f14b, color=0)
+    r.submit('text', x=166, baseline=24, text='Saved', font=f12b, color=5)
+    ctrl_rows = [
+        ('Preset', '< Kempston >'),
+        ('Escape', '< Start + Select >'),
+        ('Up', 'Kemp Up'),
+        ('Down', 'Kemp Down'),
+        ('Left', 'Kemp Left'),
+        ('Right', 'Kemp Right'),
+        ('A', 'Kemp Fire 1'),
+        ('B', 'Key SPACE'),
+    ]
+    for idx, (k, v) in enumerate(ctrl_rows):
+        ry = 38 + idx * 21
+        sel = (idx == 0)
+        if sel:
+            r.submit('fill', x=12, y=ry, w=296, h=19, color=0)
+        r.submit('text', x=18, baseline=ry + 14, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
+        r.submit('fill', x=96, y=ry + 9, w=16, h=2, color=6)
+        r.submit('text', x=118, baseline=ry + 14, text=fit_text(a12b if sel else a12r, v, 184),
+                 font=f12b if sel else f12r, color=4 if sel else 11)
+    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=229, text='A Edit   Y Save   B Back', font=f12r, color=0)
+    screens['m4_controls'] = _commit(r, out_dir, 'm4_controls')
+
+    # 9. M4 SINGLE-BUTTON BINDING EDITOR
+    r = Renderer()
+    r.submit('palette', colors=ui_only_pal)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=240, color=4)
+    r.submit('text', x=14, baseline=26, text='BIND POCKET: A', font=f14b, color=0)
+    bind_rows = [
+        ('Type', '< Kempston >'),
+        ('Output', '< Fire1 >'),
+        ('Modifiers', 'N/A'),
+        ('Behavior', '< Hold >'),
+    ]
+    for f, (k, v) in enumerate(bind_rows):
+        ry = 48 + f * 28
+        sel = (f == 1)
+        if sel:
+            r.submit('fill', x=12, y=ry, w=296, h=22, color=0)
+        r.submit('text', x=18, baseline=ry + 16, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
+        r.submit('fill', x=110, y=ry + 10, w=16, h=2, color=6)
+        r.submit('text', x=132, baseline=ry + 16, text=v, font=f12b if sel else f12r, color=4 if sel else 11)
+    r.submit('text', x=14, baseline=188, text='Kemp Fire 1', font=f12r, color=11)
+    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=229, text='A Apply   Left/Right Change   B Cancel', font=f12r, color=0)
+    screens['m4_binding'] = _commit(r, out_dir, 'm4_binding')
+
+    # 10. M4 NATIVE CORE SETTINGS
+    r = Renderer()
+    r.submit('palette', colors=ui_only_pal)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=240, color=5)
+    r.submit('text', x=14, baseline=24, text='CORE SETTINGS', font=f14b, color=0)
+    r.submit('text', x=174, baseline=24, text='Saved', font=f12b, color=5)
+    set_rows = [
+        ('Border Mode', '< Bordered >'),
+        ('Fast Tape Load', '< On >'),
+        ('Tape Sound', '< On >'),
+        ('CPU Speed', 'Original'),
+        ('PSG Chip', '< YM2149 >'),
+        ('PSG Stereo', '< ABC >'),
+        ('Stereo Mix', 'None'),
+        ('Tape Action', 'Pause / Resume'),
+        ('Reset Core', 'Warm Reset'),
+    ]
+    for i, (k, v) in enumerate(set_rows):
+        ry = 34 + i * 19
+        sel = (i == 0)
+        if sel:
+            r.submit('fill', x=12, y=ry, w=296, h=18, color=0)
+        r.submit('text', x=18, baseline=ry + 13, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
+        r.submit('text', x=160, baseline=ry + 13, text=v, font=f12b if sel else f12r, color=4 if sel else 11)
+    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=229, text='Left/Right Edit   A Trigger   B Back', font=f12r, color=0)
+    screens['m4_core_settings'] = _commit(r, out_dir, 'm4_core_settings')
+
+    # 11. M4 CONFIRM STOP GAME -> LIBRARY
+    r = Renderer()
+    r.submit('palette', colors=ui_only_pal)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=240, color=3)
+    r.submit('text', x=16, baseline=26, text='END SESSION', font=f12b, color=3)
+    r.submit('text', x=16, baseline=64, text='Return to Library?', font=f20b, color=0)
+    r.submit('text', x=16, baseline=98, text='Current ZX Spectrum session will stop.', font=f12r, color=11)
+    r.submit('fill', x=16, y=138, w=252, h=26, color=0)
+    r.submit('text', x=24, baseline=155, text='A  Stop Game & Open Library', font=f12b, color=1)
+    r.submit('text', x=16, baseline=226, text='B  Keep Playing', font=f12r, color=0)
+    screens['m4_confirm_stop'] = _commit(r, out_dir, 'm4_confirm_stop')
 
     input_files = [
         fixture / 'index.bin',

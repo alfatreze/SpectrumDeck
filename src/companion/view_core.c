@@ -23,7 +23,7 @@ bool sd_vw_register(sd_view_manager *vm, sd_view_id id, const sd_view_hooks *hoo
 }
 
 bool sd_vw_switch(sd_view_manager *vm, sd_view_id next, void *ctx, bool push_return) {
-    if (!vm || !valid_view(next)) {
+    if (!vm || (next != SD_VIEW_NONE && !valid_view(next))) {
         return false;
     }
     if (push_return && valid_view(vm->current) && vm->current != next) {
@@ -33,6 +33,12 @@ bool sd_vw_switch(sd_view_manager *vm, sd_view_id next, void *ctx, bool push_ret
         vm->views[vm->current].exit(ctx);
     }
     vm->current = next;
+    if (next == SD_VIEW_NONE) {
+        vm->dirty_mask = SD_DIRTY_NONE;
+        vm->pending_dirty_mask = SD_DIRTY_NONE;
+        vm->transition_count++;
+        return true;
+    }
     vm->dirty_mask = SD_DIRTY_ALL;
     vm->pending_dirty_mask = SD_DIRTY_ALL;
     vm->transition_count++;

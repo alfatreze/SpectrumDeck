@@ -1865,6 +1865,24 @@ static void tape_autokey_step(void) {
 	}
 }
 
+static void apply_fw_settings_to_core(void)
+{
+	sd_fw_settings s;
+	uint32_t prev_reset = status0 & 1u;
+	sd_fw_get_global_settings(&s);
+	menuType[1][1] = updateMenuType(menuType[1][1], (uint8_t)(s.border_mode & 1u));
+	menuType[5][4] = updateMenuType(menuType[5][4], (uint8_t)(s.fast_tape & 1u));
+	menuType[5][5] = updateMenuType(menuType[5][5], (uint8_t)(s.tape_sound & 1u));
+	menuListVals[0x09] = (uint32_t)(s.stereo_mix & 3u);
+	menuListVals[0x03] = (uint32_t)(s.cpu_speed & 7u);
+	menuListVals[0x0b] = (uint32_t)(s.psg_stereo & 1u);
+	menuListVals[0x0c] = (uint32_t)(s.psg_mode & 1u);
+	encode_status();
+	status0 |= prev_reset;
+	IO_RW(IO_STATUS1) = status1;
+	IO_RW(IO_STATUS0) = status0;
+}
+
 //Note - external IO is 32 bit
 int main(void)
 {
@@ -1927,9 +1945,13 @@ int main(void)
 	
 	//int y=0;
 	
-	sd_fw_launch_plan launch_plan;
-	// SpectrumDeck M2 graphical companion (fast-fail to M1 rescue OSD if 0x7000_0000 absent)
-	if (!sd_fw_run_companion(0, &launch_plan)) {
+	int has_sd = sd_fw_init_companion();
+	int boot_rom_loaded = 0;
+	int guest_released = 0;
+	uint32_t fkey_clear_ms = 0u;
+
+	if (!has_sd) {
+		// M1 rescue fallback if 0x7000_0000 companion graphics bridge is absent
 		clearOSD(0);
 		drawBorder();
 		writeTitle("SPECTRUMDECK M1");
@@ -1957,48 +1979,95 @@ int main(void)
 			}
 		}
 		writeString("LOADING BOOT ROM...    ",16,104);
-	}
-	if (launch_plan.launch_game) {
-		if (launch_plan.model == 1u) {
-			menuListVals[0x12] = 3; /* Spectrum 48K */
-			menuListVals[0x11] = 0; /* ULA-48 */
-		} else if (launch_plan.model == 3u) {
-			menuListVals[0x12] = 0; /* Pentagon 128 memory */
-			menuListVals[0x11] = 2; /* Pentagon timing */
-		} else {
-			menuListVals[0x12] = 0; /* Spectrum 128K/+2 */
-			menuListVals[0x11] = 1; /* ULA-128 */
-		}
-		encode_status();
-		IO_RW(IO_STATUS1) = status1;
-		status0 |= 1u;
-		IO_RW(IO_STATUS0) = status0;
-	}
-	native_ioctl_transfer(0x200u,0x34000u,0u,0u,0u,0,1);
-	guest_release_native();
-	IO_RW(IO_MENU_ON)=0;
-	currmenu=0;
-	cursorpos=1;
-	oldpos=1;
+		native_ioctl_transfer(0x200u,0x34000u,0u,0u,0u,0,1);
+		boot_rom_loaded = 1;
+		guest_release_native();
+		guest_released = 1;
+		IO_RW(IO_MENU_ON)=0;
+		currmenu=0;
+		cursorpos=1;
+		oldpos=1;
 
-	//bring core out of init_reset	
-	status0 &= 0xfffffffe;	//clear reset flag
-	IO_RW(IO_STATUS0)=status0;
-
-	if (launch_plan.launch_game && launch_plan.slot_id != 0u && launch_plan.bytes != 0u) {
-		native_ioctl_transfer(launch_plan.slot_id, launch_plan.bytes, 0u, 0u, launch_plan.ioctl_index, 1, 0);
-		if (launch_plan.slot_id == 2u) {
-			tap_ak_active = 1u;
-			tap_ak_48k = (launch_plan.model == 1u) ? 1u : 0u;
-			tap_ak_step = 0u;
-			tap_ak_next_ms = TRANS_RW(TRANS_MS) + 2500u;
-		}
+		//bring core out of init_reset	
+		status0 &= 0xfffffffe;	//clear reset flag
+		IO_RW(IO_STATUS0)=status0;
+	} else {
+		apply_fw_settings_to_core();
 	}
 	
 	
 	while(1)
 	{
-		tape_autokey_step();
+		if (has_sd) {
+			uint32_t now_ms = TRANS_RW(TRANS_MS);
+			if (fkey_clear_ms != 0u && ((now_ms - fkey_clear_ms) < 0x80000000u)) {
+				IO_RW(SEND_FKEYS) = 0u;
+				fkey_clear_ms = 0u;
+			}
+			sd_fw_step_result step_res;
+			sd_fw_step(readJoypad(), now_ms, &step_res);
+			if (step_res.stop_to_library) {
+				status0 |= 1u;
+				IO_RW(IO_STATUS0) = status0;
+				IO_RW(PAUSE_Z80) = 0u;
+				IO_RW(SEND_FKEYS) = 0u;
+				fkey_clear_ms = 0u;
+			}
+			if (step_res.apply_settings) {
+				apply_fw_settings_to_core();
+			}
+			if (step_res.send_fkey != 0u) {
+				IO_RW(SEND_FKEYS) = step_res.send_fkey;
+				fkey_clear_ms = TRANS_RW(TRANS_MS) + 5u;
+			}
+			if (step_res.launch_requested) {
+				if (step_res.launch_plan.model == 1u) {
+					menuListVals[0x12] = 3; /* Spectrum 48K */
+					menuListVals[0x11] = 0; /* ULA-48 */
+				} else if (step_res.launch_plan.model == 3u) {
+					menuListVals[0x12] = 0; /* Pentagon 128 memory */
+					menuListVals[0x11] = 2; /* Pentagon timing */
+				} else {
+					menuListVals[0x12] = 0; /* Spectrum 128K/+2 */
+					menuListVals[0x11] = 1; /* ULA-128 */
+				}
+				status0 |= 1u;
+				apply_fw_settings_to_core();
+				IO_RW(IO_MENU_ON) = 0u;
+				IO_RW(IO_KB_ON) = 0u;
+				IO_RW(PAUSE_Z80) = 0u;
+				IO_RW(SEND_FKEYS) = 0u;
+				fkey_clear_ms = 0u;
+				if (!boot_rom_loaded) {
+					sd_fw_set_loading_stage("Loading ROM...");
+					native_ioctl_transfer(0x200u, 0x34000u, 0u, 0u, 0u, 0, 1);
+					boot_rom_loaded = 1;
+				}
+				if (!guest_released) {
+					guest_release_native();
+					guest_released = 1;
+				}
+				currmenu = 0;
+				cursorpos = 1;
+				oldpos = 1;
+				status0 &= 0xfffffffeu;
+				IO_RW(IO_STATUS0) = status0;
+				if (step_res.launch_plan.launch_game &&
+					step_res.launch_plan.slot_id != 0u &&
+					step_res.launch_plan.bytes != 0u) {
+					sd_fw_set_loading_stage("Streaming media...");
+					native_ioctl_transfer(step_res.launch_plan.slot_id,
+										  step_res.launch_plan.bytes,
+										  0u, 0u,
+										  step_res.launch_plan.ioctl_index, 1, 0);
+				}
+				sd_fw_notify_launched(
+					(step_res.launch_plan.launch_game && step_res.launch_plan.slot_id == 2u) ? 1 : 0,
+					(step_res.launch_plan.model == 1u) ? 1 : 0);
+			}
+		} else {
+			tape_autokey_step();
+		}
 		if (IOCTL_RW(REQ_ACK)==1) {		//Core has loaded a dataslot
 			
 			IOCTL_RW(REQ_ACK)=1;		//Acknowledge dataslot change
@@ -2109,7 +2178,7 @@ int main(void)
 			readSector(IOCTL_RW(VHD_BUFF_ADDR),IOCTL_RW(DISK_SIZE_LOW),3);
 		}
 
-		processInput();
+		if (!has_sd) processInput();
 		
 		//high 32 bits - status [63:32]
 		//low 32 bit - MMC Ver, Vert Crop, Scale, Snow Bug,

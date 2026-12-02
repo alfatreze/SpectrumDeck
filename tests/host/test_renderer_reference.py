@@ -81,7 +81,22 @@ class RendererTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             manifest = build_visual_review(Path(td))
             self.assertEqual(manifest['queueLimit'], 64)
-            self.assertEqual(set(manifest['screens']), {'library', 'details', 'empty', 'recovery'})
+            self.assertEqual(
+                set(manifest['screens']),
+                {
+                    'library',
+                    'details',
+                    'empty',
+                    'recovery',
+                    'm4_loading_curtain',
+                    'm4_action_tray',
+                    'm4_vkb',
+                    'm4_controls',
+                    'm4_binding',
+                    'm4_core_settings',
+                    'm4_confirm_stop',
+                },
+            )
             self.assertEqual(manifest['screens']['library']['coverSize'], [72, 104])
             self.assertEqual(manifest['screens']['library']['coverReuseKey'],
                              manifest['screens']['details']['coverReuseKey'])

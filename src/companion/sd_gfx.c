@@ -162,6 +162,10 @@ bool sd_gfx_fill_rect(sd_gfx *g, uint16_t x, uint16_t y, uint16_t w, uint16_t h,
     return sd_gfx_submit(g, SD_GFX_OP_FILL_RECT, SD_GFX_MASK_SET, color, x, y, w, h, 0u, 0u, 0u);
 }
 
+bool sd_gfx_clear_mask(sd_gfx *g, uint16_t x, uint16_t y, uint16_t w, uint16_t h) {
+    return sd_gfx_submit(g, SD_GFX_OP_FILL_RECT, SD_GFX_MASK_CLEAR, 0u, x, y, w, h, 0u, 0u, 0u);
+}
+
 bool sd_gfx_blit_indexed(sd_gfx *g, uint16_t x, uint16_t y, uint16_t w, uint16_t h,
                          uint32_t src_addr, uint16_t stride, uint32_t src_bytes) {
     return sd_gfx_submit(g, SD_GFX_OP_BLIT_INDEXED, SD_GFX_MASK_SET, 0u,

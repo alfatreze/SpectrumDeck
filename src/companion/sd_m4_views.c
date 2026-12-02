@@ -1,0 +1,925 @@
+/* SPDX-License-Identifier: MIT
+ * Native M4 SpectrumDeck companion views:
+ *   - Seamless Loading Curtain (LIBRARY mode)
+ *   - Live Action Tray (OVERLAY mode, 256x192 borderless-safe)
+ *   - Native Virtual Keyboard (OVERLAY mode, 40 ZX Spectrum keys, 256x192-safe)
+ *   - Controls & Binding Editor (LIBRARY mode, presets + escape + A/B CRC save)
+ *   - Native Core Settings (LIBRARY mode, audio/video/tape/CPU/reset)
+ *   - Confirmed Return to Library (LIBRARY mode)
+ */
+#include "sd_shell.h"
+#include "sd_mem.h"
+#include "wordmark_sprite.h"
+
+static void copy_str(char *dst, uint32_t cap, const char *src) {
+    if (!dst || cap == 0u) return;
+    uint32_t i = 0u;
+    if (src) {
+        while (src[i] != '\0' && i + 1u < cap) {
+            dst[i] = src[i];
+            i++;
+        }
+    }
+    dst[i] = '\0';
+}
+
+static void append_str(char *dst, uint32_t cap, const char *src) {
+    if (!dst || !src || cap == 0u) return;
+    uint32_t len = (uint32_t)sd_strlen(dst);
+    uint32_t i = 0u;
+    while (src[i] != '\0' && len + i + 1u < cap) {
+        dst[len + i] = src[i];
+        i++;
+    }
+    dst[len + i] = '\0';
+}
+
+static sd_release_profile *ensure_active_profile(sd_shell *sh) {
+    return sd_save_find_or_create_profile(&sh->save.data, sh->active_game_id);
+}
+
+static void sync_profile_to_router(sd_shell *sh, sd_release_profile *p) {
+    if (!p) return;
+    sd_router_apply_bindings(&sh->router, p->bindings);
+    for (uint32_t i = 0u; i < SD_SAVE_MAX_ACTIONS; i++) {
+        sh->router.action_binds[i] = p->actions[i].bind;
+    }
+}
+
+static void commit_with_banner(sd_shell *sh) {
+    sd_save_status rc = sd_save_commit(&sh->save);
+    if (rc == SD_SAVE_OK) {
+        copy_str(sh->save_banner, sizeof(sh->save_banner), "Saved");
+    } else {
+        copy_str(sh->save_banner, sizeof(sh->save_banner), "Session only (Y Retry)");
+    }
+}
+
+static const char *escape_mode_label(uint8_t mode) {
+    switch (mode) {
+    case SD_ESC_SELECT_600: return "Select (hold)";
+    case SD_ESC_L_START_300: return "L + Start";
+    default: return "Start + Select";
+    }
+}
+
+static void fmt_binding_text(const sd_btn_binding *b, char *out, uint32_t cap) {
+    if (!b || !out || cap == 0u) return;
+    static const char *const k_kemp_names[6] = {
+        "Kemp Right", "Kemp Left", "Kemp Down", "Kemp Up", "Kemp Fire 1", "Kemp Fire 2"
+    };
+    out[0] = '\0';
+    if (b->kind == SD_BIND_NONE) {
+        copy_str(out, cap, "Unbound");
+        return;
+    }
+    if (b->kind == SD_BIND_KEMPSTON) {
+        copy_str(out, cap, (b->code < 6u) ? k_kemp_names[b->code] : "Kempston");
+    } else if (b->kind == SD_BIND_ZX_KEY) {
+        copy_str(out, cap, "Key ");
+        if (b->flags & SD_BIND_FLAG_CAPS) append_str(out, cap, "CS+");
+        if (b->flags & SD_BIND_FLAG_SYM) append_str(out, cap, "SS+");
+        append_str(out, cap, sd_zx_key_name(b->code));
+    } else {
+        copy_str(out, cap, "Layer Shift");
+    }
+    if (b->behavior == SD_BEHAV_PULSE) append_str(out, cap, " [Pulse]");
+    else if (b->behavior == SD_BEHAV_TOGGLE) append_str(out, cap, " [Toggle]");
+}
+
+static void draw_header_bar(sd_shell *sh) {
+    if (sh->fonts.has_wordmark) {
+        sd_gfx_expand_mono(&sh->gfx, 12u, 10u, SD_WORDMARK_W, SD_WORDMARK_H,
+                           SD_SRAM_WORDMARK_ADDR, SD_WORDMARK_STRIDE, SD_WORDMARK_BYTES, SD_COL_RED);
+    } else {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 12, 24, 220u, SD_COL_RED, "SpectrumDeck");
+    }
+    for (uint16_t i = 0u; i < 4u; i++) {
+        sd_gfx_fill_rect(&sh->gfx, (uint16_t)(12u + i * 16u), 34u, 16u, 3u, (uint8_t)(SD_COL_RED + i));
+    }
+}
+
+/* ---- 1. SEAMLESS LOADING CURTAIN ---- */
+static void loading_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_INK);
+    draw_header_bar(sh);
+
+    sd_shell_draw_cover_card_at(sh, 12u, 62u, SD_COL_DARK_CARD);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 76, 198u, SD_COL_CYAN, "LOADING LAUNCH");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 108, 102, 198u, SD_COL_PAPER,
+                      sh->loading_title[0] ? sh->loading_title : "ZX Spectrum 128K");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 108, 130, 198u, SD_COL_YELLOW,
+                      sh->loading_stage[0] ? sh->loading_stage : "Preparing Spectrum...");
+
+    for (uint16_t i = 0u; i < 4u; i++) {
+        sd_gfx_fill_rect(&sh->gfx, (uint16_t)(108u + i * 36u), 146u, 32u, 4u, (uint8_t)(SD_COL_RED + i));
+    }
+    sd_gfx_fill_rect(&sh->gfx, 12u, 214u, 296u, 1u, SD_COL_DARK_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 229, 296u, SD_COL_MUTED_INK,
+                      "Hold Start+Select for Action Tray once running");
+}
+
+static bool loading_input(void *ctx, uint32_t btn) {
+    (void)ctx;
+    (void)btn;
+    return false;
+}
+
+/* ---- 2. LIVE ACTION TRAY (OVERLAY, 256x192 SAFE) ---- */
+static void tray_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_clear_mask(&sh->gfx, 0u, 0u, 320u, 240u);
+
+    /* Keep within 256x192 bounds so bordered (320x240) and borderless (256x192) match cleanly. */
+    const uint16_t px = 12u, py = 10u, pw = 232u, ph = 172u;
+    sd_gfx_fill_rect(&sh->gfx, px, py, pw, ph, SD_COL_INK);
+    sd_gfx_fill_rect(&sh->gfx, px, py, 3u, ph, SD_COL_YELLOW);
+    sd_gfx_fill_rect(&sh->gfx, (uint16_t)(px + 3u), py, (uint16_t)(pw - 3u), 1u, SD_COL_DARK_LINE);
+    sd_gfx_fill_rect(&sh->gfx, (uint16_t)(px + 3u), (uint16_t)(py + ph - 1u), (uint16_t)(pw - 3u), 1u, SD_COL_DARK_LINE);
+    sd_gfx_fill_rect(&sh->gfx, (uint16_t)(px + pw - 1u), py, 1u, ph, SD_COL_DARK_LINE);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 22, 26, 108u, SD_COL_GREEN, "GAME RUNNING");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 130, 26, 106u, SD_COL_MUTED_INK,
+                      sh->loading_title[0] ? sh->loading_title : "Spectrum");
+
+    sd_release_profile *prof = ensure_active_profile(sh);
+    for (uint8_t row = 0u; row < 8u; row++) {
+        uint16_t ry = (uint16_t)(34u + row * 16u);
+        bool sel = (row == sh->tray_sel);
+        if (sel) {
+            sd_gfx_fill_rect(&sh->gfx, 18u, ry, 220u, 15u, SD_COL_PAPER);
+        }
+        char line[40];
+        line[0] = sel ? '>' : ' ';
+        line[1] = ' ';
+        line[2] = '\0';
+        if (row < 4u) {
+            append_str(line, sizeof(line), "Send: ");
+            if (prof && prof->actions[row].label[0]) {
+                append_str(line, sizeof(line), prof->actions[row].label);
+            } else {
+                append_str(line, sizeof(line), "Action");
+            }
+            if (sh->router.toggle_mask & (uint16_t)(1u << (SD_SAVE_MAX_BUTTONS + row))) {
+                append_str(line, sizeof(line), " [ON]");
+            }
+        } else if (row == 4u) {
+            append_str(line, sizeof(line), "Virtual Keyboard");
+        } else if (row == 5u) {
+            append_str(line, sizeof(line), "Controls & Binding");
+        } else if (row == 6u) {
+            append_str(line, sizeof(line), "Core Settings");
+        } else {
+            append_str(line, sizeof(line), "Return to Library");
+        }
+        uint8_t fg = sel ? SD_COL_INK : ((row == 7u) ? SD_COL_RED : SD_COL_PAPER);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
+                          22, (int16_t)(ry + 11u), 210u, fg, line);
+    }
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 22, 174, 212u, SD_COL_MUTED_INK,
+                      "A Select   B Resume");
+}
+
+static bool tray_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    if (btn & SD_BTN_UP) {
+        sh->tray_sel = (sh->tray_sel > 0u) ? (uint8_t)(sh->tray_sel - 1u) : 7u;
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & SD_BTN_DOWN) {
+        sh->tray_sel = (uint8_t)((sh->tray_sel + 1u) & 7u);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & SD_BTN_B) {
+        sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+        sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+        sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+        return true;
+    }
+    if (btn & SD_BTN_A) {
+        if (sh->tray_sel < 4u) {
+            sd_release_profile *prof = ensure_active_profile(sh);
+            if (prof) {
+                uint32_t now = sh->plat.now_ms ? sh->plat.now_ms(sh->plat.slot_ctx) : 0u;
+                sd_router_trigger_action(&sh->router, sh->tray_sel, &prof->actions[sh->tray_sel].bind, now);
+            }
+            if (sh->tray_sel < 4u && prof && prof->actions[sh->tray_sel].bind.behavior != SD_BEHAV_TOGGLE) {
+                sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+                sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+                sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+            } else {
+                sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+            }
+            return true;
+        }
+        if (sh->tray_sel == 4u) {
+            sh->vkb_row = 1u;
+            sh->vkb_col = 0u;
+            sd_router_set_vkb_rows(&sh->router, NULL);
+            sd_vw_switch(&sh->vm, SD_VIEW_VKB, sh, true);
+            return true;
+        }
+        if (sh->tray_sel == 5u) {
+            sh->ctrl_sel = 0u;
+            sh->ctrl_scroll = 0u;
+            sh->ctrl_return_view = SD_VIEW_ACTION_TRAY;
+            sh->save_banner[0] = '\0';
+            sd_vw_switch(&sh->vm, SD_VIEW_CONTROLS, sh, false);
+            return true;
+        }
+        if (sh->tray_sel == 6u) {
+            sh->settings_sel = 0u;
+            sh->settings_return_view = SD_VIEW_ACTION_TRAY;
+            sh->save_banner[0] = '\0';
+            sd_vw_switch(&sh->vm, SD_VIEW_SETTINGS, sh, false);
+            return true;
+        }
+        sd_vw_switch(&sh->vm, SD_VIEW_CONFIRM_STOP, sh, false);
+        return true;
+    }
+    return false;
+}
+
+/* ---- 3. NATIVE VIRTUAL KEYBOARD (4x10 OVERLAY, 256x192 SAFE) ---- */
+static const uint8_t k_vkb_map[4][10] = {
+    {15u, 16u, 17u, 18u, 19u, 24u, 23u, 22u, 21u, 20u}, /* 1 2 3 4 5 6 7 8 9 0 */
+    {10u, 11u, 12u, 13u, 14u, 29u, 28u, 27u, 26u, 25u}, /* Q W E R T Y U I O P */
+    {5u,  6u,  7u,  8u,  9u,  34u, 33u, 32u, 31u, 30u}, /* A S D F G H J K L ENTER */
+    {0u,  1u,  2u,  3u,  4u,  39u, 38u, 37u, 36u, 35u}  /* CAPS Z X C V B N M SYM SPACE */
+};
+
+static const char *const k_vkb_row_lines[4] = {
+    " 1   2   3   4   5   6   7   8   9   0 ",
+    " Q   W   E   R   T   Y   U   I   O   P ",
+    " A   S   D   F   G   H   J   K   L  ENT",
+    " CS  Z   X   C   V   B   N   M   SS SPC"
+};
+
+static const char *const k_vkb_cell_labels[4][10] = {
+    {" 1 ", " 2 ", " 3 ", " 4 ", " 5 ", " 6 ", " 7 ", " 8 ", " 9 ", " 0 "},
+    {" Q ", " W ", " E ", " R ", " T ", " Y ", " U ", " I ", " O ", " P "},
+    {" A ", " S ", " D ", " F ", " G ", " H ", " J ", " K ", " L ", "ENT"},
+    {"CS ", " Z ", " X ", " C ", " V ", " B ", " N ", " M ", "SS ", "SPC"}
+};
+
+static void update_vkb_matrix(sd_shell *sh, bool key_held) {
+    uint8_t rows[8];
+    for (uint32_t i = 0u; i < 8u; i++) rows[i] = 0xFFu;
+    if (sh->vkb_caps) rows[0] &= (uint8_t)~1u;
+    if (sh->vkb_sym) rows[7] &= (uint8_t)~2u;
+    if (key_held) {
+        uint8_t code = k_vkb_map[sh->vkb_row & 3u][sh->vkb_col % 10u];
+        rows[code / 5u] &= (uint8_t)~(1u << (code % 5u));
+    }
+    sd_router_set_vkb_rows(&sh->router, rows);
+}
+
+static void vkb_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_clear_mask(&sh->gfx, 0u, 0u, 320u, 240u);
+
+    const uint16_t px = 4u, py = 96u, pw = 248u, ph = 92u;
+    sd_gfx_fill_rect(&sh->gfx, px, py, pw, ph, SD_COL_INK);
+    sd_gfx_fill_rect(&sh->gfx, px, py, pw, 1u, SD_COL_DARK_LINE);
+    sd_gfx_fill_rect(&sh->gfx, px, (uint16_t)(py + ph - 1u), pw, 1u, SD_COL_DARK_LINE);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 10, 110, 96u, SD_COL_YELLOW, "ZX KEYBOARD");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 110, 36u,
+                      sh->vkb_caps ? SD_COL_CYAN : SD_COL_DARK_LINE, "[CS]");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 142, 110, 36u,
+                      sh->vkb_sym ? SD_COL_CYAN : SD_COL_DARK_LINE, "[SS]");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 180, 110, 68u, SD_COL_MUTED_INK, "B Back");
+
+    for (uint8_t r = 0u; r < 4u; r++) {
+        uint16_t ry = (uint16_t)(116u + r * 14u);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 8, (int16_t)(ry + 11u), 240u,
+                          SD_COL_PAPER, k_vkb_row_lines[r]);
+    }
+
+    uint16_t cx = (uint16_t)(8u + (uint16_t)sh->vkb_col * 24u);
+    uint16_t cy = (uint16_t)(116u + (uint16_t)sh->vkb_row * 14u);
+    sd_gfx_fill_rect(&sh->gfx, cx, cy, 20u, 13u, SD_COL_YELLOW);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, (int16_t)cx, (int16_t)(cy + 11u), 24u,
+                      SD_COL_INK, k_vkb_cell_labels[sh->vkb_row & 3u][sh->vkb_col % 10u]);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 10, 183, 236u, SD_COL_MUTED_INK,
+                      "A Key   X Caps   Y Sym   B Tray");
+}
+
+static bool vkb_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    if (btn & SD_BTN_UP) {
+        sh->vkb_row = (sh->vkb_row > 0u) ? (uint8_t)(sh->vkb_row - 1u) : 3u;
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & SD_BTN_DOWN) {
+        sh->vkb_row = (uint8_t)((sh->vkb_row + 1u) & 3u);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & SD_BTN_LEFT) {
+        sh->vkb_col = (sh->vkb_col > 0u) ? (uint8_t)(sh->vkb_col - 1u) : 9u;
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & SD_BTN_RIGHT) {
+        sh->vkb_col = (uint8_t)((sh->vkb_col + 1u) % 10u);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & SD_BTN_X) {
+        sh->vkb_caps = !sh->vkb_caps;
+        update_vkb_matrix(sh, false);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_HEADER);
+        return true;
+    }
+    if (btn & SD_BTN_Y) {
+        sh->vkb_sym = !sh->vkb_sym;
+        update_vkb_matrix(sh, false);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_HEADER);
+        return true;
+    }
+    if (btn & SD_BTN_A) {
+        uint8_t code = k_vkb_map[sh->vkb_row & 3u][sh->vkb_col % 10u];
+        if (code == 0u) {
+            sh->vkb_caps = !sh->vkb_caps;
+            update_vkb_matrix(sh, false);
+        } else if (code == 36u) {
+            sh->vkb_sym = !sh->vkb_sym;
+            update_vkb_matrix(sh, false);
+        } else {
+            sd_btn_binding pulse_k;
+            pulse_k.kind = SD_BIND_ZX_KEY;
+            pulse_k.behavior = SD_BEHAV_PULSE;
+            pulse_k.code = code;
+            pulse_k.flags = (uint8_t)((sh->vkb_caps ? SD_BIND_FLAG_CAPS : 0u) |
+                                      (sh->vkb_sym ? SD_BIND_FLAG_SYM : 0u));
+            uint32_t now = sh->plat.now_ms ? sh->plat.now_ms(sh->plat.slot_ctx) : 0u;
+            sd_router_trigger_action(&sh->router, 3u, &pulse_k, now);
+            sh->vkb_caps = false;
+            sh->vkb_sym = false;
+            update_vkb_matrix(sh, false);
+        }
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_HEADER);
+        return true;
+    }
+    if (btn & SD_BTN_B) {
+        sh->vkb_caps = false;
+        sh->vkb_sym = false;
+        sd_router_set_vkb_rows(&sh->router, NULL);
+        sd_vw_switch(&sh->vm, SD_VIEW_ACTION_TRAY, sh, false);
+        return true;
+    }
+    return false;
+}
+
+/* ---- 4. CONTROLS & PRESETS VIEW ---- */
+static void controls_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_release_profile *prof = ensure_active_profile(sh);
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_YELLOW);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 14, 24, 150u, SD_COL_INK, "CONTROLS");
+    if (sh->save_banner[0] != '\0') {
+        bool ok = (sh->save.last_status == SD_SAVE_OK);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 166, 24, 142u,
+                          ok ? SD_COL_GREEN : SD_COL_RED, sh->save_banner);
+    }
+
+    const uint8_t visible = 8u;
+    if (sh->ctrl_sel < sh->ctrl_scroll) sh->ctrl_scroll = sh->ctrl_sel;
+    if (sh->ctrl_sel >= sh->ctrl_scroll + visible) sh->ctrl_scroll = (uint8_t)(sh->ctrl_sel - visible + 1u);
+
+    for (uint8_t i = 0u; i < visible; i++) {
+        uint8_t idx = (uint8_t)(sh->ctrl_scroll + i);
+        if (idx >= 12u) break;
+        uint16_t ry = (uint16_t)(38u + i * 21u);
+        bool sel = (idx == sh->ctrl_sel);
+        if (sel) {
+            sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 19u, SD_COL_INK);
+        }
+        char left[20];
+        char right[36];
+        left[0] = '\0';
+        right[0] = '\0';
+        if (idx == 0u) {
+            copy_str(left, sizeof(left), "Preset");
+            copy_str(right, sizeof(right), "< ");
+            append_str(right, sizeof(right), sd_preset_name(prof ? prof->preset_id : 0u));
+            append_str(right, sizeof(right), " >");
+        } else if (idx == 1u) {
+            copy_str(left, sizeof(left), "Escape");
+            copy_str(right, sizeof(right), "< ");
+            append_str(right, sizeof(right), escape_mode_label(sh->save.data.global.escape_mode));
+            append_str(right, sizeof(right), " >");
+        } else {
+            uint8_t bidx = (uint8_t)(idx - 2u);
+            copy_str(left, sizeof(left), sd_pocket_btn_name(bidx));
+            if (prof) fmt_binding_text(&prof->bindings[bidx], right, sizeof(right));
+        }
+
+        sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
+                          18, (int16_t)(ry + 14u), 84u, sel ? SD_COL_PAPER : SD_COL_INK, left);
+        sd_gfx_fill_rect(&sh->gfx, 96u, (uint16_t)(ry + 9u), 16u, 2u, SD_COL_CYAN);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
+                          118, (int16_t)(ry + 14u), 184u, sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER, right);
+    }
+
+    sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
+                      "A Edit   Y Save   B Back");
+}
+
+static bool controls_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    sd_release_profile *prof = ensure_active_profile(sh);
+    if (btn & SD_BTN_UP) {
+        sh->ctrl_sel = (sh->ctrl_sel > 0u) ? (uint8_t)(sh->ctrl_sel - 1u) : 11u;
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & SD_BTN_DOWN) {
+        sh->ctrl_sel = (uint8_t)((sh->ctrl_sel + 1u) % 12u);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if ((btn & (SD_BTN_LEFT | SD_BTN_RIGHT)) && prof) {
+        int32_t dir = (btn & SD_BTN_RIGHT) ? 1 : -1;
+        if (sh->ctrl_sel == 0u) {
+            int32_t cur = (int32_t)prof->preset_id + dir;
+            if (cur < 0) cur = 4;
+            if (cur > 4) cur = 0;
+            prof->preset_id = (uint8_t)cur;
+            sd_save_fill_preset(prof->preset_id, prof->bindings, prof->actions);
+            sync_profile_to_router(sh, prof);
+            sh->save_banner[0] = '\0';
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+            return true;
+        }
+        if (sh->ctrl_sel == 1u) {
+            int32_t cur = (int32_t)sh->save.data.global.escape_mode + dir;
+            if (cur < 0) cur = 2;
+            if (cur > 2) cur = 0;
+            sh->save.data.global.escape_mode = (uint8_t)cur;
+            sd_router_set_escape_mode(&sh->router, (uint8_t)cur);
+            sh->save_banner[0] = '\0';
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+            return true;
+        }
+    }
+    if (btn & SD_BTN_Y) {
+        commit_with_banner(sh);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_HEADER);
+        return true;
+    }
+    if ((btn & SD_BTN_A) && prof && sh->ctrl_sel >= 2u) {
+        sh->bind_btn_idx = (uint8_t)(sh->ctrl_sel - 2u);
+        sh->bind_edit = prof->bindings[sh->bind_btn_idx];
+        sh->bind_field = 0u;
+        sd_vw_switch(&sh->vm, SD_VIEW_BINDING, sh, false);
+        return true;
+    }
+    if (btn & SD_BTN_B) {
+        commit_with_banner(sh);
+        sd_vw_switch(&sh->vm, (sd_view_id)sh->ctrl_return_view, sh, false);
+        return true;
+    }
+    return false;
+}
+
+/* ---- 5. SINGLE-BUTTON BINDING EDITOR ---- */
+static void binding_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_YELLOW);
+
+    char hdr[32];
+    copy_str(hdr, sizeof(hdr), "BIND POCKET: ");
+    append_str(hdr, sizeof(hdr), sd_pocket_btn_name(sh->bind_btn_idx));
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 14, 26, 290u, SD_COL_INK, hdr);
+
+    const char *labels[4] = {"Type", "Output", "Modifiers", "Behavior"};
+    for (uint8_t f = 0u; f < 4u; f++) {
+        uint16_t ry = (uint16_t)(48u + f * 28u);
+        bool sel = (f == sh->bind_field);
+        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 22u, SD_COL_INK);
+
+        char val[28];
+        val[0] = '\0';
+        if (f == 0u) {
+            if (sh->bind_edit.kind == SD_BIND_NONE) copy_str(val, sizeof(val), "< None >");
+            else if (sh->bind_edit.kind == SD_BIND_ZX_KEY) copy_str(val, sizeof(val), "< ZX Key >");
+            else copy_str(val, sizeof(val), "< Kempston >");
+        } else if (f == 1u) {
+            copy_str(val, sizeof(val), "< ");
+            if (sh->bind_edit.kind == SD_BIND_KEMPSTON) {
+                static const char *const k_kemp_short[6] = {"Right", "Left", "Down", "Up", "Fire1", "Fire2"};
+                append_str(val, sizeof(val), (sh->bind_edit.code < 6u) ? k_kemp_short[sh->bind_edit.code] : "Right");
+            } else if (sh->bind_edit.kind == SD_BIND_ZX_KEY) {
+                append_str(val, sizeof(val), sd_zx_key_name(sh->bind_edit.code));
+            } else {
+                append_str(val, sizeof(val), "---");
+            }
+            append_str(val, sizeof(val), " >");
+        } else if (f == 2u) {
+            if (sh->bind_edit.kind != SD_BIND_ZX_KEY) copy_str(val, sizeof(val), "N/A");
+            else if ((sh->bind_edit.flags & (SD_BIND_FLAG_CAPS | SD_BIND_FLAG_SYM)) == (SD_BIND_FLAG_CAPS | SD_BIND_FLAG_SYM))
+                copy_str(val, sizeof(val), "< Caps + Sym >");
+            else if (sh->bind_edit.flags & SD_BIND_FLAG_CAPS) copy_str(val, sizeof(val), "< Caps Shift >");
+            else if (sh->bind_edit.flags & SD_BIND_FLAG_SYM) copy_str(val, sizeof(val), "< Sym Shift >");
+            else copy_str(val, sizeof(val), "< None >");
+        } else {
+            if (sh->bind_edit.behavior == SD_BEHAV_PULSE) copy_str(val, sizeof(val), "< Pulse 100ms >");
+            else if (sh->bind_edit.behavior == SD_BEHAV_TOGGLE) copy_str(val, sizeof(val), "< Toggle >");
+            else copy_str(val, sizeof(val), "< Hold >");
+        }
+
+        sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
+                          18, (int16_t)(ry + 16u), 90u, sel ? SD_COL_PAPER : SD_COL_INK, labels[f]);
+        sd_gfx_fill_rect(&sh->gfx, 110u, (uint16_t)(ry + 10u), 16u, 2u, SD_COL_CYAN);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
+                          132, (int16_t)(ry + 16u), 170u, sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER, val);
+    }
+
+    char preview[40];
+    fmt_binding_text(&sh->bind_edit, preview, sizeof(preview));
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 188, 292u, SD_COL_MUTED_PAPER, preview);
+    sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
+                      "A Apply   Left/Right Change   B Cancel");
+}
+
+static bool binding_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    if (btn & SD_BTN_UP) {
+        sh->bind_field = (sh->bind_field > 0u) ? (uint8_t)(sh->bind_field - 1u) : 3u;
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & SD_BTN_DOWN) {
+        sh->bind_field = (uint8_t)((sh->bind_field + 1u) & 3u);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & (SD_BTN_LEFT | SD_BTN_RIGHT)) {
+        int32_t dir = (btn & SD_BTN_RIGHT) ? 1 : -1;
+        if (sh->bind_field == 0u) {
+            int32_t cur = (int32_t)sh->bind_edit.kind + dir;
+            if (cur < 0) cur = 2;
+            if (cur > 2) cur = 0;
+            sh->bind_edit.kind = (uint8_t)cur;
+            sh->bind_edit.code = 0u;
+            sh->bind_edit.flags = 0u;
+        } else if (sh->bind_field == 1u) {
+            if (sh->bind_edit.kind == SD_BIND_KEMPSTON) {
+                int32_t c = (int32_t)sh->bind_edit.code + dir;
+                if (c < 0) c = 5;
+                if (c > 5) c = 0;
+                sh->bind_edit.code = (uint8_t)c;
+            } else if (sh->bind_edit.kind == SD_BIND_ZX_KEY) {
+                int32_t c = (int32_t)sh->bind_edit.code + dir;
+                if (c < 0) c = (int32_t)SD_ZX_KEY_COUNT - 1;
+                if (c >= (int32_t)SD_ZX_KEY_COUNT) c = 0;
+                sh->bind_edit.code = (uint8_t)c;
+            }
+        } else if (sh->bind_field == 2u && sh->bind_edit.kind == SD_BIND_ZX_KEY) {
+            uint8_t cur = (uint8_t)(sh->bind_edit.flags & 3u);
+            int32_t n = (int32_t)cur + dir;
+            if (n < 0) n = 3;
+            if (n > 3) n = 0;
+            sh->bind_edit.flags = (uint8_t)n;
+        } else if (sh->bind_field == 3u) {
+            int32_t b = (int32_t)sh->bind_edit.behavior + dir;
+            if (b < 0) b = 2;
+            if (b > 2) b = 0;
+            sh->bind_edit.behavior = (uint8_t)b;
+        }
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+        return true;
+    }
+    if (btn & SD_BTN_A) {
+        sd_release_profile *prof = ensure_active_profile(sh);
+        if (prof) {
+            prof->bindings[sh->bind_btn_idx] = sh->bind_edit;
+            prof->preset_id = SD_PRESET_CUSTOM;
+            sync_profile_to_router(sh, prof);
+            commit_with_banner(sh);
+        }
+        sd_vw_switch(&sh->vm, SD_VIEW_CONTROLS, sh, false);
+        return true;
+    }
+    if (btn & SD_BTN_B) {
+        sd_vw_switch(&sh->vm, SD_VIEW_CONTROLS, sh, false);
+        return true;
+    }
+    return false;
+}
+
+/* ---- 6. NATIVE CORE SETTINGS (REPLACES LEGACY 1-BIT OSD MENU) ---- */
+static void settings_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_GREEN);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 14, 24, 160u, SD_COL_INK, "CORE SETTINGS");
+    if (sh->save_banner[0] != '\0') {
+        bool ok = (sh->save.last_status == SD_SAVE_OK);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 174, 24, 134u,
+                          ok ? SD_COL_GREEN : SD_COL_RED, sh->save_banner);
+    }
+
+    const sd_global_settings *g = &sh->save.data.global;
+    static const char *const k_cpu[5] = {"Original", "7 MHz", "14 MHz", "28 MHz", "56 MHz"};
+    static const char *const k_mix[4] = {"None", "25%", "50%", "100%"};
+    static const char *const k_tape_act[3] = {"Pause / Resume", "Prev Block", "Next Block"};
+    static const char *const k_rst_act[3] = {"Warm Reset", "Cold Reset", "Issue NMI"};
+    static const char *const k_rows[9] = {
+        "Border Mode", "Fast Tape Load", "Tape Sound", "CPU Speed",
+        "PSG Chip", "PSG Stereo", "Stereo Mix", "Tape Action", "Reset Core"
+    };
+
+    for (uint8_t i = 0u; i < 9u; i++) {
+        uint16_t ry = (uint16_t)(34u + i * 19u);
+        bool sel = (i == sh->settings_sel);
+        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 18u, SD_COL_INK);
+
+        const char *val = "";
+        switch (i) {
+        case 0u: val = g->border_mode ? "< Borderless >" : "< Bordered >"; break;
+        case 1u: val = g->fast_tape ? "< Off >" : "< On >"; break;
+        case 2u: val = g->tape_sound ? "< Off >" : "< On >"; break;
+        case 3u: val = (g->cpu_speed < 5u) ? k_cpu[g->cpu_speed] : "Original"; break;
+        case 4u: val = g->psg_mode ? "< AY8910 >" : "< YM2149 >"; break;
+        case 5u: val = g->psg_stereo ? "< ACB >" : "< ABC >"; break;
+        case 6u: val = (g->stereo_mix < 4u) ? k_mix[g->stereo_mix] : "None"; break;
+        case 7u: val = k_tape_act[sh->tape_action_idx % 3u]; break;
+        default: val = k_rst_act[sh->reset_action_idx % 3u]; break;
+        }
+        sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
+                          18, (int16_t)(ry + 13u), 130u, sel ? SD_COL_PAPER : SD_COL_INK, k_rows[i]);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
+                          160, (int16_t)(ry + 13u), 140u, sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER, val);
+    }
+
+    sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
+                      "Left/Right Edit   A Trigger   B Back");
+}
+
+static bool settings_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    sd_global_settings *g = &sh->save.data.global;
+    if (btn & SD_BTN_UP) {
+        sh->settings_sel = (sh->settings_sel > 0u) ? (uint8_t)(sh->settings_sel - 1u) : 8u;
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & SD_BTN_DOWN) {
+        sh->settings_sel = (uint8_t)((sh->settings_sel + 1u) % 9u);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (btn & (SD_BTN_LEFT | SD_BTN_RIGHT)) {
+        int32_t dir = (btn & SD_BTN_RIGHT) ? 1 : -1;
+        switch (sh->settings_sel) {
+        case 0u: g->border_mode ^= 1u; break;
+        case 1u: g->fast_tape ^= 1u; break;
+        case 2u: g->tape_sound ^= 1u; break;
+        case 3u: {
+            int32_t s = (int32_t)g->cpu_speed + dir;
+            if (s < 0) s = 4;
+            if (s > 4) s = 0;
+            g->cpu_speed = (uint8_t)s;
+            break;
+        }
+        case 4u: g->psg_mode ^= 1u; break;
+        case 5u: g->psg_stereo ^= 1u; break;
+        case 6u: {
+            int32_t m = (int32_t)g->stereo_mix + dir;
+            if (m < 0) m = 3;
+            if (m > 3) m = 0;
+            g->stereo_mix = (uint8_t)m;
+            break;
+        }
+        case 7u: {
+            int32_t t = (int32_t)sh->tape_action_idx + dir;
+            if (t < 0) t = 2;
+            if (t > 2) t = 0;
+            sh->tape_action_idx = (uint8_t)t;
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+            return true;
+        }
+        default: {
+            int32_t r = (int32_t)sh->reset_action_idx + dir;
+            if (r < 0) r = 2;
+            if (r > 2) r = 0;
+            sh->reset_action_idx = (uint8_t)r;
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+            return true;
+        }
+        }
+        sh->pending_settings_apply = true;
+        sh->save_banner[0] = '\0';
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+        return true;
+    }
+    if (btn & SD_BTN_A) {
+        if (sh->settings_sel == 7u) {
+            static const uint32_t k_tape_fkeys[3] = {0x00001u, 0x00002u, 0x00004u};
+            sh->pending_fkey = k_tape_fkeys[sh->tape_action_idx % 3u];
+            sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+            sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+            sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+            return true;
+        }
+        if (sh->settings_sel == 8u) {
+            static const uint32_t k_rst_fkeys[3] = {0x40400u, 0x20400u, 0x00400u};
+            sh->pending_fkey = k_rst_fkeys[sh->reset_action_idx % 3u];
+            sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+            sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+            sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+            return true;
+        }
+        return settings_input(ctx, SD_BTN_RIGHT);
+    }
+    if (btn & SD_BTN_B) {
+        commit_with_banner(sh);
+        sd_vw_switch(&sh->vm, (sd_view_id)sh->settings_return_view, sh, false);
+        return true;
+    }
+    return false;
+}
+
+/* ---- 7. CONFIRM STOP GAME -> RETURN TO LIBRARY ---- */
+static void confirm_stop_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_clear_cover_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_RED);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 16, 26, 160u, SD_COL_RED, "END SESSION");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_20B, 16, 64, 288u, SD_COL_INK, "Return to Library?");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 16, 98, 288u, SD_COL_MUTED_PAPER,
+                      "Current ZX Spectrum session will stop.");
+    sd_gfx_fill_rect(&sh->gfx, 16u, 138u, 252u, 26u, SD_COL_INK);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 24, 155, 236u, SD_COL_PAPER,
+                      "A  Stop Game & Open Library");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 16, 226, 288u, SD_COL_INK,
+                      "B  Keep Playing");
+}
+
+static bool confirm_stop_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    if (btn & SD_BTN_A) {
+        sh->pending_stop_to_library = true;
+        sd_shell_stop_to_library(sh);
+        return true;
+    }
+    if (btn & SD_BTN_B) {
+        sd_vw_switch(&sh->vm, SD_VIEW_ACTION_TRAY, sh, false);
+        return true;
+    }
+    return false;
+}
+
+void sd_shell_register_m4_views(sd_shell *sh) {
+    if (!sh) return;
+    static const sd_view_hooks k_loading = {NULL, NULL, loading_render, loading_input};
+    static const sd_view_hooks k_tray = {NULL, NULL, tray_render, tray_input};
+    static const sd_view_hooks k_ctrl = {NULL, NULL, controls_render, controls_input};
+    static const sd_view_hooks k_bind = {NULL, NULL, binding_render, binding_input};
+    static const sd_view_hooks k_vkb = {NULL, NULL, vkb_render, vkb_input};
+    static const sd_view_hooks k_set = {NULL, NULL, settings_render, settings_input};
+    static const sd_view_hooks k_stop = {NULL, NULL, confirm_stop_render, confirm_stop_input};
+
+    sd_vw_register(&sh->vm, SD_VIEW_LOADING, &k_loading);
+    sd_vw_register(&sh->vm, SD_VIEW_ACTION_TRAY, &k_tray);
+    sd_vw_register(&sh->vm, SD_VIEW_CONTROLS, &k_ctrl);
+    sd_vw_register(&sh->vm, SD_VIEW_BINDING, &k_bind);
+    sd_vw_register(&sh->vm, SD_VIEW_VKB, &k_vkb);
+    sd_vw_register(&sh->vm, SD_VIEW_SETTINGS, &k_set);
+    sd_vw_register(&sh->vm, SD_VIEW_CONFIRM_STOP, &k_stop);
+}
+
+void sd_shell_set_loading_stage(sd_shell *sh, const char *stage) {
+    if (!sh) return;
+    copy_str(sh->loading_stage, sizeof(sh->loading_stage), stage);
+    if (sh->vm.current == SD_VIEW_LOADING) {
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_FOOTER);
+        sd_shell_render_current(sh);
+    }
+}
+
+void sd_shell_finish_launch(sd_shell *sh, bool has_autokey, bool is_48k, uint32_t now_ms) {
+    if (!sh) return;
+    sh->launch_requested = false;
+    sh->guest_running = true;
+    sd_router_clear_toggles_and_pulses(&sh->router);
+    sd_release_profile *prof = ensure_active_profile(sh);
+    if (prof) sync_profile_to_router(sh, prof);
+
+    if (has_autokey) {
+        copy_str(sh->loading_stage, sizeof(sh->loading_stage), "Auto-loading tape...");
+        if (sh->vm.current == SD_VIEW_LOADING) {
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+            sd_shell_render_current(sh);
+        }
+        sh->loading_curtain_active = true;
+        sd_router_start_autokey(&sh->router, is_48k, now_ms);
+        sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+        return;
+    }
+
+    sh->loading_curtain_active = false;
+    sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+    sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+    sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+}
+
+void sd_shell_enter_action_tray(sd_shell *sh) {
+    if (!sh) return;
+    sh->tray_sel = 0u;
+    sh->save_banner[0] = '\0';
+    sd_router_set_owner(&sh->router, SD_OWNER_ACTIONS);
+    sd_vw_switch(&sh->vm, SD_VIEW_ACTION_TRAY, sh, false);
+    sd_shell_render_current(sh);
+}
+
+void sd_shell_stop_to_library(sd_shell *sh) {
+    if (!sh) return;
+    sh->guest_running = false;
+    sh->loading_curtain_active = false;
+    sh->launch_requested = false;
+    sh->vkb_caps = false;
+    sh->vkb_sym = false;
+    sd_router_stop_autokey(&sh->router);
+    sd_router_clear_toggles_and_pulses(&sh->router);
+    sd_router_set_owner(&sh->router, SD_OWNER_UI);
+    sd_vw_switch(&sh->vm, sh->has_catalog ? SD_VIEW_LIBRARY : SD_VIEW_EMPTY, sh, false);
+    sd_shell_render_current(sh);
+}
+
+bool sd_shell_step_live(sd_shell *sh, uint32_t pad_now, uint32_t now_ms, sd_guest_input_out *out_guest) {
+    if (!sh || !out_guest) return false;
+    sd_router_events ev = sd_router_step(&sh->router, pad_now, now_ms, out_guest);
+
+    if (ev.autokey_finished && sh->loading_curtain_active) {
+        sh->loading_curtain_active = false;
+        if (sh->guest_running && sh->vm.current == SD_VIEW_LOADING) {
+            sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+            sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+        }
+    }
+
+    if (ev.open_actions && sh->guest_running) {
+        sh->loading_curtain_active = false;
+        sd_shell_enter_action_tray(sh);
+        return sh->launch_requested;
+    }
+
+    /* When in a full-screen/overlay companion view, handle repeat + UI input cleanly. */
+    if (!sh->guest_running || sh->vm.current != SD_VIEW_NONE) {
+        uint32_t action_btn = ev.ui_newly_pressed;
+        static const uint32_t k_nav = SD_BTN_UP | SD_BTN_DOWN | SD_BTN_L | SD_BTN_R | SD_BTN_LEFT | SD_BTN_RIGHT;
+        uint32_t frame_now = sd_gfx_frame_counter(&sh->gfx);
+        uint32_t nav_hit = ev.ui_newly_pressed & k_nav;
+        if (nav_hit != 0u) {
+            sh->repeat_btn = nav_hit;
+            sh->repeat_next_frame = frame_now + 18u;
+        } else if (sh->repeat_btn != 0u) {
+            if ((pad_now & sh->repeat_btn) == 0u || sh->router.neutral_required) {
+                sh->repeat_btn = 0u;
+            } else if ((int32_t)(frame_now - sh->repeat_next_frame) >= 0) {
+                action_btn |= sh->repeat_btn;
+                sh->repeat_next_frame = frame_now + 5u;
+            }
+        }
+        if (action_btn != 0u && sh->vm.current != SD_VIEW_NONE) {
+            sd_vw_handle_input(&sh->vm, sh, action_btn);
+        }
+        if (!sh->launch_requested && sh->vm.current != SD_VIEW_NONE) {
+            sd_shell_render_current(sh);
+        }
+    }
+    return sh->launch_requested;
+}

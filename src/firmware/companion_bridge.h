@@ -13,6 +13,24 @@ typedef struct {
     unsigned int bytes;
 } sd_fw_launch_plan;
 
+typedef struct {
+    unsigned char border_mode;
+    unsigned char fast_tape;
+    unsigned char tape_sound;
+    unsigned char psg_mode;
+    unsigned char psg_stereo;
+    unsigned char stereo_mix;
+    unsigned char cpu_speed;
+} sd_fw_settings;
+
+typedef struct {
+    int launch_requested;
+    sd_fw_launch_plan launch_plan;
+    int apply_settings;
+    int stop_to_library;
+    unsigned int send_fkey;
+} sd_fw_step_result;
+
 /* Implemented in main.c without <stdint.h> collision */
 int fw_slot_read(unsigned int slot, unsigned int offset, unsigned char *out, unsigned int len);
 unsigned int fw_read_joypad(void);
@@ -21,6 +39,11 @@ int fw_open_release_slot(unsigned int slot_id, const char *rel_path);
 const unsigned char *fw_get_fallback_charfont(void);
 
 /* Implemented in companion_bridge.c */
-int sd_fw_run_companion(int rom_present, sd_fw_launch_plan *plan);
+int sd_fw_init_companion(void);
+void sd_fw_get_global_settings(sd_fw_settings *out);
+void sd_fw_set_loading_stage(const char *stage);
+void sd_fw_notify_launched(int has_autokey, int is_48k);
+void sd_fw_step(unsigned int pad_now, unsigned int now_ms, sd_fw_step_result *res);
+void sd_fw_stop_to_library(void);
 
 #endif

@@ -232,6 +232,34 @@ static int mock_open_release(void *ctx, uint16_t slot_id, const char *rel_path) 
     return sd->open_rc;
 }
 
+static uint8_t g_mock_bram[SD_SAVE_TOTAL_BYTES];
+static bool g_mock_bram_ready = false;
+static uint32_t g_mock_ms = 0u;
+
+static bool mock_save_ready(void *ctx) {
+    (void)ctx;
+    return g_mock_bram_ready;
+}
+
+static bool mock_save_read(void *ctx, uint32_t off, uint8_t *dst, uint32_t len) {
+    (void)ctx;
+    if (!dst || off > SD_SAVE_TOTAL_BYTES || len > (SD_SAVE_TOTAL_BYTES - off)) return false;
+    memcpy(dst, g_mock_bram + off, len);
+    return true;
+}
+
+static bool mock_save_write(void *ctx, uint32_t off, const uint8_t *src, uint32_t len) {
+    (void)ctx;
+    if (!src || off > SD_SAVE_TOTAL_BYTES || len > (SD_SAVE_TOTAL_BYTES - off)) return false;
+    memcpy(g_mock_bram + off, src, len);
+    return true;
+}
+
+static uint32_t mock_now_ms(void *ctx) {
+    (void)ctx;
+    return g_mock_ms;
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) {
         fprintf(stderr, "Usage: %s <fixture_dir> <font_dir>\n", argv[0]);
@@ -252,7 +280,16 @@ int main(int argc, char **argv) {
     static const sd_gfx_ops ops = {hw_reg_read, hw_reg_write, hw_ring_write, hw_pal_write};
     mock_gfx_hw hw;
     sd_shell sh;
-    sd_shell_platform plat = {mock_slot_read, &sd, NULL, mock_check_rom, NULL, NULL, mock_open_release};
+    sd_shell_platform plat;
+    memset(&plat, 0, sizeof(plat));
+    plat.slot_read = mock_slot_read;
+    plat.slot_ctx = &sd;
+    plat.check_boot_rom = mock_check_rom;
+    plat.open_release_slot = mock_open_release;
+    plat.save_ops.read_bytes = mock_save_read;
+    plat.save_ops.write_bytes = mock_save_write;
+    plat.save_ops.is_ready = mock_save_ready;
+    plat.now_ms = mock_now_ms;
 
     /* 1. BLIT_READY must fail cleanly on wrong signature or corrupted SRAM readback */
     memset(&hw, 0, sizeof(hw)); hw.bad_signature = true;
@@ -339,10 +376,13 @@ int main(int argc, char **argv) {
     assert(!sh.launch_requested && sh.vm.current == SD_VIEW_DETAILS);
     assert(strstr(sh.launch_status, "Invalid path") != NULL);
 
-    sd.open_rc = 0; /* Success in Details view (.z80 -> slot 4 idx 0x04) */
+    sd.open_rc = 0; /* Success in Details view (.z80 -> slot 4 idx 0x04), holds Loading Curtain until finish_launch */
     assert(sd_shell_step_buttons(&sh, SD_BTN_A));
     assert(sh.launch_requested && sh.launch_game && sh.launch_slot == SD_SLOT_SNAPSHOT);
-    assert(sh.launch_ioctl_index == 0x04u && hw.committed_mode == SD_GFX_MODE_GUEST);
+    assert(sh.launch_ioctl_index == 0x04u);
+    assert(sh.vm.current == SD_VIEW_LOADING && hw.committed_mode == SD_GFX_MODE_LIBRARY);
+    sd_shell_finish_launch(&sh, false, false, 100u);
+    assert(hw.committed_mode == SD_GFX_MODE_GUEST && sh.vm.current == SD_VIEW_NONE && !sh.launch_requested);
 
     /* Re-init and verify .tap -> slot 2 idx 0x02, .tzx -> slot 2 idx 0x82, .sna -> slot 4 idx 0x44 */
     memset(&hw, 0, sizeof(hw));
@@ -351,24 +391,29 @@ int main(int argc, char **argv) {
     snprintf(sh.sel_release.path, sizeof(sh.sel_release.path), "games/monty.tap");
     assert(sd_shell_step_buttons(&sh, SD_BTN_A));
     assert(sh.launch_game && sh.launch_slot == SD_SLOT_TAPE && sh.launch_ioctl_index == 0x02u && sh.launch_model == 1u);
+    assert(sh.vm.current == SD_VIEW_LOADING && hw.committed_mode == SD_GFX_MODE_LIBRARY);
 
     memset(&hw, 0, sizeof(hw));
     assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
     sh.sel_release.format = SD_FMT_TZX; sh.sel_release.bytes = 22222u; sh.sel_release.model = 2u;
     assert(sd_shell_step_buttons(&sh, SD_BTN_A));
     assert(sh.launch_game && sh.launch_slot == SD_SLOT_TAPE && sh.launch_ioctl_index == 0x82u);
+    assert(sh.vm.current == SD_VIEW_LOADING && hw.committed_mode == SD_GFX_MODE_LIBRARY);
 
     memset(&hw, 0, sizeof(hw));
     assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
     sh.sel_release.format = SD_FMT_SNA; sh.sel_release.bytes = 49179u;
     assert(sd_shell_step_buttons(&sh, SD_BTN_A));
     assert(sh.launch_game && sh.launch_slot == SD_SLOT_SNAPSHOT && sh.launch_ioctl_index == 0x44u);
+    assert(sh.vm.current == SD_VIEW_LOADING && hw.committed_mode == SD_GFX_MODE_LIBRARY);
 
     /* Start in Library triggers clean 128K boot without launching release */
     memset(&hw, 0, sizeof(hw));
     assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
     assert(sd_shell_step_buttons(&sh, SD_BTN_START));
-    assert(sh.launch_requested && !sh.launch_game && hw.committed_mode == SD_GFX_MODE_GUEST);
+    assert(sh.launch_requested && !sh.launch_game && sh.vm.current == SD_VIEW_LOADING);
+    sd_shell_finish_launch(&sh, false, false, 200u);
+    assert(hw.committed_mode == SD_GFX_MODE_GUEST && sh.vm.current == SD_VIEW_NONE);
 
     /* 6. Missing catalog -> Empty -> missing ROM -> Recovery -> ROM present -> Boot Spectrum */
     mock_sd_slots empty_sd = sd;
@@ -382,11 +427,110 @@ int main(int argc, char **argv) {
     assert(sh.vm.current == SD_VIEW_RECOVERY && !sh.launch_requested);
     empty_sd.rom_present = true;
     assert(sd_shell_step_buttons(&sh, SD_BTN_A));
-    assert(sh.launch_requested && hw.committed_mode == SD_GFX_MODE_GUEST);
+    assert(sh.launch_requested && sh.vm.current == SD_VIEW_LOADING);
+    sd_shell_finish_launch(&sh, false, false, 300u);
+    assert(hw.committed_mode == SD_GFX_MODE_GUEST && sh.vm.current == SD_VIEW_NONE);
 
-    /* 6. Randomized pad + corrupted header fuzzing under ASan+UBSan */
+    /* 7. M4 live lifecycle: Loading Curtain + autokey -> Guest -> Start+Select 300ms -> Tray/VKB/Controls/Binding/Settings/Save -> Stop */
+    plat.slot_ctx = &sd;
+    sd.rom_present = true;
+    memset(g_mock_bram, 0, sizeof(g_mock_bram));
+    g_mock_bram_ready = true;
+    g_mock_ms = 1000u;
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
+    assert(sh.save.last_status == SD_SAVE_DEFAULTED);
+    sh.sel_release.format = SD_FMT_TAP; sh.sel_release.bytes = 12345u; sh.sel_release.model = 2u;
+    snprintf(sh.sel_release.path, sizeof(sh.sel_release.path), "games/monty.tap");
+    sd_guest_input_out gout;
+    assert(!sd_shell_step_live(&sh, 0u, 990u, &gout));
+    assert(sd_shell_step_live(&sh, SD_BTN_A, 1000u, &gout));
+    assert(sh.vm.current == SD_VIEW_LOADING && hw.committed_mode == SD_GFX_MODE_LIBRARY);
+    sd_shell_set_loading_stage(&sh, "Streaming media...");
+    sd_shell_finish_launch(&sh, true, false, 1000u);
+    assert(sh.vm.current == SD_VIEW_LOADING && sh.loading_curtain_active);
+    /* Curtain stays active over Spectrum 128K menu while autokey sends ENTER */
+    for (uint32_t t = 1500u; t <= 3600u; t += 100u) {
+        g_mock_ms = t;
+        assert(!sd_shell_step_live(&sh, 0u, t, &gout));
+    }
+    g_mock_ms = 3700u;
+    assert(!sd_shell_step_live(&sh, 0u, 3700u, &gout));
+    assert(!sh.loading_curtain_active && sh.vm.current == SD_VIEW_NONE && hw.committed_mode == SD_GFX_MODE_GUEST);
+
+    /* Start + Select held 300ms opens Action Tray in SD_GFX_MODE_OVERLAY */
+    assert(!sd_shell_step_live(&sh, SD_BTN_START | SD_BTN_SELECT, 4000u, &gout));
+    assert(sh.vm.current == SD_VIEW_NONE);
+    assert(!sd_shell_step_live(&sh, SD_BTN_START | SD_BTN_SELECT, 4350u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && hw.committed_mode == SD_GFX_MODE_OVERLAY);
+    assert(gout.kempston_bits == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4400u, &gout));
+
+    /* Enter Virtual Keyboard, move cursor, send key, return to Tray */
+    for (int i = 0; i < 4; i++) {
+        assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4410u + (uint32_t)(i * 20), &gout));
+        assert(!sd_shell_step_live(&sh, 0u, 4420u + (uint32_t)(i * 20), &gout));
+    }
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4500u, &gout));
+    assert(sh.vm.current == SD_VIEW_VKB && hw.committed_mode == SD_GFX_MODE_OVERLAY);
+    assert(!sd_shell_step_live(&sh, 0u, 4510u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4520u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4530u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_B, 4540u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY);
+    assert(!sd_shell_step_live(&sh, 0u, 4550u, &gout));
+
+    /* Open Controls -> Binding editor -> modify pocket A -> Apply -> Persist to BRAM */
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4560u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4570u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4580u, &gout));
+    assert(sh.vm.current == SD_VIEW_CONTROLS && hw.committed_mode == SD_GFX_MODE_LIBRARY);
+    assert(!sd_shell_step_live(&sh, 0u, 4590u, &gout));
+    for (int i = 0; i < 2; i++) {
+        assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4600u + (uint32_t)(i * 20), &gout));
+        assert(!sd_shell_step_live(&sh, 0u, 4610u + (uint32_t)(i * 20), &gout));
+    }
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4650u, &gout));
+    assert(sh.vm.current == SD_VIEW_BINDING);
+    assert(!sd_shell_step_live(&sh, 0u, 4660u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4670u, &gout));
+    assert(sh.vm.current == SD_VIEW_CONTROLS && sh.save.last_status == SD_SAVE_OK);
+    assert(!sd_shell_step_live(&sh, 0u, 4680u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_B, 4690u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY);
+    assert(!sd_shell_step_live(&sh, 0u, 4700u, &gout));
+
+    /* Open Core Settings -> toggle Border Mode -> verify pending_settings_apply -> Return to Tray -> Confirm Stop -> Library */
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4710u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4720u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4730u, &gout));
+    assert(sh.vm.current == SD_VIEW_SETTINGS);
+    assert(!sd_shell_step_live(&sh, 0u, 4740u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4750u, &gout));
+    assert(sh.save.data.global.border_mode == 1u && sh.pending_settings_apply);
+    assert(!sd_shell_step_live(&sh, 0u, 4760u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_B, 4770u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.save.last_status == SD_SAVE_OK);
+    assert(!sd_shell_step_live(&sh, 0u, 4780u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4790u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4800u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4810u, &gout));
+    assert(sh.vm.current == SD_VIEW_CONFIRM_STOP);
+    assert(!sd_shell_step_live(&sh, 0u, 4820u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4830u, &gout));
+    assert(sh.pending_stop_to_library && !sh.guest_running && sh.vm.current == SD_VIEW_LIBRARY);
+    assert(hw.err == 0u && hw.front_write_fault == 0u);
+
+    /* Fresh sd_shell boot recovers persisted Border Mode and Custom profile from 16 KiB BRAM */
+    sd_shell sh2;
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh2, &ops, &hw, &plat, 0u));
+    assert(sh2.save.last_status == SD_SAVE_OK && sh2.save.data.global.border_mode == 1u);
+
+    /* 8. Randomized pad fuzzing under ASan+UBSan */
     plat.slot_ctx = &sd;
     sd.rom_present = false;
+    g_mock_bram_ready = false;
     memset(&hw, 0, sizeof(hw));
     assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
     assert(sh.vm.current == SD_VIEW_LIBRARY);

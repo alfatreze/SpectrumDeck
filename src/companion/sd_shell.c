@@ -343,6 +343,26 @@ static void set_launch_status(sd_shell *sh, const char *msg) {
     sd_vw_invalidate(&sh->vm, SD_DIRTY_FOOTER);
 }
 
+void sd_shell_draw_cover_card_at(sd_shell *sh, uint16_t card_x, uint16_t card_y, uint8_t card_bg) {
+    draw_cover_card(sh, card_x, card_y, card_bg);
+}
+
+static void prepare_loading_curtain(sd_shell *sh, const uint8_t game_id[16], const char *title) {
+    if (game_id) {
+        sd_memcpy(sh->active_game_id, game_id, 16u);
+    } else {
+        sd_memset(sh->active_game_id, 0u, 16u);
+    }
+    size_t n = title ? sd_strlen(title) : 0u;
+    if (n >= sizeof(sh->loading_title)) n = sizeof(sh->loading_title) - 1u;
+    if (n > 0u) sd_memcpy(sh->loading_title, title, n);
+    sh->loading_title[n] = '\0';
+    sd_memcpy(sh->loading_stage, "Loading Spectrum ROM...", 24u);
+    sh->loading_curtain_active = true;
+    sd_vw_switch(&sh->vm, SD_VIEW_LOADING, sh, false);
+    sd_shell_render_current(sh);
+}
+
 static void try_launch_guest(sd_shell *sh) {
     sh->launch_game = false;
     sh->launch_status[0] = '\0';
@@ -353,7 +373,7 @@ static void try_launch_guest(sd_shell *sh) {
         sd_vw_switch(&sh->vm, SD_VIEW_RECOVERY, sh, true);
         return;
     }
-    sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+    prepare_loading_curtain(sh, NULL, "ZX Spectrum 128K");
     sh->launch_requested = true;
 }
 
@@ -405,7 +425,8 @@ static void try_launch_selected(sd_shell *sh) {
     sh->launch_model = sh->sel_release.model;
     sh->launch_format = sh->sel_release.format;
     sh->launch_bytes = sh->sel_release.bytes;
-    sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+    const sd_catalog_game *g = selected_game(sh);
+    prepare_loading_curtain(sh, g ? g->id : NULL, g ? g->title : "ZX Spectrum");
     sh->launch_requested = true;
 }
 
@@ -591,7 +612,7 @@ static void details_render(void *ctx, uint32_t dirty) {
     }
     sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
-                      "A Play   B Back   Start 128K");
+                      "A Play   B Back   Y Controls");
 }
 
 static bool details_input(void *ctx, uint32_t btn) {
@@ -599,6 +620,16 @@ static bool details_input(void *ctx, uint32_t btn) {
     if (btn & SD_BTN_B) {
         sh->launch_status[0] = '\0';
         sd_vw_back(&sh->vm, sh);
+        return true;
+    }
+    if (btn & SD_BTN_Y) {
+        const sd_catalog_game *g = selected_game(sh);
+        if (g) sd_memcpy(sh->active_game_id, g->id, 16u);
+        sh->ctrl_sel = 0u;
+        sh->ctrl_scroll = 0u;
+        sh->ctrl_return_view = SD_VIEW_DETAILS;
+        sh->save_banner[0] = '\0';
+        sd_vw_switch(&sh->vm, SD_VIEW_CONTROLS, sh, false);
         return true;
     }
     if (btn & SD_BTN_A) {
@@ -732,10 +763,24 @@ static bool recovery_input(void *ctx, uint32_t btn) {
     return false;
 }
 
-static void render_and_present(sd_shell *sh) {
-    if (sd_vw_step_frame(&sh->vm, sh)) {
-        sd_gfx_present(&sh->gfx, SD_GFX_MODE_LIBRARY, 50000u);
+static uint8_t present_mode_for_view(const sd_shell *sh) {
+    if (sh->vm.current == SD_VIEW_ACTION_TRAY || sh->vm.current == SD_VIEW_VKB) {
+        return SD_GFX_MODE_OVERLAY;
     }
+    return SD_GFX_MODE_LIBRARY;
+}
+
+void sd_shell_render_current(sd_shell *sh) {
+    if (!sh || sh->vm.current == SD_VIEW_NONE) {
+        return;
+    }
+    if (sd_vw_step_frame(&sh->vm, sh)) {
+        sd_gfx_present(&sh->gfx, present_mode_for_view(sh), 50000u);
+    }
+}
+
+static void render_and_present(sd_shell *sh) {
+    sd_shell_render_current(sh);
 }
 
 bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
@@ -753,6 +798,9 @@ bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
     sh->catalog_file_bytes = catalog_file_bytes;
     sh->gfx = probe_gfx;
 
+    sd_save_load(&sh->save, plat->save_ops.read_bytes ? &plat->save_ops : NULL, plat->save_ctx);
+    sd_router_init(&sh->router, sh->save.data.global.escape_mode);
+
     sd_vw_init(&sh->vm);
     static const sd_view_hooks k_lib = {lib_enter, NULL, lib_render, lib_input};
     static const sd_view_hooks k_det = {NULL, NULL, details_render, details_input};
@@ -762,6 +810,7 @@ bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
     sd_vw_register(&sh->vm, SD_VIEW_DETAILS, &k_det);
     sd_vw_register(&sh->vm, SD_VIEW_EMPTY, &k_emp);
     sd_vw_register(&sh->vm, SD_VIEW_RECOVERY, &k_rec);
+    sd_shell_register_m4_views(sh);
 
     sd_fonts_load_all(&sh->fonts, &sh->gfx, sh->plat.slot_read, sh->plat.slot_ctx,
                       sh->plat.fallback_font_8x8);

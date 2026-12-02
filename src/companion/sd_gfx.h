@@ -124,6 +124,7 @@ bool sd_gfx_submit(sd_gfx *g, uint8_t op, uint8_t mask_op, uint8_t color,
                    uint16_t x, uint16_t y, uint16_t w, uint16_t h,
                    uint32_t src_addr, uint16_t stride, uint32_t src_bytes);
 bool sd_gfx_fill_rect(sd_gfx *g, uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint8_t color);
+bool sd_gfx_clear_mask(sd_gfx *g, uint16_t x, uint16_t y, uint16_t w, uint16_t h);
 bool sd_gfx_blit_indexed(sd_gfx *g, uint16_t x, uint16_t y, uint16_t w, uint16_t h,
                          uint32_t src_addr, uint16_t stride, uint32_t src_bytes);
 bool sd_gfx_expand_mono(sd_gfx *g, uint16_t x, uint16_t y, uint16_t w, uint16_t h,

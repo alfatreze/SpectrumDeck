@@ -73,6 +73,9 @@ def main():
         comp / 'view_core.c',
         comp / 'sd_gfx.c',
         comp / 'sd_font_art.c',
+        comp / 'sd_save_store.c',
+        comp / 'sd_input_router.c',
+        comp / 'sd_m4_views.c',
         comp / 'sd_shell.c',
     ]
     objs = [out / 'start.o', out / 'main.o']

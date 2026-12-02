@@ -72,7 +72,7 @@ def scp_from_vm(remote_path: str, local_path: Path) -> None:
     )
 
 
-def vm_preflight() -> None:
+def vm_preflight(allow_concurrent: bool = False) -> None:
     probe = run_ssh(
         "df -Pk /tmp | tail -n 1 && pgrep -af 'quartus_(map|fit|sta|asm|cdb|sh|stp)' || true",
         timeout=30,
@@ -85,7 +85,7 @@ def vm_preflight() -> None:
     if avail_kb < MIN_FREE_KB:
         raise RuntimeError(f"Insufficient free space in VM /tmp: {avail_kb // 1024} MiB < 2048 MiB")
     active = [l for l in lines[1:] if "pgrep" not in l]
-    if active:
+    if active and not allow_concurrent:
         raise RuntimeError(f"Active Quartus process already running on VM: {active}")
 
 
@@ -165,8 +165,8 @@ def summarize_four_corners(sta_path: Path) -> tuple[list[str], str]:
     return corners, txt
 
 
-def run_map(remote_dir: str | None) -> int:
-    vm_preflight()
+def run_map(remote_dir: str | None, allow_concurrent: bool = False) -> int:
+    vm_preflight(allow_concurrent=allow_concurrent)
     rdir = remote_dir or stage_to_vm("map")[0]
     out_dir = ROOT / "build" / "quartus-m0-map"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -227,8 +227,8 @@ def run_map(remote_dir: str | None) -> int:
     return 0
 
 
-def run_fit(remote_dir: str | None, keep_remote: bool) -> int:
-    vm_preflight()
+def run_fit(remote_dir: str | None, keep_remote: bool, allow_concurrent: bool = False) -> int:
+    vm_preflight(allow_concurrent=allow_concurrent)
     fresh = remote_dir is None
     rdir = remote_dir or stage_to_vm("fit")[0]
     out_dir = ROOT / "build" / "quartus-m0-fit"
@@ -319,11 +319,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stage", choices=["map", "fit"], required=True)
     ap.add_argument("--remote-dir", help="Reuse an existing prepared VM directory (e.g. from --stage map)")
     ap.add_argument("--keep-remote", action="store_true", help="Keep VM scratch dir after --stage fit completes")
+    ap.add_argument("--allow-concurrent", action="store_true", help="Allow running alongside another active Quartus VM process")
     args = ap.parse_args(argv)
     try:
         if args.stage == "map":
-            return run_map(args.remote_dir)
-        return run_fit(args.remote_dir, keep_remote=args.keep_remote)
+            return run_map(args.remote_dir, allow_concurrent=args.allow_concurrent)
+        return run_fit(args.remote_dir, keep_remote=args.keep_remote, allow_concurrent=args.allow_concurrent)
     except Exception as exc:
         print(f"FAIL: {exc}")
         return 1

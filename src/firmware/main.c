@@ -1824,6 +1824,7 @@ static void tape_autokey_step(void) {
 	if (kb_on || menu_on || key_auto) {
 		clearKeyboardMatrix();
 		write_kbd_matrix_to_core();
+		IO_RW(IO_KB_ON) = (uint32_t)((key_auto << 1) | kb_on);
 		tap_ak_active = 0u;
 		return;
 	}
@@ -1835,25 +1836,31 @@ static void tape_autokey_step(void) {
 			clearKeyboardMatrix();
 			setKeyboardMatrix(12, 2); /* ENTER on 128K Tape Loader */
 			write_kbd_matrix_to_core();
+			IO_RW(IO_KB_ON) = 2u;
 			tap_ak_step = 1u;
-			tap_ak_next_ms = now + 120u;
+			tap_ak_next_ms = now + 150u;
 		} else {
 			clearKeyboardMatrix();
 			write_kbd_matrix_to_core();
+			IO_RW(IO_KB_ON) = (uint32_t)((key_auto << 1) | kb_on);
 			tap_ak_active = 0u;
 		}
 		return;
 	}
 
-	if (tap_ak_step < 8u) {
+	if (tap_ak_step < 7u) {
 		clearKeyboardMatrix();
 		if (seq48[tap_ak_step][0] < 255u) {
 			setKeyboardMatrix(seq48[tap_ak_step][0], seq48[tap_ak_step][1]);
 		}
 		write_kbd_matrix_to_core();
+		IO_RW(IO_KB_ON) = 2u;
 		tap_ak_step++;
-		tap_ak_next_ms = now + 90u;
+		tap_ak_next_ms = now + 120u;
 	} else {
+		clearKeyboardMatrix();
+		write_kbd_matrix_to_core();
+		IO_RW(IO_KB_ON) = (uint32_t)((key_auto << 1) | kb_on);
 		tap_ak_active = 0u;
 	}
 }
@@ -1984,7 +1991,7 @@ int main(void)
 			tap_ak_active = 1u;
 			tap_ak_48k = (launch_plan.model == 1u) ? 1u : 0u;
 			tap_ak_step = 0u;
-			tap_ak_next_ms = TRANS_RW(TRANS_MS) + 2200u;
+			tap_ak_next_ms = TRANS_RW(TRANS_MS) + 2500u;
 		}
 	}
 	

@@ -128,31 +128,35 @@ static bool loading_input(void *ctx, uint32_t btn) {
     return false;
 }
 
-/* ---- 2. LIVE ACTION TRAY (OVERLAY, 256x192 SAFE) ---- */
+/* ---- 2. LIVE ACTION TRAY (FULL-WIDTH BOTTOM SHEET: 320x240 / 256x192 SAFE) ---- */
 static void tray_render(void *ctx, uint32_t dirty) {
     sd_shell *sh = (sd_shell *)ctx;
     (void)dirty;
     sd_gfx_set_ui_palette(&sh->gfx);
     sd_gfx_clear_mask(&sh->gfx, 0u, 0u, 320u, 240u);
 
-    /* Keep within 256x192 bounds so bordered (320x240) and borderless (256x192) match cleanly. */
-    const uint16_t px = 12u, py = 10u, pw = 232u, ph = 172u;
-    sd_gfx_fill_rect(&sh->gfx, px, py, pw, ph, SD_COL_INK);
-    sd_gfx_fill_rect(&sh->gfx, px, py, 3u, ph, SD_COL_YELLOW);
-    sd_gfx_fill_rect(&sh->gfx, (uint16_t)(px + 3u), py, (uint16_t)(pw - 3u), 1u, SD_COL_DARK_LINE);
-    sd_gfx_fill_rect(&sh->gfx, (uint16_t)(px + 3u), (uint16_t)(py + ph - 1u), (uint16_t)(pw - 3u), 1u, SD_COL_DARK_LINE);
-    sd_gfx_fill_rect(&sh->gfx, (uint16_t)(px + pw - 1u), py, 1u, ph, SD_COL_DARK_LINE);
+    const bool borderless = (sh->save.data.global.border_mode != 0u);
+    const uint16_t vw = borderless ? 256u : 320u;
+    const uint16_t vh = borderless ? 192u : 240u;
+    const uint16_t ph = 162u;
+    const uint16_t py = (uint16_t)(vh - ph);
 
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 22, 26, 108u, SD_COL_GREEN, "GAME RUNNING");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 130, 26, 106u, SD_COL_MUTED_INK,
+    sd_gfx_fill_rect(&sh->gfx, 0u, py, vw, 2u, SD_COL_YELLOW);
+    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 2u), vw, (uint16_t)(ph - 2u), SD_COL_INK);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 10, (int16_t)(py + 16u), 100u,
+                      SD_COL_GREEN, "GAME RUNNING");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 114, (int16_t)(py + 16u),
+                      (uint16_t)(vw - 124u), SD_COL_MUTED_INK,
                       sh->loading_title[0] ? sh->loading_title : "Spectrum");
+    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 21u), vw, 1u, SD_COL_DARK_LINE);
 
     sd_release_profile *prof = ensure_active_profile(sh);
     for (uint8_t row = 0u; row < 8u; row++) {
-        uint16_t ry = (uint16_t)(34u + row * 16u);
+        uint16_t ry = (uint16_t)(py + 25u + row * 15u);
         bool sel = (row == sh->tray_sel);
         if (sel) {
-            sd_gfx_fill_rect(&sh->gfx, 18u, ry, 220u, 15u, SD_COL_PAPER);
+            sd_gfx_fill_rect(&sh->gfx, 6u, ry, (uint16_t)(vw - 12u), 14u, SD_COL_PAPER);
         }
         char line[40];
         line[0] = sel ? '>' : ' ';
@@ -179,11 +183,12 @@ static void tray_render(void *ctx, uint32_t dirty) {
         }
         uint8_t fg = sel ? SD_COL_INK : ((row == 7u) ? SD_COL_RED : SD_COL_PAPER);
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          22, (int16_t)(ry + 11u), 210u, fg, line);
+                          12, (int16_t)(ry + 11u), (uint16_t)(vw - 24u), fg, line);
     }
 
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 22, 174, 212u, SD_COL_MUTED_INK,
-                      "A Select   B Resume");
+    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 146u), vw, 1u, SD_COL_DARK_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 10, (int16_t)(py + 158u),
+                      (uint16_t)(vw - 20u), SD_COL_MUTED_INK, "A Select   B Resume");
 }
 
 static bool tray_input(void *ctx, uint32_t btn) {
@@ -256,6 +261,20 @@ static const uint8_t k_vkb_map[4][10] = {
     {0u,  1u,  2u,  3u,  4u,  39u, 38u, 37u, 36u, 35u}  /* CAPS Z X C V B N M SYM SPACE */
 };
 
+static const char *const k_vkb_row_lines_320[4] = {
+    "  1    2    3    4    5    6    7    8    9    0  ",
+    "  Q    W    E    R    T    Y    U    I    O    P  ",
+    "  A    S    D    F    G    H    J    K    L   ENT ",
+    " CS    Z    X    C    V    B    N    M   SS   SPC "
+};
+
+static const char *const k_vkb_cell_labels_320[4][10] = {
+    {"  1  ", "  2  ", "  3  ", "  4  ", "  5  ", "  6  ", "  7  ", "  8  ", "  9  ", "  0  "},
+    {"  Q  ", "  W  ", "  E  ", "  R  ", "  T  ", "  Y  ", "  U  ", "  I  ", "  O  ", "  P  "},
+    {"  A  ", "  S  ", "  D  ", "  F  ", "  G  ", "  H  ", "  J  ", "  K  ", "  L  ", " ENT "},
+    {" CS  ", "  Z  ", "  X  ", "  C  ", "  V  ", "  B  ", "  N  ", "  M  ", " SS  ", " SPC "}
+};
+
 static const char *const k_vkb_row_lines[4] = {
     " 1   2   3   4   5   6   7   8   9   0 ",
     " Q   W   E   R   T   Y   U   I   O   P ",
@@ -288,32 +307,52 @@ static void vkb_render(void *ctx, uint32_t dirty) {
     sd_gfx_set_ui_palette(&sh->gfx);
     sd_gfx_clear_mask(&sh->gfx, 0u, 0u, 320u, 240u);
 
-    const uint16_t px = 4u, py = 96u, pw = 248u, ph = 92u;
-    sd_gfx_fill_rect(&sh->gfx, px, py, pw, ph, SD_COL_INK);
-    sd_gfx_fill_rect(&sh->gfx, px, py, pw, 1u, SD_COL_DARK_LINE);
-    sd_gfx_fill_rect(&sh->gfx, px, (uint16_t)(py + ph - 1u), pw, 1u, SD_COL_DARK_LINE);
+    const bool borderless = (sh->save.data.global.border_mode != 0u);
+    const uint16_t vw = borderless ? 256u : 320u;
+    const uint16_t vh = borderless ? 192u : 240u;
+    const uint16_t ph = 96u;
+    const uint16_t py = (uint16_t)(vh - ph);
 
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 10, 110, 96u, SD_COL_YELLOW, "ZX KEYBOARD");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 110, 36u,
+    sd_gfx_fill_rect(&sh->gfx, 0u, py, vw, 2u, SD_COL_YELLOW);
+    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 2u), vw, (uint16_t)(ph - 2u), SD_COL_INK);
+
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 10, (int16_t)(py + 15u), 96u,
+                      SD_COL_YELLOW, "ZX KEYBOARD");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, borderless ? 108 : 136, (int16_t)(py + 15u), 36u,
                       sh->vkb_caps ? SD_COL_CYAN : SD_COL_DARK_LINE, "[CS]");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 142, 110, 36u,
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, borderless ? 142 : 174, (int16_t)(py + 15u), 36u,
                       sh->vkb_sym ? SD_COL_CYAN : SD_COL_DARK_LINE, "[SS]");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 180, 110, 68u, SD_COL_MUTED_INK, "B Back");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, (int16_t)(vw - 52u), (int16_t)(py + 15u), 46u,
+                      SD_COL_MUTED_INK, "B Back");
+    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 20u), vw, 1u, SD_COL_DARK_LINE);
 
-    for (uint8_t r = 0u; r < 4u; r++) {
-        uint16_t ry = (uint16_t)(116u + r * 14u);
-        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 8, (int16_t)(ry + 11u), 240u,
-                          SD_COL_PAPER, k_vkb_row_lines[r]);
+    if (borderless) {
+        for (uint8_t r = 0u; r < 4u; r++) {
+            uint16_t ry = (uint16_t)(py + 24u + r * 14u);
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 8, (int16_t)(ry + 11u), 240u,
+                              SD_COL_PAPER, k_vkb_row_lines[r]);
+        }
+        uint16_t cx = (uint16_t)(8u + (uint16_t)sh->vkb_col * 24u);
+        uint16_t cy = (uint16_t)(py + 24u + (uint16_t)sh->vkb_row * 14u);
+        sd_gfx_fill_rect(&sh->gfx, cx, cy, 20u, 13u, SD_COL_YELLOW);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, (int16_t)cx, (int16_t)(cy + 11u), 24u,
+                          SD_COL_INK, k_vkb_cell_labels[sh->vkb_row & 3u][sh->vkb_col % 10u]);
+    } else {
+        for (uint8_t r = 0u; r < 4u; r++) {
+            uint16_t ry = (uint16_t)(py + 24u + r * 14u);
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 10, (int16_t)(ry + 11u), 300u,
+                              SD_COL_PAPER, k_vkb_row_lines_320[r]);
+        }
+        uint16_t cx = (uint16_t)(10u + (uint16_t)sh->vkb_col * 30u);
+        uint16_t cy = (uint16_t)(py + 24u + (uint16_t)sh->vkb_row * 14u);
+        sd_gfx_fill_rect(&sh->gfx, (uint16_t)(cx + 1u), cy, 28u, 13u, SD_COL_YELLOW);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, (int16_t)cx, (int16_t)(cy + 11u), 30u,
+                          SD_COL_INK, k_vkb_cell_labels_320[sh->vkb_row & 3u][sh->vkb_col % 10u]);
     }
 
-    uint16_t cx = (uint16_t)(8u + (uint16_t)sh->vkb_col * 24u);
-    uint16_t cy = (uint16_t)(116u + (uint16_t)sh->vkb_row * 14u);
-    sd_gfx_fill_rect(&sh->gfx, cx, cy, 20u, 13u, SD_COL_YELLOW);
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, (int16_t)cx, (int16_t)(cy + 11u), 24u,
-                      SD_COL_INK, k_vkb_cell_labels[sh->vkb_row & 3u][sh->vkb_col % 10u]);
-
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 10, 183, 236u, SD_COL_MUTED_INK,
-                      "A Key   X Caps   Y Sym   B Tray");
+    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 81u), vw, 1u, SD_COL_DARK_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 10, (int16_t)(py + 92u), (uint16_t)(vw - 20u),
+                      SD_COL_MUTED_INK, "A Key   X Caps   Y Sym   B Tray");
 }
 
 static bool vkb_input(void *ctx, uint32_t btn) {

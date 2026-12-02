@@ -50,13 +50,13 @@ UI_FIXED_STRINGS = [
     ('tamzen-12-regular.bin', 'A Retry   B Back to Library', 288),
     ('tamzen-12-bold.bin', 'LOADING LAUNCH', 198),
     ('tamzen-12-regular.bin', 'Hold Start+Select for Action Tray once running', 296),
-    ('tamzen-12-bold.bin', 'GAME RUNNING', 108),
+    ('tamzen-12-bold.bin', 'GAME RUNNING', 100),
     ('tamzen-12-regular.bin', 'Virtual Keyboard', 210),
     ('tamzen-12-regular.bin', 'Controls & Binding', 210),
     ('tamzen-12-regular.bin', 'Core Settings', 210),
     ('tamzen-12-regular.bin', 'Return to Library', 210),
     ('tamzen-12-regular.bin', 'A Select   B Resume', 212),
-    ('tamzen-12-bold.bin', 'ZX KEYBOARD', 110),
+    ('tamzen-12-bold.bin', 'ZX KEYBOARD', 96),
     ('tamzen-12-regular.bin', 'A Key   X Caps   Y Sym   B Tray', 236),
     ('tamzen-14-bold.bin', 'CONTROLS', 150),
     ('tamzen-12-regular.bin', 'A Edit   Y Save   B Back', 292),
@@ -428,54 +428,56 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('text', x=12, baseline=229, text='Hold Start+Select for Action Tray once running', font=f12r, color=2)
     screens['m4_loading_curtain'] = _commit(r, out_dir, 'm4_loading_curtain')
 
-    # 6. M4 ACTION TRAY (256x192 safe live overlay)
+    # 6. M4 ACTION TRAY (full-width bottom sheet: 320px docked)
     r = Renderer()
     r.submit('palette', colors=ui_only_pal)
     r.submit('clear', x=0, y=0, w=320, h=240)
-    r.submit('fill', x=12, y=10, w=232, h=172, color=0)
-    r.submit('fill', x=12, y=10, w=3, h=172, color=4)
-    r.submit('fill', x=15, y=10, w=229, h=1, color=9)
-    r.submit('fill', x=15, y=181, w=229, h=1, color=9)
-    r.submit('fill', x=243, y=10, w=1, h=172, color=9)
-    r.submit('text', x=22, baseline=26, text='GAME RUNNING', font=f12b, color=5)
-    r.submit('text', x=130, baseline=26, text=fit_text(a12r, sel_game['title'], 106), font=f12r, color=2)
+    tray_py, tray_ph = 78, 162
+    r.submit('fill', x=0, y=tray_py, w=320, h=2, color=4)
+    r.submit('fill', x=0, y=tray_py + 2, w=320, h=tray_ph - 2, color=0)
+    r.submit('text', x=10, baseline=tray_py + 16, text='GAME RUNNING', font=f12b, color=5)
+    r.submit('text', x=114, baseline=tray_py + 16, text=fit_text(a12r, sel_game['title'], 196), font=f12r, color=2)
+    r.submit('fill', x=0, y=tray_py + 21, w=320, h=1, color=9)
     tray_rows = [
         '> Send: Fire 1', '  Send: Start', '  Send: Pause', '  Send: Space',
         '  Virtual Keyboard', '  Controls & Binding', '  Core Settings', '  Return to Library'
     ]
     for row, txt in enumerate(tray_rows):
-        ry = 34 + row * 16
+        ry = tray_py + 25 + row * 15
         if row == 0:
-            r.submit('fill', x=18, y=ry, w=220, h=15, color=1)
+            r.submit('fill', x=6, y=ry, w=308, h=14, color=1)
         fg = 0 if row == 0 else (3 if row == 7 else 1)
-        r.submit('text', x=22, baseline=ry + 11, text=fit_text(a12b if row == 0 else a12r, txt, 210),
+        r.submit('text', x=12, baseline=ry + 11, text=fit_text(a12b if row == 0 else a12r, txt, 296),
                  font=f12b if row == 0 else f12r, color=fg)
-    r.submit('text', x=22, baseline=174, text='A Select   B Resume', font=f12r, color=2)
+    r.submit('fill', x=0, y=tray_py + 146, w=320, h=1, color=9)
+    r.submit('text', x=10, baseline=tray_py + 158, text='A Select   B Resume', font=f12r, color=2)
     screens['m4_action_tray'] = _commit(r, out_dir, 'm4_action_tray', background=spectrum_bg)
 
-    # 7. M4 NATIVE VIRTUAL KEYBOARD (4x10 overlay, 256x192 safe)
+    # 7. M4 NATIVE VIRTUAL KEYBOARD (full-width bottom sheet: 320px docked)
     r = Renderer()
     r.submit('palette', colors=ui_only_pal)
     r.submit('clear', x=0, y=0, w=320, h=240)
-    r.submit('fill', x=4, y=96, w=248, h=92, color=0)
-    r.submit('fill', x=4, y=96, w=248, h=1, color=9)
-    r.submit('fill', x=4, y=187, w=248, h=1, color=9)
-    r.submit('text', x=10, baseline=110, text='ZX KEYBOARD', font=f12b, color=4)
-    r.submit('text', x=108, baseline=110, text='[CS]', font=f12b, color=9)
-    r.submit('text', x=142, baseline=110, text='[SS]', font=f12b, color=9)
-    r.submit('text', x=180, baseline=110, text='B Back', font=f12r, color=2)
+    vkb_py, vkb_ph = 144, 96
+    r.submit('fill', x=0, y=vkb_py, w=320, h=2, color=4)
+    r.submit('fill', x=0, y=vkb_py + 2, w=320, h=vkb_ph - 2, color=0)
+    r.submit('text', x=10, baseline=vkb_py + 15, text='ZX KEYBOARD', font=f12b, color=4)
+    r.submit('text', x=136, baseline=vkb_py + 15, text='[CS]', font=f12b, color=9)
+    r.submit('text', x=174, baseline=vkb_py + 15, text='[SS]', font=f12b, color=9)
+    r.submit('text', x=268, baseline=vkb_py + 15, text='B Back', font=f12r, color=2)
+    r.submit('fill', x=0, y=vkb_py + 20, w=320, h=1, color=9)
     vkb_rows = [
-        ' 1   2   3   4   5   6   7   8   9   0 ',
-        ' Q   W   E   R   T   Y   U   I   O   P ',
-        ' A   S   D   F   G   H   J   K   L  ENT',
-        ' CS  Z   X   C   V   B   N   M   SS SPC',
+        '  1    2    3    4    5    6    7    8    9    0  ',
+        '  Q    W    E    R    T    Y    U    I    O    P  ',
+        '  A    S    D    F    G    H    J    K    L   ENT ',
+        ' CS    Z    X    C    V    B    N    M   SS   SPC ',
     ]
     for ri, rtxt in enumerate(vkb_rows):
-        ry = 116 + ri * 14
-        r.submit('text', x=8, baseline=ry + 11, text=rtxt, font=f12r, color=1)
-    r.submit('fill', x=8, y=130, w=20, h=13, color=4)
-    r.submit('text', x=8, baseline=141, text=' Q ', font=f12b, color=0)
-    r.submit('text', x=10, baseline=183, text='A Key   X Caps   Y Sym   B Tray', font=f12r, color=2)
+        ry = vkb_py + 24 + ri * 14
+        r.submit('text', x=10, baseline=ry + 11, text=rtxt, font=f12r, color=1)
+    r.submit('fill', x=11, y=vkb_py + 38, w=28, h=13, color=4)
+    r.submit('text', x=10, baseline=vkb_py + 49, text='  Q  ', font=f12b, color=0)
+    r.submit('fill', x=0, y=vkb_py + 81, w=320, h=1, color=9)
+    r.submit('text', x=10, baseline=vkb_py + 92, text='A Key   X Caps   Y Sym   B Tray', font=f12r, color=2)
     screens['m4_vkb'] = _commit(r, out_dir, 'm4_vkb', background=spectrum_bg)
 
     # 8. M4 CONTROLS & PRESETS VIEW

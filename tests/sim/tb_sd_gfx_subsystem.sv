@@ -307,9 +307,9 @@ module tb_sd_gfx_subsystem;
                     if (golden_mask[gidx]) begin
                         if (golden_pix[gidx] == 8'd12) begin
                             exp_rgb = {
-                                {3'b000, guest_rgb[23:19]} + {4'b0000, guest_rgb[23:20]},
-                                {3'b000, guest_rgb[15:11]} + {4'b0000, guest_rgb[15:12]},
-                                {3'b000, guest_rgb[7:3]}   + {4'b0000, guest_rgb[7:4]}
+                                {2'b00, guest_rgb[23:18]} + {4'b0000, guest_rgb[23:20]},
+                                {2'b00, guest_rgb[15:10]} + {4'b0000, guest_rgb[15:12]},
+                                {2'b00, guest_rgb[7:2]}   + {4'b0000, guest_rgb[7:4]}
                             };
                         end else begin
                             exp_rgb = golden_pal[golden_pix[gidx]];

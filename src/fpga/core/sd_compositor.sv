@@ -41,9 +41,9 @@ module sd_compositor (
     reg        de_d1;
     reg [23:0] guest_rgb_d1;
 
-    wire [7:0]  scrim_r   = {3'b000, guest_rgb_d1[23:19]} + {4'b0000, guest_rgb_d1[23:20]};
-    wire [7:0]  scrim_g   = {3'b000, guest_rgb_d1[15:11]} + {4'b0000, guest_rgb_d1[15:12]};
-    wire [7:0]  scrim_b   = {3'b000, guest_rgb_d1[7:3]}   + {4'b0000, guest_rgb_d1[7:4]};
+    wire [7:0]  scrim_r   = {2'b00, guest_rgb_d1[23:18]} + {4'b0000, guest_rgb_d1[23:20]};
+    wire [7:0]  scrim_g   = {2'b00, guest_rgb_d1[15:10]} + {4'b0000, guest_rgb_d1[15:12]};
+    wire [7:0]  scrim_b   = {2'b00, guest_rgb_d1[7:2]}   + {4'b0000, guest_rgb_d1[7:4]};
     wire [23:0] scrim_rgb = {scrim_r, scrim_g, scrim_b};
 
     always @(posedge clk_56 or negedge reset_n) begin

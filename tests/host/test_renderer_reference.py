@@ -44,7 +44,7 @@ class RendererTests(unittest.TestCase):
         im = self.r.image(Image.new('RGB', (320, 240), (160, 80, 32)))
         self.assertEqual(im.getpixel((0, 0)), UI_PALETTE_32[1])
         self.assertEqual(im.getpixel((1, 0)), (160, 80, 32))
-        self.assertEqual(im.getpixel((2, 0)), (30, 15, 6))
+        self.assertEqual(im.getpixel((2, 0)), (50, 25, 10))
         for _ in range(64):
             self.r.submit('clear', x=0, y=0, w=0, h=0)
         with self.assertRaises(ValueError):

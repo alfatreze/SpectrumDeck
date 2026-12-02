@@ -258,7 +258,7 @@ class Renderer:
                 py = offset // WIDTH
                 if index == SCRIM_INDEX:
                     gr, gg, gb = result.getpixel((px, py))
-                    result.putpixel((px, py), ((gr >> 3) + (gr >> 4), (gg >> 3) + (gg >> 4), (gb >> 3) + (gb >> 4)))
+                    result.putpixel((px, py), ((gr >> 2) + (gr >> 4), (gg >> 2) + (gg >> 4), (gb >> 2) + (gb >> 4)))
                 else:
                     result.putpixel((px, py), self.palette[index])
         return result

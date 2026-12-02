@@ -304,7 +304,19 @@ module tb_sd_gfx_subsystem;
                 if (verify_mode == 2'd1) begin
                     exp_rgb = golden_pal[golden_pix[gidx]];
                 end else if (verify_mode == 2'd2) begin
-                    exp_rgb = golden_mask[gidx] ? golden_pal[golden_pix[gidx]] : guest_rgb;
+                    if (golden_mask[gidx]) begin
+                        if (golden_pix[gidx] == 8'd12) begin
+                            exp_rgb = {
+                                {3'b000, guest_rgb[23:19]} + {4'b0000, guest_rgb[23:20]},
+                                {3'b000, guest_rgb[15:11]} + {4'b0000, guest_rgb[15:12]},
+                                {3'b000, guest_rgb[7:3]}   + {4'b0000, guest_rgb[7:4]}
+                            };
+                        end else begin
+                            exp_rgb = golden_pal[golden_pix[gidx]];
+                        end
+                    end else begin
+                        exp_rgb = guest_rgb;
+                    end
                 end else begin
                     exp_rgb = guest_rgb;
                 end
@@ -507,6 +519,10 @@ module tb_sd_gfx_subsystem;
         push_cmd(pidx, 8'd1, 8'd1, 8'd5, 8'hFF, 16'd0, 16'd0, 16'd32, 16'd4, 32'd0, 16'd0, 32'd0, 32'd7);
         pidx = pidx + 6'd1;
         golden_fill(0, 0, 32, 4, 8'd5, 1);
+        // Translucent 81.25% black scrim box at (32, 0, 32, 4), color=12, mask=set (1)
+        push_cmd(pidx, 8'd1, 8'd1, 8'd12, 8'hFF, 16'd32, 16'd0, 16'd32, 16'd4, 32'd0, 16'd0, 32'd0, 32'd8);
+        pidx = pidx + 6'd1;
+        golden_fill(32, 0, 32, 4, 8'd12, 1);
 
         mmio_write(32'h7000_0018, {26'd0, pidx});
         guard = 0;

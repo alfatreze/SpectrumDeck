@@ -110,7 +110,8 @@ enum {
     SD_COL_DARK_CARD = 8u,
     SD_COL_DARK_LINE = 9u,
     SD_COL_LIGHT_LINE = 10u,
-    SD_COL_MUTED_PAPER = 11u
+    SD_COL_MUTED_PAPER = 11u,
+    SD_COL_SCRIM = 12u
 };
 
 void sd_gfx_init(sd_gfx *g, const sd_gfx_ops *ops, void *ctx);

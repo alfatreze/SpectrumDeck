@@ -17,6 +17,7 @@ import text_fold
 ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT = 320, 240
 SPRITE_HEADER = struct.Struct('<8s4H')
+SCRIM_INDEX = 12
 
 # Reserved UI palette slots 0..31 (UI_SPEC.md section 5); indices 32..255 belong to active cover.
 UI_PALETTE_12 = [
@@ -253,7 +254,13 @@ class Renderer:
         result = guest.convert('RGB').copy()
         for offset, index in enumerate(self.front):
             if self.front_coverage[offset // 8] & (1 << (offset & 7)):
-                result.putpixel((offset % WIDTH, offset // WIDTH), self.palette[index])
+                px = offset % WIDTH
+                py = offset // WIDTH
+                if index == SCRIM_INDEX:
+                    gr, gg, gb = result.getpixel((px, py))
+                    result.putpixel((px, py), ((gr >> 3) + (gr >> 4), (gg >> 3) + (gg >> 4), (gb >> 3) + (gb >> 4)))
+                else:
+                    result.putpixel((px, py), self.palette[index])
         return result
 
 
@@ -434,7 +441,7 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('clear', x=0, y=0, w=320, h=240)
     tray_py, tray_ph = 78, 162
     r.submit('fill', x=0, y=tray_py, w=320, h=2, color=4)
-    r.submit('fill', x=0, y=tray_py + 2, w=320, h=tray_ph - 2, color=0)
+    r.submit('fill', x=0, y=tray_py + 2, w=320, h=tray_ph - 2, color=SCRIM_INDEX)
     r.submit('text', x=10, baseline=tray_py + 16, text='GAME RUNNING', font=f12b, color=5)
     r.submit('text', x=114, baseline=tray_py + 16, text=fit_text(a12r, sel_game['title'], 196), font=f12r, color=2)
     r.submit('fill', x=0, y=tray_py + 21, w=320, h=1, color=9)
@@ -459,7 +466,7 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('clear', x=0, y=0, w=320, h=240)
     vkb_py, vkb_ph = 144, 96
     r.submit('fill', x=0, y=vkb_py, w=320, h=2, color=4)
-    r.submit('fill', x=0, y=vkb_py + 2, w=320, h=vkb_ph - 2, color=0)
+    r.submit('fill', x=0, y=vkb_py + 2, w=320, h=vkb_ph - 2, color=SCRIM_INDEX)
     r.submit('text', x=10, baseline=vkb_py + 15, text='ZX KEYBOARD', font=f12b, color=4)
     r.submit('text', x=136, baseline=vkb_py + 15, text='[CS]', font=f12b, color=9)
     r.submit('text', x=174, baseline=vkb_py + 15, text='[SS]', font=f12b, color=9)

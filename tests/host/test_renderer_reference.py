@@ -39,10 +39,12 @@ class RendererTests(unittest.TestCase):
     def test_coverage_palette_and_64_queue(self):
         self.r.submit('fill', x=0, y=0, w=2, h=1, color=1)
         self.r.submit('clear', x=1, y=0, w=1, h=1)
+        self.r.submit('fill', x=2, y=0, w=1, h=1, color=12)
         self.commit()
-        im = self.r.image(Image.new('RGB', (320, 240), (1, 2, 3)))
+        im = self.r.image(Image.new('RGB', (320, 240), (160, 80, 32)))
         self.assertEqual(im.getpixel((0, 0)), UI_PALETTE_32[1])
-        self.assertEqual(im.getpixel((1, 0)), (1, 2, 3))
+        self.assertEqual(im.getpixel((1, 0)), (160, 80, 32))
+        self.assertEqual(im.getpixel((2, 0)), (30, 15, 6))
         for _ in range(64):
             self.r.submit('clear', x=0, y=0, w=0, h=0)
         with self.assertRaises(ValueError):

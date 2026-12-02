@@ -33,26 +33,36 @@ module sd_compositor (
         pal_rgb_r <= pal_ram[{front_pal_sel, scan_pix_idx}];
     end
 
+    localparam [7:0] SCRIM_IDX = 8'd12;
+
     reg        scan_mask_d1, scan_valid_d1;
+    reg [7:0]  scan_pix_idx_d1;
     reg [1:0]  mode_d1;
     reg        de_d1;
     reg [23:0] guest_rgb_d1;
 
+    wire [7:0]  scrim_r   = {3'b000, guest_rgb_d1[23:19]} + {4'b0000, guest_rgb_d1[23:20]};
+    wire [7:0]  scrim_g   = {3'b000, guest_rgb_d1[15:11]} + {4'b0000, guest_rgb_d1[15:12]};
+    wire [7:0]  scrim_b   = {3'b000, guest_rgb_d1[7:3]}   + {4'b0000, guest_rgb_d1[7:4]};
+    wire [23:0] scrim_rgb = {scrim_r, scrim_g, scrim_b};
+
     always @(posedge clk_56 or negedge reset_n) begin
         if (!reset_n) begin
-            scan_mask_d1  <= 1'b0;
-            scan_valid_d1 <= 1'b0;
-            mode_d1       <= 2'd0;
-            de_d1         <= 1'b0;
-            guest_rgb_d1  <= 24'd0;
-            comp_rgb      <= 24'd0;
+            scan_mask_d1    <= 1'b0;
+            scan_valid_d1   <= 1'b0;
+            scan_pix_idx_d1 <= 8'd0;
+            mode_d1         <= 2'd0;
+            de_d1           <= 1'b0;
+            guest_rgb_d1    <= 24'd0;
+            comp_rgb        <= 24'd0;
         end else begin
             // Match the 1-cycle synchronous M10K read of pal_rgb_r
-            scan_mask_d1  <= scan_mask;
-            scan_valid_d1 <= scan_valid;
-            mode_d1       <= committed_mode;
-            de_d1         <= de;
-            guest_rgb_d1  <= guest_rgb;
+            scan_mask_d1    <= scan_mask;
+            scan_valid_d1   <= scan_valid;
+            scan_pix_idx_d1 <= scan_pix_idx;
+            mode_d1         <= committed_mode;
+            de_d1           <= de;
+            guest_rgb_d1    <= guest_rgb;
 
             if (!de_d1) begin
                 comp_rgb <= 24'd0;
@@ -61,7 +71,9 @@ module sd_compositor (
             end else if (mode_d1 == 2'd1) begin
                 comp_rgb <= scan_valid_d1 ? pal_rgb_r : 24'd0;
             end else begin
-                comp_rgb <= (scan_valid_d1 && scan_mask_d1) ? pal_rgb_r : guest_rgb_d1;
+                comp_rgb <= (scan_valid_d1 && scan_mask_d1)
+                            ? ((scan_pix_idx_d1 == SCRIM_IDX) ? scrim_rgb : pal_rgb_r)
+                            : guest_rgb_d1;
             end
         end
     end

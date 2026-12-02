@@ -142,7 +142,7 @@ static void tray_render(void *ctx, uint32_t dirty) {
     const uint16_t py = (uint16_t)(vh - ph);
 
     sd_gfx_fill_rect(&sh->gfx, 0u, py, vw, 2u, SD_COL_YELLOW);
-    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 2u), vw, (uint16_t)(ph - 2u), SD_COL_INK);
+    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 2u), vw, (uint16_t)(ph - 2u), SD_COL_SCRIM);
 
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 10, (int16_t)(py + 16u), 100u,
                       SD_COL_GREEN, "GAME RUNNING");
@@ -314,7 +314,7 @@ static void vkb_render(void *ctx, uint32_t dirty) {
     const uint16_t py = (uint16_t)(vh - ph);
 
     sd_gfx_fill_rect(&sh->gfx, 0u, py, vw, 2u, SD_COL_YELLOW);
-    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 2u), vw, (uint16_t)(ph - 2u), SD_COL_INK);
+    sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 2u), vw, (uint16_t)(ph - 2u), SD_COL_SCRIM);
 
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 10, (int16_t)(py + 15u), 96u,
                       SD_COL_YELLOW, "ZX KEYBOARD");

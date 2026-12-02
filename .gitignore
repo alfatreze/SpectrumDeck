@@ -61,6 +61,7 @@ __pycache__/
 /research/**/*.vho
 /dist/**/*.rbf_r
 /dist/*.zip
+/dist/Assets/spectrumdeck/alfatreze.SpectrumDeck/*.bin
 
 /research/**/*.mif
 

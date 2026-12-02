@@ -1,7 +1,7 @@
-SpectrumDeck (0.2.0-m1)
+SpectrumDeck (0.3.0-m2)
 Author: alfatreze
 
-* M1 Companion Transport & Guest-Hold FSM (16/16 timing checks clean)
+* M2 256 KB Async SRAM 320x240 Cover UI & Helios-lite Companion
 * Supports 48K / 128K / +2A / +3 / Pentagon modes
-* Requires boot.rom placed in /Assets/spectrumdeck/alfatreze.SpectrumDeck/
+* Non-blocking missing-ROM recovery screen (boot.rom in /Assets/spectrumdeck/alfatreze.SpectrumDeck/)
 * Media slots: Disk, Tape, Snapshot (.z80/.sna), DivMMC (.vhd)

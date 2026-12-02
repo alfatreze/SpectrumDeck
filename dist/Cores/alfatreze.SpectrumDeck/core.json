@@ -6,10 +6,10 @@
                 "spectrumdeck"
             ],
             "shortname": "SpectrumDeck",
-            "description": "ZX Spectrum core with SpectrumDeck architecture (M0)",
+            "description": "ZX Spectrum core with SpectrumDeck architecture (M2)",
             "author": "alfatreze",
             "url": "https://github.com/alfatreze/SpectrumDeck",
-            "version": "0.2.0-m1",
+            "version": "0.3.0-m2",
             "date_release": "2026-12-01"
         },
         "framework": {

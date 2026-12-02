@@ -314,9 +314,75 @@ def run_fit(remote_dir: str | None, keep_remote: bool, allow_concurrent: bool = 
     return 0
 
 
+def run_update_mif(remote_dir: str | None, allow_concurrent: bool = False) -> int:
+    if not remote_dir:
+        raise ValueError("--remote-dir is required for --stage update-mif")
+    vm_preflight(allow_concurrent=allow_concurrent)
+    out_dir = ROOT / "build" / "quartus-m0-fit"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    hex_path = ROOT / "src" / "firmware" / "firmware.hex"
+    words = [int(tok, 16) for tok in hex_path.read_text().split()]
+    if len(words) != 8192:
+        raise RuntimeError(f"Expected 8192 32-bit words in {hex_path}, got {len(words)}")
+
+    orig_mif = out_dir / "orig_sprom.mif"
+    scp_from_vm(f"{remote_dir}/src/fpga/db/ap_core.ram0_sprom_c26f30bf.hdl.mif", orig_mif)
+    orig_txt = orig_mif.read_text(errors="replace")
+    marker = "CONTENT BEGIN"
+    idx = orig_txt.find(marker)
+    if idx < 0:
+        raise RuntimeError("Missing CONTENT BEGIN header in remote MIF")
+    header = orig_txt[: idx + len(marker)] + "\n"
+
+    updated_mif = out_dir / "updated_sprom.mif"
+    with updated_mif.open("w") as f:
+        f.write(header)
+        for addr in range(8191, -1, -1):
+            f.write(f"\t{addr} :\t{words[addr]:032b};\n")
+        f.write("END;\n")
+
+    rbf_path = out_dir / "ap_core.rbf"
+    prev_raw_sha = hashlib.sha256(rbf_path.read_bytes()).hexdigest() if rbf_path.is_file() else ""
+
+    scp_to_vm(hex_path, f"{remote_dir}/src/firmware/firmware.hex")
+    scp_to_vm(updated_mif, f"{remote_dir}/src/fpga/db/ap_core.ram0_sprom_c26f30bf.hdl.mif")
+
+    cmd = (
+        f"cd '{remote_dir}/src/fpga' && "
+        f"{QUARTUS_BIN}/quartus_cdb ap_core --update_mif && "
+        f"{QUARTUS_BIN}/quartus_asm --read_settings_files=on --write_settings_files=off ap_core"
+    )
+    res = run_ssh(cmd, check=False, timeout=1200)
+    log_text = res.stdout + "\n" + res.stderr
+    (out_dir / "vm_update_mif.log").write_text(log_text)
+    if res.returncode != 0:
+        print(f"FAIL: quartus_cdb --update_mif / quartus_asm failed (rc={res.returncode})")
+        return 1
+    if "ap_core.ram0_sprom_c26f30bf.hdl.mif" not in log_text:
+        print("FAIL: quartus_cdb --update_mif did not report updating ap_core.ram0_sprom_c26f30bf.hdl.mif")
+        return 1
+
+    scp_from_vm(f"{remote_dir}/src/fpga/output_files/ap_core.rbf", rbf_path)
+    scp_from_vm(f"{remote_dir}/src/fpga/output_files/ap_core.asm.rpt", out_dir / "ap_core.asm.rpt")
+
+    raw_bytes = rbf_path.read_bytes()
+    new_raw_sha = hashlib.sha256(raw_bytes).hexdigest()
+    if prev_raw_sha and new_raw_sha == prev_raw_sha:
+        print(f"FAIL: ap_core.rbf unchanged after --update_mif ({new_raw_sha})")
+        return 1
+
+    rev_path = ROOT / "build" / "core.rbf_r"
+    rev_bytes = raw_bytes.translate(REV_TABLE)
+    rev_path.write_bytes(rev_bytes)
+    rev_sha = hashlib.sha256(rev_bytes).hexdigest()
+    print(f"OK: update-mif complete; raw_sha256={new_raw_sha} rbf_r_sha256={rev_sha} bytes={len(rev_bytes)}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--stage", choices=["map", "fit"], required=True)
+    ap.add_argument("--stage", choices=["map", "fit", "update-mif"], required=True)
     ap.add_argument("--remote-dir", help="Reuse an existing prepared VM directory (e.g. from --stage map)")
     ap.add_argument("--keep-remote", action="store_true", help="Keep VM scratch dir after --stage fit completes")
     ap.add_argument("--allow-concurrent", action="store_true", help="Allow running alongside another active Quartus VM process")
@@ -324,6 +390,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.stage == "map":
             return run_map(args.remote_dir, allow_concurrent=args.allow_concurrent)
+        if args.stage == "update-mif":
+            return run_update_mif(args.remote_dir, allow_concurrent=args.allow_concurrent)
         return run_fit(args.remote_dir, keep_remote=args.keep_remote, allow_concurrent=args.allow_concurrent)
     except Exception as exc:
         print(f"FAIL: {exc}")

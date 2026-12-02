@@ -26,6 +26,18 @@ enum {
 };
 
 typedef struct {
+    uint32_t sram_addr;
+    uint8_t width;
+    uint8_t height;
+    uint8_t advance;
+    uint8_t stride;
+    int8_t bx;
+    int8_t by;
+    uint8_t valid;
+    uint8_t pad;
+} sd_ascii_glyph;
+
+typedef struct {
     bool valid;
     uint32_t sram_base;
     uint32_t record_off;
@@ -36,6 +48,7 @@ typedef struct {
     uint16_t ascent;
     uint16_t descent;
     uint16_t glyph_count;
+    sd_ascii_glyph ascii[95];
 } sd_font_slot;
 
 typedef struct {
@@ -63,6 +76,23 @@ typedef struct {
     uint32_t total_bytes;
 } sd_art_bank;
 
+typedef struct {
+    bool active;
+    bool done;
+    bool ok;
+    uint8_t phase;
+    uint16_t slot;
+    uint16_t tw;
+    uint16_t th;
+    uint32_t art_offset;
+    uint32_t art_bytes;
+    uint32_t dst_sram_addr;
+    uint32_t tile_crc;
+    uint32_t crc;
+    uint32_t cursor;
+    uint32_t phase_off;
+} sd_art_stream;
+
 uint32_t sd_crc32_update(uint32_t crc, const uint8_t *p, uint32_t n);
 uint32_t sd_crc32(const uint8_t *p, uint32_t n);
 
@@ -78,6 +108,11 @@ void sd_font_draw_wrapped(const sd_font_bank *fb, sd_gfx *g, uint8_t font_id,
                           uint16_t line_step, uint8_t max_lines, uint8_t color, const char *utf8);
 
 bool sd_art_mount(sd_art_bank *ab, sd_slot_read_fn read_fn, void *read_ctx, uint16_t slot);
+bool sd_art_stream_begin(sd_art_stream *st, const sd_art_bank *ab, uint16_t slot,
+                         uint32_t art_offset, uint32_t art_bytes, uint32_t dst_sram_addr);
+bool sd_art_stream_step(sd_art_stream *st, const sd_art_bank *ab, sd_gfx *g,
+                        sd_slot_read_fn read_fn, void *read_ctx,
+                        uint8_t out_pal672[672], uint8_t max_chunks);
 bool sd_art_load_cover(const sd_art_bank *ab, sd_gfx *g, sd_slot_read_fn read_fn,
                        void *read_ctx, uint16_t slot, uint32_t art_offset, uint32_t art_bytes,
                        uint8_t out_pal672[672], uint16_t *out_w, uint16_t *out_h);

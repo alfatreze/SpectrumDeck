@@ -217,6 +217,13 @@ bool sd_gfx_set_mode(sd_gfx *g, uint8_t mode, uint32_t max_polls) {
     return false;
 }
 
+uint32_t sd_gfx_frame_counter(const sd_gfx *g) {
+    if (!g || !g->ops.reg_read) {
+        return 0u;
+    }
+    return rreg(g, SD_GFX_REG_FRAME_COUNTER);
+}
+
 bool sd_gfx_probe_blit_ready(sd_gfx *g) {
     static const uint8_t k_probe[4] = {0xA5u, 0x5Au, 0x3Cu, 0xC3u};
     uint8_t readback[4] = {0u, 0u, 0u, 0u};

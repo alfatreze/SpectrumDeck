@@ -42,6 +42,16 @@ typedef struct {
 } sd_shell_platform;
 
 typedef struct {
+    uint8_t id[16];
+    uint8_t pal[672];
+    uint32_t sram_addr;
+    uint32_t lru;
+    uint16_t w;
+    uint16_t h;
+    bool valid;
+} sd_cover_cache_entry;
+
+typedef struct {
     sd_shell_platform plat;
     sd_gfx gfx;
     sd_view_manager vm;
@@ -49,7 +59,22 @@ typedef struct {
     sd_art_bank art;
     sd_catalog cat;
     sd_catalog_page page;
+    sd_catalog_release page_releases[SD_CATALOG_PAGE_ROWS];
+    bool page_rel_valid[SD_CATALOG_PAGE_ROWS];
     sd_catalog_release sel_release;
+    sd_cover_cache_entry cover_cache[SD_COVER_CACHE_SLOTS];
+    uint32_t cover_lru_tick;
+    uint32_t active_cover_sram;
+    uint8_t active_cover_slot;
+    sd_art_stream art_stream;
+    uint8_t stream_slot;
+    uint8_t stream_pal[672];
+    uint8_t stream_game_id[16];
+    bool cover_loading;
+    uint8_t cover_reveal;
+    uint8_t cover_reveal_step;
+    uint32_t repeat_btn;
+    uint32_t repeat_next_frame;
     uint8_t cover_pal[672];
     bool has_catalog;
     bool has_art;

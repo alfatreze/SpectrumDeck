@@ -64,9 +64,9 @@ def main():
     nm = tool('SPECTRUMDECK_NM', 'llvm-nm', [llvm / 'llvm-nm'])
     src = ROOT / 'src/firmware'
     comp = ROOT / 'src/companion'
-    common_flags = ['--target=riscv32', '-march=rv32imc', '-std=c99', '-O3', '-Os',
+    common_flags = ['--target=riscv32', '-march=rv32imc', '-std=c99', '-Oz', '-flto',
                     '-ffunction-sections', '-fdata-sections', '-fno-builtin',
-                    '-fno-inline', '-mno-relax', '-Wall', '-Werror']
+                    '-mno-relax', '-Wall', '-Werror']
     comp_sources = [
         src / 'companion_bridge.c',
         comp / 'catalog_reader.c',

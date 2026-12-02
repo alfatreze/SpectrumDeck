@@ -259,16 +259,32 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 4; i++) assert(sh.fonts.fonts[i].valid);
     assert(sh.has_cover && sh.art_load_count == 1u);
 
-    /* 3. Navigation & Cover Reuse invariant (Mutant 3 target!) */
+    /* 3. Two-phase selection, placeholder/Spectrum reveal, Details reuse & interruptible cancellation */
     assert(!sd_shell_step_buttons(&sh, SD_BTN_DOWN));
-    assert(!sd_shell_step_buttons(&sh, 0u));
-    assert(sh.sel_index == 1u && sh.art_load_count == 2u);
+    assert(sh.sel_index == 1u && sh.cover_loading && !sh.has_cover);
+    for (int step = 0; step < 64 && (sh.cover_loading || sh.cover_reveal < 8u); step++) {
+        assert(!sd_shell_step_buttons(&sh, 0u));
+    }
+    assert(!sh.cover_loading && sh.cover_reveal >= 8u && sh.has_cover && sh.art_load_count == 2u);
     assert(!sd_shell_step_buttons(&sh, SD_BTN_X)); /* Details pushes overlay, MUST reuse staged cover */
     assert(!sd_shell_step_buttons(&sh, 0u));
     assert(sh.vm.current == SD_VIEW_DETAILS && sh.art_load_count == 2u && sh.has_cover);
     assert(!sd_shell_step_buttons(&sh, SD_BTN_B)); /* Back to Library, MUST reuse staged cover */
     assert(!sd_shell_step_buttons(&sh, 0u));
     assert(sh.vm.current == SD_VIEW_LIBRARY && sh.art_load_count == 2u && sh.has_cover);
+
+    /* Interruptible cancellation + 3-slot SRAM cache hit */
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_DOWN)); /* start game 2 stream */
+    assert(sh.sel_index == 2u && sh.cover_loading);
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_UP)); /* abort stream and hit cache for game 1 */
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(sh.sel_index == 1u && !sh.cover_loading && sh.has_cover && sh.art_load_count == 2u);
+    for (int step = 0; step < 16 && sh.cover_reveal < 8u; step++) {
+        assert(!sd_shell_step_buttons(&sh, 0u));
+    }
+    assert(sh.cover_reveal >= 8u && hw.err == 0u);
 
     /* Collection filter cycle via LEFT/RIGHT uses NAV1 */
     assert(!sd_shell_step_buttons(&sh, SD_BTN_RIGHT));

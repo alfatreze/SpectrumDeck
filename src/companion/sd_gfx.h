@@ -75,7 +75,9 @@ enum {
     SD_SRAM_WORDMARK_ADDR = 0x2E000u,
     SD_SRAM_FONTS_BASE = 0x2E200u,
     SD_SRAM_FONTS_LIMIT = 0x36800u, /* 34,304 B for 4 core Tamzen strikes (34,124 B actual) */
-    SD_SRAM_COVER_ADDR = 0x36800u,  /* 8,320 B up to 0x38880 */
+    SD_SRAM_COVER_ADDR = 0x36800u,  /* 3 x 8,320 B cover cache slots up to 0x3C980 */
+    SD_COVER_CACHE_SLOTS = 3u,
+    SD_COVER_SLOT_STRIDE = 8320u,
     SD_SRAM_FALLBACK_ADDR = 0x3E000u, /* 768 B for 96x8 ASCII fallback glyphs */
     SD_SRAM_PROBE_ADDR = 0x3FE00u   /* 64 B BLIT_READY probe scratch */
 };
@@ -129,5 +131,6 @@ bool sd_gfx_expand_mono(sd_gfx *g, uint16_t x, uint16_t y, uint16_t w, uint16_t 
 bool sd_gfx_drain(sd_gfx *g, uint32_t max_polls);
 bool sd_gfx_present(sd_gfx *g, uint8_t mode, uint32_t max_polls);
 bool sd_gfx_set_mode(sd_gfx *g, uint8_t mode, uint32_t max_polls);
+uint32_t sd_gfx_frame_counter(const sd_gfx *g);
 
 #endif

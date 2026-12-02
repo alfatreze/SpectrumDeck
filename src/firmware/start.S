@@ -21,11 +21,17 @@ _start:
 2:
     la t1, _bss_start
     la t2, _bss_end
+    addi t3, t2, -3
 3:
+    bgeu t1, t3, 31f
+    sw zero, 0(t1)
+    addi t1, t1, 4
+    j 3b
+31:
     bgeu t1, t2, 4f
     sb zero, 0(t1)
     addi t1, t1, 1
-    j 3b
+    j 31b
 4:
     call main
     ebreak

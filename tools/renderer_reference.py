@@ -313,14 +313,14 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     for row in range(5):
         gi = row
         g = cat['games'][gi]
-        ry = 62 + row * 28
+        ry = 60 + row * 26
         selected = (gi == sel_idx)
         if selected:
-            r.submit('fill', x=104, y=ry, w=204, h=26, color=1)
+            r.submit('fill', x=104, y=ry, w=204, h=24, color=1)
         label = fit_text(a14b, ('\u2192 ' if selected else '  ') + g['title'], 192)
-        r.submit('text', x=110, baseline=ry + 18, text=label, font=f14b if selected else f12b, color=0 if selected else 1)
+        r.submit('text', x=110, baseline=ry + 17, text=label, font=f14b if selected else f12b, color=0 if selected else 1)
     meta_line = fit_text(a12r, f'48K / {sel_game["releaseCount"]} release / {sel_game["details"]}', 204)
-    r.submit('text', x=104, baseline=207, text=meta_line, font=f12r, color=2)
+    r.submit('text', x=104, baseline=205, text=meta_line, font=f12r, color=2)
     r.submit('fill', x=12, y=214, w=296, h=1, color=9)
     r.submit('text', x=12, baseline=229, text='A Play   X Details   Start Menu', font=f12r, color=1)
     screens['library'] = _commit(r, out_dir, 'library')

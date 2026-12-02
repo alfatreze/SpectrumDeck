@@ -15,11 +15,15 @@ static uint32_t rd_u32(const uint8_t *p) {
 }
 
 uint32_t sd_crc32_update(uint32_t crc, const uint8_t *p, uint32_t n) {
+    static const uint32_t k_crc_nib[16] = {
+        0x00000000u, 0x1DB71064u, 0x3B6E20C8u, 0x26D930ACu,
+        0x76DC4190u, 0x6B6B51F4u, 0x4DB26158u, 0x5005713Cu,
+        0xEDB88320u, 0xF00F9344u, 0xD6D6A3E8u, 0xCB61B38Cu,
+        0x9B64C2B0u, 0x86D3D2D4u, 0xA00AE278u, 0xBDBDF21Cu
+    };
     for (uint32_t i = 0u; i < n; i++) {
-        crc ^= p[i];
-        for (uint32_t b = 0u; b < 8u; b++) {
-            crc = (crc >> 1) ^ ((0u - (crc & 1u)) & 0xEDB88320u);
-        }
+        crc = (crc >> 4) ^ k_crc_nib[(crc ^ p[i]) & 0x0Fu];
+        crc = (crc >> 4) ^ k_crc_nib[(crc ^ (p[i] >> 4)) & 0x0Fu];
     }
     return crc;
 }
@@ -114,6 +118,34 @@ static bool load_one_font(sd_font_slot *slot, sd_gfx *g, sd_slot_read_fn read_fn
     slot->descent = descent;
     slot->glyph_count = (uint16_t)count;
     *next_cursor = (sram_cursor + total + 3u) & ~3u;
+
+    uint32_t ascii_n = (count < 95u) ? count : 95u;
+    for (uint32_t i = 0u; i < ascii_n; i++) {
+        uint8_t rec[24];
+        if (!sd_gfx_sram_read(g, sram_cursor + rec_off + i * 24u, rec, sizeof(rec))) {
+            break;
+        }
+        if (rd_u32(rec + 0) != (0x20u + i)) {
+            continue;
+        }
+        uint16_t gw = rd_u16(rec + 12);
+        uint16_t gh = rd_u16(rec + 14);
+        uint16_t gadv = rd_u16(rec + 16);
+        int16_t gbx = (int16_t)rd_u16(rec + 18);
+        int16_t gby = (int16_t)rd_u16(rec + 20);
+        uint16_t gstr = rd_u16(rec + 22);
+        if (gw <= 255u && gh <= 255u && gadv <= 255u && gstr <= 255u &&
+            gbx >= -128 && gbx <= 127 && gby >= -128 && gby <= 127) {
+            slot->ascii[i].sram_addr = sram_cursor + bmp_off + rd_u32(rec + 4);
+            slot->ascii[i].width = (uint8_t)gw;
+            slot->ascii[i].height = (uint8_t)gh;
+            slot->ascii[i].advance = (uint8_t)gadv;
+            slot->ascii[i].stride = (uint8_t)gstr;
+            slot->ascii[i].bx = (int8_t)gbx;
+            slot->ascii[i].by = (int8_t)gby;
+            slot->ascii[i].valid = 1u;
+        }
+    }
     return true;
 }
 
@@ -179,6 +211,18 @@ bool sd_font_lookup_glyph(const sd_font_bank *fb, sd_gfx *g, uint8_t font_id,
     uint8_t rec[24];
     if (cp >= 0x20u && cp <= 0x7Eu) {
         uint16_t direct = (uint16_t)(cp - 0x20u);
+        if (slot->ascii[direct].valid) {
+            const sd_ascii_glyph *ag = &slot->ascii[direct];
+            out->codepoint = cp;
+            out->sram_addr = ag->sram_addr;
+            out->width = ag->width;
+            out->height = ag->height;
+            out->advance = ag->advance;
+            out->bx = ag->bx;
+            out->by = ag->by;
+            out->stride = ag->stride;
+            return true;
+        }
         if (direct < slot->glyph_count && read_glyph_record(g, slot, direct, rec) && rd_u32(rec) == cp) {
             fill_glyph_from_rec(slot, rec, out);
             return true;
@@ -385,96 +429,163 @@ bool sd_art_mount(sd_art_bank *ab, sd_slot_read_fn read_fn, void *read_ctx, uint
     return true;
 }
 
-bool sd_art_load_cover(const sd_art_bank *ab, sd_gfx *g, sd_slot_read_fn read_fn,
-                       void *read_ctx, uint16_t slot, uint32_t art_offset, uint32_t art_bytes,
-                       uint8_t out_pal672[672], uint16_t *out_w, uint16_t *out_h) {
+static bool art_stream_fail(sd_art_stream *st) {
+    if (st) {
+        st->active = false;
+        st->done = true;
+        st->ok = false;
+    }
+    return false;
+}
+
+bool sd_art_stream_begin(sd_art_stream *st, const sd_art_bank *ab, uint16_t slot,
+                         uint32_t art_offset, uint32_t art_bytes, uint32_t dst_sram_addr) {
+    if (!st) {
+        return false;
+    }
+    sd_memset(st, 0u, sizeof(*st));
+    if (!ab || !ab->valid || art_bytes != ab->tile_stride || art_offset < 40u + 768u ||
+        art_bytes > ab->total_bytes || art_offset > ab->total_bytes - art_bytes ||
+        ((art_offset - (40u + 768u)) % ab->tile_stride) != 0u ||
+        dst_sram_addr < SD_SRAM_STAGE_BASE || dst_sram_addr > SD_SRAM_STAGE_END - 8320u) {
+        return art_stream_fail(st);
+    }
+    st->active = true;
+    st->phase = 0u;
+    st->slot = slot;
+    st->art_offset = art_offset;
+    st->art_bytes = art_bytes;
+    st->dst_sram_addr = dst_sram_addr;
+    st->crc = 0xFFFFFFFFu;
+    st->cursor = art_offset;
+    st->phase_off = 0u;
+    return true;
+}
+
+bool sd_art_stream_step(sd_art_stream *st, const sd_art_bank *ab, sd_gfx *g,
+                        sd_slot_read_fn read_fn, void *read_ctx,
+                        uint8_t out_pal672[672], uint8_t max_chunks) {
     uint8_t thdr[16];
     uint8_t chunk[256];
 
-    if (!ab || !ab->valid || !g || !read_fn || !out_pal672 || !out_w || !out_h) {
-        return false;
+    if (!st || !ab || !ab->valid || !g || !read_fn || !out_pal672) {
+        return art_stream_fail(st);
     }
-    if (art_bytes != ab->tile_stride || art_offset < 40u + 768u ||
-        art_bytes > ab->total_bytes || art_offset > ab->total_bytes - art_bytes ||
-        ((art_offset - (40u + 768u)) % ab->tile_stride) != 0u) {
-        return false;
+    if (st->done) {
+        return st->ok;
     }
-    if (!read_fn(read_ctx, slot, art_offset, thdr, sizeof(thdr))) {
-        return false;
-    }
-    if (sd_memcmp(thdr, "TILE", 4u) != 0) {
-        return false;
-    }
-    uint16_t tw = rd_u16(thdr + 4);
-    uint16_t th = rd_u16(thdr + 6);
-    uint16_t ts = rd_u16(thdr + 8);
-    uint16_t flags = rd_u16(thdr + 10);
-    uint32_t tile_crc = rd_u32(thdr + 12);
-
-    if (ab->minor == 0u) {
-        if (tw != 80u || th != 104u || ts != 80u || flags != 0u) {
-            return false;
-        }
-        sd_memset(out_pal672, 0u, 672u);
-    } else {
-        if (tw < 1u || tw > 80u || th < 1u || th > 104u || ts != tw || flags != 1u) {
-            return false;
-        }
+    if (!st->active) {
+        return art_stream_fail(st);
     }
 
-    uint32_t crc = 0xFFFFFFFFu;
-    uint32_t cursor = art_offset + sizeof(thdr);
-
-    if (ab->minor == 1u) {
-        uint32_t got = 0u;
-        while (got < 672u) {
-            uint32_t n = 672u - got;
+    uint8_t steps = 0u;
+    while (steps < max_chunks && st->active && !st->done) {
+        steps++;
+        if (st->phase == 0u) {
+            if (!read_fn(read_ctx, st->slot, st->art_offset, thdr, sizeof(thdr)) ||
+                sd_memcmp(thdr, "TILE", 4u) != 0) {
+                return art_stream_fail(st);
+            }
+            uint16_t tw = rd_u16(thdr + 4);
+            uint16_t th = rd_u16(thdr + 6);
+            uint16_t ts = rd_u16(thdr + 8);
+            uint16_t flags = rd_u16(thdr + 10);
+            uint32_t tile_crc = rd_u32(thdr + 12);
+            if (ab->minor == 0u) {
+                if (tw != 80u || th != 104u || ts != 80u || flags != 0u) {
+                    return art_stream_fail(st);
+                }
+                sd_memset(out_pal672, 0u, 672u);
+                st->phase = 2u;
+            } else {
+                if (tw < 1u || tw > 80u || th < 1u || th > 104u || ts != tw || flags != 1u) {
+                    return art_stream_fail(st);
+                }
+                st->phase = 1u;
+            }
+            st->tw = tw;
+            st->th = th;
+            st->tile_crc = tile_crc;
+            st->crc = 0xFFFFFFFFu;
+            st->cursor = st->art_offset + sizeof(thdr);
+            st->phase_off = 0u;
+        } else if (st->phase == 1u) {
+            uint32_t n = 672u - st->phase_off;
             if (n > sizeof(chunk)) {
                 n = sizeof(chunk);
             }
-            if (!read_fn(read_ctx, slot, cursor + got, out_pal672 + got, n)) {
-                return false;
+            if (!read_fn(read_ctx, st->slot, st->cursor + st->phase_off, out_pal672 + st->phase_off, n)) {
+                return art_stream_fail(st);
             }
-            crc = sd_crc32_update(crc, out_pal672 + got, n);
-            got += n;
-        }
-        cursor += 672u;
-    }
-
-    uint32_t pix_bytes = (uint32_t)tw * (uint32_t)th;
-    uint32_t off = 0u;
-    while (off < 8320u) {
-        uint32_t n = 8320u - off;
-        if (n > sizeof(chunk)) {
-            n = sizeof(chunk);
-        }
-        if (!read_fn(read_ctx, slot, cursor + off, chunk, n)) {
-            return false;
-        }
-        crc = sd_crc32_update(crc, chunk, n);
-        if (off < pix_bytes) {
-            uint32_t active = pix_bytes - off;
-            if (active > n) {
-                active = n;
+            st->crc = sd_crc32_update(st->crc, out_pal672 + st->phase_off, n);
+            st->phase_off += n;
+            if (st->phase_off >= 672u) {
+                st->cursor += 672u;
+                st->phase = 2u;
+                st->phase_off = 0u;
             }
-            if (ab->minor == 1u) {
-                for (uint32_t i = 0u; i < active; i++) {
-                    if (chunk[i] < 32u) {
-                        return false;
+        } else {
+            uint32_t pix_bytes = (uint32_t)st->tw * (uint32_t)st->th;
+            uint32_t n = 8320u - st->phase_off;
+            if (n > sizeof(chunk)) {
+                n = sizeof(chunk);
+            }
+            if (!read_fn(read_ctx, st->slot, st->cursor + st->phase_off, chunk, n)) {
+                return art_stream_fail(st);
+            }
+            st->crc = sd_crc32_update(st->crc, chunk, n);
+            if (st->phase_off < pix_bytes) {
+                uint32_t active = pix_bytes - st->phase_off;
+                if (active > n) {
+                    active = n;
+                }
+                if (ab->minor == 1u) {
+                    for (uint32_t i = 0u; i < active; i++) {
+                        if (chunk[i] < 32u) {
+                            return art_stream_fail(st);
+                        }
                     }
                 }
+                if (!sd_gfx_sram_write(g, st->dst_sram_addr + st->phase_off, chunk, active)) {
+                    return art_stream_fail(st);
+                }
             }
-            if (!sd_gfx_sram_write(g, SD_SRAM_COVER_ADDR + off, chunk, active)) {
-                return false;
+            st->phase_off += n;
+            if (st->phase_off >= 8320u) {
+                uint32_t crc = st->crc;
+                uint32_t tile_crc = st->tile_crc;
+                if ((crc ^ 0xFFFFFFFFu) != tile_crc) {
+                    return art_stream_fail(st);
+                }
+                st->active = false;
+                st->done = true;
+                st->ok = true;
+                return true;
             }
         }
-        off += n;
     }
+    return true;
+}
 
-    if ((crc ^ 0xFFFFFFFFu) != tile_crc) {
+bool sd_art_load_cover(const sd_art_bank *ab, sd_gfx *g, sd_slot_read_fn read_fn,
+                       void *read_ctx, uint16_t slot, uint32_t art_offset, uint32_t art_bytes,
+                       uint8_t out_pal672[672], uint16_t *out_w, uint16_t *out_h) {
+    sd_art_stream st;
+    if (!out_w || !out_h) {
         return false;
     }
-    *out_w = tw;
-    *out_h = th;
+    if (!sd_art_stream_begin(&st, ab, slot, art_offset, art_bytes, SD_SRAM_COVER_ADDR)) {
+        return false;
+    }
+    while (!st.done) {
+        if (!sd_art_stream_step(&st, ab, g, read_fn, read_ctx, out_pal672, 64u)) {
+            return false;
+        }
+    }
+    if (!st.ok) {
+        return false;
+    }
+    *out_w = st.tw;
+    *out_h = st.th;
     return true;
 }

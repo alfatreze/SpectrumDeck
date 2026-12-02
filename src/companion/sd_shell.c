@@ -91,52 +91,172 @@ static bool game_matches_filter(const sd_shell *sh, const sd_catalog_game *g) {
     return (g->collection_mask & (1u << bit)) != 0u;
 }
 
-static void sync_selection_assets(sd_shell *sh) {
+static int32_t find_cover_cache(const sd_shell *sh, const uint8_t id[16]) {
+    for (uint8_t i = 0u; i < SD_COVER_CACHE_SLOTS; i++) {
+        if (sh->cover_cache[i].valid && sd_memcmp(sh->cover_cache[i].id, id, 16u) == 0) {
+            return (int32_t)i;
+        }
+    }
+    return -1;
+}
+
+static uint8_t pick_cover_cache_slot(const sd_shell *sh) {
+    uint8_t best = 0u;
+    uint32_t best_lru = 0xFFFFFFFFu;
+    for (uint8_t i = 0u; i < SD_COVER_CACHE_SLOTS; i++) {
+        if (!sh->cover_cache[i].valid) {
+            return i;
+        }
+        if (sh->cover_cache[i].lru < best_lru) {
+            best_lru = sh->cover_cache[i].lru;
+            best = i;
+        }
+    }
+    return best;
+}
+
+static void commit_cover_cache(sd_shell *sh, uint8_t slot_idx, const uint8_t id[16],
+                               const uint8_t pal[672], uint16_t w, uint16_t h) {
+    sd_cover_cache_entry *e = &sh->cover_cache[slot_idx];
+    sd_memcpy(e->id, id, 16u);
+    sd_memcpy(e->pal, pal, 672u);
+    e->sram_addr = SD_SRAM_COVER_ADDR + (uint32_t)slot_idx * SD_COVER_SLOT_STRIDE;
+    e->lru = ++sh->cover_lru_tick;
+    e->w = w;
+    e->h = h;
+    e->valid = true;
+    sh->active_cover_sram = e->sram_addr;
+    sh->active_cover_slot = slot_idx;
+}
+
+static void apply_stream_result(sd_shell *sh, uint8_t reveal_start) {
+    sh->cover_loading = false;
+    if (sh->art_stream.ok) {
+        commit_cover_cache(sh, sh->stream_slot, sh->stream_game_id, sh->stream_pal,
+                           sh->art_stream.tw, sh->art_stream.th);
+        sd_memcpy(sh->cover_pal, sh->stream_pal, 672u);
+        sh->art_load_count++;
+        sh->has_cover = true;
+        sd_vw_set_cover_key(&sh->vm, sh->stream_game_id, sh->art_stream.tw, sh->art_stream.th);
+        sd_gfx_set_cover_palette(&sh->gfx, sh->cover_pal);
+        sh->cover_reveal = reveal_start;
+        sh->cover_reveal_step = 1u;
+    } else {
+        sh->has_cover = false;
+        sh->cover_reveal = 8u;
+        sd_vw_clear_cover_key(&sh->vm);
+        sd_gfx_clear_cover_palette(&sh->gfx);
+    }
+}
+
+static void finish_pending_cover_sync(sd_shell *sh) {
+    if (!sh->cover_loading) {
+        sh->cover_reveal = 8u;
+        return;
+    }
+    while (!sh->art_stream.done) {
+        if (!sd_art_stream_step(&sh->art_stream, &sh->art, &sh->gfx, sh->plat.slot_read,
+                                sh->plat.slot_ctx, sh->stream_pal, 64u)) {
+            break;
+        }
+    }
+    apply_stream_result(sh, 8u);
+}
+
+static void sync_selection_assets(sd_shell *sh, bool allow_defer, bool allow_cache) {
     const sd_catalog_game *g = selected_game(sh);
     if (!g) {
+        sh->cover_loading = false;
         sh->has_cover = false;
         sh->has_release = false;
+        sh->cover_reveal = 8u;
         sd_vw_clear_cover_key(&sh->vm);
         sd_gfx_clear_cover_palette(&sh->gfx);
         return;
     }
 
-    uint32_t rel_idx = g->first_release + g->default_release;
-    sh->has_release = (sd_catalog_get_release(&sh->cat, rel_idx, &sh->sel_release) == SD_CAT_OK);
+    uint32_t rel_row = sh->sel_index - sh->page.first;
+    if (rel_row < SD_CATALOG_PAGE_ROWS && sh->page_rel_valid[rel_row]) {
+        sh->sel_release = sh->page_releases[rel_row];
+        sh->has_release = true;
+    } else {
+        uint32_t rel_idx = g->first_release + g->default_release;
+        sh->has_release = (sd_catalog_get_release(&sh->cat, rel_idx, &sh->sel_release) == SD_CAT_OK);
+        if (sh->has_release && rel_row < SD_CATALOG_PAGE_ROWS) {
+            sh->page_releases[rel_row] = sh->sel_release;
+            sh->page_rel_valid[rel_row] = true;
+        }
+    }
+
+    sh->cover_loading = false;
 
     if (sd_vw_cover_matches(&sh->vm, g->id)) {
         sh->has_cover = true;
+        sh->cover_reveal = 8u;
+        if (sh->active_cover_sram < SD_SRAM_COVER_ADDR) {
+            sh->active_cover_sram = SD_SRAM_COVER_ADDR;
+        }
         sd_gfx_set_cover_palette(&sh->gfx, sh->cover_pal);
         return;
     }
 
-    if (sh->has_art && g->art_bytes > 0u) {
-        uint16_t cw = 0u;
-        uint16_t ch = 0u;
-        if (sd_art_load_cover(&sh->art, &sh->gfx, sh->plat.slot_read, sh->plat.slot_ctx,
-                              SD_SLOT_ARTWORK, g->art_offset, g->art_bytes,
-                              sh->cover_pal, &cw, &ch)) {
-            sh->art_load_count++;
+    if (allow_cache) {
+        int32_t ci = find_cover_cache(sh, g->id);
+        if (ci >= 0) {
+            sd_cover_cache_entry *e = &sh->cover_cache[ci];
+            e->lru = ++sh->cover_lru_tick;
+            sd_memcpy(sh->cover_pal, e->pal, 672u);
+            sh->active_cover_sram = e->sram_addr;
+            sh->active_cover_slot = (uint8_t)ci;
             sh->has_cover = true;
-            sd_vw_set_cover_key(&sh->vm, g->id, cw, ch);
+            sh->cover_reveal = 2u;
+            sh->cover_reveal_step = 2u;
+            sd_vw_set_cover_key(&sh->vm, g->id, e->w, e->h);
             sd_gfx_set_cover_palette(&sh->gfx, sh->cover_pal);
             return;
         }
     }
 
+    if (sh->has_art && g->art_bytes > 0u) {
+        uint8_t slot_idx = pick_cover_cache_slot(sh);
+        uint32_t dst_addr = SD_SRAM_COVER_ADDR + (uint32_t)slot_idx * SD_COVER_SLOT_STRIDE;
+        sh->cover_cache[slot_idx].valid = false;
+        if (sd_art_stream_begin(&sh->art_stream, &sh->art, SD_SLOT_ARTWORK,
+                                g->art_offset, g->art_bytes, dst_addr)) {
+            sh->stream_slot = slot_idx;
+            sd_memcpy(sh->stream_game_id, g->id, 16u);
+            if (allow_defer) {
+                sh->has_cover = false;
+                sh->cover_loading = true;
+                sh->cover_reveal = 0u;
+                sh->cover_reveal_step = 1u;
+                sd_vw_clear_cover_key(&sh->vm);
+                sd_gfx_clear_cover_palette(&sh->gfx);
+                return;
+            }
+            sh->cover_loading = true;
+            finish_pending_cover_sync(sh);
+            return;
+        }
+    }
+
     sh->has_cover = false;
+    sh->cover_reveal = 8u;
     sd_vw_clear_cover_key(&sh->vm);
     sd_gfx_clear_cover_palette(&sh->gfx);
 }
 
-static void load_page_for_selection(sd_shell *sh) {
+static void load_page_for_selection(sd_shell *sh, bool allow_defer, bool allow_cache) {
     if (!sh->has_catalog || sh->cat.games == 0u) {
         sh->page.count = 0u;
-        sync_selection_assets(sh);
+        sync_selection_assets(sh, allow_defer, allow_cache);
         return;
     }
     uint32_t new_first = (sh->sel_index / SD_CATALOG_PAGE_ROWS) * SD_CATALOG_PAGE_ROWS;
     if (sh->page.count == 0u || sh->page.first != new_first) {
+        for (uint8_t i = 0u; i < SD_CATALOG_PAGE_ROWS; i++) {
+            sh->page_rel_valid[i] = false;
+        }
         if (sd_catalog_get_page(&sh->cat, new_first, &sh->page) != SD_CAT_OK) {
             sh->has_catalog = false;
             sh->page.count = 0u;
@@ -144,7 +264,7 @@ static void load_page_for_selection(sd_shell *sh) {
             sh->page_first = new_first;
         }
     }
-    sync_selection_assets(sh);
+    sync_selection_assets(sh, allow_defer, allow_cache);
 }
 
 static void draw_wordmark_header(sd_shell *sh) {
@@ -161,13 +281,47 @@ static void draw_wordmark_header(sd_shell *sh) {
 
 static void draw_cover_card(sd_shell *sh, uint16_t card_x, uint16_t card_y, uint8_t card_bg) {
     sd_gfx_fill_rect(&sh->gfx, card_x, card_y, 80u, 104u, card_bg);
+    if (sh->cover_loading) {
+        sd_gfx_fill_rect(&sh->gfx, card_x, card_y, 80u, 1u, SD_COL_DARK_LINE);
+        sd_gfx_fill_rect(&sh->gfx, card_x, (uint16_t)(card_y + 103u), 80u, 1u, SD_COL_DARK_LINE);
+        sd_gfx_fill_rect(&sh->gfx, card_x, card_y, 1u, 104u, SD_COL_DARK_LINE);
+        sd_gfx_fill_rect(&sh->gfx, (uint16_t)(card_x + 79u), card_y, 1u, 104u, SD_COL_DARK_LINE);
+        for (uint16_t i = 0u; i < 4u; i++) {
+            uint8_t top_col = (i & 1u) ? SD_COL_RED : SD_COL_CYAN;
+            uint8_t bot_col = (i & 1u) ? SD_COL_CYAN : SD_COL_RED;
+            sd_gfx_fill_rect(&sh->gfx, (uint16_t)(card_x + 2u + i * 19u), (uint16_t)(card_y + 2u), 19u, 4u, top_col);
+            sd_gfx_fill_rect(&sh->gfx, (uint16_t)(card_x + 2u + i * 19u), (uint16_t)(card_y + 98u), 19u, 4u, bot_col);
+        }
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R,
+                          (int16_t)(card_x + 17u), (int16_t)(card_y + 52u), 60u, SD_COL_MUTED_INK, "LOAD \"\"");
+        for (uint16_t i = 0u; i < 4u; i++) {
+            sd_gfx_fill_rect(&sh->gfx, (uint16_t)(card_x + 16u + i * 12u), (uint16_t)(card_y + 58u),
+                             12u, 2u, (uint8_t)(SD_COL_RED + i));
+        }
+        return;
+    }
     if (sh->has_cover && sh->vm.cover_w > 0u && sh->vm.cover_h > 0u) {
         sd_gfx_set_cover_palette(&sh->gfx, sh->cover_pal);
         uint16_t cx = (uint16_t)(card_x + (80u - sh->vm.cover_w) / 2u);
         uint16_t cy = (uint16_t)(card_y + (104u - sh->vm.cover_h) / 2u);
-        sd_gfx_blit_indexed(&sh->gfx, cx, cy, sh->vm.cover_w, sh->vm.cover_h,
-                            SD_SRAM_COVER_ADDR, sh->vm.cover_w,
-                            (uint32_t)sh->vm.cover_w * (uint32_t)sh->vm.cover_h);
+        if (sh->cover_reveal < 8u && sh->vm.current == SD_VIEW_LIBRARY) {
+            uint8_t flash_col = (sh->cover_reveal & 1u) ? SD_COL_CYAN : SD_COL_RED;
+            sd_gfx_fill_rect(&sh->gfx, card_x, card_y, 80u, 2u, flash_col);
+            sd_gfx_fill_rect(&sh->gfx, card_x, (uint16_t)(card_y + 102u), 80u, 2u, flash_col);
+            for (uint16_t by = 0u; by < sh->vm.cover_h; by = (uint16_t)(by + 8u)) {
+                uint16_t bh = sh->cover_reveal;
+                if (by + bh > sh->vm.cover_h) {
+                    bh = (uint16_t)(sh->vm.cover_h - by);
+                }
+                sd_gfx_blit_indexed(&sh->gfx, cx, (uint16_t)(cy + by), sh->vm.cover_w, bh,
+                                    sh->active_cover_sram + (uint32_t)by * sh->vm.cover_w,
+                                    sh->vm.cover_w, (uint32_t)sh->vm.cover_w * (uint32_t)bh);
+            }
+        } else {
+            sd_gfx_blit_indexed(&sh->gfx, cx, cy, sh->vm.cover_w, sh->vm.cover_h,
+                                sh->active_cover_sram, sh->vm.cover_w,
+                                (uint32_t)sh->vm.cover_w * (uint32_t)sh->vm.cover_h);
+        }
     } else {
         const sd_catalog_game *g = selected_game(sh);
         const char *label = g ? g->title : "NO COVER";
@@ -220,7 +374,7 @@ static void cycle_collection(sd_shell *sh, int32_t dir) {
                 for (uint32_t r = 0u; r < probe.count; r++) {
                     if (game_matches_filter(sh, &probe.rows[r])) {
                         sh->sel_index = base + r;
-                        load_page_for_selection(sh);
+                        load_page_for_selection(sh, true, true);
                         sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
                         return;
                     }
@@ -234,7 +388,7 @@ static void cycle_collection(sd_shell *sh, int32_t dir) {
 /* ---- LIBRARY VIEW ---- */
 static void lib_enter(void *ctx) {
     sd_shell *sh = (sd_shell *)ctx;
-    load_page_for_selection(sh);
+    load_page_for_selection(sh, false, false);
 }
 
 static void lib_render(void *ctx, uint32_t dirty) {
@@ -252,11 +406,11 @@ static void lib_render(void *ctx, uint32_t dirty) {
     draw_cover_card(sh, 12u, 62u, SD_COL_DARK_CARD);
 
     for (uint8_t row = 0u; row < sh->page.count; row++) {
-        uint16_t ry = (uint16_t)(62u + (uint16_t)row * 28u);
+        uint16_t ry = (uint16_t)(60u + (uint16_t)row * 26u);
         uint32_t gi = sh->page.first + row;
         bool is_sel = (gi == sh->sel_index);
         if (is_sel) {
-            sd_gfx_fill_rect(&sh->gfx, 104u, ry, 204u, 26u, SD_COL_PAPER);
+            sd_gfx_fill_rect(&sh->gfx, 104u, ry, 204u, 24u, SD_COL_PAPER);
         }
         char row_text[64];
         row_text[0] = is_sel ? '>' : ' ';
@@ -268,7 +422,7 @@ static void lib_render(void *ctx, uint32_t dirty) {
         sd_memcpy(row_text + 2, sh->page.rows[row].title, tlen);
         row_text[2u + tlen] = '\0';
         sd_font_draw_text(&sh->fonts, &sh->gfx, is_sel ? SD_FONT_14B : SD_FONT_12B,
-                          110, (int16_t)(ry + 18u), 192u,
+                          110, (int16_t)(ry + 17u), 192u,
                           is_sel ? SD_COL_INK : SD_COL_PAPER, row_text);
     }
 
@@ -285,7 +439,7 @@ static void lib_render(void *ctx, uint32_t dirty) {
         }
         sd_memcpy(meta + ml + 3u, sh->sel_release.path, pl);
         meta[ml + 3u + pl] = '\0';
-        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 104, 207, 204u, SD_COL_MUTED_INK, meta);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 104, 205, 204u, SD_COL_MUTED_INK, meta);
     }
     sd_gfx_fill_rect(&sh->gfx, 12u, 214u, 296u, 1u, SD_COL_DARK_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 229, 296u, SD_COL_PAPER,
@@ -314,16 +468,18 @@ static bool lib_input(void *ctx, uint32_t btn) {
         cycle_collection(sh, 1);
         return true;
     } else if (btn & SD_BTN_X) {
+        finish_pending_cover_sync(sh);
         sd_vw_switch(&sh->vm, SD_VIEW_DETAILS, sh, true);
         return true;
     } else if (btn & (SD_BTN_A | SD_BTN_START)) {
+        sh->cover_loading = false;
         try_launch_guest(sh);
         return true;
     }
 
     if (next != sh->sel_index) {
         sh->sel_index = next;
-        load_page_for_selection(sh);
+        load_page_for_selection(sh, true, true);
         sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
         return true;
     }
@@ -398,6 +554,15 @@ static void mount_catalog_and_art(sd_shell *sh) {
     sh->has_art = false;
     sh->has_cover = false;
     sh->has_release = false;
+    sh->cover_loading = false;
+    sh->cover_reveal = 8u;
+    sh->page.count = 0u;
+    for (uint8_t i = 0u; i < SD_CATALOG_PAGE_ROWS; i++) {
+        sh->page_rel_valid[i] = false;
+    }
+    for (uint8_t i = 0u; i < SD_COVER_CACHE_SLOTS; i++) {
+        sh->cover_cache[i].valid = false;
+    }
     sd_vw_clear_cover_key(&sh->vm);
 
     if (sh->catalog_file_bytes >= 64u) {
@@ -522,6 +687,8 @@ bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
         sh->has_boot_rom = sh->plat.check_boot_rom(sh->plat.slot_ctx);
     }
     sh->prev_pad = sh->plat.read_pad ? sh->plat.read_pad(sh->plat.slot_ctx) : 0u;
+    sh->active_cover_sram = SD_SRAM_COVER_ADDR;
+    sh->cover_reveal = 8u;
 
     sd_vw_switch(&sh->vm, sh->has_catalog ? SD_VIEW_LIBRARY : SD_VIEW_EMPTY, sh, false);
     render_and_present(sh);
@@ -532,12 +699,48 @@ bool sd_shell_step_buttons(sd_shell *sh, uint32_t pad_now) {
     if (!sh) {
         return false;
     }
+    static const uint32_t k_nav_mask = SD_BTN_UP | SD_BTN_DOWN | SD_BTN_L | SD_BTN_R;
     uint32_t newly_pressed = pad_now & ~sh->prev_pad;
     sh->prev_pad = pad_now;
-    if (newly_pressed != 0u) {
-        sd_vw_handle_input(&sh->vm, sh, newly_pressed);
+
+    uint32_t action_btn = newly_pressed;
+    uint32_t frame_now = sd_gfx_frame_counter(&sh->gfx);
+    uint32_t nav_hit = newly_pressed & k_nav_mask;
+    if (nav_hit != 0u) {
+        sh->repeat_btn = nav_hit;
+        sh->repeat_next_frame = frame_now + 18u;
+    } else if (sh->repeat_btn != 0u) {
+        if ((pad_now & sh->repeat_btn) == 0u) {
+            sh->repeat_btn = 0u;
+        } else if ((int32_t)(frame_now - sh->repeat_next_frame) >= 0) {
+            action_btn |= sh->repeat_btn;
+            sh->repeat_next_frame = frame_now + 5u;
+        }
     }
-    if (!sh->launch_requested) {
+
+    if (action_btn != 0u) {
+        sd_vw_handle_input(&sh->vm, sh, action_btn);
+        if (!sh->launch_requested) {
+            render_and_present(sh);
+        }
+        return sh->launch_requested;
+    }
+
+    if (sh->cover_loading && !sh->launch_requested) {
+        sd_art_stream_step(&sh->art_stream, &sh->art, &sh->gfx, sh->plat.slot_read,
+                           sh->plat.slot_ctx, sh->stream_pal, 2u);
+        if (sh->art_stream.done) {
+            apply_stream_result(sh, 1u);
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_COVER);
+            render_and_present(sh);
+        }
+    } else if (sh->has_cover && sh->cover_reveal < 8u &&
+               sh->vm.current == SD_VIEW_LIBRARY && !sh->launch_requested) {
+        uint8_t next_rev = (uint8_t)(sh->cover_reveal + sh->cover_reveal_step);
+        sh->cover_reveal = (next_rev >= 8u) ? 8u : next_rev;
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_COVER);
+        render_and_present(sh);
+    } else if (!sh->launch_requested) {
         render_and_present(sh);
     }
     return sh->launch_requested;

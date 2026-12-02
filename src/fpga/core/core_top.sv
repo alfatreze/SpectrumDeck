@@ -588,7 +588,7 @@ always @(posedge clk_sys) load_addr <= ioctl_addr_sys + 25'h400000;
 
 
 reg load;
-always @(posedge clk_sys) load <= (reset | ~nBUSACK) & ~nBUSRQ;
+always @(posedge clk_sys) load <= (reset | ~nBUSACK | pause_z80 | pause) & ~nBUSRQ;
 
 //wire rom_load=(bridge_wr && bridge_addr[20:16] == 5'h15);
 //wire rom_load=(bridge_addr[24:21]==0) & bridge_addr[20] & ~bridge_addr[19];
@@ -643,11 +643,12 @@ always_comb begin
 		'b0_000: ram_din = cpu_dout;
 	endcase
 
-	casex({rom_load,load, tape_req})
-		'b1_XX: ram_rd = 0;
-		'b0_1X: ram_rd = 0;
-		'b0_01: ram_rd = ~nMREQ;
-		'b0_00: ram_rd = ~nMREQ & ~nRD;		
+	casex({rom_load,snap_reset, load, tape_req})
+		'b1_XXX: ram_rd = 0;
+		'b0_1XX: ram_rd = snap_rd;
+		'b0_01X: ram_rd = 0;
+		'b0_001: ram_rd = ~nMREQ;
+		'b0_000: ram_rd = ~nMREQ & ~nRD;		
 	endcase
 
 	casex({rom_load,snap_reset, load, tape_req})
@@ -848,9 +849,9 @@ turbosound turbosound
 	.RESET(aud_reset),
 	.CLK(clk_aud),
 	.CE(ce_ym),
-	.BDIR(psg_we),
-	.BC(addr[14]),
-	.DI(cpu_dout),
+	.BDIR(snap_ay_active ? snap_ay_wr : psg_we),
+	.BC(snap_ay_active ? snap_ay_bc : addr[14]),
+	.DI(snap_ay_active ? snap_ay_data : cpu_dout),
 	.DO(psg_dout),
 
 	.ENABLE(~status[39]),
@@ -2445,6 +2446,7 @@ smart_tape tape
 
 	.m1(~nM1 & ~nMREQ),
 	.rom_en(active_48_rom),
+	.ear_rd(io_rd & ~addr[0]),
 	.dout_en(tape_dout_en),
 	.dout(tape_dout)
 );
@@ -2524,6 +2526,7 @@ wire         snap_REGSet;
 wire  [24:0] snap_addr;
 wire   [7:0] snap_data;
 wire         snap_wr;
+wire         snap_rd;
 wire         snap_reset;
 wire         snap_hwset;
 wire   [4:0] snap_hw;
@@ -2531,6 +2534,10 @@ wire  [31:0] snap_status;
 wire   [2:0] snap_border;
 wire   [7:0] snap_1ffd;
 wire   [7:0] snap_7ffd;
+wire         snap_ay_active;
+wire         snap_ay_wr;
+wire         snap_ay_bc;
+wire   [7:0] snap_ay_data;
 
 snap_loader #(ARCH_ZX48, ARCH_ZX128, ARCH_ZX3, ARCH_P128) snap_loader
 (
@@ -2542,9 +2549,11 @@ snap_loader #(ARCH_ZX48, ARCH_ZX128, ARCH_ZX3, ARCH_P128) snap_loader
 	.ioctl_data(ioctl_dout_sys),
 	.ioctl_wr(ioctl_wr2),
 	.ioctl_wait(sna_wait),
-	.snap_sna(ioctl_index_sys[7:6]),
+	.snap_sna(ioctl_index_sys[7:6] == 2'b01),
 
 	.ram_ready(ram_ready),
+	.ram_din(ram_dout),
+	.rd(snap_rd),
 
 	.REG(snap_REG),
 	.REGSet(snap_REGSet),
@@ -2560,7 +2569,12 @@ snap_loader #(ARCH_ZX48, ARCH_ZX128, ARCH_ZX3, ARCH_P128) snap_loader
 
    .border(snap_border),
    .reg_1ffd(snap_1ffd),
-   .reg_7ffd(snap_7ffd)
+   .reg_7ffd(snap_7ffd),
+
+   .ay_active(snap_ay_active),
+   .ay_wr(snap_ay_wr),
+   .ay_bc(snap_ay_bc),
+   .ay_data(snap_ay_data)
 );
 
 

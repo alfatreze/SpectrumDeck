@@ -31,6 +31,8 @@ module snap_loader #(parameter ARCH_ZX48, ARCH_ZX128, ARCH_ZX3, ARCH_P128)
 	input          snap_sna,
 
 	input          ram_ready,
+	input    [7:0] ram_din,
+	output reg     rd = 0,
 
 	output [211:0] REG,
 	output         REGSet,
@@ -46,7 +48,12 @@ module snap_loader #(parameter ARCH_ZX48, ARCH_ZX128, ARCH_ZX3, ARCH_P128)
 
 	output   [2:0] border,
 	output   [7:0] reg_1ffd,
-	output   [7:0] reg_7ffd
+	output   [7:0] reg_7ffd,
+
+	output         ay_active,
+	output reg     ay_wr = 0,
+	output reg     ay_bc = 0,
+	output reg [7:0] ay_data = 0
 );
 
 /*
@@ -188,21 +195,50 @@ reg         snap_REGSet;
 
 reg         snap_wait = 0;
 wire [24:0] snap_addr;
-reg   [7:0] snap_data;
-reg         snap_wr;
+reg   [7:0] snap_data = 0;
+reg         snap_wr = 0;
 
-reg         snap_reset;
-reg         snap_hwset;
-reg   [4:0] snap_hw;
+reg         snap_reset = 0;
+reg         snap_hwset = 0;
+reg   [4:0] snap_hw = 0;
 reg  [31:0] snap_status;
 
-reg   [2:0] snap_border;
-reg   [7:0] snap_1ffd;
-reg   [7:0] snap_7ffd;
+reg   [2:0] snap_border = 0;
+reg   [7:0] snap_1ffd = 0;
+reg   [7:0] snap_7ffd = 0;
+
+reg         sna_128_ext = 0;
+reg   [2:0] sna_bank = 0;
+reg   [2:0] copy_state = 0;
+reg  [13:0] copy_off = 0;
+
+reg         snap_ay_valid = 0;
+reg   [7:0] snap_ay_sel = 0;
+reg   [7:0] snap_ay_regs[16];
+reg   [1:0] ay_fsm = 0;
+reg   [5:0] ay_wait = 0;
+reg   [5:0] ay_step = 0;
+
+assign ay_active = snap_ay_valid;
+
+function automatic [3:0] next_sna_bank(input [3:0] start_b, input [2:0] paged_b);
+	integer b;
+	reg [3:0] res;
+	begin
+		res = 4'd8;
+		for (b = 0; b < 8; b = b + 1) begin
+			if ((res == 4'd8) && (b[3:0] >= start_b) &&
+			    (b != 2) && (b != 5) && (b[2:0] != paged_b)) begin
+				res = b[3:0];
+			end
+		end
+		next_sna_bank = res;
+	end
+endfunction
 
 always_comb begin
 	addr = addr_pre;
-	if(hdrv1 || snap_sna) begin
+	if(hdrv1 || (snap_sna && !sna_128_ext)) begin
 		case(addr_pre[17:14])
 				0: addr[16:14] = 5;
 				1: addr[16:14] = 2;
@@ -212,21 +248,21 @@ always_comb begin
 	end
 end
 
-reg        hdrv1;
-reg  [7:0] snap_hdrlen;
-reg [24:0] addr_pre;
+reg        hdrv1 = 0;
+reg  [7:0] snap_hdrlen = 0;
+reg [24:0] addr_pre = 0;
 always_ff @(posedge clk_sys) begin
-	reg       old_download;
+	reg       old_download = 0;
 	//reg [7:0] snap_mhw;
 	reg [7:0] snap61;
 	reg [7:0] snap62;
-	reg [2:0] comp_state;
-	reg[24:0] addr;
-	reg[15:0] sz;
-	reg       compr;
-	reg       wren;
-	reg [7:0] cnt;
-	reg       finish;
+	reg [2:0] comp_state = 0;
+	reg[24:0] addr = 0;
+	reg[15:0] sz = 0;
+	reg       compr = 0;
+	reg       wren = 0;
+	reg [7:0] cnt = 0;
+	reg       finish = 0;
 	reg [1:0] hold = 0;
 	
 	hdrv1 <= (snap_hdrlen == 30);
@@ -241,6 +277,18 @@ always_ff @(posedge clk_sys) begin
 		snap_hw <= 0;
         snap_REGSet <= 0; // A new file cancels any pending previous restore.
         hold <= 0;
+		sna_128_ext <= 0;
+		sna_bank <= 0;
+		copy_state <= 0;
+		copy_off <= 0;
+		rd <= 0;
+		snap_wait <= 0;
+		finish <= 0;
+		snap_ay_valid <= 0;
+		ay_fsm <= 0;
+		ay_wr <= 0;
+		ay_bc <= 0;
+		ay_data <= 0;
 	end
 
 	//finish download
@@ -346,6 +394,13 @@ always_ff @(posedge clk_sys) begin
 					 endcase
 				35: snap_7ffd <= ioctl_data;
 				//37: snap_mhw  <= ioctl_data[7];
+				38: snap_ay_sel <= ioctl_data;
+				39,40,41,42,43,44,45,46,
+				47,48,49,50,51,52,53: snap_ay_regs[ioctl_addr[6:0] - 7'd39] <= ioctl_data;
+				54: begin
+					snap_ay_regs[15] <= ioctl_data;
+					snap_ay_valid <= 1'b1;
+				end
 				86: snap_1ffd <= ioctl_data;
 			endcase
 			else case(ioctl_addr[6:0]) // SNA
@@ -388,6 +443,44 @@ always_ff @(posedge clk_sys) begin
 				24: snap_REG[63:56]   <= ioctl_data; //sph
 				25: snap_REG[209:208] <= ioctl_data[1:0]; //im
 				26: snap_border       <= ioctl_data[2:0];
+			endcase
+		end
+
+		else if(snap_sna && (ioctl_addr >= 25'd49179 && ioctl_addr <= 25'd49182)) begin
+			case (ioctl_addr)
+				25'd49179: begin
+					sna_128_ext <= 1'b1;
+					snap_hw <= ARCH_ZX128;
+					snap_REG[71:64] <= ioctl_data; // PCL
+					snap_REG[210] <= snap_REG[211]; // IFF1 = IFF2 for 128K SNA
+				end
+				25'd49180: begin
+					snap_REG[79:72] <= ioctl_data; // PCH
+				end
+				25'd49181: begin
+					snap_7ffd <= ioctl_data;
+					if (ioctl_data[2:0] != 3'd0 && ioctl_data[2:0] != 3'd2 && ioctl_data[2:0] != 3'd5) begin
+						snap_wait <= 1'b1;
+						copy_off <= 14'd0;
+						copy_state <= 3'd1;
+					end
+				end
+				25'd49182: begin
+					reg [3:0] first_bank;
+					first_bank = next_sna_bank(4'd0, snap_7ffd[2:0]);
+					if (first_bank < 4'd8) begin
+						sna_bank <= first_bank[2:0];
+						addr <= {8'd0, first_bank[2:0], 14'd0};
+						sz <= 16'h4000;
+						wren <= 1'b1;
+						finish <= 1'b0;
+						compr <= 1'b0;
+						comp_state <= 3'd3;
+					end else begin
+						wren <= 1'b0;
+						finish <= 1'b1;
+					end
+				end
 			endcase
 		end
 
@@ -459,14 +552,61 @@ always_ff @(posedge clk_sys) begin
 			if(comp_state>=3) begin
 				sz <= sz - 1'd1;
 				if(sz == 1) begin
-					if(snap_hdrlen == 30 || snap_sna) finish <= 1;
+					if(sna_128_ext) begin
+						reg [3:0] nb;
+						nb = next_sna_bank({1'b0, sna_bank} + 4'd1, snap_7ffd[2:0]);
+						if(nb < 4'd8) begin
+							sna_bank <= nb[2:0];
+							addr <= {8'd0, nb[2:0], 14'd0};
+							sz <= 16'h4000;
+						end else begin
+							wren <= 1'b0;
+							finish <= 1'b1;
+						end
+					end else if(snap_hdrlen == 30 || snap_sna) finish <= 1;
 					else comp_state <= 0;
 				end
 			end
 		end
 	end
 
-	if(~snap_wr & snap_wait & ram_ready) begin
+	// 128K .sna bank 0 -> bank snap_7ffd[2:0] SDRAM copy while snap_wait holds ioctl_download
+	case (copy_state)
+		3'd1: begin
+			addr_pre <= {8'd0, 3'd0, copy_off};
+			rd <= 1'b1;
+			copy_state <= 3'd2;
+		end
+		3'd2: begin
+			rd <= 1'b0;
+			copy_state <= 3'd3;
+		end
+		3'd3: begin
+			if (ram_ready) begin
+				addr_pre <= {8'd0, snap_7ffd[2:0], copy_off};
+				snap_data <= ram_din;
+				snap_wr <= 1'b1;
+				copy_state <= 3'd4;
+			end
+		end
+		3'd4: begin
+			copy_state <= 3'd5;
+		end
+		3'd5: begin
+			if (ram_ready) begin
+				if (copy_off == 14'h3FFF) begin
+					copy_state <= 3'd0;
+					snap_wait <= 1'b0;
+				end else begin
+					copy_off <= copy_off + 14'd1;
+					copy_state <= 3'd1;
+				end
+			end
+		end
+		default: ;
+	endcase
+
+	if(~snap_wr & snap_wait & ~|copy_state & ram_ready) begin
 		if(cnt) begin
 			addr_pre <= addr;
 			addr <= addr + 1'd1;
@@ -480,7 +620,55 @@ always_ff @(posedge clk_sys) begin
 	end
 	
 	//v1 - 49152 bytes max
-	if(snap_wr && ((snap_hdrlen == 30) || snap_sna) && (addr_pre == 'hBFFF)) wren <= 0;
+	if(snap_wr && ((snap_hdrlen == 30) || (snap_sna && !sna_128_ext)) && (addr_pre == 'hBFFF)) wren <= 0;
+
+	// Post-reset .z80 AY register restore sequence across clk_sys -> turbosound clk_aud
+	if (~snap_reset && !ioctl_download && snap_ay_valid) begin
+		case (ay_fsm)
+			2'd0: begin
+				ay_wait <= 6'd32;
+				ay_step <= 6'd0;
+				ay_wr <= 1'b0;
+				ay_fsm <= 2'd1;
+			end
+			2'd1: begin
+				if (ay_wait != 6'd0) begin
+					ay_wait <= ay_wait - 6'd1;
+				end else begin
+					ay_bc <= (ay_step == 6'd32) ? 1'b1 : ~ay_step[0];
+					ay_data <= (ay_step == 6'd32) ? snap_ay_sel :
+					           ay_step[0]         ? snap_ay_regs[ay_step[4:1]] :
+					                                {4'd0, ay_step[4:1]};
+					ay_wr <= 1'b1;
+					ay_wait <= 6'd7;
+					ay_fsm <= 2'd2;
+				end
+			end
+			2'd2: begin
+				if (ay_wait != 6'd0) begin
+					ay_wait <= ay_wait - 6'd1;
+				end else begin
+					ay_wr <= 1'b0;
+					ay_wait <= 6'd7;
+					ay_fsm <= 2'd3;
+				end
+			end
+			2'd3: begin
+				if (ay_wait != 6'd0) begin
+					ay_wait <= ay_wait - 6'd1;
+				end else if (ay_step == 6'd32) begin
+					snap_ay_valid <= 1'b0;
+					ay_fsm <= 2'd0;
+				end else begin
+					ay_step <= ay_step + 6'd1;
+					ay_fsm <= 2'd1;
+				end
+			end
+		endcase
+	end else if (snap_reset || ioctl_download) begin
+		ay_fsm <= 2'd0;
+		ay_wr <= 1'b0;
+	end
 end
 
 endmodule

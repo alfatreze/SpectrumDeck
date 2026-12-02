@@ -48,35 +48,26 @@ always @(*)
     endcase // div_setting
 
 
-always @(negedge clk) begin
-    cen_int     <= opn_cnt == 4'd0;
-    cen_ssg_int <= ssg_cnt == 3'd0;
-    `ifdef FASTDIV
-    // always enabled for fast sims (use with GYM output, timer will not work well)
-    clk_en <= 1'b1;
-    clk_en_ssg <= 1'b1;
-    `else
-    clk_en      <= cen & cen_int;   
-    clk_en_ssg  <= use_ssg ? (cen & cen_ssg_int) : 1'b0;
-    `endif
+always @(posedge clk) begin
+    if (rst) begin
+        opn_cnt    <= 4'd0;
+        ssg_cnt    <= 3'd0;
+        clk_en     <= 1'b0;
+        clk_en_ssg <= 1'b0;
+    end else begin
+        `ifdef FASTDIV
+        // always enabled for fast sims (use with GYM output, timer will not work well)
+        clk_en     <= 1'b1;
+        clk_en_ssg <= 1'b1;
+        `else
+        clk_en     <= cen && (opn_cnt == 4'd0);
+        clk_en_ssg <= use_ssg ? (cen && (ssg_cnt == 3'd0)) : 1'b0;
+        `endif
+        if (cen) begin
+            opn_cnt <= (opn_cnt == opn_pres) ? 4'd0 : (opn_cnt + 4'd1);
+            ssg_cnt <= (ssg_cnt == ssg_pres) ? 3'd0 : (ssg_cnt + 3'd1);
+        end
+    end
 end
-
-// OPN
-always @(posedge clk)
-    if( cen ) begin
-        if( opn_cnt == opn_pres ) begin
-            opn_cnt <= 4'd0;            
-        end
-        else opn_cnt <= opn_cnt + 4'd1;
-    end
-
-// SSG
-always @(posedge clk)
-    if( cen ) begin
-        if( ssg_cnt == ssg_pres ) begin
-            ssg_cnt <= 3'd0;            
-        end
-        else ssg_cnt <= ssg_cnt + 3'd1;
-    end
 
 endmodule // jt12_div

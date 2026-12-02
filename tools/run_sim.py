@@ -53,6 +53,55 @@ GFX_RTL_FILES = [
     'tests/sim/tb_sd_gfx_subsystem.sv',
 ]
 
+M3_RTL_FILES = [
+    'src/fpga/core/snap_loader.sv',
+    'src/fpga/core/ym2149.sv',
+    'src/fpga/core/turbosound.sv',
+    'src/fpga/core/tape.sv',
+    'src/fpga/core/wd1793.sv',
+    'src/fpga/core/jt12/jt03.v',
+    'src/fpga/core/jt12/jt12_top.v',
+    'src/fpga/core/jt12/jt03_acc.v',
+    'src/fpga/core/jt12/jt12_single_acc.v',
+    'src/fpga/core/jt12/jt12_eg.v',
+    'src/fpga/core/jt12/jt12_eg_cnt.v',
+    'src/fpga/core/jt12/jt12_eg_comb.v',
+    'src/fpga/core/jt12/jt12_eg_step.v',
+    'src/fpga/core/jt12/jt12_eg_pure.v',
+    'src/fpga/core/jt12/jt12_eg_final.v',
+    'src/fpga/core/jt12/jt12_eg_ctrl.v',
+    'src/fpga/core/jt12/jt12_exprom.v',
+    'src/fpga/core/jt12/jt12_kon.v',
+    'src/fpga/core/jt12/jt12_lfo.v',
+    'src/fpga/core/jt12/jt12_limitamp.v',
+    'src/fpga/core/jt12/jt12_mmr.v',
+    'src/fpga/core/jt12/jt12_div.v',
+    'src/fpga/core/jt12/jt12_mod.v',
+    'src/fpga/core/jt12/jt12_op.v',
+    'src/fpga/core/jt12/jt12_csr.v',
+    'src/fpga/core/jt12/jt12_pg.v',
+    'src/fpga/core/jt12/jt12_pg_inc.v',
+    'src/fpga/core/jt12/jt12_pg_dt.v',
+    'src/fpga/core/jt12/jt12_pg_sum.v',
+    'src/fpga/core/jt12/jt12_pg_comb.v',
+    'src/fpga/core/jt12/jt12_pm.v',
+    'src/fpga/core/jt12/jt12_logsin.v',
+    'src/fpga/core/jt12/jt12_reg.v',
+    'src/fpga/core/jt12/jt12_sh.v',
+    'src/fpga/core/jt12/jt12_sh_rst.v',
+    'src/fpga/core/jt12/jt12_sh24.v',
+    'src/fpga/core/jt12/jt12_sumch.v',
+    'src/fpga/core/jt12/jt12_timers.v',
+    'tests/sim/tzxplayer_stub.v',
+    'tests/sim/tb_m3_tier2_accuracy.sv',
+]
+
+M3_AUX_FILES = [
+    'src/fpga/core/jt12/jt12_mmr_sim.vh',
+    'src/fpga/core/jt12/lfo_sh1_lut.hex',
+    'src/fpga/core/jt12/lfo_sh2_lut.hex',
+]
+
 
 def stage_dir(work, mutations=None, rtl_files=RTL_FILES):
     mutations = mutations or {}
@@ -69,6 +118,10 @@ def stage_dir(work, mutations=None, rtl_files=RTL_FILES):
         staged.append(dst.name)
     if rtl_files is RTL_FILES:
         shutil.copyfile(ROOT / 'src/firmware/firmware.hex', work / 'firmware.hex')
+    elif rtl_files is M3_RTL_FILES:
+        for aux in M3_AUX_FILES:
+            src = ROOT / aux
+            shutil.copyfile(src, work / src.name)
     return staged
 
 
@@ -179,7 +232,45 @@ def main():
             print('FAIL: sd_compositor KB-014 zero-outside-DE mutant survived in Verilator!')
             return 1
 
-    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line}); 3/3 mutants killed')
+    # M3 Phase 1: Tier 2 upstream MiSTer accuracy backports (Verilator + Icarus 4-state)
+    with tempfile.TemporaryDirectory(prefix='sd_m3_verilator_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=M3_RTL_FILES)
+        rc, out = run_verilator(w, staged, extra_flags=('-Wno-PARAMNODEFAULT',), top='tb_m3_tier2_accuracy')
+        if rc != 0 or 'M3_TIER2_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Verilator M3 Tier 2 accuracy simulation failed')
+            return 1
+        m3_line = next(l for l in out.splitlines() if 'M3_TIER2_SIM PASS:' in l)
+
+    with tempfile.TemporaryDirectory(prefix='sd_m3_xinit_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=M3_RTL_FILES)
+        rc, out = run_verilator(
+            w, staged,
+            extra_flags=('-Wno-PARAMNODEFAULT', '--x-initial', 'unique', '--x-assign', 'unique'),
+            top='tb_m3_tier2_accuracy',
+        )
+        if rc != 0 or 'M3_TIER2_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Verilator M3 Tier 2 (--x-initial unique) simulation failed')
+            return 1
+
+    # Mutant 4: revert ym2149 Port B read fix (IOB_in -> IOA_in) must be caught by tb_m3_tier2_accuracy
+    with tempfile.TemporaryDirectory(prefix='sd_m3_mut4_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=M3_RTL_FILES, mutations={
+            'src/fpga/core/ym2149.sv': (
+                '15: dout = ymreg[7][7] ? ymreg[15] & IOB_in : IOB_in;',
+                '15: dout = ymreg[7][7] ? ymreg[15] & IOA_in : IOA_in;',
+            ),
+        })
+        rc, _ = run_verilator(w, staged, extra_flags=('-Wno-PARAMNODEFAULT',), top='tb_m3_tier2_accuracy')
+        if rc == 0:
+            print('FAIL: ym2149 Port B read mutant survived in Verilator!')
+            return 1
+
+    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line} | {m3_line}); 4/4 mutants killed')
     return 0
 
 

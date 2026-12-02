@@ -113,7 +113,7 @@ always_comb begin
 			12: dout = ymreg[12];
 			13: dout = ymreg[13][3:0];
 			14: dout = ymreg[7][6] ? ymreg[14] & IOA_in : IOA_in;
-			15: dout = ymreg[7][7] ? ymreg[15] & IOA_in : IOB_in;
+			15: dout = ymreg[7][7] ? ymreg[15] & IOB_in : IOB_in;
 		endcase
 	end
 end
@@ -146,14 +146,18 @@ reg [2:0] noise_gen_op;
 
 //  p_noise_gen
 always @(posedge CLK) begin
-	reg [16:0] poly17;
-	reg [4:0]  noise_gen_cnt;
+	reg [16:0] poly17 = 17'h1FFFF;
+	reg [4:0]  noise_gen_cnt = 5'd0;
 
-	if(CE) begin
+	if(RESET) begin
+		poly17 <= 17'h1FFFF;
+		noise_gen_cnt <= 5'd0;
+		noise_gen_op <= 3'd0;
+	end else if(CE) begin
 		if (ena_div_noise) begin
 			if (!ymreg[6][4:0] || (noise_gen_cnt >= ymreg[6][4:0] - 1'd1)) begin
 				noise_gen_cnt <= 0;
-				poly17 <= {(poly17[0] ^ poly17[2] ^ !poly17), poly17[16:1]};
+				poly17 <= {(poly17[0] ^ poly17[3] ^ !poly17), poly17[16:1]};
 			end else begin
 				noise_gen_cnt <= noise_gen_cnt + 1'd1;
 			end
@@ -195,9 +199,12 @@ wire [15:0] env_gen_comp = {ymreg[12], ymreg[11]} ? {ymreg[12], ymreg[11]} - 1'd
 
 //p_envelope_freq
 always @(posedge CLK) begin
-	reg [15:0] env_gen_cnt;
+	reg [15:0] env_gen_cnt = 16'd0;
 
-	if(CE) begin
+	if(RESET | env_reset) begin
+		env_gen_cnt <= 16'd0;
+		env_ena <= 1'b0;
+	end else if(CE) begin
 		env_ena <= 0;
 		if(ena_div) begin
 			if (env_gen_cnt >= env_gen_comp) begin
@@ -295,9 +302,9 @@ end
 
 reg [5:0] A,B,C;
 always @(posedge CLK) begin
-	A <= {MODE, ~((ymreg[7][0] | tone_gen_op[1]) & (ymreg[7][3] | noise_gen_op[0])) ? 5'd0 : ymreg[8][4]  ? env_vol[4:0] : { ymreg[8][3:0],  ymreg[8][3]}};
-	B <= {MODE, ~((ymreg[7][1] | tone_gen_op[2]) & (ymreg[7][4] | noise_gen_op[1])) ? 5'd0 : ymreg[9][4]  ? env_vol[4:0] : { ymreg[9][3:0],  ymreg[9][3]}};
-	C <= {MODE, ~((ymreg[7][2] | tone_gen_op[3]) & (ymreg[7][5] | noise_gen_op[2])) ? 5'd0 : ymreg[10][4] ? env_vol[4:0] : {ymreg[10][3:0], ymreg[10][3]}};
+	A <= {MODE, ~((ymreg[7][0] | tone_gen_op[1]) & (ymreg[7][3] | noise_gen_op[0])) ? 5'd0 : ymreg[8][4]  ? env_vol[4:0] : { ymreg[8][3:0],  |ymreg[8][3:0]}};
+	B <= {MODE, ~((ymreg[7][1] | tone_gen_op[2]) & (ymreg[7][4] | noise_gen_op[1])) ? 5'd0 : ymreg[9][4]  ? env_vol[4:0] : { ymreg[9][3:0],  |ymreg[9][3:0]}};
+	C <= {MODE, ~((ymreg[7][2] | tone_gen_op[3]) & (ymreg[7][5] | noise_gen_op[2])) ? 5'd0 : ymreg[10][4] ? env_vol[4:0] : {ymreg[10][3:0], |ymreg[10][3:0]}};
 end
 
 wire [7:0] volTable[64] = '{

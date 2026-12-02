@@ -68,6 +68,7 @@ reg ay_select = 1;
 reg stat_sel  = 1;
 reg fm_ena    = 0;
 reg ym_wr     = 0;
+reg ym_bc     = 0;
 reg [7:0] ym_di;
 
 always_ff @(posedge CLK or posedge RESET_s) begin
@@ -80,6 +81,7 @@ always_ff @(posedge CLK or posedge RESET_s) begin
 		fm_ena    <= 0;
 		ym_acc    <= 0;
 		ym_wr     <= 0;
+		ym_bc     <= 0;
 		old_BDIR  <= 0;
 	end
 	else begin
@@ -99,6 +101,7 @@ always_ff @(posedge CLK or posedge RESET_s) begin
 			else begin
 				ym_wr <= ym_acc;
 			end
+			ym_bc <= BC_s;
 			ym_di <= DI_s;
 		end
 	end
@@ -116,7 +119,7 @@ jt03 ym2203_0
 	.clk(CLK),
 	.cen(CE),
 	.din(ym_di),
-	.addr((BDIR_s|ym_wr) ? ~BC_s : stat_sel),
+	.addr(ym_wr ? ~ym_bc : (BDIR_s ? ~BC_s : stat_sel)),
 	.cs_n(ay_select),
 	.wr_n(~ym_wr),
 	.dout(DO_0),
@@ -141,7 +144,7 @@ jt03 ym2203_1
 	.clk(CLK),
 	.cen(CE),
 	.din(ym_di),
-	.addr((BDIR_s|ym_wr) ? ~BC_s : stat_sel),
+	.addr(ym_wr ? ~ym_bc : (BDIR_s ? ~BC_s : stat_sel)),
 	.cs_n(~ay_select),
 	.wr_n(~ym_wr),
 	.dout(DO_1),
@@ -157,9 +160,12 @@ jt03 ym2203_1
 assign DO = ay_select ? DO_1 : DO_0;
 
 reg  [8:0] sum_ch_a,sum_ch_b,sum_ch_c;
-reg  [7:0] psg_a,psg_b,psg_c;
-reg [11:0] psg_l,psg_r,opn_s;
+reg [10:0] psg_l,psg_r;
+reg signed [11:0] opn_s;
 reg [11:0] ch_l, ch_r;
+
+wire signed [12:0] mix_l = fm_ena ? ($signed({opn_s[11], opn_s}) + $signed({2'b00, psg_l})) : $signed({2'b00, psg_l});
+wire signed [12:0] mix_r = fm_ena ? ($signed({opn_s[11], opn_s}) + $signed({2'b00, psg_r})) : $signed({2'b00, psg_r});
 
 always @(posedge CLK) begin
 
@@ -167,16 +173,16 @@ always @(posedge CLK) begin
 	sum_ch_b <= { 1'b0, psg_ch_b_1 } + { 1'b0, psg_ch_b_0 };
 	sum_ch_c <= { 1'b0, psg_ch_c_1 } + { 1'b0, psg_ch_c_0 };
 
-	psg_a <= sum_ch_a[8] ? 8'hFF : sum_ch_a[7:0];
-	psg_b <= sum_ch_b[8] ? 8'hFF : sum_ch_b[7:0];
-	psg_c <= sum_ch_c[8] ? 8'hFF : sum_ch_c[7:0];
-
-	psg_l <= {3'b000,                   psg_a, 1'd0} + {4'b0000, PSG_MIX ? psg_c : psg_b};
-	psg_r <= {3'b000, PSG_MIX ? psg_b : psg_c, 1'd0} + {4'b0000, PSG_MIX ? psg_c : psg_b};
+	psg_l <= {1'b0, sum_ch_a, 1'd0} + {2'b00, PSG_MIX ? sum_ch_c : sum_ch_b};
+	psg_r <= {1'b0, PSG_MIX ? sum_ch_b : sum_ch_c, 1'd0} + {2'b00, PSG_MIX ? sum_ch_c : sum_ch_b};
 	opn_s <= {{2{opn_0[15]}}, opn_0[15:6]} + {{2{opn_1[15]}}, opn_1[15:6]};
 
-	ch_l <= ~ENABLE ? 12'd0 : fm_ena ? $signed(opn_s) + $signed(psg_l) : $signed(psg_l);
-	ch_r <= ~ENABLE ? 12'd0 : fm_ena ? $signed(opn_s) + $signed(psg_r) : $signed(psg_r);
+	ch_l <= ~ENABLE ? 12'd0 :
+	        (!mix_l[12] & mix_l[11])  ? 12'h7FF :
+	        (mix_l[12] & ~mix_l[11])  ? 12'h800 : mix_l[11:0];
+	ch_r <= ~ENABLE ? 12'd0 :
+	        (!mix_r[12] & mix_r[11])  ? 12'h7FF :
+	        (mix_r[12] & ~mix_r[11])  ? 12'h800 : mix_r[11:0];
 end
 
 assign CHANNEL_L = ch_l;

@@ -105,9 +105,26 @@ if(num_ch==6) begin
         .drop   ( csr_out   )
     );
 end
-else begin // 3 channels
-    always @(posedge clk) if( clk_en ) 
-        keyon_I <= csr_out; // No CSM for YM2203
+else begin // 3 channels (YM2203)
+    reg overflow2;
+    reg [3:0] overflow_cycle;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            overflow2 <= 1'b0;
+            overflow_cycle <= 4'd0;
+        end else if (clk_en) begin
+            if (overflow_A) begin
+                overflow2 <= 1'b1;
+                overflow_cycle <= { next_op, next_ch[1:0] };
+            end else if (overflow_cycle == { next_op, next_ch[1:0] }) begin
+                overflow2 <= 1'b0;
+            end
+        end
+    end
+
+    always @(posedge clk) if( clk_en )
+        keyon_I <= (csm && next_ch == 3'd2 && overflow2) || csr_out;
 
     jt12_sh_rst #(.width(1),.stages(12),.rstval(1'b0)) u_konch1(
         .clk    ( clk       ),

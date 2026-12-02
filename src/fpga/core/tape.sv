@@ -49,6 +49,7 @@ module tape
 	input  [24:0] tape_size,
 	input         stdload,
 	input         req_hdr,
+	input         ear_rd,
 
 	output reg    audio_out,
 
@@ -88,9 +89,14 @@ reg  [24:0] seek_remaining;
 reg  [24:0] seek_size;
 reg  [24:0] read_cnt;
 reg         read_cnt_nz = 0;
+reg         blocksz_nz = 0;
 reg         tick_nz = 0;
 reg         bitcnt_le1 = 1;
 reg         bitcnt_nz = 1;
+reg         ear_rd_d = 0;
+reg         ear_rd_pend = 0;
+reg   [5:0] ear_cnt = 0;
+reg   [9:0] ear_win = 0;
 reg         read_done;
 reg   [7:0] data;
 reg         rd_req;
@@ -129,6 +135,8 @@ always @(posedge clk_sys) begin : playback
 	reg [24:0] tzx_loop_addr;
 
 	old_rden <= rd_en;
+	ear_rd_d <= ear_rd;
+	if (ear_rd & ~ear_rd_d) ear_rd_pend <= 1'b1;
 
 	if(!seek_pending) begin
 	if(~rd_en) begin
@@ -191,6 +199,10 @@ always @(posedge clk_sys) begin : playback
 		old_stdload<= 0;
 		read_cnt   <= 0;
 		read_cnt_nz <= 1'b0;
+		blocksz_nz <= 1'b0;
+		ear_rd_pend <= 1'b0;
+		ear_cnt    <= 6'd0;
+		ear_win    <= 10'd0;
 		read_done  <= 1;
 		play_pause <= 1;
 		hdrsz    <= 0;
@@ -222,6 +234,8 @@ always @(posedge clk_sys) begin : playback
             addr <= seek_size - seek_remaining;
             read_cnt <= seek_remaining;
             read_cnt_nz <= |seek_remaining;
+            blocksz <= 16'd0;
+            blocksz_nz <= 1'b0;
             read_done <= 1;
             rd_req <= 0;
             hdrsz <= 0;
@@ -231,6 +245,27 @@ always @(posedge clk_sys) begin : playback
 
 		old_stdload <= stdload;
 		if((stdload | turbo) & ~auto_blk) play_pause <= 0;
+
+		if (play_pause && !auto_blk && (tape_mode == 2'b00) && read_cnt_nz) begin
+			if (ear_rd_pend) begin
+				ear_rd_pend <= 1'b0;
+				ear_win <= 10'd512;
+				if (ear_cnt >= 6'd31) begin
+					play_pause <= 1'b0;
+					ear_cnt <= 6'd0;
+					ear_win <= 10'd0;
+				end else begin
+					ear_cnt <= ear_cnt + 6'd1;
+				end
+			end else if (ear_win != 10'd0) begin
+				ear_win <= ear_win - 10'd1;
+				if (ear_win == 10'd1) ear_cnt <= 6'd0;
+			end
+		end else begin
+			ear_rd_pend <= 1'b0;
+			ear_cnt <= 6'd0;
+			ear_win <= 10'd0;
+		end
 
 		old_pause <= pause;
 		if(pause & ~old_pause & ~turbo) begin
@@ -243,7 +278,10 @@ always @(posedge clk_sys) begin : playback
 			if(hdrsz && read_done) begin
 				read_done <= 0;
 				if(hdrsz == 2) blocksz[7:0] <= din_r;
-					else blocksz[15:8] <= din_r;
+				else begin
+					blocksz[15:8] <= din_r;
+					blocksz_nz <= |{din_r, blocksz[7:0]};
+				end
 				hdrsz <= hdrsz - 1'b1;
 				read_cnt <= read_cnt - 1'b1;
 				read_cnt_nz <= (read_cnt != 25'd1);
@@ -303,7 +341,7 @@ always @(posedge clk_sys) begin : playback
 								state <= state + 1'b1;
 							end
 						4: begin  //data
-								if(blocksz) begin
+								if(blocksz_nz) begin
 									if(read_done) begin
 										read_done <= 0;
 										data <= din_r;
@@ -315,6 +353,7 @@ always @(posedge clk_sys) begin : playback
 										bitcnt_nz <= 1'b1;
 										if(skip || turboskip) begin
 											blocksz <= blocksz - 1'b1;
+											blocksz_nz <= (blocksz != 16'd1);
 											timeout <= 0;
 										end else begin
 											state <= state + 1'b1;
@@ -346,6 +385,7 @@ always @(posedge clk_sys) begin : playback
 									state <= state + 1'b1;
 								end else begin
 									blocksz <= blocksz - 1'b1;
+									blocksz_nz <= (blocksz != 16'd1);
 									state <= state - 1'b1;
 								end
 							end
@@ -368,6 +408,7 @@ always @(posedge clk_sys) begin : playback
 									//already finished loading
 									turboskip <= 1;
 									blocksz <= blocksz - 1'b1;
+									blocksz_nz <= (blocksz != 16'd1);
 									state <= 4;
 								end
 							end
@@ -375,6 +416,7 @@ always @(posedge clk_sys) begin : playback
 								if(!byte_wait) begin
 									byte_ready <= 0;
 									blocksz <= blocksz - 1'b1;
+									blocksz_nz <= (blocksz != 16'd1);
 									state <= 4;
 								end
 							end
@@ -504,6 +546,7 @@ module smart_tape
 	input  [15:0] addr,
 	input         m1,
 	input         rom_en,
+	input         ear_rd,
 	output        dout_en,
 	output  [7:0] dout
 );

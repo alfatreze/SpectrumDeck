@@ -189,6 +189,8 @@ architecture rtl of T80 is
 	signal Auto_Wait_t2         : std_logic;
 	signal IncDecZ              : std_logic;
 	signal last_B               : std_logic_vector(7 downto 0);
+	signal Flag_Q               : std_logic := '0';
+	signal Q_cur                : std_logic := '0';
 
 	-- ALU signals
 	signal BusB                 : std_logic_vector(7 downto 0);
@@ -427,6 +429,8 @@ begin
 			PreserveC_r <= '0';
 			XY_Ind <= '0';
 			I_RXDD <= '0';
+			Flag_Q <= '0';
+			Q_cur <= '0';
 
 		elsif rising_edge(CLK_n) then
 
@@ -441,6 +445,8 @@ begin
 				PC  <= unsigned(DIR(79 downto 64));
 				A <= DIR(79 downto 64);
 				IStatus <= DIR(209 downto 208);
+				Flag_Q <= '0';
+				Q_cur <= '0';
 
 			elsif ClkEn = '1' then
 				ALU_Op_r <= "0000";
@@ -456,6 +462,7 @@ begin
 					F(Flag_N) <= '0';
 					F(Flag_H) <= temp_h(4);
 					F(Flag_C) <= temp_c(8);
+					Q_cur <= '1';
 				end if;
 
 				if ADDSPdd = '1' and TState = 1 then
@@ -465,6 +472,7 @@ begin
 					F(Flag_N) <= '0';
 					F(Flag_H) <= temp_h(4);
 					F(Flag_C) <= temp_c(8);
+					Q_cur <= '1';
 				end if;
 
 				if Mode = 3 then
@@ -668,17 +676,17 @@ begin
 							if I_CCF = '1' then
 								-- CCF
 								F(Flag_C) <= not F(Flag_C);
-								F(Flag_Y) <= ACC(5);
+								F(Flag_Y) <= ACC(5) or (F(Flag_Y) and not Flag_Q);
 								F(Flag_H) <= F(Flag_C);
-								F(Flag_X) <= ACC(3);
+								F(Flag_X) <= ACC(3) or (F(Flag_X) and not Flag_Q);
 								F(Flag_N) <= '0';
 							end if;
 							if I_SCF = '1' then
 								-- SCF
 								F(Flag_C) <= '1';
-								F(Flag_Y) <= ACC(5);
+								F(Flag_Y) <= ACC(5) or (F(Flag_Y) and not Flag_Q);
 								F(Flag_H) <= '0';
-								F(Flag_X) <= ACC(3);
+								F(Flag_X) <= ACC(3) or (F(Flag_X) and not Flag_Q);
 								F(Flag_N) <= '0';
 							end if;
 						end if;
@@ -692,6 +700,7 @@ begin
 						ioq := (ioq and "000000111") xor ('0'&BusA);
 						F(Flag_P) <= not (ioq(0) xor ioq(1) xor ioq(2) xor ioq(3) xor ioq(4) xor ioq(5) xor ioq(6) xor ioq(7));
 						last_B <= BusA;
+						Q_cur <= '1';
 					end if;
 
 					if TState = 2 and Wait_n = '1' then
@@ -723,6 +732,7 @@ begin
 								end if;
 								F(Flag_P) <= not (F(Flag_P) xor n(0) xor n(1) xor n(2));
 							end if;
+							Q_cur <= '1';
 						end if;
 						if RstP = '1' then
 							WZ <= (others =>'0');
@@ -793,6 +803,7 @@ begin
 							F(Flag_H) <= '0';
 							F(Flag_X) <= I(3);
 							F(Flag_N) <= '0';
+							Q_cur <= '1';
 
 
 						when "01" =>
@@ -810,6 +821,7 @@ begin
 							F(Flag_H) <= '0';
 							F(Flag_X) <= R(3);
 							F(Flag_N) <= '0';
+							Q_cur <= '1';
 
 						when "10" =>
 							I <= ACC;
@@ -875,6 +887,7 @@ begin
 				end if;
 
 				if TState = 1 and I_BT = '1' then
+					Q_cur <= '1';
 					F(Flag_X) <= ALU_Q(3);
 					F(Flag_Y) <= ALU_Q(1);
 					F(Flag_H) <= '0';
@@ -887,6 +900,7 @@ begin
 				end if;
 				if I_BC = '1' or I_BT = '1' then
 					F(Flag_P) <= IncDecZ;
+					Q_cur <= '1';
 				end if;
 
 				if (TState = 1 and Save_ALU_r = '0' and Auto_Wait_t1 = '0') or
@@ -911,6 +925,23 @@ begin
 					end case;
 					if XYbit_undoc='1' then
 						DO <= ALU_Q;
+					end if;
+				end if;
+
+				if T_Res = '1' then
+					if Prefix = "00" and MCycle = MCycles then
+						if I_CPL = '1' or I_CCF = '1' or I_SCF = '1' or I_INRC = '1' or
+						   Q_cur = '1' or
+						   (((I_DJNZ = '0' and Save_ALU = '1') or ALU_Op = "1001") and
+						    ALU_Op /= "1010" and ALU_Op /= "1011") then
+							Flag_Q <= '1';
+						else
+							Flag_Q <= '0';
+						end if;
+						Q_cur <= '0';
+					elsif ((I_DJNZ = '0' and Save_ALU = '1') or ALU_Op = "1001") and
+					      ALU_Op /= "1010" and ALU_Op /= "1011" then
+						Q_cur <= '1';
 					end if;
 				end if;
 			end if;

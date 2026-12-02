@@ -92,6 +92,7 @@ reg   [1:0] wd_size_code;
 wire  [7:0] buff_dout;
 reg   [1:0] sd_block = 0;
 reg         format;
+reg         buff_wr = 0;
 generate
 	if(RWMODE) begin
 		wd1793_dpram sbuf
@@ -108,7 +109,6 @@ generate
 			.wren_b(wre & buff_wr & (addr == A_DATA) & ~scan_active),
 			.q_b(buff_dout)
 		);
-		reg buff_wr;
 	end else begin
 		assign buff_dout   = 0;
 		assign sd_buff_din = 0;
@@ -241,7 +241,7 @@ reg  [10:0]	data_length;	 // this many bytes to transfer during read/write ops
 io_state_t  state = STATE_IDLE;
 
 // Reusable expressions
-wire  [7:0] next_track  = (din[6] ? din[5] : step_direction) ? disk_track - 1'd1 : disk_track + 1'd1;
+wire  [7:0] next_track  = (din[6] ? din[5] : step_direction) ? ((disk_track == 8'd0) ? 8'd0 : (disk_track - 1'd1)) : ((disk_track == 8'hFF) ? 8'hFF : (disk_track + 1'd1));
 wire [10:0]	next_length = data_length - 1'b1;
 
 // Watchdog
@@ -318,7 +318,7 @@ always @(posedge clk_sys) begin
 		step_direction <= 0;
 		disk_track <= 0;
 		wdreg_track <= 0;
-		wdreg_sector <= 0;
+		wdreg_sector <= 1;
 		wdreg_data <= 0;
 		data_length <= 0;
 		byte_addr <=0;
@@ -615,6 +615,7 @@ always @(posedge clk_sys) begin
 							'h0: 	// RESTORE
 								begin
 									// head load as specified, index, track0
+									{s_wrfault,s_seekerr,s_crcerr,s_lostdata} <= 0;
 									s_headloaded <= din[3];
 									wdreg_track <= 0;
 									disk_track <= 0;
@@ -625,7 +626,9 @@ always @(posedge clk_sys) begin
 								end
 							'h1:	// SEEK
 								begin
-									// set real track to datareg
+									// set track to datareg
+									{s_wrfault,s_seekerr,s_crcerr,s_lostdata} <= 0;
+									wdreg_track <= wdreg_data;
 									disk_track <= wdreg_data;
 									s_headloaded <= din[3];
 
@@ -640,6 +643,7 @@ always @(posedge clk_sys) begin
 							'h6,	// STEP-OUT
 							'h7:	// STEP-OUT & UPDATE
 								begin
+									{s_wrfault,s_seekerr,s_crcerr,s_lostdata} <= 0;
 									// if direction is specified, store it for the next time
 									if (din[6] == 1) step_direction <= din[5]; // 0: forward/in
 
@@ -711,6 +715,7 @@ always @(posedge clk_sys) begin
 									read_addr[3] <= wd_size_code;
 									read_addr[4] <= 0;
 									read_addr[5] <= 0;
+									wdreg_sector <= disk_track;
 
 									if(ra_sector >= sectors_per_track) ra_sector <= 1;
 										else ra_sector <= ra_sector + 1'd1;
@@ -765,6 +770,7 @@ reg [10:0] edsk_size = 0;
 wire[10:0] edsk_next = ((edsk_addr + 1'd1) >= edsk_size) ? 11'd0 : edsk_addr + 1'd1;
 
 reg  [7:0] spt_size = 0;
+reg  [7:0] spt_addr = 0;
 
 generate
 	if(EDSK) begin
@@ -772,7 +778,6 @@ generate
 		reg [53:0] edsk[1992];
 		reg  [7:0] spt[166];
 
-		reg  [7:0] spt_addr;
 		always @(posedge clk_sys) begin
 			{edsk_track,edsk_side,edsk_trackf,edsk_sidef,edsk_sector,edsk_sizecode,edsk_offset} <= edsk[edsk_addr];
 			edsk_spt <= spt[spt_addr];

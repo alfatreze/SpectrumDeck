@@ -140,6 +140,20 @@
                 "extensions": [
                     "bin"
                 ]
+            },
+            {
+                "name": "Control Saves",
+                "id": "0x1006",
+                "required": false,
+                "nonvolatile": true,
+                "deferload": false,
+                "parameters": 34,
+                "filename": "controls.sav",
+                "extensions": [
+                    "sav"
+                ],
+                "size_maximum": 16384,
+                "address": "0x80000000"
             }
         ]
     }

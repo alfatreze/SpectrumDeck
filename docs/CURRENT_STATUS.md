@@ -1,8 +1,11 @@
 # SpectrumDeck — Current Status
 
-**Updated:** 2026-12-02 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M4 Controls, Action Tray & Durable Persistence *(active, bundling seamless loading curtain — M3 signed off on `0.4.1-m3` / `a3bad9be9dd8`, AT-021)***
+**Updated:** 2026-12-02 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M4 Phase 4A Complete *(Single Input Owner + `16 KiB` `nonvolatile` A/B Save BRAM `0x1006` verified in `VERDICT OK` — Ready for Phase 4B UI & Firmware, AT-022)***
 
 ## Verified Working Baseline
+- **M4 Phase 4A — Single Input Owner & `16 KiB` Nonvolatile Save BRAM (`simulation`, `host`, `AT-022`, `ADR-010`):**
+  - Added `src/fpga/core/m4_save_bram.sv` (`4 × 4096×8` M10K BRAM, `KB-001/002/255` post-`allcomplete` size-table write, `KB-008` 1-word-lag APF flush reads, `KB-009` 1-bit `synch_3` status), declared `nonvolatile` slot `0x1006` (`controls.sav`, `size_maximum: 16384`, `parameters: 34`) in `data.json`, and wired `IO_INPUT_CTL` (`0x3000_00F4`) single-input-owner + `ui_suppress_kemp` `joy_kbd` suppression in `core_top.sv`.
+  - Passed `build_firmware.py` (`33,780 / 65,536 B` ROM), `apdt lint` (`0`E/`0`W), and `verdict.py --only json,lint,formal,fuzz,sim` (`VERDICT OK`, Verilator + Icarus 4-state `tb_m4_persistence_input.sv` + `6/6` sim mutants killed).
 - **M3 `0.4.1-m3` Headless Autokey MIF Rebuild & SD Card Staging (`quartus`, `pocket`, `simulation`, `host`, `AT-021`):**
   - On physical Pocket (`0.4.0-m3`, `9a84bebcb8e9`), `.sna` 48K (`Diag 48K Border`), `.sna` 128K (`Diag 128K AY`), and real-title `.z80` (`Space Crusade`) direct-launched cleanly via APF `0x0192` (screenshots archived in `build/pocket-shots-m3/`).
   - `.tap`/`.tzx` defaulted to the 128K/48K loader because `tape_autokey_step()` in `src/firmware/main.c` left `IO_KB_ON == 0` (`vkb_state > 0` gates `IO_KEYB_0..7` in `core_top.sv`); applied firmware-only fix (`IO_KB_ON = 2` headless gate + `150ms`/`120ms` pulses + `2500 ms` settle), rebuilt firmware (`33,780 / 65,536 B` ROM), and passed `VERDICT OK` (`json,lint,fuzz,sim`) + `26/26` companion/controls host tests.
@@ -17,6 +20,6 @@
 - **Local Toolchain & Tooling Directive (`host`):** `python3` (3.11), `make`, `iverilog`, `verilator`, `sby` (0.71), `yosys` (0.70+), `z3`, `clang` 23.1.5 + `ld.lld` (`ghdl` missing locally). Pocket card/package operations use `apdt` CLI per owner directive.
 
 ## Active Blockers & Next Gate
-1. **M4 Controls, Action Tray & Durable Persistence (`ROADMAP.md`):** Owner formally signed off M3 (`o-054`, `0.4.1-m3`, `a3bad9be9dd8`) and selected advancing into M4 with the seamless loading curtain bundled in: Phase 4A (single input owner + 16 KiB `nonvolatile` A/B CRC save BRAM + `KB-001/002/004/008/254/255` size-table wiring), Phase 4B (seamless loading curtain, `InputRouter`, Action Tray live overlay, Controls/Binding views, `SDEKSAV1` store), Phase 4C (fit + Pocket power-off qualification).
+1. **M4 Phase 4B (`ROADMAP.md`):** Implement firmware/companion **Seamless Loading Curtain**, single-owner C **`InputRouter`** + presets, live **Action Tray**, native **Virtual Keyboard** & **Core Settings** (replacing legacy 1-bit `osdram` UI), **Controls / Binding** editor, and dual-generation **`SDEKSAV1`** A/B CRC persistence + fuzz/`visual-review` checks (before Phase 4C Quartus fit & Pocket power-off qualification).
 2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before final M8 release sign-off.
 3. **External VHDL Z80/Spectrum Validation (deferred):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).

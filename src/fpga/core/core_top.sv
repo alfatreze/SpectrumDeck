@@ -1388,6 +1388,7 @@ reg pico_mem_ready;
         32'h2xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & osd_request & osd_response_ready;
 		  32'h3xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
 		  32'h4xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid & (!mmio_read || mmio_response_ready);
+        32'h6xxx_xxxx: pico_mem_ready <= ~pico_mem_ready & pico_mem_valid;
         default: pico_mem_ready <= 0;
       endcase
     end
@@ -1524,6 +1525,7 @@ supervisor_mmio #(.WORDS(MMIO_WORDS), .ADDRESSES(MMIO_ADDRESSES)) mmio_response 
     .address(pico_address), .live_words(mmio_live_words),
     .response_ready(mmio_response_ready), .response_data(mmio_response_data)
 );
+wire [31:0] save_bram_pico_rdata;
 always_comb begin
     if (integration_selected) begin
         pico_mem_rd = integration_read_data;
@@ -1535,6 +1537,7 @@ always_comb begin
             4'h1: pico_mem_rd = pico_workram_dout;
             4'h2: pico_mem_rd = osd_response_data;
             4'h3, 4'h4: pico_mem_rd = mmio_response_data;
+            4'h6: pico_mem_rd = save_bram_pico_rdata;
             default: pico_mem_rd = 0;
         endcase
     end
@@ -1588,6 +1591,9 @@ always @(posedge clk_pico or negedge pico_reset_n) begin
 	end
 end
 
+reg       fw_input_router_en = 1'b0;
+reg [5:0] fw_kempston = 6'd0;
+
 initial begin
 	ioctl_upload_req<=0;
 end
@@ -1599,6 +1605,8 @@ begin
 		rom_loaded<=0;
 		dataslot_ack<=0;
 		status_ack<=0;
+		fw_input_router_en<=1'b0;
+		fw_kempston<=6'd0;
 //		u765_debug_assert<=0;
 	end else if (pico_mem_wstrb != 0 && pico_mem_valid) begin
 		case (pico_address)
@@ -1610,6 +1618,10 @@ begin
 			32'h3000_00_E4: menu_state<=pico_mem_wr[0];
 			32'h3000_00_E8: pause_z80_req<=pico_mem_wr[0];
 			32'h3000_00_EC: debug_state<=pico_mem_wr[0];
+			32'h3000_00_F4: begin
+				fw_input_router_en <= pico_mem_wr[0];
+				fw_kempston        <= pico_mem_wr[13:8];
+			end
 		
 			//Virtual keyboard reads
 			32'h3000_01_00: vkb_keyrowFE<=pico_mem_wr[4:0];
@@ -1793,7 +1805,7 @@ reg  [4:0] vkb_keyrow7F;
   
 always @* begin
 
-	if (vkb_state>0) begin
+	if (vkb_state>0 || fw_input_router_en_sys) begin
 		key_data[4] = ~((~vkb_keyrowFE[4] & ~addr[8]) | (~vkb_keyrowFD[4] & ~addr[9]) | (~vkb_keyrowFB[4] & ~addr[10]) | (~vkb_keyrowF7[4] & ~addr[11]) | (~vkb_keyrowEF[4] & ~addr[12]) | (~vkb_keyrowDF[4] & ~addr[13]) | (~vkb_keyrowBF[4] & ~addr[14]) | (~vkb_keyrow7F[4] & ~addr[15]));
 		key_data[3] = ~((~vkb_keyrowFE[3] & ~addr[8]) | (~vkb_keyrowFD[3] & ~addr[9]) | (~vkb_keyrowFB[3] & ~addr[10]) | (~vkb_keyrowF7[3] & ~addr[11]) | (~vkb_keyrowEF[3] & ~addr[12]) | (~vkb_keyrowDF[3] & ~addr[13]) | (~vkb_keyrowBF[3] & ~addr[14]) | (~vkb_keyrow7F[3] & ~addr[15]));
 		key_data[2] = ~((~vkb_keyrowFE[2] & ~addr[8]) | (~vkb_keyrowFD[2] & ~addr[9]) | (~vkb_keyrowFB[2] & ~addr[10]) | (~vkb_keyrowF7[2] & ~addr[11]) | (~vkb_keyrowEF[2] & ~addr[12]) | (~vkb_keyrowDF[2] & ~addr[13]) | (~vkb_keyrowBF[2] & ~addr[14]) | (~vkb_keyrow7F[2] & ~addr[15]));
@@ -1972,11 +1984,16 @@ wire       kemp_sel = addr[5:0] == 6'h1F;
 wire [1:0] gfx_committed_mode;
 
 reg ui_suppress_kemp;
+reg fw_input_router_en_sys = 1'b0;
+reg [5:0] fw_kempston_sys = 6'd0;
 always @(posedge clk_sys) begin
 	ui_suppress_kemp <= menu_state | debug_state | (gfx_committed_mode != 2'd0);
+	fw_input_router_en_sys <= fw_input_router_en;
+	fw_kempston_sys <= fw_kempston;
 end
 
-wire [7:0] kemp_dout = (vkb_state != 2'b00 || ui_suppress_kemp) ? 8'h00 : {2'b00, joyk}; //disable kempton input when virtual keyboard or UI is active
+wire [5:0] kemp_src = fw_input_router_en_sys ? fw_kempston_sys : joyk;
+wire [7:0] kemp_dout = ((!fw_input_router_en_sys && vkb_state != 2'b00) || ui_suppress_kemp) ? 8'h00 : {2'b00, kemp_src}; //disable kempston input when virtual keyboard or UI is active
 
 /*reg        kemp_mode = 0;
 always @(posedge clk_sys) begin
@@ -2013,7 +2030,7 @@ wire [4:0] joykb1 = {5{jsel[2:0]!=4}} | (joykey_final);// | {cont2_key_s[1], con
 
 
 //map to keyboard
-wire [4:0] joy_kbd = osd_active?5'b11111:({5{addr[12]}} | ~(joys1 | joyc1)) & ({5{addr[11]}} | ~(joys2 | joyc2)) & joykb1 & joykey_ext;
+wire [4:0] joy_kbd = (osd_active || ui_suppress_kemp || fw_input_router_en_sys) ? 5'b11111 : ({5{addr[12]}} | ~(joys1 | joyc1)) & ({5{addr[11]}} | ~(joys2 | joyc2)) & joykb1 & joykey_ext;
 
 reg  [4:0] kbd_dout;
 
@@ -2581,6 +2598,7 @@ snap_loader #(ARCH_ZX48, ARCH_ZX128, ARCH_ZX3, ARCH_P128) snap_loader
 // for bridge write data, we just broadcast it to all bus devices
 // for bridge read data, we have to mux it
 // add your own devices here
+wire [31:0] save_bram_bridge_rdata;
 always @(*) begin
     casex(bridge_addr)
     default: begin
@@ -2593,6 +2611,9 @@ always @(*) begin
     end
     32'h7xxxxxxx: begin
         bridge_rd_data <= {filenameram_a_dout[7:0], filenameram_a_dout[15:8], filenameram_a_dout[23:16], filenameram_a_dout[31:24]};
+    end
+    32'h80000xxx, 32'h80001xxx, 32'h80002xxx, 32'h80003xxx: begin
+        bridge_rd_data <= save_bram_bridge_rdata;
     end
     32'hF8xxxxxx: begin
         bridge_rd_data <= cmd_bridge_rd_data;
@@ -2693,6 +2714,31 @@ end
     wire            datatable_wren;
     wire    [31:0]  datatable_data;
     wire    [31:0]  datatable_q;
+
+m4_save_bram #(
+    .SLOT_POS(10'd12),
+    .SAVE_BYTES(32'd16384)
+) u_save_bram (
+    .clk_74a              ( clk_74a ),
+    .pll_locked_74a       ( pll_core_locked_s ),
+    .dataslot_allcomplete ( dataslot_allcomplete ),
+    .bridge_wr            ( bridge_wr ),
+    .bridge_rd            ( bridge_rd ),
+    .bridge_addr          ( bridge_addr ),
+    .bridge_wr_data       ( bridge_wr_data ),
+    .bridge_rd_data       ( save_bram_bridge_rdata ),
+    .datatable_addr       ( datatable_addr ),
+    .datatable_wren       ( datatable_wren ),
+    .datatable_data       ( datatable_data ),
+    .clk_pico             ( clk_pico ),
+    .pico_reset_n         ( pico_reset_n ),
+    .pico_sel             ( pico_mem_valid && pico_address[31:28] == 4'h6 ),
+    .pico_ready           ( pico_mem_ready ),
+    .pico_addr            ( pico_address[15:0] ),
+    .pico_wstrb           ( pico_mem_wstrb ),
+    .pico_wdata           ( pico_mem_wr ),
+    .pico_rdata           ( save_bram_pico_rdata )
+);
 	 
 	 wire					o_ack_flag;
 

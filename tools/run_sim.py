@@ -108,6 +108,12 @@ M3_AUX_FILES = [
     'src/fpga/core/jt12/lfo_sh2_lut.hex',
 ]
 
+M4_RTL_FILES = [
+    'src/fpga/apf/common.v',
+    'src/fpga/core/m4_save_bram.sv',
+    'tests/sim/tb_m4_persistence_input.sv',
+]
+
 
 def stage_dir(work, mutations=None, rtl_files=RTL_FILES):
     mutations = mutations or {}
@@ -276,7 +282,55 @@ def main():
             print('FAIL: ym2149 Port B read mutant survived in Verilator!')
             return 1
 
-    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line} | {m3_line}); 4/4 mutants killed')
+    # M4 Phase 4A: 16 KiB nonvolatile A/B save BRAM (KB-001/002/004/008/009/255) + Single Input Owner
+    with tempfile.TemporaryDirectory(prefix='sd_m4_verilator_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=M4_RTL_FILES)
+        rc, out = run_verilator(w, staged, top='tb_m4_persistence_input')
+        if rc != 0 or 'M4_PERSIST_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Verilator M4 persistence/input simulation failed')
+            return 1
+        m4_line = next(l for l in out.splitlines() if 'M4_PERSIST_SIM PASS:' in l)
+
+    with tempfile.TemporaryDirectory(prefix='sd_m4_icarus_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=M4_RTL_FILES)
+        rc, out = run_icarus(w, staged, top='tb_m4_persistence_input')
+        if rc != 0 or 'M4_PERSIST_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Icarus 4-state M4 persistence/input simulation failed')
+            return 1
+
+    # Mutant 5 (M4-A): break KB-008 1-word-lag save_rd_addr pipeline -> must fail bridge flush check
+    with tempfile.TemporaryDirectory(prefix='sd_m4_mut5_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=M4_RTL_FILES, mutations={
+            'src/fpga/core/m4_save_bram.sv': (
+                'save_rd_addr <= bridge_addr[13:2];',
+                'save_rd_addr <= 12\'d0;',
+            ),
+        })
+        rc, _ = run_verilator(w, staged, top='tb_m4_persistence_input')
+        if rc == 0:
+            print('FAIL: m4_save_bram KB-008 read pipeline mutant survived in Verilator!')
+            return 1
+
+    # Mutant 6 (M4-B): write datatable before dataslot_allcomplete -> must fail KB-002 check
+    with tempfile.TemporaryDirectory(prefix='sd_m4_mut6_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=M4_RTL_FILES, mutations={
+            'src/fpga/core/m4_save_bram.sv': (
+                'if (!dataslot_allcomplete) begin',
+                'if (1\'b0 && !dataslot_allcomplete) begin',
+            ),
+        })
+        rc, _ = run_icarus(w, staged, top='tb_m4_persistence_input')
+        if rc == 0:
+            print('FAIL: m4_save_bram KB-002 allcomplete gate mutant survived in Icarus 4-state!')
+            return 1
+
+    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line} | {m3_line} | {m4_line}); 6/6 mutants killed')
     return 0
 
 

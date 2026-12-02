@@ -30,6 +30,7 @@ typedef unsigned char uint8_t;
 #define IO_DEBUG_ON	0xEC	//Pause the Z80 1=pause 0=run
 
 #define IO_JOYPAD 	0xF0
+#define IO_INPUT_CTL 	0xF4
 #define IO_IOCTL_STATE 	0x800
 #define IO_IOCTL_ADDR 	0x804
 #define IO_ACK_FLAG 	0x808
@@ -220,6 +221,10 @@ typedef unsigned char uint8_t;
 #define GUEST_ABI      0x10
 
 #define UPDATED_SLOTS	0x80
+
+#define SAVE_BRAM_BASE   0x60000000u
+#define SAVE_BRAM_BYTES  16384u
+#define SAVE_BRAM_STATUS 0x60004000u
 
 #define IO_HOST 0x60000000		
 #define HOST_RW(x) *(volatile unsigned char *)(IO_HOST+x)

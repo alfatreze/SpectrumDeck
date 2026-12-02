@@ -1,6 +1,6 @@
 # SpectrumDeck — Current Status
 
-**Updated:** 2026-12-02 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M3 Hardware Validation (`0.4.1-m3`, `a3bad9be9dd8` installed & ejected on Pocket SD — Awaiting `.tap`/`.tzx` Silicon Retest, AT-021)**
+**Updated:** 2026-12-02 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M4 Controls, Action Tray & Durable Persistence *(active, bundling seamless loading curtain — M3 signed off on `0.4.1-m3` / `a3bad9be9dd8`, AT-021)***
 
 ## Verified Working Baseline
 - **M3 `0.4.1-m3` Headless Autokey MIF Rebuild & SD Card Staging (`quartus`, `pocket`, `simulation`, `host`, `AT-021`):**
@@ -17,7 +17,6 @@
 - **Local Toolchain & Tooling Directive (`host`):** `python3` (3.11), `make`, `iverilog`, `verilator`, `sby` (0.71), `yosys` (0.70+), `z3`, `clang` 23.1.5 + `ld.lld` (`ghdl` missing locally). Pocket card/package operations use `apdt` CLI per owner directive.
 
 ## Active Blockers & Next Gate
-1. **M3 Pocket Hardware Check (`0.4.1-m3`, `a3bad9be9dd8`):** Validate Direct Launch across `.tap` 128K, `.tzx` 128K, and Jack the Nipper 48K `.tzx` alongside `.z80`/`.sna` and Tier 2 snapshot/tape/audio accuracy on physical Pocket silicon.
-2. **M4 / Next Milestone Architecture (`ROADMAP.md`):** After M3 hardware sign-off, advance into in-game save states / options / advanced boot or M4 feature scope.
-3. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before final M8 release sign-off.
-4. **External VHDL Z80/Spectrum Validation (deferred):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).
+1. **M4 Controls, Action Tray & Durable Persistence (`ROADMAP.md`):** Owner formally signed off M3 (`o-054`, `0.4.1-m3`, `a3bad9be9dd8`) and selected advancing into M4 with the seamless loading curtain bundled in: Phase 4A (single input owner + 16 KiB `nonvolatile` A/B CRC save BRAM + `KB-001/002/004/008/254/255` size-table wiring), Phase 4B (seamless loading curtain, `InputRouter`, Action Tray live overlay, Controls/Binding views, `SDEKSAV1` store), Phase 4C (fit + Pocket power-off qualification).
+2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before final M8 release sign-off.
+3. **External VHDL Z80/Spectrum Validation (deferred):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).

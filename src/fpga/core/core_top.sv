@@ -1149,18 +1149,27 @@ assign {ula_g_raw, ula_r_raw, ula_b_raw} =
 	(!ulap_mono) ? {{2{ulap_color[7:5]}}, ulap_color[7:6], {2{ulap_color[4:2]}}, ulap_color[4:3], {4{ulap_color[1:0]}}} :
 	{3{ulap_color}};
 
+reg [7:0] ula_r_q, ula_g_q, ula_b_q;
+reg       mode512_q;
+always @(posedge clk_sys) begin
+	ula_r_q   <= ula_r_raw;
+	ula_g_q   <= ula_g_raw;
+	ula_b_q   <= ula_b_raw;
+	mode512_q <= mode512;
+end
+
 reg [7:0] r_sub, g_sub, b_sub;
-wire [8:0] r_avg = {1'b0, r_sub} + {1'b0, ula_r_raw};
-wire [8:0] g_avg = {1'b0, g_sub} + {1'b0, ula_g_raw};
-wire [8:0] b_avg = {1'b0, b_sub} + {1'b0, ula_b_raw};
+wire [8:0] r_avg = {1'b0, r_sub} + {1'b0, ula_r_q};
+wire [8:0] g_avg = {1'b0, g_sub} + {1'b0, ula_g_q};
+wire [8:0] b_avg = {1'b0, b_sub} + {1'b0, ula_b_q};
 
 reg [7:0] Rx, Gx, Bx;
 reg       hs,vs,hbl,vbl;
 always @(posedge CLK_VIDEO) begin
 	if (ce_pix_sub) begin
-		r_sub <= ula_r_raw;
-		g_sub <= ula_g_raw;
-		b_sub <= ula_b_raw;
+		r_sub <= ula_r_q;
+		g_sub <= ula_g_q;
+		b_sub <= ula_b_q;
 	end
 	if (ce_pix_7m) begin
 		hs <= HSync;
@@ -1169,9 +1178,9 @@ always @(posedge CLK_VIDEO) begin
 		hbl <= PHBlank;
 		vbl <= PVBlank;
 
-		Rx <= mode512 ? r_avg[8:1] : ula_r_raw;
-		Gx <= mode512 ? g_avg[8:1] : ula_g_raw;
-		Bx <= mode512 ? b_avg[8:1] : ula_b_raw;
+		Rx <= mode512_q ? r_avg[8:1] : ula_r_q;
+		Gx <= mode512_q ? g_avg[8:1] : ula_g_q;
+		Bx <= mode512_q ? b_avg[8:1] : ula_b_q;
 	end
 end
 

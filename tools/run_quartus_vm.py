@@ -258,6 +258,8 @@ def run_fit(remote_dir: str | None, keep_remote: bool) -> int:
         "ap_core.rbf",
         "fit_worst_setup_85c.rpt",
         "fit_worst_setup_0c.rpt",
+        "fit_worst_setup_clksys_85c.rpt",
+        "fit_worst_setup_clksys_0c.rpt",
         "fit_worst_recovery.rpt",
         "fit_report_timing.log",
     ):

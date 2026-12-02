@@ -10,6 +10,7 @@ update_timing_netlist
 
 file mkdir output_files
 report_timing -setup -npaths 25 -detail summary -file output_files/fit_worst_setup_85c.rpt
+report_timing -setup -to_clock {ic|mp1|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk} -npaths 15 -detail summary -file output_files/fit_worst_setup_clksys_85c.rpt
 report_timing -recovery -npaths 10 -detail summary -file output_files/fit_worst_recovery.rpt
 
 foreach oc [get_available_operating_conditions] {
@@ -17,6 +18,7 @@ foreach oc [get_available_operating_conditions] {
         set_operating_conditions $oc
         update_timing_netlist
         report_timing -setup -npaths 25 -detail summary -file output_files/fit_worst_setup_0c.rpt
+        report_timing -setup -to_clock {ic|mp1|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk} -npaths 15 -detail summary -file output_files/fit_worst_setup_clksys_0c.rpt
     }
 }
 

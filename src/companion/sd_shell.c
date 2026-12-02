@@ -409,12 +409,12 @@ static void mount_catalog_and_art(sd_shell *sh) {
             load_collection_label(sh);
         }
     } else if (sh->plat.slot_read) {
-        /* Infer catalog byte size from SDEKIDX1 header bytes 12..15 when host doesn't pass size. */
+        /* Infer catalog byte size from SDEKIDX1 header bytes 16..19 (file_bytes) when host doesn't pass size. */
         uint8_t hdr[64];
         if (sh->plat.slot_read(sh->plat.slot_ctx, SD_SLOT_INDEX, 0u, hdr, sizeof(hdr)) &&
             sd_memcmp(hdr, "SDEKIDX1", 8u) == 0) {
-            uint32_t total = (uint32_t)hdr[12] | ((uint32_t)hdr[13] << 8) |
-                             ((uint32_t)hdr[14] << 16) | ((uint32_t)hdr[15] << 24);
+            uint32_t total = (uint32_t)hdr[16] | ((uint32_t)hdr[17] << 8) |
+                             ((uint32_t)hdr[18] << 16) | ((uint32_t)hdr[19] << 24);
             if (total >= 64u &&
                 sd_catalog_open(&sh->cat, index_read_adapter, sh, total) == SD_CAT_OK &&
                 sh->cat.games > 0u) {

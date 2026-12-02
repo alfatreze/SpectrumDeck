@@ -250,10 +250,10 @@ int main(int argc, char **argv) {
     assert(!sd_shell_init(&sh, &ops, &hw, &plat, (uint32_t)sd.index.len));
     assert(hw.committed_mode == SD_GFX_MODE_GUEST);
 
-    /* 2. Full fixture boot -> Library screen, 4 fonts loaded, 0 errors, cover rendered */
+    /* 2. Full fixture boot using hardware auto-size path (0u -> reads file_bytes from SDEKIDX1[16..19]) */
     memset(&hw, 0, sizeof(hw));
-    assert(sd_shell_init(&sh, &ops, &hw, &plat, (uint32_t)sd.index.len));
-    assert(sh.vm.current == SD_VIEW_LIBRARY);
+    assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
+    assert(sh.vm.current == SD_VIEW_LIBRARY && sh.has_catalog && sh.cat.games == 20u);
     assert(hw.committed_mode == SD_GFX_MODE_LIBRARY);
     assert(hw.err == 0u && hw.front_write_fault == 0u);
     for (int i = 0; i < 4; i++) assert(sh.fonts.fonts[i].valid);
@@ -304,6 +304,7 @@ int main(int argc, char **argv) {
     sd.rom_present = false;
     memset(&hw, 0, sizeof(hw));
     assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
+    assert(sh.vm.current == SD_VIEW_LIBRARY);
     uint32_t rng = 0x12345678u;
     const uint32_t btns[] = {SD_BTN_UP, SD_BTN_DOWN, SD_BTN_LEFT, SD_BTN_RIGHT, SD_BTN_L, SD_BTN_R, SD_BTN_X, SD_BTN_B, SD_BTN_A, 0u};
     for (int i = 0; i < 2000; i++) {

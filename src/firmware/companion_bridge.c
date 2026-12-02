@@ -57,8 +57,21 @@ static bool rv32_check_boot_rom(void *ctx) {
     return fw_check_boot_rom() != 0;
 }
 
-int sd_fw_run_companion(int rom_present) {
+static int rv32_open_release_slot(void *ctx, uint16_t slot_id, const char *rel_path) {
+    (void)ctx;
+    return fw_open_release_slot((unsigned int)slot_id, rel_path);
+}
+
+int sd_fw_run_companion(int rom_present, sd_fw_launch_plan *plan) {
     (void)rom_present;
+    if (plan) {
+        plan->launch_game = 0;
+        plan->slot_id = 0u;
+        plan->ioctl_index = 0u;
+        plan->model = 2u;
+        plan->format = 0u;
+        plan->bytes = 0u;
+    }
     static const sd_gfx_ops k_ops = {
         rv32_gfx_reg_read,
         rv32_gfx_reg_write,
@@ -72,11 +85,20 @@ int sd_fw_run_companion(int rom_present) {
     plat.check_boot_rom = rv32_check_boot_rom;
     plat.yield_tick = NULL;
     plat.fallback_font_8x8 = fw_get_fallback_charfont();
+    plat.open_release_slot = rv32_open_release_slot;
 
     if (!sd_shell_init(&g_companion_shell, &k_ops, NULL, &plat, 0u)) {
         return 0;
     }
     while (!sd_shell_poll_step(&g_companion_shell)) {
+    }
+    if (plan) {
+        plan->launch_game = g_companion_shell.launch_game ? 1 : 0;
+        plan->slot_id = (unsigned int)g_companion_shell.launch_slot;
+        plan->ioctl_index = (unsigned int)g_companion_shell.launch_ioctl_index;
+        plan->model = (unsigned int)g_companion_shell.launch_model;
+        plan->format = (unsigned int)g_companion_shell.launch_format;
+        plan->bytes = (unsigned int)g_companion_shell.launch_bytes;
     }
     return 1;
 }

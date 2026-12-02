@@ -13,8 +13,18 @@
 #include <stdint.h>
 
 enum {
+    SD_SLOT_TAPE = 2u,
+    SD_SLOT_SNAPSHOT = 4u,
     SD_SLOT_INDEX = 0x1000u,
     SD_SLOT_ROM = 0x0200u
+};
+
+enum {
+    SD_FMT_FIXTURE = 0u,
+    SD_FMT_TAP = 1u,
+    SD_FMT_TZX = 2u,
+    SD_FMT_Z80 = 3u,
+    SD_FMT_SNA = 4u
 };
 
 enum {
@@ -39,6 +49,7 @@ typedef struct {
     bool (*check_boot_rom)(void *ctx);
     void (*yield_tick)(void *ctx);
     const uint8_t *fallback_font_8x8;
+    int (*open_release_slot)(void *ctx, uint16_t slot_id, const char *rel_path);
 } sd_shell_platform;
 
 typedef struct {
@@ -88,6 +99,13 @@ typedef struct {
     char collection_label[24];
     uint32_t prev_pad;
     bool launch_requested;
+    bool launch_game;
+    uint16_t launch_slot;
+    uint8_t launch_ioctl_index;
+    uint16_t launch_model;
+    uint16_t launch_format;
+    uint32_t launch_bytes;
+    char launch_status[48];
     uint32_t art_load_count;
 } sd_shell;
 

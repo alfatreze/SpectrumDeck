@@ -11,7 +11,7 @@ import subprocess
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-ROM_BYTES = 32 * 1024
+ROM_BYTES = 64 * 1024
 
 
 def tool(env, name, candidates=()):

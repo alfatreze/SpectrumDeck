@@ -19,7 +19,7 @@ def validate_firmware_contract(root=ROOT):
     firmware_sha = hashlib.sha256(firmware.read_bytes()).hexdigest()
 
     capacity = manifest.get('romBytes')
-    if type(capacity) is not int or capacity not in (16 * 1024, 32 * 1024):
+    if type(capacity) is not int or capacity not in (16 * 1024, 32 * 1024, 64 * 1024):
         raise ValueError(f'Unsupported supervisor ROM capacity: {capacity!r}')
     if manifest.get('resetVector') != 0:
         raise ValueError(f"Supervisor reset vector must be zero, got {manifest.get('resetVector')!r}")

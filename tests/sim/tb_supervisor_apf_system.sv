@@ -325,7 +325,7 @@ module tb_supervisor_apf_system;
     );
 
     sprom #(
-        .aw(13),
+        .aw(14),
         .dw(32),
         .MEM_INIT_FILE("firmware.hex")
     ) pico_rom (

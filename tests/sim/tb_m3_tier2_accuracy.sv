@@ -18,6 +18,116 @@ module tb_m3_tier2_accuracy;
     reg clk_aud = 1'b0;
     always #9.0 clk_aud = ~clk_aud;
 
+    reg clk_74a = 1'b0;
+    always #6.7 clk_74a = ~clk_74a;
+
+    // -------------------------------------------------------------------------
+    // 5. filenameram KB-008 1-word-lag bridge read + 0x0192 core_bridge_cmd DUT
+    // -------------------------------------------------------------------------
+    wire        of_reset_n;
+    reg  [31:0] of_bridge_addr = 32'd0;
+    reg         of_bridge_rd = 1'b0;
+    reg         of_bridge_wr = 1'b0;
+    reg  [31:0] of_bridge_wr_data = 32'd0;
+    wire [31:0] of_cmd_rd_data;
+    reg   [6:0] of_fn_rd_addr = 7'd0;
+    wire [31:0] of_fn_a_dout;
+    reg         of_fn_wr = 1'b0;
+    reg   [6:0] of_fn_addr = 7'd0;
+    reg  [31:0] of_fn_din = 32'd0;
+    reg         of_wstrb = 1'b0;
+    reg         of_openfile_req = 1'b0;
+    reg  [15:0] of_slot_id = 16'd0;
+    reg  [31:0] of_param_ptr = 32'd0;
+    wire        of_ack, of_done;
+    wire  [2:0] of_err;
+    wire        of_idle;
+
+    always @(posedge clk_74a) begin
+        if (of_bridge_rd && of_bridge_addr[31:28] == 4'h7)
+            of_fn_rd_addr <= of_bridge_addr[8:2];
+    end
+
+    bram_block_dp #(.DATA(32), .ADDR(7)) u_filenameram (
+        .a_clk (clk_74a),
+        .a_wr  (of_bridge_wr && of_bridge_addr[31:28] == 4'h7),
+        .a_addr(of_bridge_wr ? of_bridge_addr[8:2] : of_fn_rd_addr),
+        .a_din ({of_bridge_wr_data[7:0], of_bridge_wr_data[15:8], of_bridge_wr_data[23:16], of_bridge_wr_data[31:24]}),
+        .a_dout(of_fn_a_dout),
+        .b_clk (clk_sys),
+        .b_wr  (of_fn_wr),
+        .b_addr(of_fn_addr),
+        .b_din (of_fn_din),
+        .b_dout()
+    );
+
+    wire [31:0] of_bridge_rd_mux =
+        (of_bridge_addr[31:28] == 4'h7) ? {of_fn_a_dout[7:0], of_fn_a_dout[15:8], of_fn_a_dout[23:16], of_fn_a_dout[31:24]} :
+        (of_bridge_addr[31:24] == 8'hF8) ? of_cmd_rd_data : 32'd0;
+
+    core_bridge_cmd #(.DIRECT_BRIDGE_CMD(1)) u_of_bridge (
+        .clk(clk_74a),
+        .reset_n(of_reset_n),
+        .bridge_endian_little(1'b0),
+        .bridge_addr(of_bridge_addr),
+        .bridge_rd(of_bridge_rd),
+        .bridge_rd_data(of_cmd_rd_data),
+        .bridge_wr(of_bridge_wr),
+        .bridge_wr_data(of_bridge_wr_data),
+        .status_boot_done(1'b1),
+        .status_setup_done(1'b0),
+        .status_running(1'b1),
+        .dataslot_requestread(), .dataslot_requestread_id(),
+        .dataslot_requestread_ack(1'b1), .dataslot_requestread_ok(1'b1),
+        .dataslot_requestwrite(), .dataslot_requestwrite_id(), .dataslot_requestwrite_size(),
+        .dataslot_requestwrite_ack(1'b1), .dataslot_requestwrite_ok(1'b1),
+        .dataslot_update(), .dataslot_update_id(), .dataslot_update_size(),
+        .dataslot_update_s(), .dataslot_update_id_s(), .dataslot_update_size_s(),
+        .dataslot_allcomplete(),
+        .rtc_epoch_seconds(), .rtc_date_bcd(), .rtc_time_bcd(), .rtc_valid(),
+        .savestate_supported(1'b0), .savestate_addr(32'd0), .savestate_size(32'd0), .savestate_maxloadsize(32'd0),
+        .osnotify_inmenu(),
+        .savestate_start(), .savestate_start_ack(1'b0), .savestate_start_busy(1'b0), .savestate_start_ok(1'b0), .savestate_start_err(1'b0),
+        .savestate_load(), .savestate_load_ack(1'b0), .savestate_load_busy(1'b0), .savestate_load_ok(1'b0), .savestate_load_err(1'b0),
+        .target_dataslot_read_s(1'b0), .target_dataslot_read_48_s(1'b0),
+        .target_dataslot_write_s(1'b0), .target_dataslot_write_48_s(1'b0),
+        .target_dataslot_getfile_s(1'b0),
+        .target_dataslot_openfile_s(of_openfile_req),
+        .target_dataslot_ack(), .target_dataslot_ack_s(),
+        .target_dataslot_done(of_done), .target_dataslot_done_s(),
+        .target_dataslot_err(of_err), .target_dataslot_err_s(),
+        .target_dataslot_id_s(of_slot_id),
+        .target_dataslot_slotoffset_s(32'd0),
+        .target_dataslot_slotoffset_48_s(16'd0),
+        .target_dataslot_bridgeaddr_s(32'd0),
+        .target_dataslot_length_s(32'd0),
+        .target_buffer_param_struct(of_param_ptr),
+        .target_buffer_resp_struct(32'd0),
+        .datatable_addr(10'd0), .datatable_wren(1'b0), .datatable_data(32'd0), .datatable_q(),
+        .i_clk_sync(clk_74a),
+        .supervisor_reset_n(1'b1),
+        .i_write_strobe(of_wstrb),
+        .i_request_flag(1'b0),
+        .o_ack_flag(of_ack),
+        .bridge_reset_n_out(),
+        .actual_accept_out(), .actual_packet_out(),
+        .target_idle_out(of_idle),
+        .terminal_receipt_out(), .update_event_out(), .update_id_out(), .update_size_out()
+    );
+
+    task of_bridge_read_1beat(input [31:0] addr, output [31:0] captured_prev);
+        begin
+            @(negedge clk_74a);
+            of_bridge_addr <= addr;
+            repeat (3) @(negedge clk_74a);
+            captured_prev = of_bridge_rd_mux;
+            of_bridge_rd <= 1'b1;
+            @(negedge clk_74a);
+            of_bridge_rd <= 1'b0;
+            repeat (2) @(negedge clk_74a);
+        end
+    endtask
+
     // -------------------------------------------------------------------------
     // 1. snap_loader DUT + Behavioral SDRAM (8 x 16 KiB banks)
     // -------------------------------------------------------------------------
@@ -372,6 +482,7 @@ module tb_m3_tier2_accuracy;
     integer i, t;
     reg [16:0] ref_lfsr;
     reg  [7:0] rd_tmp;
+    reg [31:0] rd_tmp_32;
     reg  [7:0] v7, v8;
     integer    ay_wr_count;
     reg [7:0]  ay_seen_regs[0:15];
@@ -708,7 +819,75 @@ module tb_m3_tier2_accuracy;
             $fatal(1);
         end
 
-        $display("M3_TIER2_SIM PASS: snap(48k+128k+z80ay) audio(lfsr+r13+portb+tsfm) tape(resume+manual) wd1793(type1+ra)");
+        // ---- Check 5: filenameram KB-008 1-word-lag bridge read + 0x0192 openfile ----
+        // Write "tesA" (LE word 0) and "z80\0" (LE word 1) and flags=0 (word 64) on clk_sys
+        @(posedge clk_sys); of_fn_addr <= 7'd0; of_fn_din <= 32'h41736574; of_fn_wr <= 1'b1;
+        @(posedge clk_sys); of_fn_wr <= 1'b0;
+        @(posedge clk_sys); of_fn_addr <= 7'd1; of_fn_din <= 32'h0030387A; of_fn_wr <= 1'b1;
+        @(posedge clk_sys); of_fn_wr <= 1'b0;
+        @(posedge clk_sys); of_fn_addr <= 7'd64; of_fn_din <= 32'h00000000; of_fn_wr <= 1'b1;
+        @(posedge clk_sys); of_fn_wr <= 1'b0;
+
+        // Release core_bridge_cmd via host cmd 0x0011
+        repeat (4) @(negedge clk_74a);
+        of_bridge_addr <= 32'hF8000000; of_bridge_wr_data <= 32'h434D_0011; of_bridge_wr <= 1'b1;
+        @(negedge clk_74a); of_bridge_wr <= 1'b0;
+        repeat (12) @(negedge clk_74a);
+
+        // Read 0x70000000..0x70000100 with APF 1-word-lag protocol
+        of_bridge_read_1beat(32'h70000000, rd_tmp_32); // primes word 0
+        of_bridge_read_1beat(32'h70000004, rd_tmp_32); // captures word 0 ("tesA" big-endian), primes word 1
+        if (rd_tmp_32 !== 32'h74657341) begin
+            $display("M3_TIER2 FAIL: filenameram word 0 got=0x%08x expected 0x74657341", rd_tmp_32);
+            $fatal(1);
+        end
+        of_bridge_read_1beat(32'h70000100, rd_tmp_32); // captures word 1 ("z80\0"), primes word 64
+        if (rd_tmp_32 !== 32'h7A383000) begin
+            $display("M3_TIER2 FAIL: filenameram word 1 got=0x%08x expected 0x7A383000", rd_tmp_32);
+            $fatal(1);
+        end
+        of_bridge_read_1beat(32'h70000104, rd_tmp_32); // captures word 64 (flags=0)
+        if (rd_tmp_32 !== 32'h00000000) begin
+            $display("M3_TIER2 FAIL: filenameram flags word 64 got=0x%08x expected 0", rd_tmp_32);
+            $fatal(1);
+        end
+
+        // Trigger 0x0192 (openfile) for slot 4, param struct 0x70000000 and verify cmd + error code 3
+        while (!of_idle) @(negedge clk_74a);
+        @(negedge clk_74a);
+        of_slot_id <= 16'h0004; of_param_ptr <= 32'h70000000; of_openfile_req <= 1'b1; of_wstrb <= 1'b1;
+        @(negedge clk_74a);
+        of_wstrb <= 1'b0;
+        repeat (6) @(negedge clk_74a);
+        of_openfile_req <= 1'b0;
+        // Poll target_0 (word 0), target_20 (word 0x20), target_24 (word 0x24) with 1-word-lag
+        of_bridge_read_1beat(32'hF8001000, rd_tmp_32);
+        of_bridge_read_1beat(32'hF8001020, rd_tmp_32);
+        if (rd_tmp_32 !== 32'h636D_0192) begin
+            $display("M3_TIER2 FAIL: expected target_0=0x636D0192 got=0x%08x", rd_tmp_32);
+            $fatal(1);
+        end
+        of_bridge_read_1beat(32'hF8001024, rd_tmp_32);
+        if (rd_tmp_32 !== 32'h0000_0004) begin
+            $display("M3_TIER2 FAIL: expected target_20=0x4 got=0x%08x", rd_tmp_32);
+            $fatal(1);
+        end
+        of_bridge_read_1beat(32'hF8001000, rd_tmp_32);
+        if (rd_tmp_32 !== 32'h7000_0000) begin
+            $display("M3_TIER2 FAIL: expected target_24=0x70000000 got=0x%08x", rd_tmp_32);
+            $fatal(1);
+        end
+        // Acknowledge with error=3 (file not found) and check of_err
+        @(negedge clk_74a);
+        of_bridge_addr <= 32'hF8001000; of_bridge_wr_data <= 32'h6F6B_0003; of_bridge_wr <= 1'b1;
+        @(negedge clk_74a); of_bridge_wr <= 1'b0;
+        for (t = 0; t < 20 && !of_done; t = t + 1) @(negedge clk_74a);
+        if (!of_done || of_err !== 3'd3) begin
+            $display("M3_TIER2 FAIL: 0x0192 openfile done=%b err=%0d expected err=3", of_done, of_err);
+            $fatal(1);
+        end
+
+        $display("M3_TIER2_SIM PASS: snap(48k+128k+z80ay) audio(lfsr+r13+portb+tsfm) tape(resume+manual) wd1793(type1+ra) openfile(0192)");
         $finish;
     end
 endmodule

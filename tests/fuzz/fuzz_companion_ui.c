@@ -189,6 +189,10 @@ typedef struct {
     slot_blob artwork;
     slot_blob fonts[4];
     bool rom_present;
+    int open_rc;
+    uint16_t last_open_slot;
+    char last_open_path[256];
+    uint32_t open_calls;
 } mock_sd_slots;
 
 static slot_blob load_file(const char *path) {
@@ -220,6 +224,14 @@ static bool mock_check_rom(void *ctx) {
     return ((const mock_sd_slots *)ctx)->rom_present;
 }
 
+static int mock_open_release(void *ctx, uint16_t slot_id, const char *rel_path) {
+    mock_sd_slots *sd = (mock_sd_slots *)ctx;
+    sd->open_calls++;
+    sd->last_open_slot = slot_id;
+    snprintf(sd->last_open_path, sizeof(sd->last_open_path), "%s", rel_path ? rel_path : "");
+    return sd->open_rc;
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) {
         fprintf(stderr, "Usage: %s <fixture_dir> <font_dir>\n", argv[0]);
@@ -240,7 +252,7 @@ int main(int argc, char **argv) {
     static const sd_gfx_ops ops = {hw_reg_read, hw_reg_write, hw_ring_write, hw_pal_write};
     mock_gfx_hw hw;
     sd_shell sh;
-    sd_shell_platform plat = {mock_slot_read, &sd, NULL, mock_check_rom, NULL, NULL};
+    sd_shell_platform plat = {mock_slot_read, &sd, NULL, mock_check_rom, NULL, NULL, mock_open_release};
 
     /* 1. BLIT_READY must fail cleanly on wrong signature or corrupted SRAM readback */
     memset(&hw, 0, sizeof(hw)); hw.bad_signature = true;
@@ -301,7 +313,64 @@ int main(int argc, char **argv) {
                               40u + 768u, sh.art.tile_stride, dummy_pal, &dummy_w, &dummy_h));
     sd.artwork.buf[40u + 768u + 128u] ^= 0x5Au;
 
-    /* 5. Missing catalog -> Empty -> missing ROM -> Recovery -> ROM present -> Boot Spectrum */
+    /* 5. Direct Launch contracts (fixture block, APF open errors 3/4 staying in UI, playable Z80/SNA/TAP/TZX, Start 128K) */
+    sh.sel_release.format = SD_FMT_FIXTURE;
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(!sh.launch_requested && sh.vm.current == SD_VIEW_LIBRARY && sh.launch_status[0] != '\0');
+
+    sh.sel_release.format = SD_FMT_Z80;
+    snprintf(sh.sel_release.path, sizeof(sh.sel_release.path), "games/space-crusade.z80");
+    sh.sel_release.model = 2u;
+    sh.sel_release.bytes = 49152u;
+    sd.open_rc = 3; /* File not found */
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(!sh.launch_requested && hw.committed_mode == SD_GFX_MODE_LIBRARY);
+    assert(sd.open_calls == 1u && sd.last_open_slot == SD_SLOT_SNAPSHOT);
+    assert(strstr(sh.launch_status, "not found") != NULL);
+
+    sd.open_rc = 4; /* Malformed path */
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_X)); /* Navigate clears launch_status */
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(sh.vm.current == SD_VIEW_DETAILS && sh.launch_status[0] == '\0');
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(!sh.launch_requested && sh.vm.current == SD_VIEW_DETAILS);
+    assert(strstr(sh.launch_status, "Invalid path") != NULL);
+
+    sd.open_rc = 0; /* Success in Details view (.z80 -> slot 4 idx 0x04) */
+    assert(sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(sh.launch_requested && sh.launch_game && sh.launch_slot == SD_SLOT_SNAPSHOT);
+    assert(sh.launch_ioctl_index == 0x04u && hw.committed_mode == SD_GFX_MODE_GUEST);
+
+    /* Re-init and verify .tap -> slot 2 idx 0x02, .tzx -> slot 2 idx 0x82, .sna -> slot 4 idx 0x44 */
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
+    sh.sel_release.format = SD_FMT_TAP; sh.sel_release.bytes = 12345u; sh.sel_release.model = 1u;
+    snprintf(sh.sel_release.path, sizeof(sh.sel_release.path), "games/monty.tap");
+    assert(sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(sh.launch_game && sh.launch_slot == SD_SLOT_TAPE && sh.launch_ioctl_index == 0x02u && sh.launch_model == 1u);
+
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
+    sh.sel_release.format = SD_FMT_TZX; sh.sel_release.bytes = 22222u; sh.sel_release.model = 2u;
+    assert(sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(sh.launch_game && sh.launch_slot == SD_SLOT_TAPE && sh.launch_ioctl_index == 0x82u);
+
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
+    sh.sel_release.format = SD_FMT_SNA; sh.sel_release.bytes = 49179u;
+    assert(sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(sh.launch_game && sh.launch_slot == SD_SLOT_SNAPSHOT && sh.launch_ioctl_index == 0x44u);
+
+    /* Start in Library triggers clean 128K boot without launching release */
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
+    assert(sd_shell_step_buttons(&sh, SD_BTN_START));
+    assert(sh.launch_requested && !sh.launch_game && hw.committed_mode == SD_GFX_MODE_GUEST);
+
+    /* 6. Missing catalog -> Empty -> missing ROM -> Recovery -> ROM present -> Boot Spectrum */
     mock_sd_slots empty_sd = sd;
     empty_sd.index.buf = NULL; empty_sd.index.len = 0u; empty_sd.rom_present = false;
     plat.slot_ctx = &empty_sd;

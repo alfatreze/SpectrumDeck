@@ -323,8 +323,9 @@ def run_update_mif(remote_dir: str | None, allow_concurrent: bool = False) -> in
 
     hex_path = ROOT / "src" / "firmware" / "firmware.hex"
     words = [int(tok, 16) for tok in hex_path.read_text().split()]
-    if len(words) != 8192:
-        raise RuntimeError(f"Expected 8192 32-bit words in {hex_path}, got {len(words)}")
+    if len(words) not in (8192, 16384):
+        raise RuntimeError(f"Expected 8192 or 16384 32-bit words in {hex_path}, got {len(words)}")
+    depth = len(words)
 
     orig_mif = out_dir / "orig_sprom.mif"
     scp_from_vm(f"{remote_dir}/src/fpga/db/ap_core.ram0_sprom_c26f30bf.hdl.mif", orig_mif)
@@ -338,7 +339,7 @@ def run_update_mif(remote_dir: str | None, allow_concurrent: bool = False) -> in
     updated_mif = out_dir / "updated_sprom.mif"
     with updated_mif.open("w") as f:
         f.write(header)
-        for addr in range(8191, -1, -1):
+        for addr in range(depth - 1, -1, -1):
             f.write(f"\t{addr} :\t{words[addr]:032b};\n")
         f.write("END;\n")
 

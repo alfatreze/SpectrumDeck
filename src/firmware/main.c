@@ -1584,7 +1584,8 @@ static void native_ioctl_set_index(uint32_t index) {
 	native_owner_release();
 }
 
-static void native_ioctl_transfer(uint32_t slot, uint32_t size, uint32_t addr_h, uint32_t addr_l, uint32_t index, int write_index, int set_rom_loaded) {
+static int native_ioctl_transfer_err(uint32_t slot, uint32_t size, uint32_t addr_h, uint32_t addr_l, uint32_t index, int write_index, int set_rom_loaded) {
+	int err;
 	native_owner_claim();
 	NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) = 0u;
 	if (write_index) NATIVE_IOCTL_RW(NATIVE_IOCTL_INDEX) = index;
@@ -1596,10 +1597,53 @@ static void native_ioctl_transfer(uint32_t slot, uint32_t size, uint32_t addr_h,
 	while (NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) == 0u) {}
 	NATIVE_IOCTL_RW(NATIVE_IOCTL_DL) = 0u;
 	if (set_rom_loaded) IOCTL_RW(ROM_LOADED) = 1u;
+	err = (int)(NATIVE_IOCTL_RW(NATIVE_IOCTL_ERR) & 7u);
 	NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) = 1u;
 	while (NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) != 0u) {}
 	NATIVE_IOCTL_RW(NATIVE_IOCTL_ACK) = 0u;
 	native_owner_release();
+	return err;
+}
+
+static void native_ioctl_transfer(uint32_t slot, uint32_t size, uint32_t addr_h, uint32_t addr_l, uint32_t index, int write_index, int set_rom_loaded) {
+	(void)native_ioctl_transfer_err(slot, size, addr_h, addr_l, index, write_index, set_rom_loaded);
+}
+
+static int starts_with_str(const char *s, const char *prefix) {
+	while (*prefix != '\0') {
+		if (*s++ != *prefix++) return 0;
+	}
+	return 1;
+}
+
+int fw_open_release_slot(unsigned int slot_id, const char *rel_path) {
+	static const char k_root[] = "/Assets/spectrumdeck/";
+	static const char k_common[] = "/Assets/spectrumdeck/common/";
+	const char *base_prefix = k_common;
+	unsigned char buf[264];
+	unsigned int i = 0u;
+	unsigned int j = 0u;
+	if (!rel_path || rel_path[0] == '\0') return 4;
+	if (starts_with_str(rel_path, "common/") || starts_with_str(rel_path, "alfatreze.SpectrumDeck/")) {
+		base_prefix = k_root;
+	}
+	for (i = 0u; i < 264u; i++) buf[i] = 0u;
+	for (i = 0u; base_prefix[i] != '\0'; i++) buf[i] = (unsigned char)base_prefix[i];
+	while (rel_path[j] != '\0') {
+		if (i + 1u >= 256u) return 4;
+		buf[i++] = (unsigned char)rel_path[j++];
+	}
+	for (i = 0u; i < 66u; i++) {
+		uint32_t w = (uint32_t)buf[i * 4u] |
+		             ((uint32_t)buf[i * 4u + 1u] << 8) |
+		             ((uint32_t)buf[i * 4u + 2u] << 16) |
+		             ((uint32_t)buf[i * 4u + 3u] << 24);
+		IOCTL_RW(FNAME_ADDR) = i;
+		IOCTL_RW(FNAME_DATA) = w;
+		IOCTL_RW(FNAME_WRITE) = 1u;
+		IOCTL_RW(FNAME_WRITE) = 0u;
+	}
+	return native_ioctl_transfer_err((uint32_t)slot_id, 0u, 0u, 0xFFFFFFFEu, 0u, 0, 0);
 }
 
 static int companion_transport_read(uint32_t slot, uint32_t offset, unsigned char *dst, uint32_t len) {
@@ -1755,6 +1799,65 @@ void set_initial_keyval (unsigned int id, unsigned int addr,unsigned int x,unsig
 }
 
 
+static uint8_t tap_ak_active = 0u;
+static uint8_t tap_ak_48k = 0u;
+static uint8_t tap_ak_step = 0u;
+static uint32_t tap_ak_next_ms = 0u;
+
+static void write_kbd_matrix_to_core(void) {
+	IO_RW(IO_KEYB_0) = kb_matrix[0];
+	IO_RW(IO_KEYB_1) = kb_matrix[1];
+	IO_RW(IO_KEYB_2) = kb_matrix[2];
+	IO_RW(IO_KEYB_3) = kb_matrix[3];
+	IO_RW(IO_KEYB_4) = kb_matrix[4];
+	IO_RW(IO_KEYB_5) = kb_matrix[5];
+	IO_RW(IO_KEYB_6) = kb_matrix[6];
+	IO_RW(IO_KEYB_7) = kb_matrix[7];
+}
+
+static void tape_autokey_step(void) {
+	static const uint8_t seq48[8][2] = {
+		{9u, 2u}, {255u, 255u}, {2u, 4u}, {255u, 255u},
+		{2u, 4u}, {255u, 255u}, {12u, 2u}, {255u, 255u}
+	};
+	if (!tap_ak_active) return;
+	if (kb_on || menu_on || key_auto) {
+		clearKeyboardMatrix();
+		write_kbd_matrix_to_core();
+		tap_ak_active = 0u;
+		return;
+	}
+	uint32_t now = TRANS_RW(TRANS_MS);
+	if ((int)(now - tap_ak_next_ms) < 0) return;
+
+	if (!tap_ak_48k) {
+		if (tap_ak_step == 0u) {
+			clearKeyboardMatrix();
+			setKeyboardMatrix(12, 2); /* ENTER on 128K Tape Loader */
+			write_kbd_matrix_to_core();
+			tap_ak_step = 1u;
+			tap_ak_next_ms = now + 120u;
+		} else {
+			clearKeyboardMatrix();
+			write_kbd_matrix_to_core();
+			tap_ak_active = 0u;
+		}
+		return;
+	}
+
+	if (tap_ak_step < 8u) {
+		clearKeyboardMatrix();
+		if (seq48[tap_ak_step][0] < 255u) {
+			setKeyboardMatrix(seq48[tap_ak_step][0], seq48[tap_ak_step][1]);
+		}
+		write_kbd_matrix_to_core();
+		tap_ak_step++;
+		tap_ak_next_ms = now + 90u;
+	} else {
+		tap_ak_active = 0u;
+	}
+}
+
 //Note - external IO is 32 bit
 int main(void)
 {
@@ -1817,8 +1920,9 @@ int main(void)
 	
 	//int y=0;
 	
+	sd_fw_launch_plan launch_plan;
 	// SpectrumDeck M2 graphical companion (fast-fail to M1 rescue OSD if 0x7000_0000 absent)
-	if (!sd_fw_run_companion(0)) {
+	if (!sd_fw_run_companion(0, &launch_plan)) {
 		clearOSD(0);
 		drawBorder();
 		writeTitle("SPECTRUMDECK M1");
@@ -1847,6 +1951,22 @@ int main(void)
 		}
 		writeString("LOADING BOOT ROM...    ",16,104);
 	}
+	if (launch_plan.launch_game) {
+		if (launch_plan.model == 1u) {
+			menuListVals[0x12] = 3; /* Spectrum 48K */
+			menuListVals[0x11] = 0; /* ULA-48 */
+		} else if (launch_plan.model == 3u) {
+			menuListVals[0x12] = 0; /* Pentagon 128 memory */
+			menuListVals[0x11] = 2; /* Pentagon timing */
+		} else {
+			menuListVals[0x12] = 0; /* Spectrum 128K/+2 */
+			menuListVals[0x11] = 1; /* ULA-128 */
+		}
+		encode_status();
+		IO_RW(IO_STATUS1) = status1;
+		status0 |= 1u;
+		IO_RW(IO_STATUS0) = status0;
+	}
 	native_ioctl_transfer(0x200u,0x34000u,0u,0u,0u,0,1);
 	guest_release_native();
 	IO_RW(IO_MENU_ON)=0;
@@ -1856,11 +1976,22 @@ int main(void)
 
 	//bring core out of init_reset	
 	status0 &= 0xfffffffe;	//clear reset flag
-	IO_RW(IO_STATUS0)=status0;			
+	IO_RW(IO_STATUS0)=status0;
+
+	if (launch_plan.launch_game && launch_plan.slot_id != 0u && launch_plan.bytes != 0u) {
+		native_ioctl_transfer(launch_plan.slot_id, launch_plan.bytes, 0u, 0u, launch_plan.ioctl_index, 1, 0);
+		if (launch_plan.slot_id == 2u) {
+			tap_ak_active = 1u;
+			tap_ak_48k = (launch_plan.model == 1u) ? 1u : 0u;
+			tap_ak_step = 0u;
+			tap_ak_next_ms = TRANS_RW(TRANS_MS) + 2200u;
+		}
+	}
 	
 	
 	while(1)
-	{	
+	{
+		tape_autokey_step();
 		if (IOCTL_RW(REQ_ACK)==1) {		//Core has loaded a dataslot
 			
 			IOCTL_RW(REQ_ACK)=1;		//Acknowledge dataslot change

@@ -1420,7 +1420,7 @@ reg pico_mem_ready;
 // ROM - CPU code.
 wire [31:0] pico_rom_dout;
 sprom #(
-    .aw(13),
+    .aw(14),
     .dw(32),
     .MEM_INIT_FILE("../../firmware/firmware.hex")
 ) pico_rom (
@@ -2591,6 +2591,9 @@ always @(*) begin
         // bridge_rd_data <= example_device_data;
         bridge_rd_data <= 0;
     end
+    32'h7xxxxxxx: begin
+        bridge_rd_data <= {filenameram_a_dout[7:0], filenameram_a_dout[15:8], filenameram_a_dout[23:16], filenameram_a_dout[31:24]};
+    end
     32'hF8xxxxxx: begin
         bridge_rd_data <= cmd_bridge_rd_data;
     end
@@ -3084,6 +3087,12 @@ reg [6:0] filename_addr;
 wire [31:0] filename_dout;
 reg [31:0] filename_din;
 reg filename_wr;
+reg [6:0] filenameram_rd_addr = 7'd0;
+wire [31:0] filenameram_a_dout;
+always @(posedge clk_74a) begin
+    if (bridge_rd && bridge_addr[31:28] == 4'h7)
+        filenameram_rd_addr <= bridge_addr[8:2];
+end
   //256 bytes
 bram_block_dp #(
       .DATA(32),
@@ -3091,9 +3100,9 @@ bram_block_dp #(
   ) filenameram (
       .a_clk (clk_74a),
       .a_wr  (bridge_wr && bridge_addr[31:28] == 4'h7),
-      .a_addr(bridge_addr[31:2]),
-      .a_din ({bridge_wr_data[7:0], bridge_wr_data[15:8], bridge_wr_data[23:16], bridge_wr_data[31:24]}),		
-      //.a_dout(),
+      .a_addr(bridge_wr ? bridge_addr[8:2] : filenameram_rd_addr),
+      .a_din ({bridge_wr_data[7:0], bridge_wr_data[15:8], bridge_wr_data[23:16], bridge_wr_data[31:24]}),
+      .a_dout(filenameram_a_dout),
 
       .b_clk (clk_sys),
       .b_wr  (filename_wr),
@@ -3204,8 +3213,14 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 				ioctl_addr<=0;				
 				ioctl_wr<=0;								//byte not ready yet
 				if (ioctl_addr_l_req==32'hFFFFFFFF) begin
+					ioctl_download<=0;
 					ioctl_state<=11;		//loading filename
 					ioctl_addr_offset<=48'h0;						//set address to start
+				end
+				else if (ioctl_addr_l_req==32'hFFFFFFFE) begin
+					ioctl_download<=0;
+					ioctl_state<=16;		//opening filename into dataslot (0x0192)
+					ioctl_addr_offset<=48'h0;
 				end
 				else begin
 					if (ioctl_size_req == 0) begin
@@ -3374,29 +3389,37 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 			ioctl_complete<=1;		//flag complete
 			ioctl_state<=10;
 		end				
-	/*	'd16: begin		//set filename for config output
-				target_dataslot_id<=ioctl_id;				
+		'd16: begin	//open file by path (0x0192) using filenameram at 0x70000000
+				target_dataslot_id<=ioctl_id;
 				target_buffer_param_struct<=32'h70000000;
-				target_dataslot_openfile<=1;	//tell bridge to read bytes into BRAM
-				bridge_req<=1;	
-				bridge_wstrb<=1;				//write data						
-				ioctl_state<=17;				
+				target_dataslot_openfile<=1;
+				bridge_req<=1;
+				bridge_wstrb<=1;
+				ioctl_state<=17;
 		end
-		'd17: begin		//wait until bridge acknowledges cmd
-			bridge_wstrb<=0;				
-			bridge_req<=~bridge_req;	//while idle -> toggle request line to check for updates			
+		'd17: begin // Wait for command mailbox acknowledgement.
+				if (o_ack_flag) begin
+					bridge_wstrb <= 0;
+					ioctl_state <= 18;
+				end
+		end
+		'd18: begin // wait until bridge acknowledges cmd
+			bridge_wstrb<=0;
+			bridge_req<=~bridge_req;
 			if (target_dataslot_ack_s || target_dataslot_done_s) begin
-				ioctl_complete<=1;
-				ioctl_state<=10;//18;
-				bridge_req<=0;	
-			   target_dataslot_openfile<=0;				
+				ioctl_state<=19;
+				bridge_req<=0;
+				target_dataslot_openfile<=0;
 			end
-		end*/
-		/*'d18: begin		//extra cycle to stablise read before writing data			
-			ioctl_download<=0;		//turn off download flag
-			ioctl_complete<=1;		//flag complete
-			ioctl_state<=10;
-		end				*/
+		end
+		'd19: begin // wait until openfile command finishes and capture APF error
+			bridge_req<=~bridge_req;
+			if (target_dataslot_done_s) begin
+				ioctl_error<=target_dataslot_err_s;
+				ioctl_state<=15;
+				bridge_req<=0;
+			end
+		end
 	endcase
 	ioctl_old_download_req<=ioctl_download_req;
 	ioctl_old_upload_req<=ioctl_upload_req;

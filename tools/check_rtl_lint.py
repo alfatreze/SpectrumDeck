@@ -84,11 +84,13 @@ def main():
         if 'set_multicycle_path' in stripped and not (in_proved_block and last_proved_by):
             errors.append(f'core_constraints.sdc:{lineno} set_multicycle_path lacks # PROVED-BY: block')
 
-    # Firmware-to-RTL contract guard (32 KiB ROM aw=13 <-> firmware.hex <-> manifest)
+    # Firmware-to-RTL contract guard (ROM aw <-> firmware.hex <-> manifest)
     manifest_path = ROOT / 'build/firmware/build-manifest.json'
+    rom_kib = 0
     if manifest_path.is_file():
         try:
-            export_quartus_input.validate_firmware_contract(ROOT)
+            manifest = export_quartus_input.validate_firmware_contract(ROOT)
+            rom_kib = manifest['romBytes'] // 1024
         except Exception as exc:
             errors.append(f'firmware contract mismatch: {exc}')
     else:
@@ -99,7 +101,7 @@ def main():
         return 1
     print(
         'OK: skill symlink intact, zero .bak in src/, zero multi-bit synch_3 (KB-009), '
-        'QIP clean, SDC PROVED-BY verified, 32KiB firmware contract valid'
+        f'QIP clean, SDC PROVED-BY verified, {rom_kib}KiB firmware contract valid'
     )
     return 0
 

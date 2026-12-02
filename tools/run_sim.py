@@ -54,6 +54,12 @@ GFX_RTL_FILES = [
 ]
 
 M3_RTL_FILES = [
+    'src/fpga/apf/common.v',
+    'tests/sim/sim_mf_datatable.v',
+    'src/fpga/core/reset_release.sv',
+    'src/fpga/core/cdc_mailbox.sv',
+    'src/fpga/core/bridge_mailboxes.sv',
+    'src/fpga/core/core_bridge_cmd.v',
     'src/fpga/core/snap_loader.sv',
     'src/fpga/core/ym2149.sv',
     'src/fpga/core/turbosound.sv',

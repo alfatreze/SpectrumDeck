@@ -331,7 +331,21 @@ static void draw_cover_card(sd_shell *sh, uint16_t card_x, uint16_t card_y, uint
     }
 }
 
+static void set_launch_status(sd_shell *sh, const char *msg) {
+    size_t n = msg ? sd_strlen(msg) : 0u;
+    if (n >= sizeof(sh->launch_status)) {
+        n = sizeof(sh->launch_status) - 1u;
+    }
+    if (n > 0u) {
+        sd_memcpy(sh->launch_status, msg, n);
+    }
+    sh->launch_status[n] = '\0';
+    sd_vw_invalidate(&sh->vm, SD_DIRTY_FOOTER);
+}
+
 static void try_launch_guest(sd_shell *sh) {
+    sh->launch_game = false;
+    sh->launch_status[0] = '\0';
     if (sh->plat.check_boot_rom) {
         sh->has_boot_rom = sh->plat.check_boot_rom(sh->plat.slot_ctx);
     }
@@ -339,6 +353,58 @@ static void try_launch_guest(sd_shell *sh) {
         sd_vw_switch(&sh->vm, SD_VIEW_RECOVERY, sh, true);
         return;
     }
+    sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+    sh->launch_requested = true;
+}
+
+static void try_launch_selected(sd_shell *sh) {
+    if (!sh->has_catalog || sh->cat.games == 0u || !sh->has_release) {
+        set_launch_status(sh, "Release unavailable (Start 128K)");
+        return;
+    }
+    uint16_t slot = 0u;
+    uint8_t idx = 0u;
+    switch (sh->sel_release.format) {
+    case SD_FMT_TAP: slot = SD_SLOT_TAPE; idx = 0x02u; break;
+    case SD_FMT_TZX: slot = SD_SLOT_TAPE; idx = 0x82u; break;
+    case SD_FMT_Z80: slot = SD_SLOT_SNAPSHOT; idx = 0x04u; break;
+    case SD_FMT_SNA: slot = SD_SLOT_SNAPSHOT; idx = 0x44u; break;
+    case SD_FMT_FIXTURE:
+        set_launch_status(sh, "Fixture item (Start: 128K)");
+        return;
+    default:
+        set_launch_status(sh, "Format unsupported (Start: 128K)");
+        return;
+    }
+
+    if (sh->plat.check_boot_rom) {
+        sh->has_boot_rom = sh->plat.check_boot_rom(sh->plat.slot_ctx);
+    }
+    if (!sh->has_boot_rom) {
+        sh->launch_status[0] = '\0';
+        sd_vw_switch(&sh->vm, SD_VIEW_RECOVERY, sh, true);
+        return;
+    }
+    if (sh->plat.open_release_slot) {
+        int rc = sh->plat.open_release_slot(sh->plat.slot_ctx, slot, sh->sel_release.path);
+        if (rc != 0 && rc != 1) {
+            if (rc == 3) {
+                set_launch_status(sh, "File not found (Start: 128K)");
+            } else if (rc == 4) {
+                set_launch_status(sh, "Invalid path (Start: 128K)");
+            } else {
+                set_launch_status(sh, "Open slot failed (Start: 128K)");
+            }
+            return;
+        }
+    }
+    sh->launch_status[0] = '\0';
+    sh->launch_game = true;
+    sh->launch_slot = slot;
+    sh->launch_ioctl_index = idx;
+    sh->launch_model = sh->sel_release.model;
+    sh->launch_format = sh->sel_release.format;
+    sh->launch_bytes = sh->sel_release.bytes;
     sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
     sh->launch_requested = true;
 }
@@ -427,7 +493,9 @@ static void lib_render(void *ctx, uint32_t dirty) {
     }
 
     const sd_catalog_game *g = selected_game(sh);
-    if (g && sh->has_release) {
+    if (sh->launch_status[0] != '\0') {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 104, 205, 204u, SD_COL_RED, sh->launch_status);
+    } else if (g && sh->has_release) {
         char meta[64];
         const char *m = model_name(sh->sel_release.model);
         size_t ml = sd_strlen(m);
@@ -443,7 +511,7 @@ static void lib_render(void *ctx, uint32_t dirty) {
     }
     sd_gfx_fill_rect(&sh->gfx, 12u, 214u, 296u, 1u, SD_COL_DARK_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 229, 296u, SD_COL_PAPER,
-                      "A Play   X Details   Start Boot");
+                      "A Play   X Details   Start 128K");
 }
 
 static bool lib_input(void *ctx, uint32_t btn) {
@@ -462,22 +530,30 @@ static bool lib_input(void *ctx, uint32_t btn) {
     } else if (btn & SD_BTN_L) {
         next = (sh->sel_index >= SD_CATALOG_PAGE_ROWS) ? (sh->sel_index - SD_CATALOG_PAGE_ROWS) : 0u;
     } else if (btn & SD_BTN_LEFT) {
+        sh->launch_status[0] = '\0';
         cycle_collection(sh, -1);
         return true;
     } else if (btn & SD_BTN_RIGHT) {
+        sh->launch_status[0] = '\0';
         cycle_collection(sh, 1);
         return true;
     } else if (btn & SD_BTN_X) {
+        sh->launch_status[0] = '\0';
         finish_pending_cover_sync(sh);
         sd_vw_switch(&sh->vm, SD_VIEW_DETAILS, sh, true);
         return true;
-    } else if (btn & (SD_BTN_A | SD_BTN_START)) {
+    } else if (btn & SD_BTN_A) {
+        sh->cover_loading = false;
+        try_launch_selected(sh);
+        return true;
+    } else if (btn & SD_BTN_START) {
         sh->cover_loading = false;
         try_launch_guest(sh);
         return true;
     }
 
     if (next != sh->sel_index) {
+        sh->launch_status[0] = '\0';
         sh->sel_index = next;
         load_page_for_selection(sh, true, true);
         sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
@@ -510,18 +586,26 @@ static void details_render(void *ctx, uint32_t dirty) {
         sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 106, 92, 198u, SD_COL_MUTED_PAPER,
                           "Release metadata unavailable");
     }
+    if (sh->launch_status[0] != '\0') {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 200, 292u, SD_COL_RED, sh->launch_status);
+    }
     sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
-                      "A Play   B Back   Start Boot");
+                      "A Play   B Back   Start 128K");
 }
 
 static bool details_input(void *ctx, uint32_t btn) {
     sd_shell *sh = (sd_shell *)ctx;
     if (btn & SD_BTN_B) {
+        sh->launch_status[0] = '\0';
         sd_vw_back(&sh->vm, sh);
         return true;
     }
-    if (btn & (SD_BTN_A | SD_BTN_START)) {
+    if (btn & SD_BTN_A) {
+        try_launch_selected(sh);
+        return true;
+    }
+    if (btn & SD_BTN_START) {
         try_launch_guest(sh);
         return true;
     }

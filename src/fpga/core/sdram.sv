@@ -256,7 +256,7 @@ always @(posedge clk) begin
 
 	old_rd <= rd;
 	if(rd & ~old_rd) begin
-		if(ready & ~save_we & (save_addr[24:1] == addr[24:1])) save_addr <= addr;
+		if(ready & ~save_we & (save_addr[24:1] == addr[24:1])) save_addr[0] <= addr[0];
 			else {ready, new_rd, new_addr} <= {1'b0, 1'b1, addr};
 	end
 	if(init) begin

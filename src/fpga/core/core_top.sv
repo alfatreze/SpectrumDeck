@@ -599,6 +599,9 @@ wire rom_load=ioctl_rom_load_sys;
 
 //reg [25:0] requested_addr;
 		
+reg [24:0] rom_load_addr;
+always @(posedge clk_sys) rom_load_addr <= 25'h14C000 + ioctl_addr_sys[24:0];
+
 always_comb begin
 
 	/*case (bridge_addr[1:0])
@@ -617,7 +620,7 @@ always_comb begin
 
 	casex({rom_load,snap_reset, load, tape_req, mmc_ram_en, page_special, addr[15:14]})			
 		//'b1_XXXX_X_XX: ram_addr = (ioctl_size_req=='h34000)?25'h14C000+ioctl_addr[24:0]:25'h150000+ioctl_addr[24:0];
-		'b1_XXXX_X_XX: ram_addr = 25'h14C000+ioctl_addr_sys[24:0];
+		'b1_XXXX_X_XX: ram_addr = rom_load_addr;
 		'b0_1XXX_X_XX: ram_addr = snap_addr;
 		'b0_01XX_X_XX: ram_addr = load_addr;
 		'b0_001X_X_XX: ram_addr = tape_addr;
@@ -1143,11 +1146,24 @@ always @(posedge CLK_VIDEO) begin
 	ce_pix_sub <= n1;
 end
 
+reg       I_q, R_q, G_q, B_q, ulap_ena_q, ulap_mono_q, mode512_d1;
+reg [7:0] ulap_color_q;
+always @(posedge clk_sys) begin
+	I_q          <= I;
+	R_q          <= R;
+	G_q          <= G;
+	B_q          <= B;
+	ulap_ena_q   <= ulap_ena;
+	ulap_mono_q  <= ulap_mono;
+	ulap_color_q <= ulap_color;
+	mode512_d1   <= mode512;
+end
+
 wire [7:0] ula_r_raw, ula_g_raw, ula_b_raw;
 assign {ula_g_raw, ula_r_raw, ula_b_raw} =
-	(!ulap_ena) ? {G, G, {6{I & G}}, R, R, {6{I & R}}, B, B, {6{I & B}}} :
-	(!ulap_mono) ? {{2{ulap_color[7:5]}}, ulap_color[7:6], {2{ulap_color[4:2]}}, ulap_color[4:3], {4{ulap_color[1:0]}}} :
-	{3{ulap_color}};
+	(!ulap_ena_q) ? {G_q, G_q, {6{I_q & G_q}}, R_q, R_q, {6{I_q & R_q}}, B_q, B_q, {6{I_q & B_q}}} :
+	(!ulap_mono_q) ? {{2{ulap_color_q[7:5]}}, ulap_color_q[7:6], {2{ulap_color_q[4:2]}}, ulap_color_q[4:3], {4{ulap_color_q[1:0]}}} :
+	{3{ulap_color_q}};
 
 reg [7:0] ula_r_q, ula_g_q, ula_b_q;
 reg       mode512_q;
@@ -1155,7 +1171,7 @@ always @(posedge clk_sys) begin
 	ula_r_q   <= ula_r_raw;
 	ula_g_q   <= ula_g_raw;
 	ula_b_q   <= ula_b_raw;
-	mode512_q <= mode512;
+	mode512_q <= mode512_d1;
 end
 
 reg [7:0] r_sub, g_sub, b_sub;

@@ -167,3 +167,8 @@ set_false_path -to $audio_reset_clears
 set audio_fifo_wraclr [get_pins {ic|audio_mixer|sync_fifo|dcfifo_component|auto_generated|wraclr|dffe*|clrn}]
 if {[get_collection_size $audio_fifo_wraclr] != 2} { error "Expected two dcfifo wraclr async clear pins" }
 set_false_path -to $audio_fifo_wraclr
+
+# PROVED-BY: tests/formal/m4_save_cdc/m4_save_cdc.sby (independent 1-bit monotonic/latched flags synchronized via 3-stage synch_3 into clk_pico)
+set m4_save_sync_dst [get_registers {ic|u_save_bram|u_sync_allcomplete|stage_1[0] ic|u_save_bram|u_sync_committed|stage_1[0]}]
+if {[get_collection_size $m4_save_sync_dst] != 2} { error "Expected two m4_save_bram synch_3 stage_1[0] flops" }
+set_false_path -from [get_clocks {clk_74a}] -to $m4_save_sync_dst

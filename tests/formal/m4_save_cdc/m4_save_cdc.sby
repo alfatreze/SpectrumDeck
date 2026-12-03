@@ -1,0 +1,25 @@
+[tasks]
+bmc
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 30
+cover: mode cover
+cover: depth 40
+multiclock on
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv common.v
+delete *bram_block_dp*
+read -formal -sv bram_stub.sv m4_save_bram.sv m4_save_cdc_top.sv
+prep -top m4_save_cdc_top
+
+[files]
+../../../src/fpga/apf/common.v
+bram_stub.sv
+../../../src/fpga/core/m4_save_bram.sv
+m4_save_cdc_top.sv

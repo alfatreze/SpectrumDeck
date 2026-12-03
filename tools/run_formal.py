@@ -73,6 +73,7 @@ def run_bmc():
     for name, sby_file in [
         ('cdc_mailbox', 'cdc_mailbox.sby'),
         ('companion_slot_router', 'companion_slot_router.sby'),
+        ('m4_save_cdc', 'm4_save_cdc.sby'),
     ]:
         rc, out = run_sby(FORMAL_DIR / name, sby_file, 'bmc', f'{name}_bmc')
         if rc != 0:

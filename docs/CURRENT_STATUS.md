@@ -1,8 +1,12 @@
 # SpectrumDeck — Current Status
 
-**Updated:** 2026-12-03 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M4 Phase 4C Ready for Pocket Hardware (`0.5.0-m4`, Fit #2 16/16 GREEN `fe7f457e49e4...`, installed on `/Volumes/Pock` — awaiting silicon qualification, AT-024)**
+**Updated:** 2026-12-06 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M4 Phase 4C Ready for Pocket Hardware (`0.5.0-m4`, Fit #2 16/16 GREEN `fe7f457e49e4...`) + External SD Sync Contract v1 Published (`ADR-011`, `AT-025`)**
 
 ## Verified Working Baseline
+- **External SD Catalog Contract v1 & Interop Hardening (`host`, `ADR-011`, `AT-025`):**
+  - Published machine-readable `docs/specs/sd-catalog-contract.v1.json` + human spec `docs/specs/SD_CATALOG_CONTRACT.md` defining live SD paths, protected files (`boot.rom`, `controls.sav`, `tamzen-*.bin`), `SDEKIDX1`/`SDEKART1` v1.0 & v1.1 support, firmware path limits (`227 B` common-relative / `234 B` `common/`-prefixed), launchable formats (`TAP/TZX/Z80/SNA`), `game_id` immutability + UUIDv5 namespace (`7f3b9a20-4c18-5d42-9c10-500000000001`), zero-cache-clear library sync rule, and `tzxplayer.vhd` caveats (`docs/issues/006`).
+  - Tightened `tools/catalog.py` `relative_path()` to enforce the exact `227`/`234`-byte firmware caps, added cross-artifact drift tests (`tests/host/test_sd_catalog_contract.py`), superseded `docs/specs/POCKET_SYNC_INTEGRATION.md`, and passed `verdict.py --only json,lint,host` (`VERDICT OK`, `107/107` host tests).
+  - External Pocket report (`2026-12-03`, Tau Omega): 5 TZX titles merged onto the existing 9-game card ran on Pocket hardware with existing `controls.sav` preserved.
 - **M4 Phase 4C — 4-Corner Timing Closure, `0.5.0-m4` Packaging & SD Install (`quartus`, `formal`, `simulation`, `host`, `AT-024`):**
   - Tuned overlay scrim in `sd_compositor.sv` & Python oracle to `~70%` black opacity (`68.75%` black / `5/16` live game bleed-through, `86717db`), added formal SymbiYosys proof `tests/formal/m4_save_cdc/` (`5` unbounded + `3` bounded + `8` covers + `8/8` mutants) and constrained `m4_save_bram` `synch_3` `stage_1` flops in `core_constraints.sdc` (`39eb1c2`).
   - M4 Fit #2 (`fit-1796258335-m4-fit2` at remote `/tmp/apdt-quartus/m4-fit1`, `--read_settings_files=on`) passed **16/16 4-corner STA checks GREEN** (`Slow 85C` setup **`+0.138 ns`**, `Fast 0C` hold **`+0.022 ns`**, TNS `0.000 ns`, `0` Critical/SDC warnings, **`15,360 / 18,480` ALMs `83%`**, **`197 / 308` M10Ks `64%`**, `0` MLAB bits).

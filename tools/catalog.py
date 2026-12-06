@@ -28,6 +28,10 @@ MODELS = {'48k': 1, '128k': 2, 'pentagon': 3}
 MAX_BYTES = 64 * 1024 * 1024
 MAX_GAMES = 100_000
 MAX_TEXT = 4096
+FW_FULL_PATH_MAX = 255
+FW_ROOT_PREFIXES = ('common/', 'alfatreze.SpectrumDeck/')
+FW_ROOT_REL_PATH_MAX = FW_FULL_PATH_MAX - len('/Assets/spectrumdeck/')
+FW_COMMON_REL_PATH_MAX = FW_FULL_PATH_MAX - len('/Assets/spectrumdeck/common/')
 CRC = lambda data: zlib.crc32(data) & 0xffffffff
 
 
@@ -49,7 +53,12 @@ def text(value, name, maximum=MAX_TEXT):
 
 
 def relative_path(value):
-    text(value, 'path', 255)
+    max_len = (
+        FW_ROOT_REL_PATH_MAX
+        if isinstance(value, str) and value.startswith(FW_ROOT_PREFIXES)
+        else FW_COMMON_REL_PATH_MAX
+    )
+    text(value, 'path', max_len)
     require(value and '\\' not in value and ':' not in value, 'unsafe path')
     parts = value.split('/')
     require(all(p not in ('', '.', '..') for p in parts), 'unsafe path')

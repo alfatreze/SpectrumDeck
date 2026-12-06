@@ -1,4 +1,8 @@
-# Pocket Sync integration — first working boundary
+# Pocket Sync integration — first working boundary *(Superseded — Legacy Experimental Staging)*
+
+> [!IMPORTANT]
+> **Superseded by [`SD_CATALOG_CONTRACT.md`](SD_CATALOG_CONTRACT.md) and [`sd-catalog-contract.v1.json`](sd-catalog-contract.v1.json) (`docs/DECISIONS.md` ADR-011).**
+> SpectrumDeck now delegates SD-card library syncing to external sync tools (such as Tau Omega) writing directly to the live runtime layout (`Assets/spectrumdeck/alfatreze.SpectrumDeck/{index.bin,artwork.bin}` and `Assets/spectrumdeck/common/Games/`). The `Assets/spectrumdeck/common/library/` generation-staging layout documented below is **not read by the core** and is retained strictly as historical prototype context.
 
 ## Two import interfaces — v0.3.0
 

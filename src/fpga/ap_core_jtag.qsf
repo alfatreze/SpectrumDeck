@@ -1,0 +1,6 @@
+# Versioned Quartus debug revision enabling Virtual JTAG debug tap (ENABLE_JTAG_DEBUG=1).
+# Production release builds use ap_core.qsf (ENABLE_JTAG_DEBUG=0, zero debug logic).
+source ap_core.qsf
+set_global_assignment -name VERILOG_MACRO "ENABLE_JTAG_DEBUG_BUILD=1"
+set_global_assignment -name SDC_FILE core/jtag_debug.sdc
+set_global_assignment -name ENABLE_SIGNALTAP OFF

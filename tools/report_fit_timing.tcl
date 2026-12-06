@@ -3,7 +3,11 @@
 package require ::quartus::project
 package require ::quartus::sta
 
-project_open ap_core
+set rev "ap_core"
+if {[llength $quartus(args)] > 0} {
+    set rev [lindex $quartus(args) 0]
+}
+project_open -revision $rev ap_core
 create_timing_netlist
 read_sdc
 update_timing_netlist

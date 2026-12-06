@@ -165,23 +165,24 @@ def summarize_four_corners(sta_path: Path) -> tuple[list[str], str]:
     return corners, txt
 
 
-def run_map(remote_dir: str | None, allow_concurrent: bool = False) -> int:
+def run_map(remote_dir: str | None, allow_concurrent: bool = False, revision: str = "ap_core") -> int:
     vm_preflight(allow_concurrent=allow_concurrent)
     rdir = remote_dir or stage_to_vm("map")[0]
-    out_dir = ROOT / "build" / "quartus-m0-map"
+    out_tag = "quartus-m0-map" if revision == "ap_core" else f"quartus-{revision}-map"
+    out_dir = ROOT / "build" / out_tag
     out_dir.mkdir(parents=True, exist_ok=True)
 
     cmd = (
         f"cd '{rdir}/src/fpga' && "
         f"{QUARTUS_BIN}/quartus_sh -t apf/build_id_gen.tcl && "
-        f"{QUARTUS_BIN}/quartus_map --read_settings_files=on --write_settings_files=off ap_core && "
-        f"'{QUARTUS_BIN}/quartus_sta' -t ../../tools/check_post_map_sdc.tcl > output_files/post_map_sta.log 2>&1"
+        f"{QUARTUS_BIN}/quartus_map --read_settings_files=on --write_settings_files=off -c {revision} ap_core && "
+        f"'{QUARTUS_BIN}/quartus_sta' -t ../../tools/check_post_map_sdc.tcl {revision} > output_files/post_map_sta.log 2>&1"
     )
     res = run_ssh(cmd, check=False, timeout=3600)
     (out_dir / "vm_map_run.log").write_text(res.stdout + "\n" + res.stderr)
 
     for fname in (
-        "ap_core.map.rpt",
+        f"{revision}.map.rpt",
         "post_map_sta.log",
         "post_map_clocks.rpt",
         "post_map_check_timing.rpt",
@@ -190,7 +191,7 @@ def run_map(remote_dir: str | None, allow_concurrent: bool = False) -> int:
         try:
             scp_from_vm(f"{rdir}/src/fpga/output_files/{fname}", out_dir / fname)
         except subprocess.CalledProcessError:
-            if fname in ("ap_core.map.rpt", "post_map_sta.log"):
+            if fname in (f"{revision}.map.rpt", "post_map_sta.log"):
                 print(f"FAIL: missing {fname}; see {out_dir / 'vm_map_run.log'}")
                 return 1
 
@@ -212,7 +213,7 @@ def run_map(remote_dir: str | None, allow_concurrent: bool = False) -> int:
         return 1
 
     gate = subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "check_map_gate.py"), "--map", str(out_dir / "ap_core.map.rpt"), "--profile", "core"],
+        [sys.executable, str(ROOT / "tools" / "check_map_gate.py"), "--map", str(out_dir / f"{revision}.map.rpt"), "--profile", "core"],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -223,39 +224,48 @@ def run_map(remote_dir: str | None, allow_concurrent: bool = False) -> int:
         print(f"remote_dir={rdir}")
         return gate.returncode
 
-    print(f"OK: map stage passed; remote_dir={rdir}")
+    if revision == "ap_core_jtag":
+        map_txt = (out_dir / f"{revision}.map.rpt").read_text(errors="replace")
+        if "sd_jtag_debug" not in map_txt or "sld_virtual_jtag" not in map_txt:
+            print(f"FAIL: {revision}.map.rpt does not instantiate sd_jtag_debug / sld_virtual_jtag!")
+            print(f"remote_dir={rdir}")
+            return 1
+
+    print(f"OK: map stage passed (rev={revision}); remote_dir={rdir}")
     return 0
 
 
-def run_fit(remote_dir: str | None, keep_remote: bool, allow_concurrent: bool = False) -> int:
+def run_fit(remote_dir: str | None, keep_remote: bool, allow_concurrent: bool = False, revision: str = "ap_core") -> int:
     vm_preflight(allow_concurrent=allow_concurrent)
     fresh = remote_dir is None
     rdir = remote_dir or stage_to_vm("fit")[0]
-    out_dir = ROOT / "build" / "quartus-m0-fit"
+    out_tag = "quartus-m0-fit" if revision == "ap_core" else f"quartus-{revision}-fit"
+    out_dir = ROOT / "build" / out_tag
     out_dir.mkdir(parents=True, exist_ok=True)
 
     prep_steps = (
         f"{QUARTUS_BIN}/quartus_sh -t apf/build_id_gen.tcl && "
-        f"{QUARTUS_BIN}/quartus_map --read_settings_files=on --write_settings_files=off ap_core && "
+        f"{QUARTUS_BIN}/quartus_map --read_settings_files=on --write_settings_files=off -c {revision} ap_core && "
         if fresh
         else ""
     )
     cmd = (
         f"cd '{rdir}/src/fpga' && {prep_steps}"
-        f"{QUARTUS_BIN}/quartus_fit --read_settings_files=on --write_settings_files=off ap_core && "
-        f"{QUARTUS_BIN}/quartus_sta --multicorner=on ap_core && "
-        f"{QUARTUS_BIN}/quartus_sta -t ../../tools/report_fit_timing.tcl > output_files/fit_report_timing.log 2>&1 && "
-        f"{QUARTUS_BIN}/quartus_asm --read_settings_files=on --write_settings_files=off ap_core"
+        f"{QUARTUS_BIN}/quartus_fit --read_settings_files=on --write_settings_files=off -c {revision} ap_core && "
+        f"{QUARTUS_BIN}/quartus_sta --multicorner=on -c {revision} ap_core && "
+        f"{QUARTUS_BIN}/quartus_sta -t ../../tools/report_fit_timing.tcl {revision} > output_files/fit_report_timing.log 2>&1 && "
+        f"{QUARTUS_BIN}/quartus_asm --read_settings_files=on --write_settings_files=off -c {revision} ap_core"
     )
     res = run_ssh(cmd, check=False, timeout=14400)
     (out_dir / "vm_fit_run.log").write_text(res.stdout + "\n" + res.stderr)
 
     for fname in (
-        "ap_core.map.rpt",
-        "ap_core.fit.rpt",
-        "ap_core.sta.rpt",
-        "ap_core.asm.rpt",
-        "ap_core.rbf",
+        f"{revision}.map.rpt",
+        f"{revision}.fit.rpt",
+        f"{revision}.sta.rpt",
+        f"{revision}.asm.rpt",
+        f"{revision}.rbf",
+        f"{revision}.sof",
         "fit_worst_setup_85c.rpt",
         "fit_worst_setup_0c.rpt",
         "fit_worst_setup_clksys_85c.rpt",
@@ -275,11 +285,12 @@ def run_fit(remote_dir: str | None, keep_remote: bool, allow_concurrent: bool = 
         print(f"FAIL: quartus fit/sta/asm failed (rc={res.returncode}); see {out_dir / 'vm_fit_run.log'}")
         return 1
 
-    rbf_path = out_dir / "ap_core.rbf"
+    rbf_path = out_dir / f"{revision}.rbf"
+    sof_path = out_dir / f"{revision}.sof"
     if not rbf_path.is_file():
         print(f"FAIL: missing {rbf_path}")
         return 1
-    rev_path = ROOT / "build" / "core.rbf_r"
+    rev_path = ROOT / "build" / ("core.rbf_r" if revision == "ap_core" else f"{revision}.rbf_r")
     rev_bytes = rbf_path.read_bytes().translate(REV_TABLE)
     rev_path.write_bytes(rev_bytes)
     rbf_sha = hashlib.sha256(rev_bytes).hexdigest()
@@ -287,8 +298,8 @@ def run_fit(remote_dir: str | None, keep_remote: bool, allow_concurrent: bool = 
     gate = subprocess.run(
         [
             sys.executable, str(ROOT / "tools" / "check_map_gate.py"),
-            "--map", str(out_dir / "ap_core.map.rpt"),
-            "--sta", str(out_dir / "ap_core.sta.rpt"),
+            "--map", str(out_dir / f"{revision}.map.rpt"),
+            "--sta", str(out_dir / f"{revision}.sta.rpt"),
             "--profile", "core",
         ],
         cwd=ROOT,
@@ -300,17 +311,18 @@ def run_fit(remote_dir: str | None, keep_remote: bool, allow_concurrent: bool = 
     if gate.returncode != 0:
         return gate.returncode
 
-    corners, _ = summarize_four_corners(out_dir / "ap_core.sta.rpt")
+    corners, _ = summarize_four_corners(out_dir / f"{revision}.sta.rpt")
     for c in corners:
         print(f"CORNER: {c}")
 
-    fit_txt = (out_dir / "ap_core.fit.rpt").read_text(errors="replace")
+    fit_txt = (out_dir / f"{revision}.fit.rpt").read_text(errors="replace")
     for pat in ("Logic utilization (in ALMs)", "Total block memory bits", "Total RAM Blocks", "Total DSP Blocks"):
         m = re.search(rf";\s*{re.escape(pat)}\s*;\s*([^;]+);", fit_txt)
         if m:
             print(f"FIT: {pat} = {m.group(1).strip()}")
 
-    print(f"PACKAGE: {rev_path.relative_to(ROOT)} bytes={len(rev_bytes)} sha256={rbf_sha}")
+    sof_note = f" sof={sof_path.relative_to(ROOT)} ({sof_path.stat().st_size} B)" if sof_path.is_file() else ""
+    print(f"PACKAGE: {rev_path.relative_to(ROOT)} bytes={len(rev_bytes)} sha256={rbf_sha}{sof_note}")
     return 0
 
 
@@ -387,13 +399,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--remote-dir", help="Reuse an existing prepared VM directory (e.g. from --stage map)")
     ap.add_argument("--keep-remote", action="store_true", help="Keep VM scratch dir after --stage fit completes")
     ap.add_argument("--allow-concurrent", action="store_true", help="Allow running alongside another active Quartus VM process")
+    ap.add_argument("--revision", default="ap_core", help="Quartus revision to build (e.g. ap_core or ap_core_jtag)")
     args = ap.parse_args(argv)
     try:
         if args.stage == "map":
-            return run_map(args.remote_dir, allow_concurrent=args.allow_concurrent)
+            return run_map(args.remote_dir, allow_concurrent=args.allow_concurrent, revision=args.revision)
         if args.stage == "update-mif":
             return run_update_mif(args.remote_dir, allow_concurrent=args.allow_concurrent)
-        return run_fit(args.remote_dir, keep_remote=args.keep_remote, allow_concurrent=args.allow_concurrent)
+        return run_fit(args.remote_dir, keep_remote=args.keep_remote, allow_concurrent=args.allow_concurrent, revision=args.revision)
     except Exception as exc:
         print(f"FAIL: {exc}")
         return 1

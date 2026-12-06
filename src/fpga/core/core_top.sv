@@ -8,7 +8,11 @@
 
 module core_top #(
     parameter bit ENABLE_GENERAL_SOUND = 1'b0,
+`ifdef ENABLE_JTAG_DEBUG_BUILD
+    parameter bit ENABLE_JTAG_DEBUG    = 1'b1
+`else
     parameter bit ENABLE_JTAG_DEBUG    = 1'b0
+`endif
 ) (
 
 //

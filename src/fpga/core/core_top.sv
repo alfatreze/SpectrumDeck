@@ -7,7 +7,8 @@
 `default_nettype none
 
 module core_top #(
-    parameter bit ENABLE_GENERAL_SOUND = 1'b0
+    parameter bit ENABLE_GENERAL_SOUND = 1'b0,
+    parameter bit ENABLE_JTAG_DEBUG    = 1'b0
 ) (
 
 //
@@ -1780,7 +1781,9 @@ end
 
 ////////////////////   HID   ////////////////////
 
-wire [15:0] cont1_key_s = integration_sampled_pad[15:0];
+wire        jtag_pad_override_en;
+wire [15:0] jtag_pad_override_mask;
+wire [15:0] cont1_key_s = jtag_pad_override_en ? jtag_pad_override_mask : integration_sampled_pad[15:0];
 
 reg [4:0] key_data;
 initial begin
@@ -2739,6 +2742,42 @@ m4_save_bram #(
     .pico_wdata           ( pico_mem_wr ),
     .pico_rdata           ( save_bram_pico_rdata )
 );
+
+// Optional Virtual JTAG debug tap (ENABLE_JTAG_DEBUG=1 only; synthesizes zero gates when 0).
+generate
+if (ENABLE_JTAG_DEBUG) begin : gen_jtag_debug
+    wire jtag_allcomplete_pico;
+    synch_3 u_jtag_allcomplete_sync (
+        .i(dataslot_allcomplete),
+        .o(jtag_allcomplete_pico),
+        .clk(clk_pico),
+        .rise(),
+        .fall()
+    );
+    wire [31:0] jtag_telemetry = {
+        gfx_committed_mode[1:0],
+        fw_input_router_en,
+        jtag_allcomplete_pico,
+        rom_loaded,
+        integration_guest_reset_n,
+        ui_suppress_kemp,
+        jtag_pad_override_en,
+        fw_kempston[5:0],
+        vkb_state[1:0],
+        cont1_key_s[15:0]
+    };
+    sd_jtag_debug u_jtag_debug (
+        .clk_pico          ( clk_pico ),
+        .pico_reset_n      ( pico_reset_n ),
+        .telemetry_in      ( jtag_telemetry ),
+        .pad_override_en   ( jtag_pad_override_en ),
+        .pad_override_mask ( jtag_pad_override_mask )
+    );
+end else begin : gen_no_jtag_debug
+    assign jtag_pad_override_en   = 1'b0;
+    assign jtag_pad_override_mask = 16'd0;
+end
+endgenerate
 	 
 	 wire					o_ack_flag;
 

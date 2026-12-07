@@ -215,7 +215,7 @@ static bool load_payload_stream(sd_save_store *st, uint8_t slot, uint32_t plen) 
     if (st->data.global.default_preset >= SD_PRESET_CUSTOM) st->data.global.default_preset = SD_PRESET_KEMPSTON;
     if (st->data.global.cpu_speed > 4u) st->data.global.cpu_speed = 0u;
     if (st->data.global.stereo_mix > 3u) st->data.global.stereo_mix = 0u;
-    if (st->data.global.audio_fx > 2u) st->data.global.audio_fx = 0u;
+    if (st->data.global.audio_fx >= SD_AUDIO_FX_COUNT) st->data.global.audio_fx = 0u;
     uint8_t cnt = phdr[16];
     if (cnt > SD_SAVE_MAX_PROFILES) cnt = SD_SAVE_MAX_PROFILES;
     st->data.profile_count = cnt;
@@ -460,24 +460,24 @@ void sd_save_set_ovr_value(sd_release_profile *p, uint8_t bit, bool enabled, uin
 bool sd_save_get_audio_fx_ovr(const sd_release_profile *p, uint8_t *out_val) {
     if (out_val) *out_val = 0u;
     if (!p) return false;
-    uint8_t enc = (p->ovr_bits2 >> 4) & 3u;
-    if (enc == 0u) return false;
+    uint8_t enc = (p->ovr_bits2 >> 4) & 0x0Fu;
+    if (enc == 0u || enc > SD_AUDIO_FX_COUNT) return false;
     if (out_val) *out_val = (uint8_t)(enc - 1u);
     return true;
 }
 
 void sd_save_set_audio_fx_ovr(sd_release_profile *p, bool enabled, uint8_t val) {
     if (!p) return;
-    if (!enabled || val > 2u) {
-        p->ovr_bits2 &= (uint8_t)~0x30u;
+    if (!enabled || val >= SD_AUDIO_FX_COUNT) {
+        p->ovr_bits2 &= (uint8_t)~0xF0u;
         return;
     }
-    p->ovr_bits2 = (uint8_t)((p->ovr_bits2 & ~0x30u) | (((val + 1u) & 3u) << 4));
+    p->ovr_bits2 = (uint8_t)((p->ovr_bits2 & ~0xF0u) | (((val + 1u) & 0x0Fu) << 4));
 }
 
 bool sd_save_profile_has_overrides(const sd_release_profile *p) {
     if (!p) return false;
-    return (p->ovr_mask != 0u) || (((p->ovr_bits2 >> 4) & 3u) != 0u);
+    return (p->ovr_mask != 0u) || (((p->ovr_bits2 >> 4) & 0x0Fu) != 0u);
 }
 
 sd_global_settings sd_save_resolve_settings(const sd_persist_data *data, const uint8_t game_id[16],
@@ -487,7 +487,7 @@ sd_global_settings sd_save_resolve_settings(const sd_persist_data *data, const u
     if (out_model_override) *out_model_override = 0u;
     if (!data) return eff;
     eff = data->global;
-    if (eff.audio_fx > 2u) eff.audio_fx = 0u;
+    if (eff.audio_fx >= SD_AUDIO_FX_COUNT) eff.audio_fx = 0u;
     const sd_release_profile *p = sd_save_find_profile(data, game_id);
     if (!p) return eff;
     if (p->ovr_mask & SD_OVR_BORDER) eff.border_mode = sd_save_get_ovr_value(p, SD_OVR_BORDER);

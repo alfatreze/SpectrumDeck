@@ -102,7 +102,7 @@ set_false_path -from {core_top:ic|ULA:ULA|*} -to {core_top:ic|osdram:osdram|*}
 # is immutable until acknowledgement returns through three source-clock edges.
 # 20 ns max delay (including TimeQuest clock latency terms) is conservative
 # against the >=5 receiving-edge window. Review actual skew at fitted sign-off.
-foreach prefix {ic|integration|transport|command_link|request_box ic|integration|transport|command_link|receipt_box ic|integration|transport|result_link|completed ic|integration|transport|result_link|release_command ic|integration|transport|drain_link ic|integration|pad|transfer ic|integration_updates|updates ic|audio_mixer|control_crossing|settings} {
+foreach prefix {ic|integration|transport|command_link|request_box ic|integration|transport|command_link|receipt_box ic|integration|transport|result_link|completed ic|integration|transport|result_link|release_command ic|integration|transport|drain_link ic|integration|pad|transfer ic|integration_updates|updates ic|audio_mixer|control_crossing|settings ic|u_savestate|u_wr_box ic|u_savestate|u_rd_box} {
     set held [get_registers "$prefix|held_data*" ]
     set captured [get_registers "$prefix|dst_data*" ]
     set req [get_registers "$prefix|request_toggle" ]
@@ -172,3 +172,19 @@ set_false_path -to $audio_fifo_wraclr
 set m4_save_sync_dst [get_registers {ic|u_save_bram|u_sync_allcomplete|stage_1[0] ic|u_save_bram|u_sync_committed|stage_1[0]}]
 if {[get_collection_size $m4_save_sync_dst] != 2} { error "Expected two m4_save_bram synch_3 stage_1[0] flops" }
 set_false_path -from [get_clocks {clk_74a}] -to $m4_save_sync_dst
+
+# PROVED-BY: tests/formal/savestate_cdc/savestate_cdc.sby (toggle-ack CDC + 3-stage synch_3 across clk_74a <-> clk_sys)
+set ss_to_sys_sync [get_registers {ic|u_savestate|u_sync_pll_sys|stage_1[0] ic|u_savestate|u_sync_start_req|stage_1[0] ic|u_savestate|u_sync_load_req|stage_1[0] ic|u_savestate|u_sync_wr_empty|stage_1[0]}]
+set ss_to_74_sync  [get_registers {ic|u_savestate|u_sync_done_tgl|stage_1[0] ic|u_savestate|u_sync_rd_ack|stage_1[0]}]
+if {[get_collection_size $ss_to_sys_sync] != 4 || [get_collection_size $ss_to_74_sync] != 2} { error "Expected six u_savestate synch_3 stage_1[0] flops" }
+set_false_path -from [get_clocks {clk_74a}] -to $ss_to_sys_sync
+set_false_path -from [get_clocks {clk_sys}] -to $ss_to_74_sync
+set ss_done_err_src [get_registers {ic|u_savestate|done_err_sys}]
+set ss_done_dst     [get_registers {ic|u_savestate|savestate_start_ok ic|u_savestate|savestate_start_err ic|u_savestate|savestate_load_ok ic|u_savestate|savestate_load_err}]
+set ss_rd_tag_src   [get_registers {ic|u_savestate|rd_ack_tag_sys*}]
+set ss_rd_tag_dst   [get_registers {ic|u_savestate|cache_tag0* ic|u_savestate|cache_tag1*}]
+if {[get_collection_size $ss_done_err_src] != 1 || [get_collection_size $ss_done_dst] != 4 || [get_collection_size $ss_rd_tag_src] == 0 || [get_collection_size $ss_rd_tag_dst] == 0} { error "Missing u_savestate held payload CDC nodes" }
+set_max_delay -from $ss_done_err_src -to $ss_done_dst 20.000
+set_min_delay -from $ss_done_err_src -to $ss_done_dst 0.000
+set_max_delay -from $ss_rd_tag_src -to $ss_rd_tag_dst 20.000
+set_min_delay -from $ss_rd_tag_src -to $ss_rd_tag_dst 0.000

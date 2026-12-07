@@ -690,6 +690,24 @@ int main(int argc, char **argv) {
     assert(!sd_shell_step_live(&sh4, SD_BTN_L, 8192u, &gout));
     assert(sh4.vm.current == SD_VIEW_NONE && hw.committed_mode == SD_GFX_MODE_GUEST);
 
+    /* Verify high audio_fx modes (e.g. 12 = 8-Bit Crush) persist in global & ovr_bits2[7:4] */
+    sd_shell sh5;
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh5, &ops, &hw, &plat, 0u));
+    sh5.save.data.global.audio_fx = 11u; /* Slapback */
+    sd_release_profile *p5 = sd_save_find_or_create_profile(&sh5.save.data, sh5.active_game_id);
+    assert(p5 != NULL);
+    sd_save_set_audio_fx_ovr(p5, true, 12u); /* 8-Bit Crush */
+    assert(sd_save_commit(&sh5.save) == SD_SAVE_OK);
+    sd_shell sh6;
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh6, &ops, &hw, &plat, 0u));
+    assert(sh6.save.data.global.audio_fx == 11u);
+    assert(sd_shell_effective_settings(&sh6, NULL).audio_fx == 11u);
+    uint8_t ovr_fx = 0u;
+    assert(sd_save_get_audio_fx_ovr(sd_save_find_profile(&sh6.save.data, sh5.active_game_id), &ovr_fx));
+    assert(ovr_fx == 12u);
+
     /* 8. Randomized pad fuzzing under ASan+UBSan */
     plat.slot_ctx = &sd;
     sd.rom_present = false;

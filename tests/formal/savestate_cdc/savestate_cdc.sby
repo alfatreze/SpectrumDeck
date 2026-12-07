@@ -1,0 +1,28 @@
+[tasks]
+bmc
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 24
+cover: mode cover
+cover: depth 28
+multiclock on
+
+[engines]
+smtbmc z3
+
+[script]
+read -formal -sv common.v
+delete *bram_block_dp*
+read -formal -sv bram_stub.sv cdc_mailbox.sv sd_savestate_engine.sv savestate_cdc_top.sv
+prep -flatten -top savestate_cdc_top
+opt -purge
+
+[files]
+../../../src/fpga/apf/common.v
+../m4_save_cdc/bram_stub.sv
+../../../src/fpga/core/cdc_mailbox.sv
+../cdc_mailbox/cdc_mailbox_formal.svh
+../../../src/fpga/core/sd_savestate_engine.sv
+savestate_cdc_top.sv

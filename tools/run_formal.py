@@ -74,6 +74,7 @@ def run_bmc():
         ('cdc_mailbox', 'cdc_mailbox.sby'),
         ('companion_slot_router', 'companion_slot_router.sby'),
         ('m4_save_cdc', 'm4_save_cdc.sby'),
+        ('savestate_cdc', 'savestate_cdc.sby'),
     ]:
         rc, out = run_sby(FORMAL_DIR / name, sby_file, 'bmc', f'{name}_bmc')
         if rc != 0:
@@ -115,6 +116,25 @@ def run_bmc():
     )
     if not killed:
         raise RuntimeError('companion_slot_router mutant (leak catalog to native) survived!')
+    mutants += 1
+
+    killed = run_mutant_file(
+        'src/fpga/core/sd_savestate_engine.sv',
+        '                           pause_z80 && !rom_load && !snap_reset && !tape_req;',
+        '                           !rom_load && !snap_reset && !tape_req;',
+        FORMAL_DIR / 'savestate_cdc',
+        'savestate_cdc.sby',
+        'bmc',
+        'savestate_cdc_no_pause_guard',
+        extra_files=(
+            '../../../src/fpga/apf/common.v',
+            '../m4_save_cdc/bram_stub.sv',
+            '../../../src/fpga/core/cdc_mailbox.sv',
+            '../cdc_mailbox/cdc_mailbox_formal.svh',
+        ),
+    )
+    if not killed:
+        raise RuntimeError('sd_savestate_engine mutant (drop pause_z80 guard) survived!')
     mutants += 1
 
     return proofs, covers, mutants

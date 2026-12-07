@@ -840,7 +840,7 @@ static uint8_t global_setting_value(const sd_global_settings *g, uint8_t idx) {
     case 4u: return g->psg_mode & 1u;
     case 5u: return g->psg_stereo & 1u;
     case 6u: return g->stereo_mix & 3u;
-    default: return (g->audio_fx <= 2u) ? g->audio_fx : 0u;
+    default: return (g->audio_fx < SD_AUDIO_FX_COUNT) ? g->audio_fx : 0u;
     }
 }
 
@@ -889,7 +889,10 @@ static void settings_render(void *ctx, uint32_t dirty) {
 
     static const char *const k_cpu[5] = {"Original", "7 MHz", "14 MHz", "28 MHz", "56 MHz"};
     static const char *const k_mix[4] = {"None", "25%", "50%", "100%"};
-    static const char *const k_fx[3]  = {"Off", "Warm", "Room"};
+    static const char *const k_fx[SD_AUDIO_FX_COUNT] = {
+        "Off", "Warm", "Room", "Lounge", "Chorus", "Hall", "Wide",
+        "Arcade", "48K Speaker", "CRT TV", "Tape Deck", "Slapback", "8-Bit Crush"
+    };
     static const char *const k_mdl[4] = {"Auto", "48K", "128K", "Pentagon"};
     static const char *const k_tape_act[3] = {"Pause / Resume", "Prev Block", "Next Block"};
     static const char *const k_rst_act[3] = {"Warm Reset", "Cold Reset", "Issue NMI"};
@@ -931,7 +934,7 @@ static void settings_render(void *ctx, uint32_t dirty) {
             case 4u: vtext = raw ? "AY8910" : "YM2149"; break;
             case 5u: vtext = raw ? "ACB" : "ABC"; break;
             case 6u: vtext = (raw < 4u) ? k_mix[raw] : "None"; break;
-            default: vtext = (raw < 3u) ? k_fx[raw] : "Off"; break;
+            default: vtext = (raw < SD_AUDIO_FX_COUNT) ? k_fx[raw] : "Off"; break;
             }
             if (game_scope) {
                 fmt_ovr_val(val_buf, sizeof(val_buf), row_ovr, vtext);
@@ -1038,7 +1041,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
                         uint8_t cur_fx = 0u;
                         bool has_fx = sd_save_get_audio_fx_ovr(prof, &cur_fx);
                         uint8_t state = has_fx ? (uint8_t)(1u + cur_fx) : 0u;
-                        state = cycle_u8(state, 4u, dir);
+                        state = cycle_u8(state, (uint8_t)(SD_AUDIO_FX_COUNT + 1u), dir);
                         if (state == 0u) {
                             sd_save_set_audio_fx_ovr(prof, false, 0u);
                         } else {
@@ -1055,7 +1058,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
                 case 4u: g->psg_mode ^= 1u; break;
                 case 5u: g->psg_stereo ^= 1u; break;
                 case 6u: g->stereo_mix = cycle_u8(g->stereo_mix & 3u, 4u, dir); break;
-                default: g->audio_fx = cycle_u8((g->audio_fx <= 2u) ? g->audio_fx : 0u, 3u, dir); break;
+                default: g->audio_fx = cycle_u8((g->audio_fx < SD_AUDIO_FX_COUNT) ? g->audio_fx : 0u, SD_AUDIO_FX_COUNT, dir); break;
                 }
             }
         } else if (in_game) {

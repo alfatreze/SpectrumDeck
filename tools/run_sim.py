@@ -119,6 +119,13 @@ AUDIO_FX_RTL_FILES = [
     'tests/sim/tb_sd_audio_fx.sv',
 ]
 
+SAVESTATE_RTL_FILES = [
+    'src/fpga/apf/common.v',
+    'src/fpga/core/cdc_mailbox.sv',
+    'src/fpga/core/sd_savestate_engine.sv',
+    'tests/sim/tb_sd_savestate.sv',
+]
+
 
 def stage_dir(work, mutations=None, rtl_files=RTL_FILES):
     mutations = mutations or {}
@@ -369,7 +376,41 @@ def main():
             print('FAIL: sd_audio_fx saturation clamp mutant survived in Verilator!')
             return 1
 
-    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line} | {m3_line} | {m4_line} | {afx_line}); 7/7 mutants killed')
+    # Save State engine (Capture / APF Read Prefetch / Corrupt Reject / Full Restore)
+    with tempfile.TemporaryDirectory(prefix='sd_savestate_verilator_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=SAVESTATE_RTL_FILES)
+        rc, out = run_verilator(w, staged, top='tb_sd_savestate')
+        if rc != 0 or 'SAVESTATE_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Verilator sd_savestate_engine simulation failed')
+            return 1
+        ss_line = next(l for l in out.splitlines() if 'SAVESTATE_SIM PASS:' in l)
+
+    with tempfile.TemporaryDirectory(prefix='sd_savestate_icarus_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=SAVESTATE_RTL_FILES)
+        rc, out = run_icarus(w, staged, top='tb_sd_savestate')
+        if rc != 0 or 'SAVESTATE_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Icarus 4-state sd_savestate_engine simulation failed')
+            return 1
+
+    # Mutant 8: disable SDSS header magic rejection -> corrupt load must fail in Verilator
+    with tempfile.TemporaryDirectory(prefix='sd_savestate_mut8_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=SAVESTATE_RTL_FILES, mutations={
+            'src/fpga/core/sd_savestate_engine.sv': (
+                'if (hdr_magic_tmp != SS_MAGIC_BE ||',
+                'if (1\'b0 && hdr_magic_tmp != SS_MAGIC_BE ||',
+            ),
+        })
+        rc, _ = run_verilator(w, staged, top='tb_sd_savestate')
+        if rc == 0:
+            print('FAIL: sd_savestate_engine corrupt header mutant survived in Verilator!')
+            return 1
+
+    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line} | {m3_line} | {m4_line} | {afx_line} | {ss_line}); 8/8 mutants killed')
     return 0
 
 

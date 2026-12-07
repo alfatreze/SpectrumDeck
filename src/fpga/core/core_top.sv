@@ -497,6 +497,31 @@ wire        io_wr = ~nIORQ & ~nWR & nM1;
 wire        io_rd = ~nIORQ & ~nRD & nM1;
 wire        m1    = ~nM1 & ~nMREQ;
 
+wire         ss_pause_req;
+wire         ss_bus_active;
+wire  [24:0] ss_ram_addr;
+wire   [7:0] ss_ram_din;
+wire         ss_ram_rd;
+wire         ss_ram_we;
+wire [211:0] ss_reg;
+wire         ss_reg_set;
+wire   [7:0] ss_7ffd;
+wire   [7:0] ss_1ffd;
+wire   [7:0] ss_eff7;
+wire   [2:0] ss_p128k;
+wire   [2:0] ss_border;
+wire         ss_scr_copy;
+wire         ss_shadow_rom;
+wire         ss_ear_out;
+wire         ss_mic_out;
+wire   [4:0] ss_hw;
+wire         ss_hwset;
+wire         ss_ay_active;
+wire         ss_ay_wr;
+wire         ss_ay_bc;
+wire   [7:0] ss_ay_data;
+wire  [31:0] savestate_bridge_rdata;
+
 wire[211:0]	cpu_reg;  // IFF2, IFF1, IM, IY, HL', DE', BC', IX, HL, DE, BC, PC, SP, R, I, F', A', F, A
 wire [15:0] reg_DE  = cpu_reg[111:96];
 wire  [7:0] reg_A   = cpu_reg[7:0];
@@ -511,7 +536,7 @@ end
 // parent clock. Avoid a turbo/contention-dependent fabric clock on pause_z80.
 // Same-edge supervisor writes are consumed on this next parent-clock edge.
 always @(posedge clk_sys) begin
-	if (ce_cpu_p) pause_z80 <= pause_z80_req;
+	if (ce_cpu_p) pause_z80 <= pause_z80_req | ss_pause_req;
 end
 
 T80pa cpu
@@ -537,8 +562,8 @@ T80pa cpu
 	.DO(cpu_dout),
 	.DI(cpu_din),
 	.REG(cpu_reg),
-	.DIR(snap_REG),
-	.DIRSet(snap_REGSet)
+	.DIR(ss_reg_set ? ss_reg : snap_REG),
+	.DIRSet(snap_REGSet | ss_reg_set)
 );
 
 wire [7:0] cpu_din =  
@@ -623,45 +648,48 @@ always_comb begin
 		'b00: bridge_byte_in=bridge_wr_data[31:24];
 	endcase*/
 
-	casex({rom_load,snap_reset, load, tape_req, mmc_ram_en, page_special, addr[15:14]})			
-		//'b1_XXXX_X_XX: ram_addr = (ioctl_size_req=='h34000)?25'h14C000+ioctl_addr[24:0]:25'h150000+ioctl_addr[24:0];
-		'b1_XXXX_X_XX: ram_addr = rom_load_addr;
-		'b0_1XXX_X_XX: ram_addr = snap_addr;
-		'b0_01XX_X_XX: ram_addr = load_addr;
-		'b0_001X_X_XX: ram_addr = tape_addr;
-		'b0_0001_X_XX: ram_addr = { 4'b1000, mmc_ram_bank,                                     addr[12:0]};		
-		'b0_0000_0_00: ram_addr = { 3'b101,  page_rom,                                         addr[13:0]}; //ROM
-		'b0_0000_0_01: ram_addr = { 4'b0000, 3'd5,                                             addr[13:0]}; //Non-special page modes
-		'b0_0000_0_10: ram_addr = { 4'b0000, 3'd2,                                             addr[13:0]};
-		'b0_0000_0_11: ram_addr = { 1'b0,    page_ram,                                         addr[13:0]};
-		'b0_0000_1_00: ram_addr = { 4'b0000, |page_reg_plus3[2:1],                      2'b00, addr[13:0]}; //Special page modes
-		'b0_0000_1_01: ram_addr = { 4'b0000, |page_reg_plus3[2:1], &page_reg_plus3[2:1], 1'b1, addr[13:0]};
-		'b0_0000_1_10: ram_addr = { 4'b0000, |page_reg_plus3[2:1],                      2'b10, addr[13:0]};
-		'b0_0000_1_11: ram_addr = { 4'b0000, ~page_reg_plus3[2] & page_reg_plus3[1],    2'b11, addr[13:0]};
+	casex({rom_load,snap_reset, ss_bus_active, load, tape_req, mmc_ram_en, page_special, addr[15:14]})
+		'b1_XXXXX_X_XX: ram_addr = rom_load_addr;
+		'b0_1XXXX_X_XX: ram_addr = snap_addr;
+		'b0_01XXX_X_XX: ram_addr = ss_ram_addr;
+		'b0_001XX_X_XX: ram_addr = load_addr;
+		'b0_0001X_X_XX: ram_addr = tape_addr;
+		'b0_00001_X_XX: ram_addr = { 4'b1000, mmc_ram_bank,                                     addr[12:0]};
+		'b0_00000_0_00: ram_addr = { 3'b101,  page_rom,                                         addr[13:0]}; //ROM
+		'b0_00000_0_01: ram_addr = { 4'b0000, 3'd5,                                             addr[13:0]}; //Non-special page modes
+		'b0_00000_0_10: ram_addr = { 4'b0000, 3'd2,                                             addr[13:0]};
+		'b0_00000_0_11: ram_addr = { 1'b0,    page_ram,                                         addr[13:0]};
+		'b0_00000_1_00: ram_addr = { 4'b0000, |page_reg_plus3[2:1],                      2'b00, addr[13:0]}; //Special page modes
+		'b0_00000_1_01: ram_addr = { 4'b0000, |page_reg_plus3[2:1], &page_reg_plus3[2:1], 1'b1, addr[13:0]};
+		'b0_00000_1_10: ram_addr = { 4'b0000, |page_reg_plus3[2:1],                      2'b10, addr[13:0]};
+		'b0_00000_1_11: ram_addr = { 4'b0000, ~page_reg_plus3[2] & page_reg_plus3[1],    2'b11, addr[13:0]};
 	endcase
 
-	casex({rom_load,snap_reset, load, tape_req})
-		'b1_XXX: ram_din = ioctl_dout_sys;
-		'b0_1XX: ram_din = snap_data;
-		'b0_01X: ram_din = ioctl_dout_sys;
-		'b0_001: ram_din = 0;
-		'b0_000: ram_din = cpu_dout;
+	casex({rom_load,snap_reset, ss_bus_active, load, tape_req})
+		'b1_XXXX: ram_din = ioctl_dout_sys;
+		'b0_1XXX: ram_din = snap_data;
+		'b0_01XX: ram_din = ss_ram_din;
+		'b0_001X: ram_din = ioctl_dout_sys;
+		'b0_0001: ram_din = 0;
+		'b0_0000: ram_din = cpu_dout;
 	endcase
 
-	casex({rom_load,snap_reset, load, tape_req})
-		'b1_XXX: ram_rd = 0;
-		'b0_1XX: ram_rd = snap_rd;
-		'b0_01X: ram_rd = 0;
-		'b0_001: ram_rd = ~nMREQ;
-		'b0_000: ram_rd = ~nMREQ & ~nRD;		
+	casex({rom_load,snap_reset, ss_bus_active, load, tape_req})
+		'b1_XXXX: ram_rd = 0;
+		'b0_1XXX: ram_rd = snap_rd;
+		'b0_01XX: ram_rd = ss_ram_rd;
+		'b0_001X: ram_rd = 0;
+		'b0_0001: ram_rd = ~nMREQ;
+		'b0_0000: ram_rd = ~nMREQ & ~nRD;
 	endcase
 
-	casex({rom_load,snap_reset, load, tape_req})
-		'b1_XXX: ram_we = ioctl_wr_sys;
-		'b0_1XX: ram_we = snap_wr;
-		'b0_01X: ram_we = ioctl_wr_sys;
-		'b0_001: ram_we = 0;
-		'b0_000: ram_we = (mmc_ram_en | page_special | addr[15] | addr[14] | ((plusd_mem | mf128_mem) & addr[13])) & ~nMREQ & ~nWR;				
+	casex({rom_load,snap_reset, ss_bus_active, load, tape_req})
+		'b1_XXXX: ram_we = ioctl_wr_sys;
+		'b0_1XXX: ram_we = snap_wr;
+		'b0_01XX: ram_we = ss_ram_we;
+		'b0_001X: ram_we = ioctl_wr_sys;
+		'b0_0001: ram_we = 0;
+		'b0_0000: ram_we = (mmc_ram_en | page_special | addr[15] | addr[14] | ((plusd_mem | mf128_mem) & addr[13])) & ~nMREQ & ~nWR;
 	endcase
 end
 
@@ -780,7 +808,19 @@ always @(posedge clk_sys) begin
 			plus3 <= (status[12:10] == 4);
 		end
 	end else begin
-		if(snap_REGSet) begin
+		if(ss_reg_set) begin
+			page_reg       <= ss_7ffd;
+			page_reg_plus3 <= ss_1ffd;
+			page_reg_p1024 <= ss_eff7;
+			page_128k      <= ss_p128k;
+			page_scr_copy  <= ss_scr_copy;
+			shadow_rom     <= ss_shadow_rom;
+			p1024          <= (ss_hw[4:2] == 3'd1);
+			pf1024         <= (ss_hw[4:2] == 3'd2);
+			zx48           <= (ss_hw[4:2] == 3'd3);
+			plus3          <= (ss_hw[4:2] == 3'd4);
+		end
+		else if(snap_REGSet) begin
 			if((snap_hw == ARCH_ZX128) || (snap_hw == ARCH_P128) || (snap_hw == ARCH_ZX3)) page_reg <= snap_7ffd;
 			if(snap_hw == ARCH_ZX3) page_reg_plus3 <= snap_1ffd;
 		end
@@ -812,6 +852,11 @@ reg       mic_out;
 
 always @(posedge clk_sys) begin
 	if(reset) {ear_out, mic_out} <= 2'b00;
+	else if(ss_reg_set) begin
+		border_color <= ss_border;
+		ear_out      <= ss_ear_out;
+		mic_out      <= ss_mic_out;
+	end
 	else if(io_wr & ~addr[0]) begin
 		border_color <= cpu_dout[2:0];
 		ear_out <= cpu_dout[4]; 
@@ -854,9 +899,9 @@ turbosound turbosound
 	.RESET(aud_reset),
 	.CLK(clk_aud),
 	.CE(ce_ym),
-	.BDIR(snap_ay_active ? snap_ay_wr : psg_we),
-	.BC(snap_ay_active ? snap_ay_bc : addr[14]),
-	.DI(snap_ay_active ? snap_ay_data : cpu_dout),
+	.BDIR(ss_ay_active ? ss_ay_wr : (snap_ay_active ? snap_ay_wr : psg_we)),
+	.BC(ss_ay_active ? ss_ay_bc : (snap_ay_active ? snap_ay_bc : addr[14])),
+	.DI(ss_ay_active ? ss_ay_data : (snap_ay_active ? snap_ay_data : cpu_dout)),
 	.DO(psg_dout),
 
 	.ENABLE(~status[39]),
@@ -1518,7 +1563,7 @@ wire [MMIO_WORDS*32-1:0] mmio_live_words = {
     {16'h0,pico_dataslot_size_u},
     {31'h0,status_set},
     status[63:32],
-    {status[31:25], speed_set ? speed_req : 3'b000, status[21:13], arch_set ? arch : snap_hwset ? snap_hw : status[12:8], status[7:0]},
+    {status[31:25], speed_set ? speed_req : 3'b000, status[21:13], arch_set ? arch : snap_hwset ? snap_hw : ss_hwset ? ss_hw : status[12:8], status[7:0]},
     {16'h0,cont1_key_s}
 };
 wire mmio_read = pico_mem_valid && (pico_mem_wstrb == 0) &&
@@ -1779,7 +1824,7 @@ always @(posedge clk_sys) begin
 	else begin
 		if (status_ack) status_set<=0;	//turn off once ackowledged
 	end
-	status_set_req<=(speed_set|arch_set|snap_hwset);
+	status_set_req<=(speed_set|arch_set|snap_hwset|ss_hwset);
 	old_status_set_req<=status_set_req;
 end
 
@@ -2617,6 +2662,9 @@ always @(*) begin
         // bridge_rd_data <= example_device_data;
         bridge_rd_data <= 0;
     end
+    32'h400xxxxx: begin
+        bridge_rd_data <= savestate_bridge_rdata;
+    end
     32'h7xxxxxxx: begin
         bridge_rd_data <= {filenameram_a_dout[7:0], filenameram_a_dout[15:8], filenameram_a_dout[23:16], filenameram_a_dout[31:24]};
     end
@@ -2746,6 +2794,90 @@ m4_save_bram #(
     .pico_wstrb           ( pico_mem_wstrb ),
     .pico_wdata           ( pico_mem_wr ),
     .pico_rdata           ( save_bram_pico_rdata )
+);
+
+sd_savestate_engine #(
+    .SDRAM_BASE  ( 25'h200000 ),
+    .BRIDGE_BASE ( 32'h4000_0000 )
+) u_savestate (
+    .clk_74a              ( clk_74a ),
+    .pll_locked_74a       ( pll_core_locked_s ),
+    .clk_sys              ( clk_sys ),
+    .reset_sys            ( reset ),
+
+    .savestate_supported   ( savestate_supported ),
+    .savestate_addr        ( savestate_addr ),
+    .savestate_size        ( savestate_size ),
+    .savestate_maxloadsize ( savestate_maxloadsize ),
+    .savestate_start       ( savestate_start ),
+    .savestate_start_ack   ( savestate_start_ack ),
+    .savestate_start_busy  ( savestate_start_busy ),
+    .savestate_start_ok    ( savestate_start_ok ),
+    .savestate_start_err   ( savestate_start_err ),
+    .savestate_load        ( savestate_load ),
+    .savestate_load_ack    ( savestate_load_ack ),
+    .savestate_load_busy   ( savestate_load_busy ),
+    .savestate_load_ok     ( savestate_load_ok ),
+    .savestate_load_err    ( savestate_load_err ),
+
+    .bridge_wr             ( bridge_wr ),
+    .bridge_rd             ( bridge_rd ),
+    .bridge_addr           ( bridge_addr ),
+    .bridge_wr_data        ( bridge_wr_data ),
+    .bridge_rd_data        ( savestate_bridge_rdata ),
+
+    .ext_capture_req       ( 1'b0 ),
+    .ext_restore_req       ( 1'b0 ),
+    .ext_busy              ( ),
+    .ext_ok                ( ),
+    .ext_err               ( ),
+
+    .cpu_reg               ( cpu_reg ),
+    .page_reg              ( page_reg ),
+    .page_reg_plus3        ( page_reg_plus3 ),
+    .page_reg_p1024        ( page_reg_p1024 ),
+    .page_128k             ( page_128k ),
+    .border_color          ( border_color ),
+    .page_scr_copy         ( page_scr_copy ),
+    .shadow_rom            ( shadow_rom ),
+    .ear_out               ( ear_out ),
+    .mic_out               ( mic_out ),
+    .status_arch           ( status[12:8] ),
+
+    .psg_we                ( psg_we ),
+    .psg_bc                ( addr[14] ),
+    .cpu_dout              ( cpu_dout ),
+
+    .ss_reg                ( ss_reg ),
+    .ss_reg_set            ( ss_reg_set ),
+    .ss_7ffd               ( ss_7ffd ),
+    .ss_1ffd               ( ss_1ffd ),
+    .ss_eff7               ( ss_eff7 ),
+    .ss_p128k              ( ss_p128k ),
+    .ss_border             ( ss_border ),
+    .ss_scr_copy           ( ss_scr_copy ),
+    .ss_shadow_rom         ( ss_shadow_rom ),
+    .ss_ear_out            ( ss_ear_out ),
+    .ss_mic_out            ( ss_mic_out ),
+    .ss_hw                 ( ss_hw ),
+    .ss_hwset              ( ss_hwset ),
+    .ss_ay_active          ( ss_ay_active ),
+    .ss_ay_wr              ( ss_ay_wr ),
+    .ss_ay_bc              ( ss_ay_bc ),
+    .ss_ay_data            ( ss_ay_data ),
+
+    .ss_pause_req          ( ss_pause_req ),
+    .pause_z80             ( pause_z80 ),
+    .rom_load              ( rom_load ),
+    .snap_reset            ( snap_reset ),
+    .tape_req              ( tape_req ),
+    .ss_bus_active         ( ss_bus_active ),
+    .ss_ram_addr           ( ss_ram_addr ),
+    .ss_ram_din            ( ss_ram_din ),
+    .ss_ram_rd             ( ss_ram_rd ),
+    .ss_ram_we             ( ss_ram_we ),
+    .ram_dout              ( ram_dout ),
+    .ram_ready             ( ram_ready )
 );
 
 // Optional Virtual JTAG debug tap (ENABLE_JTAG_DEBUG=1 only; synthesizes zero gates when 0).
@@ -3138,7 +3270,7 @@ end*/
 
       .vol_att(0),
       .mix(status[3:2]),
-      .audio_fx(status[44:43]),
+      .audio_fx(status[46:43]),
 
       .is_signed(1),
       .core_l(audio_buffer_l),

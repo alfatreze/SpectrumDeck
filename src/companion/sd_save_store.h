@@ -50,7 +50,8 @@ enum {
 enum {
     SD_ESC_START_SELECT_300 = 0u,
     SD_ESC_SELECT_600 = 1u,
-    SD_ESC_L_START_300 = 2u
+    SD_ESC_L_START_300 = 2u,
+    SD_AUDIO_FX_COUNT = 13u
 };
 
 typedef enum {

@@ -245,6 +245,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAIL: missing Tamzen license {tamzen_lic}")
         return 1
     shutil.copyfile(tamzen_lic, assets_core / "Tamzen-LICENSE.txt")
+    splash_src = ROOT / "assets" / "branding" / "splash.bin"
+    if not splash_src.is_file():
+        print(f"FAIL: missing boot splash {splash_src}")
+        return 1
+    shutil.copyfile(splash_src, assets_core / "splash.bin")
     fixture_dir = ROOT / "fixtures" / "library-v1"
     for asset_name in ("index.bin", "artwork.bin"):
         dst_asset = assets_core / asset_name

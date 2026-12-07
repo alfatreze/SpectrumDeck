@@ -18,6 +18,7 @@ enum {
     SD_SLOT_TAPE = 2u,
     SD_SLOT_SNAPSHOT = 4u,
     SD_SLOT_INDEX = 0x1000u,
+    SD_SLOT_SPLASH = 0x1007u,
     SD_SLOT_ROM = 0x0200u
 };
 

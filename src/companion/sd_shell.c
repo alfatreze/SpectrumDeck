@@ -1006,6 +1006,53 @@ static void render_and_present(sd_shell *sh) {
     sd_shell_render_current(sh);
 }
 
+static void show_boot_splash(sd_shell *sh) {
+    sd_gfx_set_ui_palette(&sh->gfx);
+    bool loaded = false;
+    if (sh->plat.slot_read) {
+        uint8_t hdr[16];
+        static const uint8_t k_magic[8] = {'S', 'D', 'K', 'S', 'P', 'L', '1', '\0'};
+        if (sh->plat.slot_read(sh->plat.slot_ctx, SD_SLOT_SPLASH, 0u, hdr, 16u) &&
+            sd_memcmp(hdr, k_magic, 8u) == 0 &&
+            ((uint16_t)hdr[8] | ((uint16_t)hdr[9] << 8)) == SD_GFX_WIDTH &&
+            ((uint16_t)hdr[10] | ((uint16_t)hdr[11] << 8)) == SD_GFX_HEIGHT &&
+            sh->plat.slot_read(sh->plat.slot_ctx, SD_SLOT_SPLASH, 16u, sh->cover_pal, 672u)) {
+            sd_gfx_set_cover_palette(&sh->gfx, sh->cover_pal);
+            loaded = true;
+            uint8_t chunk[512];
+            uint32_t sd_off = 16u + 672u;
+            for (uint16_t strip = 0u; strip < 18u && loaded; strip++) {
+                uint32_t sram_off = 0u;
+                for (uint8_t blk = 0u; blk < 10u; blk++) {
+                    if (!sh->plat.slot_read(sh->plat.slot_ctx, SD_SLOT_SPLASH, sd_off, chunk, 512u) ||
+                        !sd_gfx_sram_write(&sh->gfx, SD_SRAM_COVER_ADDR + sram_off, chunk, 512u)) {
+                        loaded = false;
+                        break;
+                    }
+                    sd_off += 512u;
+                    sram_off += 512u;
+                }
+                if (loaded) {
+                    sd_gfx_blit_indexed(&sh->gfx, 0u, (uint16_t)(strip * 16u),
+                                        SD_GFX_WIDTH, 16u, SD_SRAM_COVER_ADDR, SD_GFX_WIDTH, 5120u);
+                    sd_gfx_drain(&sh->gfx, 50000u);
+                }
+            }
+        }
+    }
+    if (!loaded) {
+        sd_gfx_fill_rect(&sh->gfx, 0u, 0u, SD_GFX_WIDTH, SD_GFX_HEIGHT, SD_COL_INK);
+        sd_gfx_sram_write(&sh->gfx, SD_SRAM_WORDMARK_ADDR, sd_wordmark_bitmap, SD_WORDMARK_BYTES);
+        sd_gfx_expand_mono(&sh->gfx, 78u, 120u, SD_WORDMARK_W, SD_WORDMARK_H,
+                           SD_SRAM_WORDMARK_ADDR, SD_WORDMARK_STRIDE, SD_WORDMARK_BYTES, SD_COL_PAPER);
+        for (uint16_t i = 0u; i < 4u; i++) {
+            sd_gfx_fill_rect(&sh->gfx, (uint16_t)(78u + i * 41u), 148u, 41u, 4u,
+                             (uint8_t)(SD_COL_RED + i));
+        }
+    }
+    sd_gfx_present(&sh->gfx, SD_GFX_MODE_LIBRARY, 50000u);
+}
+
 bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
                    const sd_shell_platform *plat, uint32_t catalog_file_bytes) {
     if (!sh || !gfx_ops || !plat) {
@@ -1020,6 +1067,8 @@ bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
     sh->plat = *plat;
     sh->catalog_file_bytes = catalog_file_bytes;
     sh->gfx = probe_gfx;
+
+    show_boot_splash(sh);
 
     sd_save_load(&sh->save, plat->save_ops.read_bytes ? &plat->save_ops : NULL, plat->save_ctx);
     sd_router_init(&sh->router, sh->save.data.global.escape_mode);

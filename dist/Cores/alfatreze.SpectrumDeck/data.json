@@ -154,6 +154,17 @@
                 ],
                 "size_maximum": 16384,
                 "address": "0x80000000"
+            },
+            {
+                "name": "Boot Splash",
+                "id": "0x1007",
+                "required": false,
+                "deferload": true,
+                "parameters": 10,
+                "filename": "splash.bin",
+                "extensions": [
+                    "bin"
+                ]
             }
         ]
     }

@@ -692,6 +692,17 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('text', x=px + 8, baseline=py + ph - 6, text='A Send   D-Pad Aim   B/L Close', font=f12r, color=2)
     screens['m6_radial_overlay'] = _commit(r, out_dir, 'm6_radial_overlay', background=spectrum_bg)
 
+    # ---- FULL-SCREEN 320x288 COLD BOOT SPLASH (SDKSPL1 / slot 0x1007) ----
+    import build_boot_splash
+    splash_bin = ROOT / 'assets/branding/splash.bin'
+    splash_pal224, splash_pix = build_boot_splash.decode_splash_bin(splash_bin.read_bytes())
+    r = Renderer()
+    r.submit('palette', colors=UI_PALETTE_32 + splash_pal224)
+    for y in range(0, HEIGHT, 16):
+        row_slice = splash_pix[y * WIDTH : (y + 16) * WIDTH]
+        r.submit('blit', x=0, y=y, w=WIDTH, h=16, pixels=row_slice)
+    screens['boot_splash'] = _commit(r, out_dir, 'boot_splash')
+
     input_files = [
         fixture / 'index.bin',
         fixture / 'artwork.bin',
@@ -700,6 +711,7 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
         fontroot / 'tamzen-12-bold.bin',
         fontroot / 'tamzen-14-bold.bin',
         fontroot / 'tamzen-20-bold.bin',
+        splash_bin,
         Path(__file__),
     ]
     inputs_sha = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in input_files}

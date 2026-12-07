@@ -100,6 +100,7 @@ class RendererTests(unittest.TestCase):
                     'm6_load_error',
                     'm6_game_settings',
                     'm6_radial_overlay',
+                    'boot_splash',
                 },
             )
             self.assertEqual(manifest['screens']['library']['coverSize'], [72, 104])

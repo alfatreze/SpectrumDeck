@@ -94,6 +94,7 @@ def gather_copy_ops(
         "tamzen-14-bold.bin",
         "tamzen-20-bold.bin",
         "Tamzen-LICENSE.txt",
+        "splash.bin",
     ):
         src_asset = local_assets_core / fname
         if src_asset.is_file():

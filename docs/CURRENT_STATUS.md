@@ -3,6 +3,10 @@
 **Updated:** 2026-12-07 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M6 Live Overlay, Tape Accuracy & Matrix (`M4` & `M5` signed off on Pocket hardware, `AT-026`)**
 
 ## Verified Working Baseline
+- **M6 Clean Release Fit (`fit-1796613049-m6-fit1`, 16/16 GREEN) & `0.6.0-m6` Package (`quartus`, `host`, `AT-027`):**
+  - Bundled `6127b88` (Library cover-reveal live-loop fix) + `12d4288` (`tzxplayer.vhd` unhandled-block & zero-length underflow fixes from `docs/issues/006`) into clean release revision `ap_core` (`ENABLE_JTAG_DEBUG = 0`, remote `/home/taualpha/spectrumdeck-m6-fit1`).
+  - Map gate (`fit-1796611756-m6-map1`) and full 4-corner fit (`fit-1796613049-m6-fit1`) passed **16/16 4-corner STA checks GREEN** (`Slow 85C` setup **`+0.326 ns`** [`+0.188 ns` vs `m4-fit2`], `Fast 0C` hold **`+0.066 ns`** [`+0.044 ns` vs `m4-fit2`], `0.000 ns` TNS, `0` Critical/SDC warnings; **`15,734 / 18,480` ALMs `85.1%`**, **`197 / 308` M10Ks `64.0%`**, `0` MLAB bits).
+  - Reversed `build/core.rbf_r` (`1,833,212 B`, SHA-256 `7a16bef8d956d7b665cd11b015040bab1c83454ce595e90e743ebf05493e3f93`) and packaged `build/releases/alfatreze.SpectrumDeck_0.6.0-m6_2026-12-07.zip` (`apdt lint` `0`E/`0`W, `apdt verify-bitstream` `match`). Ready for JTAG `.sof` test or SD card install + M6 compatibility matrix.
 - **M4 & M5 Pocket Hardware Sign-Off + JTAG Debug Stack (`pocket`, `quartus`, `simulation`, `host`, `AT-026`):**
   - Built host JTAG CLI + `controls.sav` `SDEKSAV1` A/B CRC verifier (`tools/jtag_pocket.py`), zero-overhead gated Virtual JTAG tap (`ENABLE_JTAG_DEBUG=0` default, `src/fpga/core/sd_jtag_debug.sv`, `9e8ac3f`), and debug revision `ap_core_jtag` (`fit-1796586421-m4-jtag-fit1` -> `ap_core_jtag.sof`).
   - Flashed via `apdt 0.5.10` `apdt jtag flash`, verified `0x53444A31` (`"SDJ1"`), and caught/fixed `sd_shell_step_cover_reveal()` omission in `sd_shell_step_live()` (`6127b88`) via fast `apdt quartus-fit run --update-mif` (`fit-1796610356-m4-jtag-mif1`), verifying smooth Library cover transitions on Pocket.
@@ -35,6 +39,6 @@
 - **Local Toolchain & Tooling Directive (`host`):** `python3` (3.11), `make`, `iverilog`, `verilator`, `sby` (0.71), `yosys` (0.70+), `z3`, `clang` 23.1.5 + `ld.lld` (`ghdl` missing locally). Pocket card/package operations use `apdt` CLI per owner directive.
 
 ## Active Blockers & Next Gate
-1. **M6 Tape Accuracy & Release Fit (`ROADMAP.md`):** Apply & verify `tzxplayer.vhd` unhandled-block and zero-length underflow fixes (`docs/issues/006`), complete M6 verification matrix, and cut the clean M6 release fit (`ENABLE_JTAG_DEBUG = 0`) carrying the `6127b88` Library cover-transition fix + M6 RTL improvements onto `/Volumes/Pock`.
+1. **M6 Pocket Hardware Verification (`0.6.0-m6`, `ROADMAP.md`):** Flash `build/quartus-m6-fit1/ap_core.sof` over JTAG or install `0.6.0-m6` (`7a16bef8d956...`) onto `/Volumes/Pock`, then run the M6 compatibility matrix (`48K`/`128K`/`Pentagon`, `.tap`/raw `.tzx`/`.z80`/`.sna`, Bordered/Borderless, `tzxplayer` unhandled/zero-length `.tzx` regression check).
 2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before final M8 release sign-off.
 3. **External VHDL Z80/Spectrum Validation (deferred):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).

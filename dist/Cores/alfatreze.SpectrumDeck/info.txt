@@ -1,4 +1,4 @@
-SpectrumDeck (0.5.0-m4)
+SpectrumDeck (0.6.0-m6)
 Author: alfatreze
 
 * M2 256 KB Async SRAM 320x240 Cover UI & Helios-lite Companion

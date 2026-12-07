@@ -149,7 +149,14 @@ static void verify_open_catalog_invariants(sd_catalog *c, size_t buf_len) {
     assert(c->release_stride >= 80u);
     assert((uint64_t)c->release_offset == 64ULL + (uint64_t)c->games * c->game_stride);
     assert((uint64_t)c->string_offset == (uint64_t)c->release_offset + (uint64_t)c->releases * c->release_stride);
-    assert((uint64_t)c->string_offset + c->string_bytes + (c->has_nav ? 248ULL : 0ULL) == c->file_bytes);
+    assert((uint64_t)c->string_offset + c->string_bytes +
+           (c->has_nav ? 248ULL : 0ULL) +
+           (c->has_ctl ? 16ULL + (uint64_t)c->ctl_count * c->ctl_stride : 0ULL) == c->file_bytes);
+    if (c->has_ctl) {
+        sd_ctl_entry ce;
+        memset(&ce, 0, sizeof(ce));
+        (void)sd_catalog_find_controls(c, 0, &ce);
+    }
     if (c->has_nav) {
         for (unsigned i = 0; i < 27u; ++i) {
             assert(c->az_jump[i] == 0xffffffffu || c->az_jump[i] < c->games);

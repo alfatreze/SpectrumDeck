@@ -21,6 +21,7 @@ typedef enum {
     SD_VIEW_SETTINGS = 10,
     SD_VIEW_CONFIRM_STOP = 11,
     SD_VIEW_LOAD_ERROR = 12,
+    SD_VIEW_RADIAL = 13,
     SD_VIEW_COUNT
 } sd_view_id;
 

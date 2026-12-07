@@ -655,6 +655,41 @@ int main(int argc, char **argv) {
     assert(sh3.save.data.global.fast_tape == 0u);
     assert(sh3.save.data.global.audio_fx == 1u);
 
+    /* 7c. Universal Controls: Default L opens Quick Wheel (SD_VIEW_RADIAL), aim + fire + L close */
+    memset(g_mock_bram, 0, sizeof(g_mock_bram));
+    g_mock_bram_ready = true;
+    sd_shell sh4;
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh4, &ops, &hw, &plat, 0u));
+    sh4.sel_release.format = SD_FMT_TAP; sh4.sel_release.bytes = 12345u; sh4.sel_release.model = 2u;
+    snprintf(sh4.sel_release.path, sizeof(sh4.sel_release.path), "games/monty.tap");
+    assert(!sd_shell_step_live(&sh4, 0u, 7990u, &gout));
+    assert(sd_shell_step_live(&sh4, SD_BTN_A, 8000u, &gout));
+    sd_shell_finish_launch(&sh4, false, false, 8000u);
+    assert(sh4.guest_running && sh4.vm.current == SD_VIEW_NONE);
+    assert(!sd_shell_step_live(&sh4, 0u, 8016u, &gout));
+    /* Default L opens SD_VIEW_RADIAL in OVERLAY mode */
+    assert(!sd_shell_step_live(&sh4, SD_BTN_L, 8032u, &gout));
+    assert(sh4.vm.current == SD_VIEW_RADIAL && hw.committed_mode == SD_GFX_MODE_OVERLAY);
+    assert(!sd_shell_step_live(&sh4, 0u, 8048u, &gout));
+    assert(sh4.radial_sel == 0u); /* N */
+    /* Aim Right -> NE (1), Down -> E (2), A sends pulse & returns to guest */
+    assert(!sd_shell_step_live(&sh4, SD_BTN_RIGHT, 8064u, &gout));
+    assert(sh4.radial_sel == 1u);
+    assert(!sd_shell_step_live(&sh4, 0u, 8080u, &gout));
+    assert(!sd_shell_step_live(&sh4, SD_BTN_DOWN, 8096u, &gout));
+    assert(sh4.radial_sel == 2u);
+    assert(!sd_shell_step_live(&sh4, 0u, 8112u, &gout));
+    assert(!sd_shell_step_live(&sh4, SD_BTN_A, 8128u, &gout));
+    assert(sh4.vm.current == SD_VIEW_NONE && hw.committed_mode == SD_GFX_MODE_GUEST);
+    assert(!sd_shell_step_live(&sh4, 0u, 8144u, &gout));
+    /* Re-open via L and close via L */
+    assert(!sd_shell_step_live(&sh4, SD_BTN_L, 8160u, &gout));
+    assert(sh4.vm.current == SD_VIEW_RADIAL);
+    assert(!sd_shell_step_live(&sh4, 0u, 8176u, &gout));
+    assert(!sd_shell_step_live(&sh4, SD_BTN_L, 8192u, &gout));
+    assert(sh4.vm.current == SD_VIEW_NONE && hw.committed_mode == SD_GFX_MODE_GUEST);
+
     /* 8. Randomized pad fuzzing under ASan+UBSan */
     plat.slot_ctx = &sd;
     sd.rom_present = false;

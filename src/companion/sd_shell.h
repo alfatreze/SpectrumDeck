@@ -146,7 +146,13 @@ typedef struct {
     char load_error_reason[48];
     char load_error_hint[48];
     bool load_error_can_retry;
+    bool has_game_ctl;
+    sd_ctl_entry game_ctl;
+    uint8_t active_ctl_scheme;
+    uint8_t radial_sel;
 } sd_shell;
+
+void sd_shell_load_game_controls(sd_shell *sh, uint32_t game_index, const uint8_t game_id[16]);
 
 bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
                    const sd_shell_platform *plat, uint32_t catalog_file_bytes);

@@ -14,12 +14,51 @@ typedef enum { SD_CAT_OK, SD_CAT_IO, SD_CAT_INVALID, SD_CAT_RANGE, SD_CAT_CHANGE
  * result is an I/O failure. Caller owns transport timeout, cancel and drain. */
 typedef sd_catalog_result (*sd_catalog_poll_read_fn)(void *, uint32_t, void *, uint32_t);
 typedef struct {
+    uint8_t kind;
+    uint8_t behavior;
+    uint8_t code;
+    uint8_t flags;
+} sd_ctl_bind;
+
+typedef struct {
+    uint8_t code;
+    uint8_t flags;
+    uint8_t hold_10ms;
+    uint8_t gap_10ms;
+} sd_ctl_macro_step;
+
+typedef struct {
+    sd_ctl_bind bind;
+    char label[8];
+} sd_ctl_radial_slot;
+
+typedef struct {
+    char name[12];
+    sd_ctl_bind bindings[10];
+} sd_ctl_scheme;
+
+typedef struct {
+    uint32_t game_index;
+    uint8_t scheme_count;
+    uint8_t default_scheme;
+    uint8_t radial_count;
+    uint8_t macro_len;
+    sd_ctl_scheme schemes[2];
+    sd_ctl_bind layer_binds[4];
+    sd_ctl_macro_step macro[4];
+    sd_ctl_radial_slot radial[8];
+} sd_ctl_entry;
+
+typedef struct {
     sd_catalog_read_fn read;
     void *context;
     uint32_t file_bytes, generation, games, releases;
     uint32_t game_offset, release_offset, string_offset, string_bytes;
     uint16_t game_stride, release_stride, minor;
     bool has_nav;
+    bool has_ctl;
+    uint32_t ctl_offset, ctl_count;
+    uint16_t ctl_stride;
     uint32_t az_jump[27], collection_names[32];
     uint8_t header[64];
     bool valid;
@@ -136,6 +175,7 @@ void sd_catalog_cached_page_cancel(sd_catalog_cached_page_read *);
 sd_catalog_result sd_catalog_open(sd_catalog *, sd_catalog_read_fn, void *, uint32_t);
 sd_catalog_result sd_catalog_get_page(sd_catalog *, uint32_t, sd_catalog_page *);
 sd_catalog_result sd_catalog_get_release(sd_catalog *, uint32_t, sd_catalog_release *);
+sd_catalog_result sd_catalog_find_controls(sd_catalog *, uint32_t, sd_ctl_entry *);
 void sd_catalog_cache_clear(sd_catalog_page_cache *);
 sd_catalog_result sd_catalog_cached_page(sd_catalog *, sd_catalog_page_cache *, uint32_t, sd_catalog_page *);
 #endif

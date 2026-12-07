@@ -143,8 +143,8 @@ void sd_save_fill_preset(uint8_t preset_id, sd_btn_binding out_bindings[SD_SAVE_
         out_bindings[7] = mk_bind(SD_BIND_ZX_KEY, SD_BEHAV_HOLD, 36u, 0u);  /* SYM */
         break;
     }
-    out_bindings[8] = mk_bind(SD_BIND_ZX_KEY, SD_BEHAV_HOLD, 0u, 0u);  /* CAPS */
-    out_bindings[9] = mk_bind(SD_BIND_ZX_KEY, SD_BEHAV_HOLD, 35u, 0u); /* SPACE */
+    out_bindings[8] = mk_bind(SD_BIND_RADIAL, SD_BEHAV_HOLD, 0u, 0u);  /* L -> Quick Wheel */
+    out_bindings[9] = mk_bind(SD_BIND_ZX_KEY, SD_BEHAV_HOLD, 35u, 0u); /* R -> SPACE */
 
     if (out_actions) {
         set_action(&out_actions[0], mk_bind(SD_BIND_ZX_KEY, SD_BEHAV_PULSE, 15u, 0u), "KEY 1");

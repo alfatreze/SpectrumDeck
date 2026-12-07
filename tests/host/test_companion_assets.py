@@ -124,6 +124,71 @@ class CatalogTests(unittest.TestCase):
         data = recalc_index(c.HEADER.pack(*fields) + payload)
         self.assertEqual(c.decode_catalog(data)['version'], [1, 2])
 
+    def test_ctl1_v12_round_trip_and_corruption(self):
+        m_v12 = copy.deepcopy(self.manifest)
+        kemp_binds = [
+            {'kind': 'kempston', 'code': 3},
+            {'kind': 'kempston', 'code': 2},
+            {'kind': 'kempston', 'code': 1},
+            {'kind': 'kempston', 'code': 0},
+            {'kind': 'kempston', 'code': 4},
+            {'kind': 'zx', 'code': 15, 'behavior': 'pulse'},
+            {'kind': 'zx', 'code': 16, 'behavior': 'pulse'},
+            {'kind': 'zx', 'code': 30, 'behavior': 'pulse'},
+            {'kind': 'radial'},
+            {'kind': 'zx', 'code': 35},
+        ]
+        qaop_binds = [
+            {'kind': 'zx', 'code': 10}, {'kind': 'zx', 'code': 5},
+            {'kind': 'zx', 'code': 26}, {'kind': 'zx', 'code': 25},
+            {'kind': 'zx', 'code': 35}, {'kind': 'none'}, {'kind': 'none'}, {'kind': 'none'},
+            {'kind': 'radial'}, {'kind': 'zx', 'code': 35},
+        ]
+        m_v12['games'][2]['controls'] = {
+            'defaultScheme': 0,
+            'schemes': [
+                {'name': 'Kempston', 'bindings': kemp_binds},
+                {'name': 'QAOP+Spc', 'bindings': qaop_binds},
+            ],
+            'layerBinds': [
+                {'kind': 'zx', 'code': 30, 'behavior': 'pulse'},
+                {'kind': 'zx', 'code': 35, 'behavior': 'pulse'},
+                {'kind': 'zx', 'code': 15, 'behavior': 'pulse'},
+                {'kind': 'zx', 'code': 16, 'behavior': 'pulse'},
+            ],
+            'macro': [
+                {'code': 15, 'holdMs': 50, 'gapMs': 40},
+                {'code': 30, 'holdMs': 60, 'gapMs': 0},
+            ],
+            'radial': [
+                {'label': 'START', 'bind': {'kind': 'zx', 'code': 15, 'behavior': 'pulse'}},
+                {'label': 'KEYS', 'bind': {'kind': 'zx', 'code': 16, 'behavior': 'pulse'}},
+                {'label': 'PAUSE', 'bind': {'kind': 'zx', 'code': 0, 'behavior': 'pulse'}},
+            ],
+        }
+        blob = c.compile_catalog(m_v12, FIXTURE, True, self.art, minor=2)
+        dec = c.decode_catalog(blob)
+        self.assertEqual(dec['version'], [1, 2])
+        self.assertEqual(c.HEADER.unpack_from(blob)[-1], c.FLAG_V11_NAV | c.FLAG_V12_CTL)
+        self.assertEqual(len(dec['controls']), 1)
+        ent = dec['controls'][0]
+        self.assertEqual(ent['gameIndex'], 2)
+        self.assertEqual([s['name'] for s in ent['schemes']], ['Kempston', 'QAOP+Spc'])
+        self.assertEqual(ent['macro'][0]['code'], 15)
+        self.assertEqual(len(ent['radial']), 3)
+        self.assertEqual(ent['radial'][0]['label'], 'START')
+
+        # Mutate CTL1 magic and re-sign CRC -> must fail decode
+        ctl_off = len(blob) - (c.CTL_HEADER.size + c.CTL_ENTRY_BYTES)
+        bad = bytearray(blob)
+        struct.pack_into('<4s', bad, ctl_off, b'BAD!')
+        with self.assertRaisesRegex(ValueError, 'CTL1 header'):
+            c.decode_catalog(recalc_index(bad))
+
+        # Game without --minor 2 still cannot embed v1.2 controls
+        with self.assertRaisesRegex(ValueError, 'minor=2'):
+            c.compile_catalog(m_v12, FIXTURE, True, self.art, minor=1)
+
     def test_cp437_and_unsafe_paths(self):
         for path in ('../evil', '/etc/passwd', 'x//y', 'x/./y', 'x\\y', 'C:evil', 'x\0y', 'x\ny',
                      'games/日本語.tap', 'games/🎮.tap'):

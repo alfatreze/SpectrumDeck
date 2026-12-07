@@ -22,7 +22,9 @@ enum {
     SD_BIND_NONE = 0u,
     SD_BIND_ZX_KEY = 1u,
     SD_BIND_KEMPSTON = 2u,
-    SD_BIND_LAYER = 3u
+    SD_BIND_LAYER = 3u,
+    SD_BIND_RADIAL = 4u,
+    SD_BIND_MACRO = 5u
 };
 
 enum {

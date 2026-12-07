@@ -389,6 +389,36 @@ static void set_active_game_context(sd_shell *sh, const uint8_t game_id[16], con
     sh->loading_title[n] = '\0';
 }
 
+void sd_shell_load_game_controls(sd_shell *sh, uint32_t game_index, const uint8_t game_id[16]) {
+    if (!sh) return;
+    sh->has_game_ctl = false;
+    sh->active_ctl_scheme = 0u;
+    sh->radial_sel = 0u;
+    if (game_id && sh->has_catalog && sh->cat.has_ctl && game_index < sh->cat.games) {
+        if (sd_catalog_find_controls(&sh->cat, game_index, &sh->game_ctl) == SD_CAT_OK) {
+            sh->has_game_ctl = true;
+            sh->active_ctl_scheme =
+                (sh->game_ctl.default_scheme < sh->game_ctl.scheme_count)
+                    ? sh->game_ctl.default_scheme
+                    : 0u;
+        }
+    }
+    if (sh->has_game_ctl) {
+        sd_btn_binding lb[4];
+        for (uint32_t i = 0u; i < 4u; i++) {
+            lb[i].kind = sh->game_ctl.layer_binds[i].kind;
+            lb[i].behavior = sh->game_ctl.layer_binds[i].behavior;
+            lb[i].code = sh->game_ctl.layer_binds[i].code;
+            lb[i].flags = sh->game_ctl.layer_binds[i].flags;
+        }
+        sd_router_set_layer_binds(&sh->router, lb);
+        sd_router_set_macro(&sh->router, sh->game_ctl.macro, sh->game_ctl.macro_len);
+    } else {
+        sd_router_set_layer_binds(&sh->router, NULL);
+        sd_router_set_macro(&sh->router, NULL, 0u);
+    }
+}
+
 static void prepare_loading_curtain(sd_shell *sh, const uint8_t game_id[16], const char *title) {
     set_active_game_context(sh, game_id, title);
     sd_memcpy(sh->loading_stage, "Loading Spectrum ROM...", 24u);
@@ -400,6 +430,7 @@ static void prepare_loading_curtain(sd_shell *sh, const uint8_t game_id[16], con
 static void try_launch_guest(sd_shell *sh) {
     sh->launch_game = false;
     sh->launch_status[0] = '\0';
+    sd_shell_load_game_controls(sh, 0xFFFFFFFFu, NULL);
     if (sh->plat.check_boot_rom) {
         sh->has_boot_rom = sh->plat.check_boot_rom(sh->plat.slot_ctx);
     }
@@ -418,6 +449,7 @@ static void try_launch_selected(sd_shell *sh) {
     }
     const sd_catalog_game *g = selected_game(sh);
     set_active_game_context(sh, g ? g->id : NULL, g ? g->title : "ZX Spectrum");
+    sd_shell_load_game_controls(sh, g ? sh->sel_index : 0xFFFFFFFFu, g ? g->id : NULL);
 
     uint16_t slot = 0u;
     uint8_t idx = 0u;
@@ -807,6 +839,7 @@ static bool details_input(void *ctx, uint32_t btn) {
     if (btn & SD_BTN_Y) {
         const sd_catalog_game *g = selected_game(sh);
         if (g) sd_memcpy(sh->active_game_id, g->id, 16u);
+        sd_shell_load_game_controls(sh, g ? sh->sel_index : 0xFFFFFFFFu, g ? g->id : NULL);
         sh->ctrl_sel = 0u;
         sh->ctrl_scroll = 0u;
         sh->ctrl_return_view = SD_VIEW_DETAILS;
@@ -952,7 +985,9 @@ static bool recovery_input(void *ctx, uint32_t btn) {
 }
 
 static uint8_t present_mode_for_view(const sd_shell *sh) {
-    if (sh->vm.current == SD_VIEW_ACTION_TRAY || sh->vm.current == SD_VIEW_VKB) {
+    if (sh->vm.current == SD_VIEW_ACTION_TRAY ||
+        sh->vm.current == SD_VIEW_VKB ||
+        sh->vm.current == SD_VIEW_RADIAL) {
         return SD_GFX_MODE_OVERLAY;
     }
     return SD_GFX_MODE_LIBRARY;

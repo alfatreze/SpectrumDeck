@@ -102,12 +102,12 @@ def main():
         print('FAIL: fuzz_m4_runtime failed')
         return 1
 
-    # Mutant 1: disable catalog_reader string_offset + string_bytes == file_bytes check
+    # Mutant 1: disable catalog_reader trailing bounds != file_bytes check
     m1 = run_mutant(
         'catalog_oob',
         'src/companion/catalog_reader.c',
-        '(uint64_t)c->string_offset+c->string_bytes+nav_bytes!=c->file_bytes) return SD_CAT_INVALID;',
-        '0) return SD_CAT_INVALID;',
+        'else if(trail_off!=c->file_bytes) return SD_CAT_INVALID;',
+        'else if(0) return SD_CAT_INVALID;',
     )
     if not m1:
         print('FAIL: catalog_reader mutant survived!')

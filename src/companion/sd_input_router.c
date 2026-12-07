@@ -68,6 +68,11 @@ void sd_router_init(sd_input_router *r, uint8_t escape_mode) {
     for (uint32_t i = 0u; i < SD_SAVE_MAX_ACTIONS; i++) {
         r->action_binds[i] = init_acts[i].bind;
     }
+    /* Default Menu Layer keys: A=1, B=2, X=0, Y=ENTER */
+    r->layer_binds[0] = (sd_btn_binding){SD_BIND_ZX_KEY, SD_BEHAV_HOLD, 15u, 0u};
+    r->layer_binds[1] = (sd_btn_binding){SD_BIND_ZX_KEY, SD_BEHAV_HOLD, 16u, 0u};
+    r->layer_binds[2] = (sd_btn_binding){SD_BIND_ZX_KEY, SD_BEHAV_HOLD, 20u, 0u};
+    r->layer_binds[3] = (sd_btn_binding){SD_BIND_ZX_KEY, SD_BEHAV_HOLD, 30u, 0u};
 }
 
 void sd_router_set_owner(sd_input_router *r, sd_input_owner owner) {
@@ -97,9 +102,38 @@ void sd_router_apply_bindings(sd_input_router *r, const sd_btn_binding bindings[
     r->toggle_mask &= (uint16_t)~0x03FFu;
 }
 
+void sd_router_set_layer_binds(sd_input_router *r, const sd_btn_binding binds[4]) {
+    if (!r || !binds) return;
+    for (uint32_t i = 0u; i < 4u; i++) {
+        r->layer_binds[i] = binds[i];
+    }
+}
+
+void sd_router_set_macro(sd_input_router *r, const sd_ctl_macro_step steps[4], uint8_t len) {
+    if (!r) return;
+    r->macro_len = (steps && len <= 4u) ? len : 0u;
+    r->macro_active = false;
+    r->macro_idx = 0u;
+    r->macro_phase = 0u;
+    for (uint32_t i = 0u; i < 4u; i++) {
+        r->macro_steps[i] = (steps && i < r->macro_len) ? steps[i] : (sd_ctl_macro_step){0u, 0u, 0u, 0u};
+    }
+}
+
+void sd_router_start_macro(sd_input_router *r, uint32_t now_ms) {
+    if (!r || r->macro_len == 0u) return;
+    r->macro_active = true;
+    r->macro_idx = 0u;
+    r->macro_phase = 0u;
+    uint32_t hold_ms = (uint32_t)(r->macro_steps[0].hold_10ms ? r->macro_steps[0].hold_10ms : 10u) * 10u;
+    r->macro_next_ms = now_ms + hold_ms;
+}
+
 void sd_router_clear_toggles_and_pulses(sd_input_router *r) {
     if (!r) return;
     r->toggle_mask = 0u;
+    r->macro_active = false;
+    r->macro_idx = 0u;
     for (uint32_t i = 0u; i < SD_PULSE_SLOTS; i++) {
         r->pulse_active[i] = false;
     }
@@ -201,11 +235,42 @@ static bool step_autokey(sd_input_router *r, uint32_t now_ms, uint8_t rows[8]) {
     return true;
 }
 
+static void step_macro(sd_input_router *r, uint32_t now_ms, uint8_t rows[8]) {
+    if (!r->macro_active || r->macro_idx >= r->macro_len) {
+        r->macro_active = false;
+        return;
+    }
+    while (r->macro_active && (int32_t)(now_ms - r->macro_next_ms) >= 0) {
+        const sd_ctl_macro_step *st = &r->macro_steps[r->macro_idx];
+        if (r->macro_phase == 0u && st->gap_10ms > 0u) {
+            r->macro_phase = 1u;
+            r->macro_next_ms += (uint32_t)st->gap_10ms * 10u;
+        } else {
+            r->macro_idx++;
+            if (r->macro_idx >= r->macro_len) {
+                r->macro_active = false;
+                return;
+            }
+            r->macro_phase = 0u;
+            const sd_ctl_macro_step *nx = &r->macro_steps[r->macro_idx];
+            uint32_t hold_ms = (uint32_t)(nx->hold_10ms ? nx->hold_10ms : 10u) * 10u;
+            r->macro_next_ms += hold_ms;
+        }
+    }
+    if (r->macro_active && r->macro_phase == 0u && r->macro_idx < r->macro_len) {
+        const sd_ctl_macro_step *cur = &r->macro_steps[r->macro_idx];
+        if (cur->code < SD_ZX_KEY_COUNT) {
+            press_zx_code(rows, cur->code, cur->flags);
+        }
+    }
+}
+
 sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t now_ms,
                                 sd_guest_input_out *out) {
     sd_router_events ev;
     ev.ui_newly_pressed = 0u;
     ev.open_actions = false;
+    ev.open_radial = false;
     ev.autokey_finished = false;
     if (!r || !out) return ev;
 
@@ -214,7 +279,7 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
     out->firmware_owns_input = true;
     out->inject_vkb_rows = r->autokey_active;
 
-    /* Always step active pulses, toggles, VKB, and autokey even while waiting for neutral. */
+    /* Always step active pulses, toggles, VKB, macro, and autokey even while waiting for neutral. */
     for (uint32_t i = 0u; i < SD_PULSE_SLOTS; i++) {
         if (r->pulse_active[i]) {
             if ((int32_t)(now_ms - r->pulse_until_ms[i]) >= 0) {
@@ -236,6 +301,7 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
     for (uint32_t row = 0u; row < 8u; row++) {
         out->key_rows[row] &= (uint8_t)(r->vkb_key_rows[row] | 0xE0u);
     }
+    step_macro(r, now_ms, out->key_rows);
     if (step_autokey(r, now_ms, out->key_rows)) {
         ev.autokey_finished = true;
     }
@@ -283,14 +349,36 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
     }
 
     bool suppress_l_chord = (r->escape_mode == SD_ESC_L_START_300) && ((pad_now & k_btn_start) != 0u);
+    bool layer_held = false;
+    for (uint32_t i = 0u; i < SD_SAVE_MAX_BUTTONS; i++) {
+        if (suppress_l_chord && k_btn_masks[i] == k_btn_l) continue;
+        bool down = (pad_now & k_btn_masks[i]) != 0u;
+        bool edge = (newly & k_btn_masks[i]) != 0u;
+        if (edge && r->bindings[i].kind == SD_BIND_RADIAL) {
+            ev.open_radial = true;
+            sd_router_set_owner(r, SD_OWNER_ACTIONS);
+            clear_rows(out->key_rows);
+            out->kempston_bits = 0u;
+            return ev;
+        }
+        if (edge && r->bindings[i].kind == SD_BIND_MACRO) {
+            sd_router_start_macro(r, now_ms);
+        }
+        if (down && r->bindings[i].kind == SD_BIND_LAYER) {
+            layer_held = true;
+        }
+    }
+
     for (uint32_t i = 0u; i < SD_SAVE_MAX_BUTTONS; i++) {
         if (suppress_l_chord && k_btn_masks[i] == k_btn_l) {
             continue;
         }
         bool down = (pad_now & k_btn_masks[i]) != 0u;
         bool edge = (newly & k_btn_masks[i]) != 0u;
-        const sd_btn_binding *b = &r->bindings[i];
-        if (b->behavior == SD_BEHAV_HOLD) {
+        const sd_btn_binding *b = (layer_held && i >= 4u && i < 8u && r->layer_binds[i - 4u].kind != SD_BIND_NONE)
+            ? &r->layer_binds[i - 4u]
+            : &r->bindings[i];
+        if (b->behavior == SD_BEHAV_HOLD || (layer_held && i >= 4u && i < 8u)) {
             if (down) apply_binding(b, out->key_rows, &out->kempston_bits);
         } else if (b->behavior == SD_BEHAV_PULSE) {
             if (edge) {

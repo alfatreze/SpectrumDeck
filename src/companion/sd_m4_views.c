@@ -35,7 +35,40 @@ static void append_str(char *dst, uint32_t cap, const char *src) {
 }
 
 static sd_release_profile *ensure_active_profile(sd_shell *sh) {
-    return sd_save_find_or_create_profile(&sh->save.data, sh->active_game_id);
+    bool had_existing = (sd_save_find_profile(&sh->save.data, sh->active_game_id) != NULL);
+    sd_release_profile *prof = sd_save_find_or_create_profile(&sh->save.data, sh->active_game_id);
+    if (!had_existing && prof && sh->has_game_ctl && sh->game_ctl.scheme_count > 0u) {
+        uint8_t si = (sh->active_ctl_scheme < sh->game_ctl.scheme_count) ? sh->active_ctl_scheme : 0u;
+        for (uint32_t i = 0u; i < SD_SAVE_MAX_BUTTONS; i++) {
+            const sd_ctl_bind *cb = &sh->game_ctl.schemes[si].bindings[i];
+            if (cb->kind != SD_BIND_NONE) {
+                prof->bindings[i].kind = cb->kind;
+                prof->bindings[i].behavior = cb->behavior;
+                prof->bindings[i].code = cb->code;
+                prof->bindings[i].flags = cb->flags;
+            }
+        }
+        prof->preset_id = SD_PRESET_CUSTOM;
+    }
+    return prof;
+}
+
+static bool matches_ctl_scheme(const sd_release_profile *prof, const sd_ctl_scheme *sch) {
+    if (!prof || !sch) return false;
+    for (uint32_t i = 0u; i < SD_SAVE_MAX_BUTTONS; i++) {
+        const sd_ctl_bind *cb = &sch->bindings[i];
+        const sd_btn_binding *pb = &prof->bindings[i];
+        if (cb->kind == SD_BIND_NONE) {
+            if (i == 8u && pb->kind == SD_BIND_RADIAL) continue;
+            if (i == 9u && pb->kind == SD_BIND_ZX_KEY && pb->code == 35u) continue;
+            continue;
+        }
+        if (pb->kind != cb->kind || pb->behavior != cb->behavior ||
+            pb->code != cb->code || pb->flags != cb->flags) {
+            return false;
+        }
+    }
+    return true;
 }
 
 static void sync_profile_to_router(sd_shell *sh, sd_release_profile *p) {
@@ -80,11 +113,20 @@ static void fmt_binding_text(const sd_btn_binding *b, char *out, uint32_t cap) {
         if (b->flags & SD_BIND_FLAG_CAPS) append_str(out, cap, "CS+");
         if (b->flags & SD_BIND_FLAG_SYM) append_str(out, cap, "SS+");
         append_str(out, cap, sd_zx_key_name(b->code));
+    } else if (b->kind == SD_BIND_LAYER) {
+        copy_str(out, cap, "Menu Layer");
+    } else if (b->kind == SD_BIND_RADIAL) {
+        copy_str(out, cap, "Quick Wheel");
+    } else if (b->kind == SD_BIND_MACRO) {
+        copy_str(out, cap, "Start Macro");
     } else {
-        copy_str(out, cap, "Layer Shift");
+        copy_str(out, cap, "Unbound");
+        return;
     }
-    if (b->behavior == SD_BEHAV_PULSE) append_str(out, cap, " [Pulse]");
-    else if (b->behavior == SD_BEHAV_TOGGLE) append_str(out, cap, " [Toggle]");
+    if (b->kind == SD_BIND_ZX_KEY || b->kind == SD_BIND_KEMPSTON) {
+        if (b->behavior == SD_BEHAV_PULSE) append_str(out, cap, " [Pulse]");
+        else if (b->behavior == SD_BEHAV_TOGGLE) append_str(out, cap, " [Toggle]");
+    }
 }
 
 static void draw_header_bar(sd_shell *sh) {
@@ -192,8 +234,14 @@ static void tray_render(void *ctx, uint32_t dirty) {
     sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 21u), vw, 1u, SD_COL_DARK_LINE);
 
     sd_release_profile *prof = ensure_active_profile(sh);
-    for (uint8_t row = 0u; row < 8u; row++) {
-        uint16_t ry = (uint16_t)(py + 25u + row * 15u);
+    const bool has_macro = (sh->has_game_ctl && sh->game_ctl.macro_len > 0u);
+    const uint8_t total_rows = has_macro ? 9u : 8u;
+    const uint8_t vis = 8u;
+    uint8_t first_row = (sh->tray_sel >= vis) ? (uint8_t)(sh->tray_sel - vis + 1u) : 0u;
+    for (uint8_t i = 0u; i < vis; i++) {
+        uint8_t row = (uint8_t)(first_row + i);
+        if (row >= total_rows) break;
+        uint16_t ry = (uint16_t)(py + 25u + i * 15u);
         bool sel = (row == sh->tray_sel);
         if (sel) {
             sd_gfx_fill_rect(&sh->gfx, 6u, ry, (uint16_t)(vw - 12u), 14u, SD_COL_PAPER);
@@ -202,6 +250,7 @@ static void tray_render(void *ctx, uint32_t dirty) {
         line[0] = sel ? '>' : ' ';
         line[1] = ' ';
         line[2] = '\0';
+        uint8_t tail = has_macro ? (uint8_t)(row - 1u) : row;
         if (row < 4u) {
             append_str(line, sizeof(line), "Send: ");
             if (prof && prof->actions[row].label[0]) {
@@ -212,16 +261,19 @@ static void tray_render(void *ctx, uint32_t dirty) {
             if (sh->router.toggle_mask & (uint16_t)(1u << (SD_SAVE_MAX_BUTTONS + row))) {
                 append_str(line, sizeof(line), " [ON]");
             }
-        } else if (row == 4u) {
+        } else if (has_macro && row == 4u) {
+            append_str(line, sizeof(line), "Start Macro");
+        } else if (tail == 4u) {
             append_str(line, sizeof(line), "Virtual Keyboard");
-        } else if (row == 5u) {
+        } else if (tail == 5u) {
             append_str(line, sizeof(line), "Controls & Binding");
-        } else if (row == 6u) {
+        } else if (tail == 6u) {
             append_str(line, sizeof(line), "Core Settings");
         } else {
             append_str(line, sizeof(line), "Return to Library");
         }
-        uint8_t fg = sel ? SD_COL_INK : ((row == 7u) ? SD_COL_RED : SD_COL_PAPER);
+        bool is_quit = (row == (uint8_t)(total_rows - 1u));
+        uint8_t fg = sel ? SD_COL_INK : (is_quit ? SD_COL_RED : SD_COL_PAPER);
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
                           12, (int16_t)(ry + 11u), (uint16_t)(vw - 24u), fg, line);
     }
@@ -233,13 +285,15 @@ static void tray_render(void *ctx, uint32_t dirty) {
 
 static bool tray_input(void *ctx, uint32_t btn) {
     sd_shell *sh = (sd_shell *)ctx;
+    const bool has_macro = (sh->has_game_ctl && sh->game_ctl.macro_len > 0u);
+    const uint8_t total_rows = has_macro ? 9u : 8u;
     if (btn & SD_BTN_UP) {
-        sh->tray_sel = (sh->tray_sel > 0u) ? (uint8_t)(sh->tray_sel - 1u) : 7u;
+        sh->tray_sel = (sh->tray_sel > 0u) ? (uint8_t)(sh->tray_sel - 1u) : (uint8_t)(total_rows - 1u);
         sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
         return true;
     }
     if (btn & SD_BTN_DOWN) {
-        sh->tray_sel = (uint8_t)((sh->tray_sel + 1u) & 7u);
+        sh->tray_sel = (uint8_t)((sh->tray_sel + 1u) % total_rows);
         sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
         return true;
     }
@@ -265,14 +319,23 @@ static bool tray_input(void *ctx, uint32_t btn) {
             }
             return true;
         }
-        if (sh->tray_sel == 4u) {
+        if (has_macro && sh->tray_sel == 4u) {
+            uint32_t now = sh->plat.now_ms ? sh->plat.now_ms(sh->plat.slot_ctx) : 0u;
+            sd_router_start_macro(&sh->router, now);
+            sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+            sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+            sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+            return true;
+        }
+        uint8_t tail = has_macro ? (uint8_t)(sh->tray_sel - 1u) : sh->tray_sel;
+        if (tail == 4u) {
             sh->vkb_row = 1u;
             sh->vkb_col = 0u;
             sd_router_set_vkb_rows(&sh->router, NULL);
             sd_vw_switch(&sh->vm, SD_VIEW_VKB, sh, true);
             return true;
         }
-        if (sh->tray_sel == 5u) {
+        if (tail == 5u) {
             sh->ctrl_sel = 0u;
             sh->ctrl_scroll = 0u;
             sh->ctrl_return_view = SD_VIEW_ACTION_TRAY;
@@ -280,7 +343,7 @@ static bool tray_input(void *ctx, uint32_t btn) {
             sd_vw_switch(&sh->vm, SD_VIEW_CONTROLS, sh, false);
             return true;
         }
-        if (sh->tray_sel == 6u) {
+        if (tail == 6u) {
             const sd_release_profile *p =
                 sh->launch_game ? sd_save_find_profile(&sh->save.data, sh->active_game_id) : NULL;
             sd_shell_open_settings(sh, sd_save_profile_has_overrides(p) ? 1u : 0u, SD_VIEW_ACTION_TRAY);
@@ -497,7 +560,14 @@ static void controls_render(void *ctx, uint32_t dirty) {
         if (idx == 0u) {
             copy_str(left, sizeof(left), "Preset");
             copy_str(right, sizeof(right), "< ");
-            append_str(right, sizeof(right), sd_preset_name(prof ? prof->preset_id : 0u));
+            if (sh->has_game_ctl && prof && prof->preset_id == SD_PRESET_CUSTOM &&
+                sh->active_ctl_scheme < sh->game_ctl.scheme_count &&
+                matches_ctl_scheme(prof, &sh->game_ctl.schemes[sh->active_ctl_scheme])) {
+                append_str(right, sizeof(right), "Game: ");
+                append_str(right, sizeof(right), sh->game_ctl.schemes[sh->active_ctl_scheme].name);
+            } else {
+                append_str(right, sizeof(right), sd_preset_name(prof ? prof->preset_id : 0u));
+            }
             append_str(right, sizeof(right), " >");
         } else if (idx == 1u) {
             copy_str(left, sizeof(left), "Tray Shortcut");
@@ -538,11 +608,37 @@ static bool controls_input(void *ctx, uint32_t btn) {
     if ((btn & (SD_BTN_LEFT | SD_BTN_RIGHT)) && prof) {
         int32_t dir = (btn & SD_BTN_RIGHT) ? 1 : -1;
         if (sh->ctrl_sel == 0u) {
-            int32_t cur = (int32_t)prof->preset_id + dir;
-            if (cur < 0) cur = 4;
-            if (cur > 4) cur = 0;
-            prof->preset_id = (uint8_t)cur;
-            sd_save_fill_preset(prof->preset_id, prof->bindings, prof->actions);
+            const int32_t total = 5 + (sh->has_game_ctl ? (int32_t)sh->game_ctl.scheme_count : 0);
+            int32_t cur = (int32_t)prof->preset_id;
+            if (prof->preset_id == SD_PRESET_CUSTOM) {
+                if (sh->has_game_ctl && sh->active_ctl_scheme < sh->game_ctl.scheme_count &&
+                    matches_ctl_scheme(prof, &sh->game_ctl.schemes[sh->active_ctl_scheme])) {
+                    cur = 5 + (int32_t)sh->active_ctl_scheme;
+                } else {
+                    cur = (dir > 0) ? -1 : 0;
+                }
+            }
+            cur += dir;
+            if (cur < 0) cur = total - 1;
+            if (cur >= total) cur = 0;
+            if (cur < 5) {
+                prof->preset_id = (uint8_t)cur;
+                sd_save_fill_preset(prof->preset_id, prof->bindings, prof->actions);
+            } else {
+                uint8_t si = (uint8_t)(cur - 5);
+                sd_save_fill_preset(0u, prof->bindings, prof->actions);
+                for (uint32_t bi = 0u; bi < SD_SAVE_MAX_BUTTONS; bi++) {
+                    const sd_ctl_bind *cb = &sh->game_ctl.schemes[si].bindings[bi];
+                    if (cb->kind != SD_BIND_NONE) {
+                        prof->bindings[bi].kind = cb->kind;
+                        prof->bindings[bi].behavior = cb->behavior;
+                        prof->bindings[bi].code = cb->code;
+                        prof->bindings[bi].flags = cb->flags;
+                    }
+                }
+                prof->preset_id = SD_PRESET_CUSTOM;
+                sh->active_ctl_scheme = si;
+            }
             sync_profile_to_router(sh, prof);
             sh->save_banner[0] = '\0';
             sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
@@ -603,7 +699,10 @@ static void binding_render(void *ctx, uint32_t dirty) {
         if (f == 0u) {
             if (sh->bind_edit.kind == SD_BIND_NONE) copy_str(val, sizeof(val), "< None >");
             else if (sh->bind_edit.kind == SD_BIND_ZX_KEY) copy_str(val, sizeof(val), "< ZX Key >");
-            else copy_str(val, sizeof(val), "< Kempston >");
+            else if (sh->bind_edit.kind == SD_BIND_KEMPSTON) copy_str(val, sizeof(val), "< Kempston >");
+            else if (sh->bind_edit.kind == SD_BIND_LAYER) copy_str(val, sizeof(val), "< Menu Layer >");
+            else if (sh->bind_edit.kind == SD_BIND_RADIAL) copy_str(val, sizeof(val), "< Quick Wheel >");
+            else copy_str(val, sizeof(val), "< Start Macro >");
         } else if (f == 1u) {
             copy_str(val, sizeof(val), "< ");
             if (sh->bind_edit.kind == SD_BIND_KEMPSTON) {
@@ -623,7 +722,9 @@ static void binding_render(void *ctx, uint32_t dirty) {
             else if (sh->bind_edit.flags & SD_BIND_FLAG_SYM) copy_str(val, sizeof(val), "< Sym Shift >");
             else copy_str(val, sizeof(val), "< None >");
         } else {
-            if (sh->bind_edit.behavior == SD_BEHAV_PULSE) copy_str(val, sizeof(val), "< Pulse 100ms >");
+            if (sh->bind_edit.kind != SD_BIND_ZX_KEY && sh->bind_edit.kind != SD_BIND_KEMPSTON) {
+                copy_str(val, sizeof(val), "N/A");
+            } else if (sh->bind_edit.behavior == SD_BEHAV_PULSE) copy_str(val, sizeof(val), "< Pulse 100ms >");
             else if (sh->bind_edit.behavior == SD_BEHAV_TOGGLE) copy_str(val, sizeof(val), "< Toggle >");
             else copy_str(val, sizeof(val), "< Hold >");
         }
@@ -659,11 +760,12 @@ static bool binding_input(void *ctx, uint32_t btn) {
         int32_t dir = (btn & SD_BTN_RIGHT) ? 1 : -1;
         if (sh->bind_field == 0u) {
             int32_t cur = (int32_t)sh->bind_edit.kind + dir;
-            if (cur < 0) cur = 2;
-            if (cur > 2) cur = 0;
+            if (cur < 0) cur = 5;
+            if (cur > 5) cur = 0;
             sh->bind_edit.kind = (uint8_t)cur;
             sh->bind_edit.code = 0u;
             sh->bind_edit.flags = 0u;
+            sh->bind_edit.behavior = SD_BEHAV_HOLD;
         } else if (sh->bind_field == 1u) {
             if (sh->bind_edit.kind == SD_BIND_KEMPSTON) {
                 int32_t c = (int32_t)sh->bind_edit.code + dir;
@@ -682,7 +784,8 @@ static bool binding_input(void *ctx, uint32_t btn) {
             if (n < 0) n = 3;
             if (n > 3) n = 0;
             sh->bind_edit.flags = (uint8_t)n;
-        } else if (sh->bind_field == 3u) {
+        } else if (sh->bind_field == 3u &&
+                   (sh->bind_edit.kind == SD_BIND_ZX_KEY || sh->bind_edit.kind == SD_BIND_KEMPSTON)) {
             int32_t b = (int32_t)sh->bind_edit.behavior + dir;
             if (b < 0) b = 2;
             if (b > 2) b = 0;
@@ -1054,6 +1157,213 @@ static bool confirm_stop_input(void *ctx, uint32_t btn) {
     return false;
 }
 
+/* ---- 8. 8-WAY QUICK-KEY RADIAL OVERLAY (3x3 COMPASS, 256x192 SAFE) ---- */
+static const int8_t k_radial_rc_to_slot[3][3] = {
+    {7, 0, 1},
+    {6, -1, 2},
+    {5, 4, 3}
+};
+static const uint8_t k_radial_slot_rc[8][2] = {
+    {0u, 1u}, {0u, 2u}, {1u, 2u}, {2u, 2u},
+    {2u, 1u}, {2u, 0u}, {1u, 0u}, {0u, 0u}
+};
+static const char *const k_radial_dir[8] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+
+static void radial_slot_info(const sd_shell *sh, uint8_t slot, sd_btn_binding *out_bind, char *out_label, uint32_t cap) {
+    static const struct { const char *lbl; uint8_t code; } k_def[8] = {
+        {"1", 15u}, {"2", 16u}, {"3", 17u}, {"4", 18u},
+        {"SPACE", 35u}, {"ENTER", 30u}, {"CAPS", 0u}, {"SYM", 36u}
+    };
+    sd_memset(out_bind, 0u, sizeof(*out_bind));
+    out_label[0] = '\0';
+    if (slot >= 8u) return;
+    if (sh->has_game_ctl && sh->game_ctl.radial_count > 0u) {
+        if (slot < sh->game_ctl.radial_count && sh->game_ctl.radial[slot].bind.kind != SD_BIND_NONE) {
+            out_bind->kind = sh->game_ctl.radial[slot].bind.kind;
+            out_bind->behavior = sh->game_ctl.radial[slot].bind.behavior;
+            out_bind->code = sh->game_ctl.radial[slot].bind.code;
+            out_bind->flags = sh->game_ctl.radial[slot].bind.flags;
+            if (sh->game_ctl.radial[slot].label[0]) {
+                copy_str(out_label, cap, sh->game_ctl.radial[slot].label);
+            } else {
+                fmt_binding_text(out_bind, out_label, cap);
+            }
+        } else {
+            copy_str(out_label, cap, "---");
+        }
+        return;
+    }
+    out_bind->kind = SD_BIND_ZX_KEY;
+    out_bind->behavior = SD_BEHAV_PULSE;
+    out_bind->code = k_def[slot].code;
+    copy_str(out_label, cap, k_def[slot].lbl);
+}
+
+static void radial_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_clear_mask(&sh->gfx, 0u, 0u, 320u, 240u);
+
+    const bool borderless = (sd_shell_effective_settings(sh, NULL).border_mode != 0u);
+    const uint16_t vw = borderless ? 256u : 320u;
+    const uint16_t vh = borderless ? 192u : 240u;
+    const uint16_t pw = borderless ? 244u : 276u;
+    const uint16_t ph = borderless ? 166u : 174u;
+    const uint16_t px = (uint16_t)((vw - pw) / 2u);
+    const uint16_t py = (uint16_t)((vh - ph) / 2u);
+
+    sd_gfx_fill_rect(&sh->gfx, px, py, pw, 2u, SD_COL_YELLOW);
+    sd_gfx_fill_rect(&sh->gfx, px, (uint16_t)(py + 2u), pw, (uint16_t)(ph - 2u), SD_COL_SCRIM);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, (int16_t)(px + 8u), (int16_t)(py + 16u),
+                      92u, SD_COL_CYAN, "QUICK WHEEL");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, (int16_t)(px + 102u), (int16_t)(py + 16u),
+                      (uint16_t)(pw - 110u), SD_COL_MUTED_INK,
+                      sh->loading_title[0] ? sh->loading_title : "8-Way Keys");
+    sd_gfx_fill_rect(&sh->gfx, px, (uint16_t)(py + 21u), pw, 1u, SD_COL_DARK_LINE);
+
+    const uint16_t gap = 4u;
+    const uint16_t col_w = (uint16_t)((pw - 24u) / 3u);
+    const uint16_t cell_h = 36u;
+    const uint16_t gx0 = (uint16_t)(px + 8u);
+    const uint16_t gy0 = (uint16_t)(py + 26u);
+
+    sd_btn_binding sel_b;
+    char sel_lbl[16];
+    radial_slot_info(sh, sh->radial_sel, &sel_b, sel_lbl, sizeof(sel_lbl));
+    char hub_info[24];
+    if (sel_b.kind == SD_BIND_NONE) {
+        copy_str(hub_info, sizeof(hub_info), "Empty");
+    } else if (sel_b.kind == SD_BIND_ZX_KEY) {
+        hub_info[0] = '\0';
+        if (sel_b.flags & SD_BIND_FLAG_CAPS) append_str(hub_info, sizeof(hub_info), "CS+");
+        if (sel_b.flags & SD_BIND_FLAG_SYM) append_str(hub_info, sizeof(hub_info), "SS+");
+        append_str(hub_info, sizeof(hub_info), sd_zx_key_name(sel_b.code));
+    } else {
+        fmt_binding_text(&sel_b, hub_info, sizeof(hub_info));
+    }
+
+    for (uint8_t r = 0u; r < 3u; r++) {
+        for (uint8_t c = 0u; c < 3u; c++) {
+            uint16_t cx = (uint16_t)(gx0 + c * (col_w + gap));
+            uint16_t cy = (uint16_t)(gy0 + r * (cell_h + gap));
+            int8_t s = k_radial_rc_to_slot[r][c];
+            if (s < 0) {
+                sd_gfx_fill_rect(&sh->gfx, cx, cy, col_w, cell_h, SD_COL_INK);
+                sd_gfx_fill_rect(&sh->gfx, cx, cy, col_w, 2u, SD_COL_CYAN);
+                sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B,
+                                  (int16_t)(cx + 6u), (int16_t)(cy + 15u),
+                                  (uint16_t)(col_w - 12u), SD_COL_MUTED_INK,
+                                  k_radial_dir[sh->radial_sel]);
+                sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B,
+                                  (int16_t)(cx + 6u), (int16_t)(cy + 30u),
+                                  (uint16_t)(col_w - 12u), SD_COL_YELLOW, hub_info);
+                continue;
+            }
+            sd_btn_binding sb;
+            char lbl[16];
+            radial_slot_info(sh, (uint8_t)s, &sb, lbl, sizeof(lbl));
+            bool sel = ((uint8_t)s == sh->radial_sel);
+            if (sel) {
+                sd_gfx_fill_rect(&sh->gfx, cx, cy, col_w, cell_h, SD_COL_PAPER);
+            } else {
+                sd_gfx_fill_rect(&sh->gfx, cx, cy, col_w, cell_h, SD_COL_DARK_CARD);
+                sd_gfx_fill_rect(&sh->gfx, cx, cy, col_w, 1u, SD_COL_DARK_LINE);
+            }
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R,
+                              (int16_t)(cx + 5u), (int16_t)(cy + 13u),
+                              24u, sel ? SD_COL_BLUE : SD_COL_MUTED_INK, k_radial_dir[(uint8_t)s]);
+            uint8_t lcol = sel ? SD_COL_INK : ((sb.kind == SD_BIND_NONE) ? SD_COL_MUTED_INK : SD_COL_PAPER);
+            sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
+                              (int16_t)(cx + 5u), (int16_t)(cy + 29u),
+                              (uint16_t)(col_w - 10u), lcol, lbl);
+        }
+    }
+
+    sd_gfx_fill_rect(&sh->gfx, px, (uint16_t)(py + ph - 19u), pw, 1u, SD_COL_DARK_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, (int16_t)(px + 8u), (int16_t)(py + ph - 6u),
+                      (uint16_t)(pw - 16u), SD_COL_MUTED_INK, "A Send   D-Pad Aim   B/L Close");
+}
+
+static bool radial_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    uint32_t close_mask = SD_BTN_B | SD_BTN_L;
+    const sd_release_profile *prof = ensure_active_profile(sh);
+    if (prof) {
+        static const uint32_t k_btn_bits[SD_SAVE_MAX_BUTTONS] = {
+            SD_BTN_UP, SD_BTN_DOWN, SD_BTN_LEFT, SD_BTN_RIGHT,
+            SD_BTN_A, SD_BTN_B, SD_BTN_X, SD_BTN_Y, SD_BTN_L, SD_BTN_R
+        };
+        for (uint32_t i = 0u; i < SD_SAVE_MAX_BUTTONS; i++) {
+            if (prof->bindings[i].kind == SD_BIND_RADIAL) {
+                close_mask |= k_btn_bits[i];
+            }
+        }
+    }
+    if (btn & close_mask) {
+        sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+        sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+        sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+        return true;
+    }
+    int8_t dx = 0;
+    int8_t dy = 0;
+    if (btn & SD_BTN_LEFT) dx -= 1;
+    if (btn & SD_BTN_RIGHT) dx += 1;
+    if (btn & SD_BTN_UP) dy -= 1;
+    if (btn & SD_BTN_DOWN) dy += 1;
+    if (dx != 0 || dy != 0) {
+        int8_t r = (int8_t)k_radial_slot_rc[sh->radial_sel & 7u][0];
+        int8_t c = (int8_t)k_radial_slot_rc[sh->radial_sel & 7u][1];
+        if (dx != 0 && dy != 0) {
+            r = (int8_t)(1 + dy);
+            c = (int8_t)(1 + dx);
+        } else {
+            int8_t nr = (int8_t)(r + dy);
+            int8_t nc = (int8_t)(c + dx);
+            if (nr == 1 && nc == 1) {
+                nr = (int8_t)(nr + dy);
+                nc = (int8_t)(nc + dx);
+            }
+            if (nr >= 0 && nr <= 2) r = nr;
+            if (nc >= 0 && nc <= 2) c = nc;
+        }
+        int8_t ns = k_radial_rc_to_slot[r][c];
+        if (ns >= 0 && (uint8_t)ns != sh->radial_sel) {
+            sh->radial_sel = (uint8_t)ns;
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        }
+        return true;
+    }
+    if (btn & SD_BTN_A) {
+        sd_btn_binding sb;
+        char lbl[16];
+        radial_slot_info(sh, sh->radial_sel, &sb, lbl, sizeof(lbl));
+        if (sb.kind != SD_BIND_NONE) {
+            uint32_t now = sh->plat.now_ms ? sh->plat.now_ms(sh->plat.slot_ctx) : 0u;
+            sd_router_trigger_action(&sh->router, (uint8_t)(sh->radial_sel & 3u), &sb, now);
+            if (sb.behavior != SD_BEHAV_TOGGLE) {
+                sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+                sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+                sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+            } else {
+                sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+static void sd_shell_enter_radial(sd_shell *sh) {
+    if (!sh) return;
+    sh->repeat_btn = 0u;
+    sh->save_banner[0] = '\0';
+    sd_router_set_owner(&sh->router, SD_OWNER_UI);
+    sd_vw_switch(&sh->vm, SD_VIEW_RADIAL, sh, false);
+    sd_shell_render_current(sh);
+}
+
 void sd_shell_register_m4_views(sd_shell *sh) {
     if (!sh) return;
     static const sd_view_hooks k_loading = {NULL, NULL, loading_render, loading_input};
@@ -1064,6 +1374,7 @@ void sd_shell_register_m4_views(sd_shell *sh) {
     static const sd_view_hooks k_vkb = {NULL, NULL, vkb_render, vkb_input};
     static const sd_view_hooks k_set = {NULL, NULL, settings_render, settings_input};
     static const sd_view_hooks k_stop = {NULL, NULL, confirm_stop_render, confirm_stop_input};
+    static const sd_view_hooks k_radial = {NULL, NULL, radial_render, radial_input};
 
     sd_vw_register(&sh->vm, SD_VIEW_LOADING, &k_loading);
     sd_vw_register(&sh->vm, SD_VIEW_LOAD_ERROR, &k_load_err);
@@ -1073,6 +1384,7 @@ void sd_shell_register_m4_views(sd_shell *sh) {
     sd_vw_register(&sh->vm, SD_VIEW_VKB, &k_vkb);
     sd_vw_register(&sh->vm, SD_VIEW_SETTINGS, &k_set);
     sd_vw_register(&sh->vm, SD_VIEW_CONFIRM_STOP, &k_stop);
+    sd_vw_register(&sh->vm, SD_VIEW_RADIAL, &k_radial);
 }
 
 void sd_shell_set_loading_stage(sd_shell *sh, const char *stage) {
@@ -1131,6 +1443,7 @@ void sd_shell_finish_launch(sd_shell *sh, bool has_autokey, bool is_48k, uint32_
 
 void sd_shell_enter_action_tray(sd_shell *sh) {
     if (!sh) return;
+    sh->repeat_btn = 0u;
     sh->tray_sel = 0u;
     sh->save_banner[0] = '\0';
     sd_router_set_owner(&sh->router, SD_OWNER_ACTIONS);
@@ -1190,6 +1503,11 @@ bool sd_shell_step_live(sd_shell *sh, uint32_t pad_now, uint32_t now_ms, sd_gues
     if (ev.open_actions && sh->guest_running) {
         sh->loading_curtain_active = false;
         sd_shell_enter_action_tray(sh);
+        return sh->launch_requested;
+    }
+    if (ev.open_radial && sh->guest_running) {
+        sh->loading_curtain_active = false;
+        sd_shell_enter_radial(sh);
         return sh->launch_requested;
     }
 

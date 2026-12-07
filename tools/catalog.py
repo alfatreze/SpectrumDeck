@@ -16,9 +16,16 @@ HEADER = struct.Struct('<8sHH9IHH3I')
 GAME = struct.Struct('<16s4IHHIIHHII8s')
 RELEASE = struct.Struct('<32sIIHH7I8s')
 NAV_HEADER = struct.Struct('<4s27I32I8s')
+CTL_HEADER = struct.Struct('<4sIHHI')
+CTL_BIND = struct.Struct('<4B')
+CTL_SCHEME = struct.Struct('<12s' + '4B' * 10)
+CTL_MACRO_STEP = struct.Struct('<4B')
+CTL_RADIAL_SLOT = struct.Struct('<4B8s')
+CTL_ENTRY_BYTES = 256
 ART_HEADER = struct.Struct('<8sHH4H5I')
 TILE = struct.Struct('<4s4HI')
 FLAG_V11_NAV = 1
+FLAG_V12_CTL = 2
 INVALID_U32 = 0xffffffff
 TILE_V10_BYTES = TILE.size + 8320
 TILE_V11_BYTES = TILE.size + 672 + 8320
@@ -116,11 +123,97 @@ def quantize_cover_image(image):
     return tw, th, bytes(pal672), pixels
 
 
+def _pack_binding(b):
+    if isinstance(b, dict):
+        keys(b, ('kind',), ('behavior', 'code', 'flags'))
+        kind_map = {'none': 0, 'zx': 1, 'kempston': 2, 'layer': 3, 'radial': 4, 'macro': 5}
+        behav_map = {'hold': 0, 'pulse': 1, 'toggle': 2}
+        k = kind_map[b['kind']] if isinstance(b['kind'], str) else integer(b['kind'], 'bind.kind', 5)
+        bv_raw = b.get('behavior', 0)
+        bv = behav_map[bv_raw] if isinstance(bv_raw, str) else integer(bv_raw, 'bind.behavior', 2)
+        code = integer(b.get('code', 0), 'bind.code', 255)
+        fl = integer(b.get('flags', 0), 'bind.flags', 3)
+        if k == 1:
+            require(code < 40, 'bind.code: ZX key >= 40')
+        elif k == 2:
+            require(code < 6, 'bind.code: Kempston >= 6')
+        return (k, bv, code, fl)
+    require(isinstance(b, (list, tuple)) and len(b) == 4, 'binding must be dict or 4-tuple')
+    return tuple(integer(x, 'bind', 255) for x in b)
+
+
+def _fixed_ascii(value, size, field):
+    raw = text(value, field, size - 1)
+    return raw + bytes(size - len(raw))
+
+
+def _pack_ctl_entry(game_idx, ctl):
+    keys(ctl, ('schemes',), ('defaultScheme', 'layerBinds', 'macro', 'radial'))
+    schemes = ctl['schemes']
+    require(isinstance(schemes, list) and 1 <= len(schemes) <= 2, 'ctl.schemes must have 1..2 items')
+    def_scheme = integer(ctl.get('defaultScheme', 0), 'ctl.defaultScheme', len(schemes) - 1)
+    radial = ctl.get('radial', [])
+    require(isinstance(radial, list) and len(radial) <= 8, 'ctl.radial must have 0..8 items')
+    macro = ctl.get('macro', [])
+    require(isinstance(macro, list) and len(macro) <= 4, 'ctl.macro must have 0..4 steps')
+    layer = ctl.get('layerBinds', [])
+    require(isinstance(layer, list) and len(layer) <= 4, 'ctl.layerBinds must have 0..4 items')
+
+    out = bytearray(CTL_ENTRY_BYTES)
+    struct.pack_into('<I4B', out, 0, game_idx, len(schemes), def_scheme, len(radial), len(macro))
+    for si, sc in enumerate(schemes):
+        keys(sc, ('name', 'bindings'), ())
+        binds = sc['bindings']
+        require(isinstance(binds, list) and len(binds) == 10, 'scheme.bindings must have 10 items')
+        flat = [x for b in binds for x in _pack_binding(b)]
+        CTL_SCHEME.pack_into(out, 8 + si * 52, _fixed_ascii(sc['name'], 12, 'scheme.name'), *flat)
+    for li, lb in enumerate(layer):
+        CTL_BIND.pack_into(out, 112 + li * 4, *_pack_binding(lb))
+    for mi, st in enumerate(macro):
+        keys(st, ('code',), ('flags', 'holdMs', 'gapMs'))
+        code = integer(st['code'], 'macro.code', 39)
+        fl = integer(st.get('flags', 0), 'macro.flags', 3)
+        hold = max(1, min(255, integer(st.get('holdMs', 100), 'macro.holdMs', 2550) // 10))
+        gap = min(255, integer(st.get('gapMs', 80), 'macro.gapMs', 2550) // 10)
+        CTL_MACRO_STEP.pack_into(out, 128 + mi * 4, code, fl, hold, gap)
+    for ri, sl in enumerate(radial):
+        keys(sl, ('label', 'bind'), ())
+        kb = _pack_binding(sl['bind'])
+        CTL_RADIAL_SLOT.pack_into(out, 144 + ri * 12, *kb, _fixed_ascii(sl['label'], 8, 'radial.label'))
+    return bytes(out)
+
+
+def _unpack_ctl_entry(buf, ng):
+    gidx, sc_cnt, def_sc, rad_cnt, mac_len = struct.unpack_from('<I4B', buf, 0)
+    require(gidx < ng and 1 <= sc_cnt <= 2 and def_sc < sc_cnt and rad_cnt <= 8 and mac_len <= 4,
+            'invalid CTL1 entry header')
+    require(buf[240:256] == bytes(16), 'nonzero CTL1 entry reserved bytes')
+    schemes = []
+    for si in range(sc_cnt):
+        raw_name, *flat = CTL_SCHEME.unpack_from(buf, 8 + si * 52)
+        name = raw_name.split(b'\0', 1)[0].decode('utf-8', errors='strict')
+        binds = [list(flat[i * 4:(i + 1) * 4]) for i in range(10)]
+        schemes.append({'name': name, 'bindings': binds})
+    layer = [list(CTL_BIND.unpack_from(buf, 112 + li * 4)) for li in range(4)]
+    macro = []
+    for mi in range(mac_len):
+        c, fl, h, g = CTL_MACRO_STEP.unpack_from(buf, 128 + mi * 4)
+        require(c < 40 and fl <= 3, 'invalid CTL1 macro step')
+        macro.append({'code': c, 'flags': fl, 'holdMs': h * 10, 'gapMs': g * 10})
+    radial = []
+    for ri in range(rad_cnt):
+        k, bv, c, fl, raw_lbl = CTL_RADIAL_SLOT.unpack_from(buf, 144 + ri * 12)
+        lbl = raw_lbl.split(b'\0', 1)[0].decode('utf-8', errors='strict')
+        radial.append({'label': lbl, 'bind': [k, bv, c, fl]})
+    return {'gameIndex': gidx, 'defaultScheme': def_sc, 'schemes': schemes,
+            'layerBinds': layer, 'macro': macro, 'radial': radial}
+
+
 def compile_catalog(manifest, root, allow_fixtures=False, artwork=None, minor=1):
     keys(manifest, ('schemaVersion', 'generation', 'games'), ('collections',))
     require(type(manifest['schemaVersion']) is int and manifest['schemaVersion'] == 1,
             'unsupported authoring version')
-    require(minor in (0, 1), 'unsupported target minor')
+    require(minor in (0, 1, 2), 'unsupported target minor')
     generation = integer(manifest['generation'], 'generation')
     games = manifest['games']
     require(isinstance(games, list) and len(games) <= MAX_GAMES, 'invalid game count')
@@ -147,11 +240,14 @@ def compile_catalog(manifest, root, allow_fixtures=False, artwork=None, minor=1)
             strings.extend(raw + b'\0')
         return interned[value]
 
-    game_records, release_records, seen_games, seen_hashes = [], [], set(), set()
+    game_records, release_records, seen_games, seen_hashes, ctl_entries = [], [], set(), set(), []
     az_jump = [INVALID_U32] * 27
     for idx, game in enumerate(games):
         keys(game, ('id', 'title', 'details', 'releases'),
-             ('defaultRelease', 'collectionMask', 'coverTile'))
+             ('defaultRelease', 'collectionMask', 'coverTile', 'controls'))
+        if game.get('controls') is not None:
+            require(minor >= 2, 'controls metadata requires v1.2 (minor=2)')
+            ctl_entries.append(_pack_ctl_entry(idx, game['controls']))
         identity = uuid.UUID(game['id']).bytes
         require(identity not in seen_games, 'duplicate game ID')
         seen_games.add(identity)
@@ -192,6 +288,7 @@ def compile_catalog(manifest, root, allow_fixtures=False, artwork=None, minor=1)
             default, 0, integer(game.get('collectionMask', 0), 'collection mask'), len(detail), bytes(8)))
 
     nav_blob = b''
+    ctl_blob = b''
     flags = 0
     if minor >= 1:
         col_offsets = [INVALID_U32] * 32
@@ -199,12 +296,15 @@ def compile_catalog(manifest, root, allow_fixtures=False, artwork=None, minor=1)
             for bit, name in enumerate(collections):
                 col_offsets[bit] = intern(name)
         nav_blob = NAV_HEADER.pack(b'NAV1', *az_jump, *col_offsets, bytes(8))
-        flags = FLAG_V11_NAV
+        flags |= FLAG_V11_NAV
+    if minor >= 2:
+        ctl_blob = CTL_HEADER.pack(b'CTL1', len(ctl_entries), CTL_ENTRY_BYTES, 1, 0) + b''.join(ctl_entries)
+        flags |= FLAG_V12_CTL
 
     game_offset = HEADER.size
     release_offset = game_offset + len(game_records) * GAME.size
     string_offset = release_offset + len(release_records) * RELEASE.size
-    payload = b''.join(game_records + release_records) + strings + nav_blob
+    payload = b''.join(game_records + release_records) + strings + nav_blob + ctl_blob
     require(len(payload) + HEADER.size <= MAX_BYTES, 'catalog exceeds v1 size bound')
     fields = [b'SDEKIDX1', 1, minor, HEADER.size, HEADER.size+len(payload), generation,
               len(games), len(release_records), game_offset, release_offset, string_offset,
@@ -225,15 +325,20 @@ def decode_catalog(data):
      gs, rs, payload_crc, header_crc, flags) = HEADER.unpack_from(data)
     require(magic == b'SDEKIDX1' and major == 1, 'unsupported catalog')
     require(hb == 64 and total == len(data), 'invalid header')
-    require(flags == 0 or (minor >= 1 and flags == FLAG_V11_NAV), 'unknown flags')
+    valid_flags = (flags == 0) or (minor == 1 and flags == FLAG_V11_NAV) or (minor >= 2 and (flags & ~(FLAG_V11_NAV | FLAG_V12_CTL)) == 0)
+    require(valid_flags, 'unknown flags')
     header = bytearray(data[:hb])
     struct.pack_into('<I', header, 56, 0)
     require(CRC(header) == header_crc and CRC(data[hb:]) == payload_crc, 'catalog CRC mismatch')
     require(ng <= MAX_GAMES and nr <= MAX_GAMES * 16, 'record count exceeds bounds')
     require(gs >= GAME.size and rs >= RELEASE.size, 'short record stride')
     nav_bytes = NAV_HEADER.size if (flags & FLAG_V11_NAV) else 0
-    require(go == hb and ro == go + ng*gs and so == ro + nr*rs and total == so+ns+nav_bytes,
-            'invalid or overlapping sections')
+    ctl_off = so + ns + nav_bytes
+    require(go == hb and ro == go + ng*gs and so == ro + nr*rs, 'invalid or overlapping sections')
+    if flags & FLAG_V12_CTL:
+        require(ctl_off + CTL_HEADER.size <= total, 'truncated CTL1 header')
+    else:
+        require(total == ctl_off, 'invalid or overlapping sections')
 
     def string(offset):
         require(offset < ns, 'string offset out of range')
@@ -290,6 +395,20 @@ def decode_catalog(data):
                 col_map[bit] = string(off)
         out['azJump'] = az_jump
         out['collections'] = col_map
+    if flags & FLAG_V12_CTL:
+        cmagic, ccount, cstride, cver, cres = CTL_HEADER.unpack_from(data, ctl_off)
+        require(cmagic == b'CTL1' and cver == 1 and cres == 0 and cstride >= CTL_ENTRY_BYTES and ccount <= ng,
+                'invalid CTL1 header')
+        require(total == ctl_off + CTL_HEADER.size + ccount * cstride, 'CTL1 length mismatch')
+        ctl_list = []
+        prev_idx = -1
+        for ci in range(ccount):
+            eoff = ctl_off + CTL_HEADER.size + ci * cstride
+            entry = _unpack_ctl_entry(data[eoff:eoff + CTL_ENTRY_BYTES], ng)
+            require(entry['gameIndex'] > prev_idx, 'CTL1 entries not sorted')
+            prev_idx = entry['gameIndex']
+            ctl_list.append(entry)
+        out['controls'] = ctl_list
     return out
 
 
@@ -368,7 +487,7 @@ def main():
     build.add_argument('--output', required=True, type=Path)
     build.add_argument('--artwork', type=Path)
     build.add_argument('--allow-fixtures', action='store_true')
-    build.add_argument('--minor', type=int, choices=(0, 1), default=1)
+    build.add_argument('--minor', type=int, choices=(0, 1, 2), default=1)
     inspect = sub.add_parser('inspect')
     inspect.add_argument('index', type=Path)
     inspect.add_argument('--artwork', type=Path)

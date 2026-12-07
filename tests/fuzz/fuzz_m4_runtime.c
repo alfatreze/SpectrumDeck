@@ -251,6 +251,46 @@ static void test_input_router(void) {
         }
     }
     assert(saw_j && saw_quote && saw_enter && finished);
+
+    /* Universal Controls: default L opens Quick Wheel, Layer Shift & Macro */
+    sd_router_clear_toggles_and_pulses(&r);
+    sd_save_fill_preset(0u, qbinds, qacts);
+    sd_router_apply_bindings(&r, qbinds);
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
+    ev = sd_router_step(&r, 0u, 7000u, &out);
+    assert(!ev.open_radial);
+    /* Default L (bit 8) triggers open_radial cleanly without corrupting ZX matrix */
+    ev = sd_router_step(&r, (1u << 8), 7016u, &out);
+    assert(ev.open_radial);
+    assert(sd_router_step(&r, 0u, 7032u, &out).open_radial == false);
+
+    /* Bind R (bit 9) to SD_BIND_LAYER and verify A emits layer_binds[0] (default '1' -> row 3 bit 0) */
+    qbinds[9].kind = SD_BIND_LAYER; qbinds[9].behavior = SD_BEHAV_HOLD; qbinds[9].code = 0u; qbinds[9].flags = 0u;
+    qbinds[8].kind = SD_BIND_MACRO; qbinds[8].behavior = SD_BEHAV_HOLD; qbinds[8].code = 0u; qbinds[8].flags = 0u;
+    sd_router_apply_bindings(&r, qbinds);
+    sd_ctl_macro_step msteps[4];
+    memset(msteps, 0, sizeof(msteps));
+    msteps[0].code = 16u; msteps[0].hold_10ms = 4u; msteps[0].gap_10ms = 2u; /* '2' row 3 bit 1 */
+    msteps[1].code = 30u; msteps[1].hold_10ms = 4u; msteps[1].gap_10ms = 0u; /* ENTER row 6 bit 0 */
+    sd_router_set_macro(&r, msteps, 2u);
+    /* Return router to GUEST and neutral before testing Layer Shift + Macro */
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
+    (void)sd_router_step(&r, 0u, 7050u, &out);
+    /* Hold R + A -> shifted key '1' (row 3 bit 0) instead of SPACE */
+    ev = sd_router_step(&r, (1u << 9) | (1u << 4), 7100u, &out);
+    assert((out.key_rows[3] & 1u) == 0u);
+    assert((out.key_rows[7] & 1u) == 1u);
+    ev = sd_router_step(&r, 0u, 7120u, &out);
+
+    /* Press L (SD_BIND_MACRO) -> plays '2' then ENTER across timed sequence */
+    bool saw_m2 = false, saw_menter = false;
+    ev = sd_router_step(&r, (1u << 8), 7200u, &out);
+    for (uint32_t t = 7200u; t <= 7350u; t += 10u) {
+        ev = sd_router_step(&r, 0u, t, &out);
+        if ((out.key_rows[3] & (1u << 1)) == 0u) saw_m2 = true;
+        if ((out.key_rows[6] & 1u) == 0u) saw_menter = true;
+    }
+    assert(saw_m2 && saw_menter);
 }
 
 int main(void) {

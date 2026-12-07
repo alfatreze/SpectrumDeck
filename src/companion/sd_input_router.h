@@ -5,6 +5,7 @@
 #ifndef SPECTRUMDECK_SD_INPUT_ROUTER_H
 #define SPECTRUMDECK_SD_INPUT_ROUTER_H
 
+#include "catalog_reader.h"
 #include "sd_save_store.h"
 
 #include <stdbool.h>
@@ -33,6 +34,7 @@ typedef struct {
 typedef struct {
     uint32_t ui_newly_pressed;
     bool open_actions;
+    bool open_radial;
     bool autokey_finished;
 } sd_router_events;
 
@@ -44,11 +46,18 @@ typedef struct {
     bool escape_holding;
     uint32_t prev_pad;
     sd_btn_binding bindings[SD_SAVE_MAX_BUTTONS];
+    sd_btn_binding layer_binds[4]; /* A, B, X, Y menu-layer overrides */
     uint16_t toggle_mask; /* Bits 0..9: button toggles; Bits 10..13: quick action toggles */
     sd_btn_binding action_binds[SD_SAVE_MAX_ACTIONS];
     uint32_t pulse_until_ms[SD_PULSE_SLOTS];
     bool pulse_active[SD_PULSE_SLOTS];
     uint8_t vkb_key_rows[8];
+    sd_ctl_macro_step macro_steps[4];
+    uint8_t macro_len;
+    bool macro_active;
+    uint8_t macro_idx;
+    uint8_t macro_phase;
+    uint32_t macro_next_ms;
     bool autokey_active;
     bool autokey_48k;
     uint8_t autokey_step;
@@ -59,6 +68,9 @@ void sd_router_init(sd_input_router *r, uint8_t escape_mode);
 void sd_router_set_owner(sd_input_router *r, sd_input_owner owner);
 void sd_router_set_escape_mode(sd_input_router *r, uint8_t escape_mode);
 void sd_router_apply_bindings(sd_input_router *r, const sd_btn_binding bindings[SD_SAVE_MAX_BUTTONS]);
+void sd_router_set_layer_binds(sd_input_router *r, const sd_btn_binding binds[4]);
+void sd_router_set_macro(sd_input_router *r, const sd_ctl_macro_step steps[4], uint8_t len);
+void sd_router_start_macro(sd_input_router *r, uint32_t now_ms);
 void sd_router_clear_toggles_and_pulses(sd_input_router *r);
 void sd_router_start_autokey(sd_input_router *r, bool is_48k, uint32_t now_ms);
 void sd_router_stop_autokey(sd_input_router *r);

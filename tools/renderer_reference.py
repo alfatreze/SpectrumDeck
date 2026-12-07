@@ -74,6 +74,8 @@ UI_FIXED_STRINGS = [
     ('tamzen-20-bold.bin', 'Return to Library?', 288),
     ('tamzen-12-bold.bin', 'A  Stop Game & Open Library', 236),
     ('tamzen-12-regular.bin', 'B  Keep Playing', 288),
+    ('tamzen-12-bold.bin', 'QUICK WHEEL', 92),
+    ('tamzen-12-regular.bin', 'A Send   D-Pad Aim   B/L Close', 260),
 ]
 
 
@@ -648,6 +650,47 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('fill', x=14, y=260, w=292, h=1, color=10)
     r.submit('text', x=14, baseline=276, text='Left/Right Edit  X Reset  B Back', font=f12r, color=0)
     screens['m6_game_settings'] = _commit(r, out_dir, 'm6_game_settings')
+
+    # ---- M6: 8-WAY QUICK-KEY RADIAL OVERLAY (3x3 COMPASS IN 320x240) ----
+    r = Renderer(height=OVERLAY_HEIGHT)
+    r.submit('palette', colors=ui_only_pal)
+    r.submit('clear', x=0, y=0, w=320, h=240)
+    px, py, pw, ph = 22, 33, 276, 174
+    r.submit('fill', x=px, y=py, w=pw, h=2, color=4)
+    r.submit('fill', x=px, y=py + 2, w=pw, h=ph - 2, color=SCRIM_INDEX)
+    r.submit('text', x=px + 8, baseline=py + 16, text='QUICK WHEEL', font=f12b, color=6)
+    r.submit('text', x=px + 102, baseline=py + 16, text=fit_text(a12r, sel_game['title'], pw - 110), font=f12r, color=2)
+    r.submit('fill', x=px, y=py + 21, w=pw, h=1, color=9)
+    compass = [
+        [('NW', 'SYM'), ('N', '1'), ('NE', '2')],
+        [('W', 'CAPS'), None, ('E', '3')],
+        [('SW', 'ENTER'), ('S', 'SPACE'), ('SE', '4')],
+    ]
+    col_w, cell_h, gap = (pw - 24) // 3, 36, 4
+    gx0, gy0 = px + 8, py + 26
+    for row_idx in range(3):
+        for col_idx in range(3):
+            cx = gx0 + col_idx * (col_w + gap)
+            cy = gy0 + row_idx * (cell_h + gap)
+            cell = compass[row_idx][col_idx]
+            if cell is None:
+                r.submit('fill', x=cx, y=cy, w=col_w, h=cell_h, color=0)
+                r.submit('fill', x=cx, y=cy, w=col_w, h=2, color=6)
+                r.submit('text', x=cx + 6, baseline=cy + 15, text='N', font=f12b, color=2)
+                r.submit('text', x=cx + 6, baseline=cy + 30, text='1', font=f12b, color=4)
+                continue
+            d_lbl, k_lbl = cell
+            sel = (d_lbl == 'N')
+            if sel:
+                r.submit('fill', x=cx, y=cy, w=col_w, h=cell_h, color=1)
+            else:
+                r.submit('fill', x=cx, y=cy, w=col_w, h=cell_h, color=8)
+                r.submit('fill', x=cx, y=cy, w=col_w, h=1, color=9)
+            r.submit('text', x=cx + 5, baseline=cy + 13, text=d_lbl, font=f12r, color=7 if sel else 2)
+            r.submit('text', x=cx + 5, baseline=cy + 29, text=k_lbl, font=f12b if sel else f12r, color=0 if sel else 1)
+    r.submit('fill', x=px, y=py + ph - 19, w=pw, h=1, color=9)
+    r.submit('text', x=px + 8, baseline=py + ph - 6, text='A Send   D-Pad Aim   B/L Close', font=f12r, color=2)
+    screens['m6_radial_overlay'] = _commit(r, out_dir, 'm6_radial_overlay', background=spectrum_bg)
 
     input_files = [
         fixture / 'index.bin',

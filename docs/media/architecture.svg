@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" role="img" aria-labelledby="title desc">
+  <title id="title">SpectrumDeck Dual-Core OpenFPGA Architecture</title>
+  <desc id="desc">Architecture diagram showing the Analogue Pocket APF, Companion Supervisor (PicoRV32), and ZX Spectrum Core on Cyclone V 5CEBA4F23C8 with proved CDC boundaries.</desc>
+  <defs>
+    <clipPath id="cardClip">
+      <rect x="1" y="1" width="918" height="458" rx="12" ry="12"/>
+    </clipPath>
+    <clipPath id="col1Clip">
+      <rect x="24" y="76" width="250" height="312" rx="8" ry="8"/>
+    </clipPath>
+    <clipPath id="col2Clip">
+      <rect x="322" y="76" width="276" height="312" rx="8" ry="8"/>
+    </clipPath>
+    <clipPath id="col3Clip">
+      <rect x="646" y="76" width="250" height="312" rx="8" ry="8"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="458" rx="12" ry="12" fill="#101010" stroke="#3A3A3C" stroke-width="1.5"/>
+
+  <!-- Classic ZX Spectrum+ 4-Stripe Rainbow Corner Ribbon (Bottom-Right, Zero Overlap) -->
+  <g clip-path="url(#cardClip)">
+    <polygon points="839,459 855,459 919,395 919,379" fill="#FF514B"/>
+    <polygon points="855,459 871,459 919,411 919,395" fill="#EFD347"/>
+    <polygon points="871,459 887,459 919,427 919,411" fill="#57B879"/>
+    <polygon points="887,459 903,459 919,443 919,427" fill="#48BBCE"/>
+  </g>
+
+  <!-- Header (y=24..56) -->
+  <g font-family="'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', monospace">
+    <text x="24" y="41" fill="#F5F3E8" font-size="17" font-weight="700" letter-spacing="0.4">SpectrumDeck ARCHITECTURE</text>
+    <rect x="24" y="49" width="60" height="3" rx="1.5" fill="#FF514B"/>
+    <rect x="88" y="49" width="60" height="3" rx="1.5" fill="#EFD347"/>
+    <rect x="152" y="49" width="60" height="3" rx="1.5" fill="#57B879"/>
+    <rect x="216" y="49" width="60" height="3" rx="1.5" fill="#48BBCE"/>
+    <text x="896" y="41" text-anchor="end" fill="#B7B7AA" font-size="11" font-weight="500">CYCLONE V (5CEBA4F23C8)  ·  DUAL-CORE OPENFPGA</text>
+  </g>
+
+  <!-- Subtle Header Divider -->
+  <line x1="24" y1="62" x2="896" y2="62" stroke="#262628" stroke-width="1"/>
+
+  <!-- COLUMN 1: ANALOGUE POCKET APF (x=24, w=250) -->
+  <g font-family="'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', monospace">
+    <rect x="24" y="76" width="250" height="312" rx="8" ry="8" fill="#1C1C1E" stroke="#3A3A3C" stroke-width="1"/>
+    <g clip-path="url(#col1Clip)">
+      <rect x="24" y="76" width="250" height="4" fill="#5D8FDB"/>
+    </g>
+    <text x="36" y="102" fill="#F5F3E8" font-size="11" font-weight="700">ANALOGUE POCKET APF</text>
+    <rect x="200" y="88" width="64" height="18" rx="9" fill="#101010" stroke="#5D8FDB" stroke-width="1"/>
+    <text x="232" y="100" text-anchor="middle" fill="#5D8FDB" font-size="9" font-weight="700">74.25 MHz</text>
+    <line x1="34" y1="112" x2="264" y2="112" stroke="#3A3A3C" stroke-width="1"/>
+
+    <!-- Col 1 Sub-cards -->
+    <rect x="34" y="120" width="230" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="43" y="137" fill="#F5F3E8" font-size="10.5" font-weight="700">SD Card Slots (APF Data)</text>
+    <text x="43" y="153" fill="#B7B7AA" font-size="8.2">index.bin v1.2 · artwork.bin · boot.rom</text>
+    <text x="43" y="166" fill="#B7B7AA" font-size="8.0">controls.sav · .tap .tzx .z80 .sna · .ss0</text>
+
+    <rect x="34" y="186" width="230" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="43" y="205" fill="#F5F3E8" font-size="10.5" font-weight="700">Controller &amp; Shell</text>
+    <text x="43" y="222" fill="#B7B7AA" font-size="8.5">Pad Polling · Display Modes</text>
+    <text x="43" y="234" fill="#B7B7AA" font-size="8.5">(CRT / LCD)</text>
+
+    <rect x="34" y="252" width="230" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="43" y="272" fill="#F5F3E8" font-size="10.5" font-weight="700">APF Memories (00A0/00A4)</text>
+    <text x="43" y="290" fill="#B7B7AA" font-size="8.5">Pocket Save States · Sleep/Wake</text>
+
+    <rect x="34" y="318" width="230" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="43" y="338" fill="#F5F3E8" font-size="10.5" font-weight="700">Video / Audio Output</text>
+    <text x="43" y="356" fill="#B7B7AA" font-size="8.5">1600×1440 Scaler · 48 kHz I²S</text>
+  </g>
+
+  <!-- COLUMN 2: COMPANION SUPERVISOR (x=322, w=276) -->
+  <g font-family="'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', monospace">
+    <rect x="322" y="76" width="276" height="312" rx="8" ry="8" fill="#1C1C1E" stroke="#3A3A3C" stroke-width="1"/>
+    <g clip-path="url(#col2Clip)">
+      <rect x="322" y="76" width="276" height="4" fill="#FF514B"/>
+    </g>
+    <text x="334" y="102" fill="#F5F3E8" font-size="11" font-weight="700">COMPANION SUPERVISOR</text>
+    <rect x="514" y="88" width="74" height="18" rx="9" fill="#101010" stroke="#FF514B" stroke-width="1"/>
+    <text x="551" y="100" text-anchor="middle" fill="#FF514B" font-size="9" font-weight="700">14 / 56 MHz</text>
+    <line x1="332" y1="112" x2="588" y2="112" stroke="#3A3A3C" stroke-width="1"/>
+
+    <!-- Col 2 Sub-cards -->
+    <rect x="332" y="120" width="256" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="342" y="139" fill="#F5F3E8" font-size="10.5" font-weight="700">PicoRV32 RV32IMC</text>
+    <text x="342" y="157" fill="#B7B7AA" font-size="8.5">58 KB ROM · 16 KB RAM · Zero-Alloc C</text>
+
+    <rect x="332" y="186" width="256" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="342" y="205" fill="#F5F3E8" font-size="10.5" font-weight="700">UI Shell &amp; Tape Manager</text>
+    <text x="342" y="223" fill="#B7B7AA" font-size="8.5">Cover Library · Details · Multi-Tape Swap</text>
+
+    <rect x="332" y="252" width="256" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="342" y="271" fill="#F5F3E8" font-size="10.5" font-weight="700">Input Router &amp; Controls</text>
+    <text x="342" y="289" fill="#B7B7AA" font-size="8.5">CTL1 Profiles · Quick Wheel · Macros</text>
+
+    <rect x="332" y="318" width="256" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="342" y="337" fill="#F5F3E8" font-size="10.5" font-weight="700">Gfx Blitter &amp; A/B BRAM</text>
+    <text x="342" y="355" fill="#B7B7AA" font-size="8.5">320×288 SRAM Overlay · CRC32 Save</text>
+  </g>
+
+  <!-- COLUMN 3: ZX SPECTRUM CORE (x=646, w=250) -->
+  <g font-family="'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', monospace">
+    <rect x="646" y="76" width="250" height="312" rx="8" ry="8" fill="#1C1C1E" stroke="#3A3A3C" stroke-width="1"/>
+    <g clip-path="url(#col3Clip)">
+      <rect x="646" y="76" width="250" height="4" fill="#57B879"/>
+    </g>
+    <text x="658" y="102" fill="#F5F3E8" font-size="11" font-weight="700">ZX SPECTRUM CORE</text>
+    <rect x="826" y="88" width="60" height="18" rx="9" fill="#101010" stroke="#57B879" stroke-width="1"/>
+    <text x="856" y="100" text-anchor="middle" fill="#57B879" font-size="9" font-weight="700">112 MHz</text>
+    <line x1="656" y1="112" x2="886" y2="112" stroke="#3A3A3C" stroke-width="1"/>
+
+    <!-- Col 3 Sub-cards -->
+    <rect x="656" y="120" width="230" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="665" y="139" fill="#F5F3E8" font-size="10.5" font-weight="700">T80pa Z80 + ULA / ULA+</text>
+    <text x="665" y="157" fill="#B7B7AA" font-size="8.5">48K · 128K · +2A/+3 · Pentagon</text>
+
+    <rect x="656" y="186" width="230" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="665" y="205" fill="#F5F3E8" font-size="10.5" font-weight="700">SDRAM (128K + Tape/SS)</text>
+    <text x="665" y="223" fill="#B7B7AA" font-size="8.5">Shared Memory + Burst Buffers</text>
+
+    <rect x="656" y="252" width="230" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="665" y="271" fill="#F5F3E8" font-size="10.5" font-weight="700">Smart Tape &amp; Snapshot</text>
+    <text x="665" y="289" fill="#B7B7AA" font-size="8.4">TAP / TZX Stream · Z80 / SNA Loader</text>
+
+    <rect x="656" y="318" width="230" height="58" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <text x="665" y="337" fill="#F5F3E8" font-size="10.5" font-weight="700">Save State &amp; Audio DSP</text>
+    <text x="665" y="355" fill="#B7B7AA" font-size="8.4">SDRAM DMA · TurboSound · 13-Mode FX</text>
+  </g>
+
+  <!-- INTER-COLUMN CDC BUSES & BIDIRECTIONAL ARROWS -->
+  <!-- Left Gap: x=274..322 (center x=298) -->
+  <g font-family="'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', monospace">
+    <!-- Upper bidirectional arrow (y=149) -->
+    <line x1="281" y1="149" x2="315" y2="149" stroke="#48BBCE" stroke-width="1.6"/>
+    <polygon points="276,149 283,145 283,153" fill="#48BBCE"/>
+    <polygon points="320,149 313,145 313,153" fill="#48BBCE"/>
+    <text x="301" y="200" text-anchor="middle" fill="#48BBCE" font-size="9" font-weight="700" transform="rotate(-90 298 200)">APF Bridge</text>
+
+    <!-- Lower bidirectional arrow (y=281) -->
+    <line x1="281" y1="281" x2="315" y2="281" stroke="#48BBCE" stroke-width="1.6"/>
+    <polygon points="276,281 283,277 283,285" fill="#48BBCE"/>
+    <polygon points="320,281 313,277 313,285" fill="#48BBCE"/>
+    <text x="301" y="336" text-anchor="middle" fill="#48BBCE" font-size="9" font-weight="700" transform="rotate(-90 298 336)">cdc_mailbox</text>
+  </g>
+
+  <!-- Right Gap: x=598..646 (center x=622) -->
+  <g font-family="'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', monospace">
+    <!-- Upper bidirectional arrow (y=149) -->
+    <line x1="605" y1="149" x2="639" y2="149" stroke="#EFD347" stroke-width="1.6"/>
+    <polygon points="600,149 607,145 607,153" fill="#EFD347"/>
+    <polygon points="644,149 637,145 637,153" fill="#EFD347"/>
+    <text x="625" y="196" text-anchor="middle" fill="#EFD347" font-size="9" font-weight="700" transform="rotate(-90 622 196)">nBUSRQ</text>
+
+    <!-- Lower bidirectional arrow (y=281) -->
+    <line x1="605" y1="281" x2="639" y2="281" stroke="#EFD347" stroke-width="1.6"/>
+    <polygon points="600,281 607,277 607,285" fill="#EFD347"/>
+    <polygon points="644,281 637,277 637,285" fill="#EFD347"/>
+    <text x="625" y="336" text-anchor="middle" fill="#EFD347" font-size="9" font-weight="700" transform="rotate(-90 622 336)">MMIO / Video</text>
+  </g>
+
+  <!-- Bottom Proved Cross-Domain Boundary Bar (x=24..784, y=402..428) -->
+  <g font-family="'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', monospace">
+    <rect x="24" y="402" width="760" height="26" rx="6" fill="#161618" stroke="#3A3A3C" stroke-width="1"/>
+    <rect x="24" y="402" width="4" height="26" rx="2" fill="#48BBCE"/>
+    <text x="406" y="418" text-anchor="middle" font-size="7.8">
+      <tspan fill="#48BBCE" font-weight="700">PROVED CROSS-DOMAIN BOUNDARIES:</tspan>
+      <tspan fill="#B7B7AA"> cdc_mailbox (Held-Payload Formal Proof) · reset_release (3-Stage Async Clear) · APF 0x4000_0000 Save Window</tspan>
+    </text>
+  </g>
+</svg>

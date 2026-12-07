@@ -72,7 +72,8 @@ typedef struct {
     uint8_t cpu_speed;
     uint8_t default_preset;
     uint8_t audio_fx;
-    uint8_t reserved[6];
+    uint8_t ula_plus;
+    uint8_t reserved[5];
 } sd_global_settings;
 
 typedef struct {

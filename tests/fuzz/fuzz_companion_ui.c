@@ -610,11 +610,16 @@ int main(int argc, char **argv) {
     assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 7: Audio FX -> Warm (1) */
     assert(!sd_shell_step_buttons(&sh2, 0u));
     assert(sh2.save.data.global.audio_fx == 1u);
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN)); /* Row 8: ULA+ Palette */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 8: ULA+ Palette -> Off (1) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.save.data.global.ula_plus == 1u);
     for (int i = 0; i < 2; i++) {
         assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN));
         assert(!sd_shell_step_buttons(&sh2, 0u));
     }
-    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 9: default_preset -> Sinclair 1 */
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 10: default_preset -> Sinclair 1 */
     assert(!sd_shell_step_buttons(&sh2, 0u));
     assert(sh2.save.data.global.default_preset == SD_PRESET_SINCLAIR_1);
     assert(!sd_shell_step_buttons(&sh2, SD_BTN_B));
@@ -658,8 +663,10 @@ int main(int argc, char **argv) {
     assert(sd_shell_init(&sh3, &ops, &hw, &plat, 0u));
     assert(sh3.save.last_status == SD_SAVE_OK && sh3.save.data.global.default_preset == SD_PRESET_SINCLAIR_1);
     assert(sh3.save.data.global.audio_fx == 1u);
+    assert(sh3.save.data.global.ula_plus == 1u);
     assert(sd_shell_effective_settings(&sh3, NULL).fast_tape == 0u);
     assert(sd_shell_effective_settings(&sh3, NULL).audio_fx == 1u);
+    assert(sd_shell_effective_settings(&sh3, NULL).ula_plus == 1u);
     sh3.sel_release.format = SD_FMT_TZX;
     sh3.sel_release.bytes = 22222u;
     sh3.sel_release.model = 2u; /* Catalog says 128K, per-game override says 48K */

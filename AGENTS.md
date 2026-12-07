@@ -9,8 +9,8 @@ Read `docs/PROJECT_RULES.md` and follow all 10 rules every session.
 4. For any Analogue Pocket, openFPGA (APF), Quartus, or Cyclone V task, load `.claude/skills/analogue-pocket-dev/SKILL.md` first (symlink to `~/.claude/skills/analogue-pocket-dev`; `.codex/skills/analogue-pocket-dev` points to the same skill). Consult `references/knowledge-base/INDEX.md` and `references/verification-field-notes.md`; cite KB IDs and statuses (`hardware-validated` > `source-verified` > `docs-verified` > `community-reported`). Never copy copyrighted Analogue or Cyclone V vendor text into this repo.
 
 ## 2. Subagent & model-tier cost control (mandatory)
-- **Use lightweight subagents (`flash` / `flash_lite`) by default** for bounded/lower tasks: repository inventories, grep sweeps, Quartus `.map.rpt`/`.fit.rpt`/`.sta.rpt` parsing, doc/archive cataloging, JSON/package checks, log triage, and independent spec-only reviews.
-- **Reserve the primary/high-reasoning model** for architecture decisions, CDC/timing closure proofs, SymbiYosys formal property design, root-cause synthesis, and final sign-off.
+- **Delegate as many bounded tasks as possible to lightweight subagents (`flash` / `flash_lite`)**: bounded code, UI, and firmware edits, documentation and ADR updates, packaging and build/utility scripts, verification runs (`make verdict`, host tests, fuzzing, visual snapshots), repository inventories, grep sweeps, Quartus `.map.rpt`/`.fit.rpt`/`.sta.rpt` parsing, JSON/package checks, log triage, and independent spec-only reviews.
+- **Reserve the primary high-reasoning model** for architecture decisions, CDC/timing closure proofs, SymbiYosys formal property design, root-cause synthesis, and final review.
 - Keep tool/command outputs compact: run `make verdict` and read the single summary line rather than raw logs.
 
 ## 3. Unbiased verification & independent oracles

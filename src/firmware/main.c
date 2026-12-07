@@ -1961,6 +1961,7 @@ static void apply_fw_settings_to_core(void)
 	menuListVals[0x03] = (uint32_t)(s.cpu_speed & 7u);
 	menuListVals[0x0b] = (uint32_t)(s.psg_stereo & 1u);
 	menuListVals[0x0c] = (uint32_t)(s.psg_mode & 1u);
+	menuListVals[0x0f] = (uint32_t)(s.ula_plus & 1u);
 	fw_audio_fx = (uint8_t)((s.audio_fx <= 12u) ? s.audio_fx : 0u);
 	encode_status();
 	status0 |= prev_reset;

@@ -74,3 +74,13 @@ Decisions recorded here are binding unless reopened with new measured evidence.
   3. **Canonical runtime rules:** Standardize `common`-relative media paths (`Games/...`, `<= 227` bytes universally safe; `common/...` legacy form accepted up to `234` bytes), require strict preservation of existing 16-byte `game_id`s on merge (with deterministic UUIDv5 namespace `7f3b9a20-4c18-5d42-9c10-500000000001` recommended for new entries), and document that routine library syncs require **zero** SD cache clearing.
   4. **Deprecate legacy staging layout:** Mark `Assets/spectrumdeck/common/library/` and `docs/specs/POCKET_SYNC_INTEGRATION.md` as superseded/experimental; keep `tools/catalog.py` as the core's host reference compiler/decoder aligned with firmware path limits.
 - **Consequences:** Focuses SpectrumDeck engineering on core FPGA accuracy, companion UI, and a rock-solid, drift-tested binary contract instead of duplicating desktop library-management tooling already solved externally.
+
+## ADR-012 — Hardware Scope Lock: ULA+, Floppy M7, GHDL CPU Suites, Permanent General Sound Drop & Next Fork (2026-12-07)
+- **Context:** With `1.0.0` packaged (`M8`), SpectrumDeck needs an explicit post-1.0 hardware and verification scope lock to preserve Cyclone V FPGA resource headroom, avoid feature bloat in the classic Spectrum core, and clarify what remains in-core vs. host-only or in a dedicated fork.
+- **Decision:**
+  1. **ULA+ (Do):** Already compiled in RTL (`core_top.sv` `status[14]`, 0% extra FPGA area); expose ULA+ (`On`/`Off`) in companion Settings.
+  2. **Floppy Direct Launch — `.dsk` / `.trd` / `.mgt` (Do, M7):** Keep in the M7 roadmap by reusing existing `+3`/TR-DOS/`+D` controllers in FPGA with companion firmware, APF sector I/O, and catalog support.
+  3. **Live GHDL VHDL CPU Suites (Do):** Host/VM-only verification of VHDL `T80pa` against `ZEXDOC`/`ZEXALL`/`FUSE` (0% FPGA area; requires `ghdl` on Mac/VM).
+  4. **General Sound (Permanently Dropped):** Upgrade `ADR-009` default-off gate (`ENABLE_GENERAL_SOUND = 0`) to permanent exclusion, reclaiming ~1,368 ALMs, 64 M10Ks, and 29 `CRAM0` pins permanently for Save States, Audio FX, and UI headroom.
+  5. **ZX Spectrum Next -> Future Fork (`SpectrumDeck Next`):** Tag as a separate dedicated fork targeting ZX Next hardware exclusively, reusing SpectrumDeck's companion UI, catalog format, and control-mapping UX.
+- **Consequences:** Permanently secures classic SpectrumDeck FPGA headroom for Save States, Audio FX, UI, and M7 floppy launch, keeps CPU suite verification zero-footprint on FPGA, and prevents ZX Spectrum Next architectural divergence from destabilizing the 1.0 codebase.

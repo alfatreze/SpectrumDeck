@@ -167,6 +167,7 @@ void sd_save_defaults(sd_persist_data *data) {
     data->global.cpu_speed = 0u;
     data->global.default_preset = SD_PRESET_KEMPSTON;
     data->global.audio_fx = 0u;
+    data->global.ula_plus = 0u;
     data->profile_count = 0u;
 }
 
@@ -216,6 +217,7 @@ static bool load_payload_stream(sd_save_store *st, uint8_t slot, uint32_t plen) 
     if (st->data.global.cpu_speed > 4u) st->data.global.cpu_speed = 0u;
     if (st->data.global.stereo_mix > 3u) st->data.global.stereo_mix = 0u;
     if (st->data.global.audio_fx >= SD_AUDIO_FX_COUNT) st->data.global.audio_fx = 0u;
+    st->data.global.ula_plus &= 1u;
     uint8_t cnt = phdr[16];
     if (cnt > SD_SAVE_MAX_PROFILES) cnt = SD_SAVE_MAX_PROFILES;
     st->data.profile_count = cnt;
@@ -488,6 +490,7 @@ sd_global_settings sd_save_resolve_settings(const sd_persist_data *data, const u
     if (!data) return eff;
     eff = data->global;
     if (eff.audio_fx >= SD_AUDIO_FX_COUNT) eff.audio_fx = 0u;
+    eff.ula_plus &= 1u;
     const sd_release_profile *p = sd_save_find_profile(data, game_id);
     if (!p) return eff;
     if (p->ovr_mask & SD_OVR_BORDER) eff.border_mode = sd_save_get_ovr_value(p, SD_OVR_BORDER);

@@ -850,8 +850,8 @@ static void fmt_ovr_val(char *dst, uint32_t cap, bool overridden, const char *va
 }
 
 static uint8_t settings_row_count(const sd_shell *sh) {
-    if (sh->guest_running) return 11u;
-    return (sh->settings_scope != 0u) ? 9u : 10u;
+    if (sh->guest_running) return 12u;
+    return (sh->settings_scope != 0u) ? 9u : 11u;
 }
 
 static uint8_t global_setting_value(const sd_global_settings *g, uint8_t idx) {
@@ -863,7 +863,8 @@ static uint8_t global_setting_value(const sd_global_settings *g, uint8_t idx) {
     case 4u: return g->psg_mode & 1u;
     case 5u: return g->psg_stereo & 1u;
     case 6u: return g->stereo_mix & 3u;
-    default: return (g->audio_fx < SD_AUDIO_FX_COUNT) ? g->audio_fx : 0u;
+    case 7u: return (g->audio_fx < SD_AUDIO_FX_COUNT) ? g->audio_fx : 0u;
+    default: return g->ula_plus & 1u;
     }
 }
 
@@ -919,25 +920,27 @@ static void settings_render(void *ctx, uint32_t dirty) {
     static const char *const k_mdl[4] = {"Auto", "48K", "128K", "Pentagon"};
     static const char *const k_tape_act[3] = {"Pause / Resume", "Prev Block", "Next Block"};
     static const char *const k_rst_act[3] = {"Warm Reset", "Cold Reset", "Issue NMI"};
-    static const char *const k_core_rows[8] = {
+    static const char *const k_core_rows[9] = {
         "Border Mode", "Fast Tape Load", "Tape Sound", "CPU Speed",
-        "PSG Chip", "PSG Stereo", "Stereo Mix", "Audio FX"
+        "PSG Chip", "PSG Stereo", "Stereo Mix", "Audio FX", "ULA+ Palette"
     };
+    const uint16_t row_step = (count > 11u) ? 18u : 20u;
+    const uint16_t row_h = (count > 11u) ? 16u : 18u;
 
     for (uint8_t i = 0u; i < count; i++) {
-        uint16_t ry = (uint16_t)(36u + i * 20u);
+        uint16_t ry = (uint16_t)(36u + i * row_step);
         bool sel = (i == sh->settings_sel);
-        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 18u, SD_COL_INK);
+        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, row_h, SD_COL_INK);
 
         const char *label = "";
         char val_buf[32];
         val_buf[0] = '\0';
         bool row_ovr = false;
 
-        if (i < 8u) {
+        if (i < 8u || (i == 8u && (!game_scope || in_game))) {
             label = k_core_rows[i];
             uint8_t raw = global_setting_value(g, i);
-            if (game_scope && prof) {
+            if (game_scope && prof && i < 8u) {
                 if (i < 7u) {
                     uint8_t ovr_bit = (uint8_t)(1u << i);
                     row_ovr = ((prof->ovr_mask & ovr_bit) != 0u);
@@ -957,9 +960,10 @@ static void settings_render(void *ctx, uint32_t dirty) {
             case 4u: vtext = raw ? "AY8910" : "YM2149"; break;
             case 5u: vtext = raw ? "ACB" : "ABC"; break;
             case 6u: vtext = (raw < 4u) ? k_mix[raw] : "None"; break;
-            default: vtext = (raw < SD_AUDIO_FX_COUNT) ? k_fx[raw] : "Off"; break;
+            case 7u: vtext = (raw < SD_AUDIO_FX_COUNT) ? k_fx[raw] : "Off"; break;
+            default: vtext = raw ? "Off" : "On"; break;
             }
-            if (game_scope) {
+            if (game_scope && i < 8u) {
                 fmt_ovr_val(val_buf, sizeof(val_buf), row_ovr, vtext);
             } else {
                 append_str(val_buf, sizeof(val_buf), "< ");
@@ -967,10 +971,10 @@ static void settings_render(void *ctx, uint32_t dirty) {
                 append_str(val_buf, sizeof(val_buf), " >");
             }
         } else if (in_game) {
-            if (i == 8u) {
+            if (i == 9u) {
                 label = "Edit Scope";
                 copy_str(val_buf, sizeof(val_buf), game_scope ? "< This Game >" : "< Global >");
-            } else if (i == 9u) {
+            } else if (i == 10u) {
                 label = "Tape Action";
                 copy_str(val_buf, sizeof(val_buf), k_tape_act[sh->tape_action_idx % 3u]);
             } else {
@@ -984,7 +988,7 @@ static void settings_render(void *ctx, uint32_t dirty) {
             append_str(val_buf, sizeof(val_buf), "< ");
             append_str(val_buf, sizeof(val_buf), k_mdl[mdl & 3u]);
             append_str(val_buf, sizeof(val_buf), " >");
-        } else if (i == 8u) {
+        } else if (i == 9u) {
             label = "Tray Shortcut";
             append_str(val_buf, sizeof(val_buf), "< ");
             append_str(val_buf, sizeof(val_buf), escape_mode_label(g->escape_mode));
@@ -997,10 +1001,11 @@ static void settings_render(void *ctx, uint32_t dirty) {
         }
 
         uint8_t val_col = sel ? SD_COL_YELLOW : (row_ovr ? SD_COL_BLUE : SD_COL_MUTED_PAPER);
+        int16_t baseline = (int16_t)(ry + (row_h == 16u ? 12u : 13u));
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          18, (int16_t)(ry + 13u), 124u, sel ? SD_COL_PAPER : SD_COL_INK, label);
+                          18, baseline, 124u, sel ? SD_COL_PAPER : SD_COL_INK, label);
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          150, (int16_t)(ry + 13u), 152u, val_col, val_buf);
+                          150, baseline, 152u, val_col, val_buf);
     }
 
     sd_gfx_fill_rect(&sh->gfx, 14u, 260u, 292u, 1u, SD_COL_LIGHT_LINE);
@@ -1044,8 +1049,8 @@ static bool settings_input(void *ctx, uint32_t btn) {
         static const uint8_t k_max_vals[8] = {2u, 2u, 2u, 5u, 2u, 2u, 4u, 3u};
         const bool game_scope = (sh->settings_scope != 0u);
 
-        if (sh->settings_sel < 8u) {
-            if (game_scope) {
+        if (sh->settings_sel < 8u || (sh->settings_sel == 8u && (!game_scope || in_game))) {
+            if (game_scope && sh->settings_sel < 8u) {
                 sd_release_profile *prof = ensure_active_profile(sh);
                 if (prof) {
                     if (sh->settings_sel < 7u) {
@@ -1081,18 +1086,19 @@ static bool settings_input(void *ctx, uint32_t btn) {
                 case 4u: g->psg_mode ^= 1u; break;
                 case 5u: g->psg_stereo ^= 1u; break;
                 case 6u: g->stereo_mix = cycle_u8(g->stereo_mix & 3u, 4u, dir); break;
-                default: g->audio_fx = cycle_u8((g->audio_fx < SD_AUDIO_FX_COUNT) ? g->audio_fx : 0u, SD_AUDIO_FX_COUNT, dir); break;
+                case 7u: g->audio_fx = cycle_u8((g->audio_fx < SD_AUDIO_FX_COUNT) ? g->audio_fx : 0u, SD_AUDIO_FX_COUNT, dir); break;
+                default: g->ula_plus ^= 1u; break;
                 }
             }
         } else if (in_game) {
-            if (sh->settings_sel == 8u) {
+            if (sh->settings_sel == 9u) {
                 if (sh->launch_game) {
                     sh->settings_scope ^= 1u;
                 }
                 sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
                 return true;
             }
-            if (sh->settings_sel == 9u) {
+            if (sh->settings_sel == 10u) {
                 sh->tape_action_idx = cycle_u8(sh->tape_action_idx % 3u, 3u, dir);
                 sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
                 return true;
@@ -1109,7 +1115,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
                 mdl = cycle_u8(mdl & 3u, 4u, dir);
                 sd_save_set_ovr_value(prof, SD_OVR_MODEL, mdl != 0u, mdl);
             }
-        } else if (sh->settings_sel == 8u) {
+        } else if (sh->settings_sel == 9u) {
             g->escape_mode = cycle_u8(g->escape_mode % 3u, 3u, dir);
             sd_router_set_escape_mode(&sh->router, g->escape_mode);
         } else {
@@ -1122,7 +1128,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
         return true;
     }
     if (btn & SD_BTN_A) {
-        if (in_game && sh->settings_sel == 9u) {
+        if (in_game && sh->settings_sel == 10u) {
             static const uint32_t k_tape_fkeys[3] = {0x00001u, 0x00002u, 0x00004u};
             sh->pending_fkey = k_tape_fkeys[sh->tape_action_idx % 3u];
             sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
@@ -1130,7 +1136,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
             sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
             return true;
         }
-        if (in_game && sh->settings_sel == 10u) {
+        if (in_game && sh->settings_sel == 11u) {
             static const uint32_t k_rst_fkeys[3] = {0x40400u, 0x20400u, 0x00400u};
             sh->pending_fkey = k_rst_fkeys[sh->reset_action_idx % 3u];
             sd_router_set_owner(&sh->router, SD_OWNER_GUEST);

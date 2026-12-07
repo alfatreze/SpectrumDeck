@@ -955,6 +955,8 @@ bool sd_shell_step_live(sd_shell *sh, uint32_t pad_now, uint32_t now_ms, sd_gues
         }
         if (action_btn != 0u && sh->vm.current != SD_VIEW_NONE) {
             sd_vw_handle_input(&sh->vm, sh, action_btn);
+        } else if (!sh->launch_requested && sh->vm.current != SD_VIEW_NONE) {
+            (void)sd_shell_step_cover_reveal(sh);
         }
         if (!sh->launch_requested && sh->vm.current != SD_VIEW_NONE) {
             sd_shell_render_current(sh);

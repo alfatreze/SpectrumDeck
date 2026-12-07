@@ -6,3 +6,6 @@ if {[get_collection_size [get_clocks -nowarn {altera_reserved_tck}]] > 0} {
         -group [get_clocks {altera_reserved_tck}] \
         -group [get_clocks {ic|mp1|altera_pll_i|general[2].gpll~PLL_OUTPUT_COUNTER|divclk}]
 }
+
+# 1-bit synch_3 crossing dataslot_allcomplete (clk_74a) -> clk_pico for debug telemetry.
+set_false_path -from [get_clocks {clk_74a}] -to [get_registers {ic|gen_jtag_debug.u_jtag_allcomplete_sync|stage_1[0]}]

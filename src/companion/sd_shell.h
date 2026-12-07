@@ -149,6 +149,7 @@ bool sd_shell_step_buttons(sd_shell *sh, uint32_t pad_now);
 
 void sd_shell_register_m4_views(sd_shell *sh);
 void sd_shell_draw_cover_card_at(sd_shell *sh, uint16_t card_x, uint16_t card_y, uint8_t card_bg);
+bool sd_shell_step_cover_reveal(sd_shell *sh);
 void sd_shell_render_current(sd_shell *sh);
 void sd_shell_set_loading_stage(sd_shell *sh, const char *stage);
 void sd_shell_finish_launch(sd_shell *sh, bool has_autokey, bool is_48k, uint32_t now_ms);

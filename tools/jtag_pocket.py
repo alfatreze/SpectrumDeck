@@ -361,6 +361,20 @@ def _scp_to_vm(local_path: Path, remote_path: str) -> None:
     )
 
 
+def _vjtag_run_tcl(tcl_body: str, timeout: int = 45) -> str:
+    """Execute a Virtual JTAG Tcl script on the Quartus VM via a temp file (KB-246)."""
+    cmd = (
+        f"f=$(mktemp /tmp/vjtag_XXXXXX.tcl) && "
+        f"trap 'rm -f \"$f\"' EXIT && "
+        f"cat >\"$f\" <<'EOF'\n{tcl_body}\nEOF\n"
+        f"{QUARTUS_BIN}/quartus_stp -t \"$f\""
+    )
+    res = _run_ssh(cmd, timeout=timeout)
+    if res.returncode != 0:
+        raise RuntimeError(f"quartus_stp failed (rc={res.returncode}):\n{res.stdout}\n{res.stderr}")
+    return res.stdout
+
+
 def _vjtag_tcl_shift(ir_val: int, dr_val: int, dr_bits: int = 32) -> int:
     """Execute one Virtual JTAG IR+DR shift via quartus_stp on the Quartus VM (KB-246)."""
     dr_hex = f"{dr_val:0{(dr_bits + 3) // 4}X}"
@@ -377,37 +391,18 @@ device_unlock
 close_device
 puts "VJTAG_DR:$out"
 """
-    res = _run_ssh(f"{QUARTUS_BIN}/quartus_stp -t - <<'EOF'\n{tcl}\nEOF", timeout=30)
-    if res.returncode != 0:
-        raise RuntimeError(f"quartus_stp failed (rc={res.returncode}):\n{res.stdout}\n{res.stderr}")
-    m = re.search(r"VJTAG_DR:([0-9A-Fa-f]+)", res.stdout)
+    stdout = _vjtag_run_tcl(tcl, timeout=30)
+    m = re.search(r"VJTAG_DR:([0-9A-Fa-f]+)", stdout)
     if not m:
-        raise RuntimeError(f"unexpected quartus_stp output:\n{res.stdout}\n{res.stderr}")
+        raise RuntimeError(f"unexpected quartus_stp output:\n{stdout}")
     return int(m.group(1), 16)
 
 
 def cmd_probe(args: argparse.Namespace) -> int:
-    res = _run_ssh(f"{QUARTUS_BIN}/jtagconfig", timeout=20)
-    parsed = parse_jtagconfig_output(res.stdout + "\n" + res.stderr)
+    cmd = ["apdt", "jtag", "probe"]
     if args.json:
-        print(json.dumps(parsed, indent=2))
-    else:
-        if not parsed["cables"]:
-            print("No JTAG cable detected in the Quartus VM.")
-            print("To attach your genuine USB Blaster:")
-            print("  1. Connect the JTAG cable to your Mac and Analogue Pocket (never use clone Blasters, KB-018).")
-            print("  2. In UTM's toolbar USB menu, pass the USB Blaster through to the Linux VM.")
-            print("  3. Re-run: python3 tools/jtag_pocket.py probe")
-            return 1
-        for cable in parsed["cables"]:
-            print(f"Cable {cable['index']}: {cable['name']}")
-            for dev in cable["devices"]:
-                tag = " [Analogue Pocket 5CEBA4 OK]" if dev["isPocketCycloneV"] else ""
-                print(f"  {dev['idcode']}  {dev['name']}{tag}")
-        if not parsed["pocketDetected"]:
-            print(f"WARNING: Cyclone V E A4 (0x{CYCLONE_V_A4_IDCODE}) not seen on chain (is Pocket powered on?).")
-            return 1
-    return 0 if parsed["pocketDetected"] else 1
+        cmd.append("--json")
+    return subprocess.run(cmd, cwd=ROOT, check=False).returncode
 
 
 def cmd_flash(args: argparse.Namespace) -> int:
@@ -415,20 +410,10 @@ def cmd_flash(args: argparse.Namespace) -> int:
     if not sof.is_file():
         print(f"ERROR: SOF file not found: {sof}", file=sys.stderr)
         return 2
-    remote_sof = f"/tmp/spectrumdeck_jtag_{int(time.time())}.sof"
-    _scp_to_vm(sof, remote_sof)
-    t0 = time.monotonic()
-    res = _run_ssh(
-        f"{QUARTUS_BIN}/quartus_pgm -m jtag -o 'p;{remote_sof}' && rm -f '{remote_sof}'",
-        timeout=60,
-    )
-    dt = time.monotonic() - t0
-    if res.returncode != 0:
-        print(res.stdout)
-        print(res.stderr, file=sys.stderr)
-        return res.returncode
-    print(f"JTAG flash OK ({sof.name}) in {dt:.1f}s — Pocket will auto-reload core (KB-243).")
-    return 0
+    cmd = ["apdt", "jtag", "flash", str(sof)]
+    if getattr(args, "json", False):
+        cmd.append("--json")
+    return subprocess.run(cmd, cwd=ROOT, check=False).returncode
 
 
 def cmd_verify_save(args: argparse.Namespace) -> int:
@@ -496,25 +481,59 @@ def cmd_pad(args: argparse.Namespace) -> int:
 
 
 def cmd_m4_smoke(args: argparse.Namespace) -> int:
-    id_val = _vjtag_tcl_shift(0, 0)
-    if id_val != JTAG_MAGIC_ID:
-        print(f"FAIL: Virtual JTAG ID mismatch (got 0x{id_val:08X}, expected 0x{JTAG_MAGIC_ID:08X})")
+    ss_hex = f"{(1 << 16) | parse_pad_spec('start+select'):08X}"
+    b_hex = f"{(1 << 16) | parse_pad_spec('b'):08X}"
+    tcl = f"""
+set hw [lindex [get_hardware_names] 0]
+if {{$hw eq ""}} {{ puts "ERR:NO_HARDWARE"; exit 2 }}
+set dev [lindex [get_device_names -hardware_name $hw] 0]
+if {{$dev eq ""}} {{ puts "ERR:NO_DEVICE"; exit 2 }}
+open_device -hardware_name $hw -device_name $dev
+
+proc vj_read {{ir}} {{
+    device_lock -timeout 5000
+    device_virtual_ir_shift -instance_index 0 -ir_value $ir -no_captured_ir_value
+    set out [device_virtual_dr_shift -instance_index 0 -dr_value 00000000 -length 32 -value_in_hex]
+    device_unlock
+    return $out
+}}
+proc vj_pad {{hexval}} {{
+    device_lock -timeout 5000
+    device_virtual_ir_shift -instance_index 0 -ir_value 1 -no_captured_ir_value
+    device_virtual_dr_shift -instance_index 0 -dr_value $hexval -length 32 -value_in_hex
+    device_unlock
+}}
+
+puts "SMOKE_ID:[vj_read 0]"
+puts "SMOKE_BEFORE:[vj_read 2]"
+vj_pad {ss_hex}
+after 700
+vj_pad 00000000
+after 150
+puts "SMOKE_OPENED:[vj_read 2]"
+vj_pad {b_hex}
+after 150
+vj_pad 00000000
+after 150
+puts "SMOKE_CLOSED:[vj_read 2]"
+close_device
+"""
+    stdout = _vjtag_run_tcl(tcl, timeout=30)
+    vals = {}
+    for key in ("SMOKE_ID", "SMOKE_BEFORE", "SMOKE_OPENED", "SMOKE_CLOSED"):
+        m = re.search(rf"{key}:([0-9A-Fa-f]+)", stdout)
+        if not m:
+            raise RuntimeError(f"missing {key} in quartus_stp output:\n{stdout}")
+        vals[key] = int(m.group(1), 16)
+
+    if vals["SMOKE_ID"] != JTAG_MAGIC_ID:
+        print(f"FAIL: Virtual JTAG ID mismatch (got 0x{vals['SMOKE_ID']:08X}, expected 0x{JTAG_MAGIC_ID:08X})")
         return 1
-    before = decode_telemetry_word(_vjtag_tcl_shift(2, 0))
+    before = decode_telemetry_word(vals["SMOKE_BEFORE"])
+    opened = decode_telemetry_word(vals["SMOKE_OPENED"])
+    closed = decode_telemetry_word(vals["SMOKE_CLOSED"])
     print(f"1. Connected SDJ1 | Initial: mode={before['gfxMode']} saveReady={before['saveBramReady']} router={before['fwInputRouterEn']}")
-    # Trigger Start + Select for 380 ms to open Action Tray if currently in GUEST mode.
-    _vjtag_tcl_shift(1, (1 << 16) | parse_pad_spec("start+select"))
-    time.sleep(0.38)
-    _vjtag_tcl_shift(1, 0)
-    time.sleep(0.10)
-    opened = decode_telemetry_word(_vjtag_tcl_shift(2, 0))
-    print(f"2. After Start+Select 380ms: mode={opened['gfxMode']} uiSuppressKemp={opened['uiSuppressKemp']}")
-    # Close overlay with B tap.
-    _vjtag_tcl_shift(1, (1 << 16) | parse_pad_spec("b"))
-    time.sleep(0.10)
-    _vjtag_tcl_shift(1, 0)
-    time.sleep(0.10)
-    closed = decode_telemetry_word(_vjtag_tcl_shift(2, 0))
+    print(f"2. After Start+Select 700ms: mode={opened['gfxMode']} uiSuppressKemp={opened['uiSuppressKemp']}")
     print(f"3. After B tap: mode={closed['gfxMode']} uiSuppressKemp={closed['uiSuppressKemp']}")
     ok = opened["gfxMode"] == "OVERLAY" and closed["gfxMode"] == "GUEST" and before["saveBramReady"]
     print("M4 JTAG SMOKE:", "PASS" if ok else "CHECK STATE (ensure a game is running before m4-smoke)")
@@ -531,6 +550,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sf = sub.add_parser("flash", help="Flash a .sof over JTAG for ~2s unattended Pocket reload")
     sf.add_argument("sof", help="Path to local ap_core.sof")
+    sf.add_argument("--json", action="store_true")
     sf.set_defaults(func=cmd_flash)
 
     sv = sub.add_parser("verify-save", help="Decode and CRC-verify controls.sav (SDEKSAV1 A/B store)")

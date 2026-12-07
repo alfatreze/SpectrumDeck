@@ -828,6 +828,28 @@ bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
     return true;
 }
 
+bool sd_shell_step_cover_reveal(sd_shell *sh) {
+    if (!sh || sh->launch_requested) {
+        return false;
+    }
+    if (sh->cover_loading) {
+        sd_art_stream_step(&sh->art_stream, &sh->art, &sh->gfx, sh->plat.slot_read,
+                           sh->plat.slot_ctx, sh->stream_pal, 2u);
+        if (sh->art_stream.done) {
+            apply_stream_result(sh, 1u);
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_COVER);
+        }
+        return true;
+    }
+    if (sh->has_cover && sh->cover_reveal < 8u && sh->vm.current == SD_VIEW_LIBRARY) {
+        uint8_t next_rev = (uint8_t)(sh->cover_reveal + sh->cover_reveal_step);
+        sh->cover_reveal = (next_rev >= 8u) ? 8u : next_rev;
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_COVER);
+        return true;
+    }
+    return false;
+}
+
 bool sd_shell_step_buttons(sd_shell *sh, uint32_t pad_now) {
     if (!sh) {
         return false;
@@ -859,21 +881,8 @@ bool sd_shell_step_buttons(sd_shell *sh, uint32_t pad_now) {
         return sh->launch_requested;
     }
 
-    if (sh->cover_loading && !sh->launch_requested) {
-        sd_art_stream_step(&sh->art_stream, &sh->art, &sh->gfx, sh->plat.slot_read,
-                           sh->plat.slot_ctx, sh->stream_pal, 2u);
-        if (sh->art_stream.done) {
-            apply_stream_result(sh, 1u);
-            sd_vw_invalidate(&sh->vm, SD_DIRTY_COVER);
-            render_and_present(sh);
-        }
-    } else if (sh->has_cover && sh->cover_reveal < 8u &&
-               sh->vm.current == SD_VIEW_LIBRARY && !sh->launch_requested) {
-        uint8_t next_rev = (uint8_t)(sh->cover_reveal + sh->cover_reveal_step);
-        sh->cover_reveal = (next_rev >= 8u) ? 8u : next_rev;
-        sd_vw_invalidate(&sh->vm, SD_DIRTY_COVER);
-        render_and_present(sh);
-    } else if (!sh->launch_requested) {
+    (void)sd_shell_step_cover_reveal(sh);
+    if (!sh->launch_requested) {
         render_and_present(sh);
     }
     return sh->launch_requested;

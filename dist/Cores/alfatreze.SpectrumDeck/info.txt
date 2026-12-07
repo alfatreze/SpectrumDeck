@@ -1,7 +1,7 @@
-SpectrumDeck (0.6.2-m6)
+SpectrumDeck (1.0.0)
 Author: alfatreze
 
-* M2 256 KB Async SRAM 320x240 Cover UI & Helios-lite Companion
-* Supports 48K / 128K / +2A / +3 / Pentagon modes
-* Non-blocking missing-ROM recovery screen (boot.rom in /Assets/spectrumdeck/alfatreze.SpectrumDeck/)
-* Media slots: Disk, Tape, Snapshot (.z80/.sna), DivMMC (.vhd)
+* 320x240 Cover-Art Library, Action Tray, Virtual Keyboard & Per-Game Settings
+* Supports 48K / 128K / +2A / +3 / Pentagon modes (TAP / TZX / Z80 / SNA)
+* Non-blocking missing-ROM & load-error recovery (boot.rom in /Assets/spectrumdeck/alfatreze.SpectrumDeck/)
+* Durable dual-gen A/B controls & per-game overrides saved to controls.sav

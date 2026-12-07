@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BITSTREAM = ROOT / "build" / "core.rbf_r"
 DEFAULT_TEMPLATE_CORE = ROOT / "dist" / "Cores" / "dave18.ZXSpectrum"
-DEFAULT_TAU_ICON = Path("/Users/abel.santos/Downloads/DEV PROJECTS/Tau Alpha/tau-alpha/dist/Cores/alfatreze.TAU/icon.bin")
+DEFAULT_TAU_ICON = ROOT / "dist" / "Cores" / "alfatreze.SpectrumDeck" / "icon.bin"
 
 BANNER_W = 521
 BANNER_H = 165
@@ -36,8 +36,8 @@ AUTHOR = "alfatreze"
 SHORTNAME = "SpectrumDeck"
 CORE_DIR_NAME = f"{AUTHOR}.{SHORTNAME}"
 PLATFORM_ID = "spectrumdeck"
-DEFAULT_VERSION = "0.3.0-m2"
-DEFAULT_DATE = "2026-12-01"
+DEFAULT_VERSION = "1.0.0"
+DEFAULT_DATE = "2026-12-07"
 
 
 def load_font(path: str, size: int, index: int = 0) -> ImageFont.FreeTypeFont:
@@ -72,7 +72,7 @@ def decode_pocket_bin(raw: bytes, width: int, height: int) -> Image.Image:
 
 
 def render_platform_banner() -> Image.Image:
-    """Render a 521x165 instrument-minimalist SpectrumDeck banner matching Tau Alpha aesthetics."""
+    """Render a 521x165 instrument-minimalist SpectrumDeck platform banner."""
     w, h = BANNER_W * SCALE, BANNER_H * SCALE
     img = Image.new("L", (w, h), 8)
     draw = ImageDraw.Draw(img)
@@ -114,7 +114,7 @@ def render_platform_banner() -> Image.Image:
     mono_font = load_font("/System/Library/Fonts/SFNSMono.ttf", 11 * SCALE)
     draw.text((14 * SCALE, 12 * SCALE), "ZX", fill=84, font=mono_font)
 
-    # Crisp centered primary wordmark + subtle M0 tag
+    # Centered primary wordmark
     title_font = load_font("/System/Library/Fonts/HelveticaNeue.ttc", 42 * SCALE, index=1)
     title = "SpectrumDeck"
     bbox = draw.textbbox((0, 0), title, font=title_font)
@@ -139,7 +139,7 @@ def build_core_json(version: str, date_release: str) -> dict:
             "metadata": {
                 "platform_ids": [PLATFORM_ID],
                 "shortname": SHORTNAME,
-                "description": "ZX Spectrum core with SpectrumDeck architecture (M2)",
+                "description": "ZX Spectrum core with Cover UI & PicoRV32 Companion",
                 "author": AUTHOR,
                 "url": "https://github.com/alfatreze/SpectrumDeck",
                 "version": version,
@@ -175,6 +175,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--icon", type=Path, default=DEFAULT_TAU_ICON)
     ap.add_argument("--version", default=DEFAULT_VERSION)
     ap.add_argument("--date", default=DEFAULT_DATE)
+    ap.add_argument(
+        "--include-demo-fixtures",
+        action="store_true",
+        help="Also bundle fixtures/library-v1 index.bin/artwork.bin (disabled by default to protect user libraries)",
+    )
     args = ap.parse_args(argv)
 
     if not args.bitstream.is_file():
@@ -211,20 +216,23 @@ def main(argv: list[str] | None = None) -> int:
     if icon_src != icon_out:
         icon_out.write_bytes(icon_bytes)
 
-    # Stage JSON metadata & sidecar files (preserve authoritative SpectrumDeck data.json!)
+    # Stage JSON metadata & sidecar files (preserve existing SpectrumDeck sidecars and data.json)
     (core_out / "core.json").write_text(json.dumps(build_core_json(args.version, args.date), indent=4) + "\n")
     for fname in ("audio.json", "input.json", "interact.json", "variants.json", "video.json"):
+        dst_json = core_out / fname
+        if dst_json.is_file():
+            continue
         src_json = DEFAULT_TEMPLATE_CORE / fname
         if not src_json.is_file():
             print(f"FAIL: missing template config {src_json}")
             return 1
         parsed = json.loads(src_json.read_text())
-        (core_out / fname).write_text(json.dumps(parsed, indent=4) + "\n")
+        dst_json.write_text(json.dumps(parsed, indent=4) + "\n")
     if not (core_out / "data.json").is_file():
         print(f"FAIL: missing {core_out / 'data.json'}")
         return 1
 
-    # Stage core Tamzen font strikes + M2 fixture catalog/artwork for SD packaging
+    # Stage core Tamzen font strikes + Tamzen license notice (and optional demo fixtures)
     font_dir = ROOT / "assets" / "fonts" / "spectrumdeck-v1"
     for font_name in ("tamzen-12-regular.bin", "tamzen-12-bold.bin", "tamzen-14-bold.bin", "tamzen-20-bold.bin"):
         font_src = font_dir / font_name
@@ -232,20 +240,29 @@ def main(argv: list[str] | None = None) -> int:
             print(f"FAIL: missing core font {font_src}")
             return 1
         shutil.copyfile(font_src, assets_core / font_name)
+    tamzen_lic = font_dir / "Tamzen-LICENSE.txt"
+    if not tamzen_lic.is_file():
+        print(f"FAIL: missing Tamzen license {tamzen_lic}")
+        return 1
+    shutil.copyfile(tamzen_lic, assets_core / "Tamzen-LICENSE.txt")
     fixture_dir = ROOT / "fixtures" / "library-v1"
     for asset_name in ("index.bin", "artwork.bin"):
+        dst_asset = assets_core / asset_name
         asset_src = fixture_dir / asset_name
-        if asset_src.is_file():
-            shutil.copyfile(asset_src, assets_core / asset_name)
+        if args.include_demo_fixtures:
+            if asset_src.is_file():
+                shutil.copyfile(asset_src, dst_asset)
+        elif dst_asset.is_file():
+            dst_asset.unlink()
 
     info_lines = [
         f"{SHORTNAME} ({args.version})",
         f"Author: {AUTHOR}",
         "",
-        "* M2 256 KB Async SRAM 320x240 Cover UI & Helios-lite Companion",
-        "* Supports 48K / 128K / +2A / +3 / Pentagon modes",
-        "* Non-blocking missing-ROM recovery screen (boot.rom in /Assets/spectrumdeck/alfatreze.SpectrumDeck/)",
-        "* Media slots: Disk, Tape, Snapshot (.z80/.sna), DivMMC (.vhd)",
+        "* 320x240 Cover-Art Library, Action Tray, Virtual Keyboard & Per-Game Settings",
+        "* Supports 48K / 128K / +2A / +3 / Pentagon modes (TAP / TZX / Z80 / SNA)",
+        "* Non-blocking missing-ROM & load-error recovery (boot.rom in /Assets/spectrumdeck/alfatreze.SpectrumDeck/)",
+        "* Durable dual-gen A/B controls & per-game overrides saved to controls.sav",
     ]
     (core_out / "info.txt").write_text("\n".join(info_lines) + "\n")
 

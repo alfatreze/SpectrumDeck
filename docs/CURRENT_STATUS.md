@@ -1,8 +1,12 @@
 # SpectrumDeck — Current Status
 
-**Updated:** 2026-12-07 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M8 Independent Release & I/O Timing Audit (`M6` signed off on Pocket hardware, `0.6.2-m6`, `AT-029`; `M7` optional)**
+**Updated:** 2026-12-07 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **`1.0.0` Release Complete (M0–M6 + M8 complete, `AT-030`; M7 optional)**
 
 ## Verified Working Baseline
+- **M8 Independent `1.0.0` Release, Attribution & Issue 004 Closure (`host`, `quartus`, `pocket`, `AT-030`):**
+  - Closed [Issue 004](docs/issues/004-active-io-and-spiclk-constraints.md) and updated [IO_PORT_CLASSIFICATION.md](docs/architecture/IO_PORT_CLASSIFICATION.md) from `build/quartus-m6-fit1/ap_core.{fit,sta}.rpt`: zero RTL/SDC changes (preserving the Pocket-validated `414c8a19d714...` bitstream at `85.1%` ALMs / `+0.066 ns` Fast 0C hold) with 100% `dram_*` IOE packing, 17 `scal_*` video DDIO packing, `cram0_*` tied off (`ADR-009`), and hardware-validated `sram_*`/`audio_pll` margins (`KB-011`/`KB-014`/`KB-154`/`KB-155`).
+  - Completed attribution/license hygiene across `NOTICE.md`, `SOURCE_PROJECTS.md` (`tzxplayer.vhd`, `filters/*`, `divmmc.v`/`gs.v`), `README.md`, `LICENSES/Tamzen-LICENSE.txt`, and `LICENSES/OFL-1.1.txt`; hardened `tools/package_pocket_release.py` (user-library-safe default excluding demo `index.bin`/`artwork.bin`, bundling `Tamzen-LICENSE.txt`, removing `(M2)`/`Helios-lite` strings) and `tools/install_pocket_core.py` (staging `tamzen-*.bin` + license).
+  - Packaged `build/releases/alfatreze.SpectrumDeck_1.0.0_2026-12-07.zip` (`19` files, exact Pocket-validated `bitstream.rbf_r` SHA-256 `414c8a19d714a3f8cfa17911c35ca7df397b7ce9624d0db74475bb38f53d8bcc`) and passed `check_pocket_json.py`, `check_package.py` (`SAME`), `apdt lint` (`0`E/`0`W on dir + zip), `apdt verify-bitstream` (`match`), `13/13` host tests, `VERDICT OK` (`json,lint,fuzz`), and zero diff in `src/fpga/`.
 - **M6 Pocket Hardware Sign-Off (`0.6.2-m6`, `414c8a19d714` — `pocket`, `quartus`, `host`, `AT-027`..`AT-029`):**
   - Clean 4-corner release fit (`fit-1796613049-m6-fit1`, `ENABLE_JTAG_DEBUG = 0`, 16/16 GREEN, Slow 85C setup `+0.326 ns`, Fast 0C hold `+0.066 ns`) + fast `--update-mif` (`fit-1796651885-updated_sprom`) packaged as `0.6.2-m6` (`54,296 / 65,536 B` ROM, `apdt lint` `0`E/`0`W, `apdt verify-bitstream` `match`).
   - Owner verified on Pocket silicon: Library + smooth cover transitions (`6127b88`), `.tap` (*Cybernoid*), `.tzx` (*Chase H.Q.* + *Auf Wiedersehen Monty* loading cleanly with `Fast Tape: Off`), `.z80` (*Space Crusade*), `.sna` (*Diag 128K*), Bordered/Borderless live overlays, pre-launch Global Settings (`Library -> Y`), pre-launch Per-Game Settings overrides (`Details -> X`), and `Return to Library` restoring global defaults (`AT-029`, `o-058`).
@@ -46,7 +50,7 @@
 - **Local Toolchain & Tooling Directive (`host`):** `python3` (3.11), `make`, `iverilog`, `verilator`, `sby` (0.71), `yosys` (0.70+), `z3`, `clang` 23.1.5 + `ld.lld` (`ghdl` missing locally). Pocket card/package operations use `apdt` CLI per owner directive.
 
 ## Active Blockers & Next Gate
-1. **Stage `0.6.2-m6` onto `/Volumes/Pock`:** Release currently runs live via JTAG; install `build/releases/alfatreze.SpectrumDeck_0.6.2-m6_2026-12-07.zip` (`--preserve-assets`) onto SD card when mounted.
-2. **M8 Independent Release Audit (`docs/issues/004`, `ROADMAP.md`):** Perform active external I/O pin delay audit (`dram_*`, `cram0_*`, `scal_*` `set_input_delay`/`set_output_delay`), attribution/notice audit, and install/rollback qualification (or optional **M7** extended formats if desired).
+1. **Optional Card Update (`1.0.0` metadata bump):** Reusing the identical Pocket-validated `414c8a19d714` bitstream already running on `/Volumes/Pock` (`0.6.2-m6`), install `build/releases/alfatreze.SpectrumDeck_1.0.0_2026-12-07.zip` (`--preserve-assets`) if you want `core.json` / `info.txt` on the card to read `1.0.0`.
+2. **Optional M7 / External VHDL Z80 Validation (deferred):** Disk image (`.dsk`/`.trd`) direct launch (M7) or running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa`/`tzxplayer` (`ghdl` absent locally, `tests/external/README.md`).
 2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before final M8 release sign-off.
 3. **External VHDL Z80/Spectrum Validation (deferred):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).

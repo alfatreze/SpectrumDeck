@@ -6,10 +6,10 @@
                 "spectrumdeck"
             ],
             "shortname": "SpectrumDeck",
-            "description": "ZX Spectrum core with SpectrumDeck architecture (M2)",
+            "description": "ZX Spectrum core with Cover UI & PicoRV32 Companion",
             "author": "alfatreze",
             "url": "https://github.com/alfatreze/SpectrumDeck",
-            "version": "0.6.2-m6",
+            "version": "1.0.0",
             "date_release": "2026-12-07"
         },
         "framework": {

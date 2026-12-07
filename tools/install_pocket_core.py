@@ -87,6 +87,18 @@ def gather_copy_ops(
     ops.append((local_plat_json, card / "Platforms" / f"{platform}.json"))
     ops.append((local_plat_img, card / "Platforms" / "_images" / f"{platform}.bin"))
 
+    local_assets_core = ROOT / "dist" / "Assets" / platform / core_name
+    for fname in (
+        "tamzen-12-regular.bin",
+        "tamzen-12-bold.bin",
+        "tamzen-14-bold.bin",
+        "tamzen-20-bold.bin",
+        "Tamzen-LICENSE.txt",
+    ):
+        src_asset = local_assets_core / fname
+        if src_asset.is_file():
+            ops.append((src_asset, card / "Assets" / platform / core_name / fname))
+
     carry_rom = card / "Assets" / carry_platform / carry_rom_core / "boot.rom"
     if carry_rom.is_file():
         ops.append((carry_rom, card / "Assets" / platform / core_name / "boot.rom"))

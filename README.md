@@ -1,6 +1,6 @@
 # SpectrumDeck
 
-SpectrumDeck is a custom ZX Spectrum openFPGA core for the **Analogue Pocket** pairing the classic Spectrum hardware machine with a **PicoRV32 supervisor** and a **320x240 cover-art launcher**.
+SpectrumDeck (`1.0.0`, `alfatreze.SpectrumDeck`) is a custom ZX Spectrum openFPGA core for the **Analogue Pocket** pairing MiSTer/Spectrum hardware (`48K`, `128K`, `+2A`, `+3`, `Pentagon`) with a **PicoRV32 supervisor** and a **320x240 cover-art launcher**, live bottom-docked Action Tray / Virtual Keyboard overlays, per-game control & core settings persistence (`controls.sav`), and external library sync compatibility ([sd-catalog-contract.v1.json](docs/specs/sd-catalog-contract.v1.json) for Tau Omega).
 
 > **Live state & agent entrypoint:** Start at [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md), [ROADMAP.md](ROADMAP.md), and [AGENTS.md](AGENTS.md). Active specs and archived historical docs are indexed in [docs/README.md](docs/README.md).
 
@@ -28,4 +28,4 @@ make visual-review    # Generate deterministic 320x240 UI framebuffer snapshots 
 Quartus map/fit targets and Pocket hardware installs are manual/gated rungs (see [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md)).
 
 ## Licensing & Attribution
-SpectrumDeck contains mixed upstream and original components under GPLv3, GPLv2, BSD, MIT, Apache-2.0, and vendor license notices. See [SOURCE_PROJECTS.md](SOURCE_PROJECTS.md) and [NOTICE.md](NOTICE.md) before distributing binaries.
+SpectrumDeck contains mixed upstream and original components under GPLv3, GPLv2, LGPL-3.0, BSD, ISC, MIT, Tamzen, SIL OFL 1.1, non-commercial keyboard terms, and Analogue/Intel vendor license notices. See [SOURCE_PROJECTS.md](SOURCE_PROJECTS.md), [NOTICE.md](NOTICE.md), and [LICENSES/](LICENSES/) before distributing binaries.

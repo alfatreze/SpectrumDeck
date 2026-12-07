@@ -156,6 +156,10 @@ void sd_fw_set_loading_stage(const char *stage) {
     sd_shell_set_loading_stage(&g_companion_shell, stage);
 }
 
+void sd_fw_fail_launch(const char *reason, const char *hint, int can_retry) {
+    sd_shell_fail_launch(&g_companion_shell, reason, hint, can_retry != 0);
+}
+
 void sd_fw_notify_launched(int has_autokey, int is_48k) {
     sd_shell_finish_launch(&g_companion_shell, has_autokey != 0, is_48k != 0, rv32_now_ms(NULL));
 }

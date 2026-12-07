@@ -128,6 +128,46 @@ static bool loading_input(void *ctx, uint32_t btn) {
     return false;
 }
 
+/* ---- 1B. LOAD ERROR SCREEN ---- */
+static void load_error_render(void *ctx, uint32_t dirty) {
+    sd_shell *sh = (sd_shell *)ctx;
+    (void)dirty;
+    sd_gfx_set_ui_palette(&sh->gfx);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_INK);
+    draw_header_bar(sh);
+
+    sd_shell_draw_cover_card_at(sh, 12u, 62u, SD_COL_DARK_CARD);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 76, 198u, SD_COL_RED, "LOAD ERROR");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 108, 102, 198u, SD_COL_PAPER,
+                      sh->loading_title[0] ? sh->loading_title : "ZX Spectrum");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 128, 198u, SD_COL_YELLOW,
+                      sh->load_error_reason[0] ? sh->load_error_reason : "Game failed to load");
+    sd_font_draw_wrapped(&sh->fonts, &sh->gfx, SD_FONT_12R, 108, 150, 198u, 15u, 2u,
+                         SD_COL_MUTED_INK,
+                         sh->load_error_hint[0] ? sh->load_error_hint : "Check SD card or file format");
+    sd_gfx_fill_rect(&sh->gfx, 108u, 184u, 140u, 3u, SD_COL_RED);
+    sd_gfx_fill_rect(&sh->gfx, 12u, 214u, 296u, 1u, SD_COL_DARK_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 229, 296u, SD_COL_PAPER,
+                      sh->load_error_can_retry ? "A Retry   B Back to Library" : "B Back to Library");
+}
+
+static bool load_error_input(void *ctx, uint32_t btn) {
+    sd_shell *sh = (sd_shell *)ctx;
+    if (btn & SD_BTN_B) {
+        sh->load_error_reason[0] = '\0';
+        sh->load_error_hint[0] = '\0';
+        sh->load_error_can_retry = false;
+        sh->launch_status[0] = '\0';
+        sd_vw_switch(&sh->vm, sh->has_catalog ? SD_VIEW_LIBRARY : SD_VIEW_EMPTY, sh, false);
+        return true;
+    }
+    if ((btn & SD_BTN_A) && sh->load_error_can_retry) {
+        sd_shell_retry_launch(sh);
+        return true;
+    }
+    return false;
+}
+
 /* ---- 2. LIVE ACTION TRAY (FULL-WIDTH BOTTOM SHEET: 320x240 / 256x192 SAFE) ---- */
 static void tray_render(void *ctx, uint32_t dirty) {
     sd_shell *sh = (sd_shell *)ctx;
@@ -844,6 +884,7 @@ static bool confirm_stop_input(void *ctx, uint32_t btn) {
 void sd_shell_register_m4_views(sd_shell *sh) {
     if (!sh) return;
     static const sd_view_hooks k_loading = {NULL, NULL, loading_render, loading_input};
+    static const sd_view_hooks k_load_err = {NULL, NULL, load_error_render, load_error_input};
     static const sd_view_hooks k_tray = {NULL, NULL, tray_render, tray_input};
     static const sd_view_hooks k_ctrl = {NULL, NULL, controls_render, controls_input};
     static const sd_view_hooks k_bind = {NULL, NULL, binding_render, binding_input};
@@ -852,6 +893,7 @@ void sd_shell_register_m4_views(sd_shell *sh) {
     static const sd_view_hooks k_stop = {NULL, NULL, confirm_stop_render, confirm_stop_input};
 
     sd_vw_register(&sh->vm, SD_VIEW_LOADING, &k_loading);
+    sd_vw_register(&sh->vm, SD_VIEW_LOAD_ERROR, &k_load_err);
     sd_vw_register(&sh->vm, SD_VIEW_ACTION_TRAY, &k_tray);
     sd_vw_register(&sh->vm, SD_VIEW_CONTROLS, &k_ctrl);
     sd_vw_register(&sh->vm, SD_VIEW_BINDING, &k_bind);
@@ -867,6 +909,25 @@ void sd_shell_set_loading_stage(sd_shell *sh, const char *stage) {
         sd_vw_invalidate(&sh->vm, SD_DIRTY_FOOTER);
         sd_shell_render_current(sh);
     }
+}
+
+void sd_shell_fail_launch(sd_shell *sh, const char *reason, const char *hint, bool can_retry) {
+    if (!sh) return;
+    sh->guest_running = false;
+    sh->loading_curtain_active = false;
+    sh->launch_requested = false;
+    sh->cover_loading = false;
+    copy_str(sh->load_error_reason, sizeof(sh->load_error_reason),
+             reason ? reason : "Game failed to load");
+    copy_str(sh->load_error_hint, sizeof(sh->load_error_hint),
+             hint ? hint : "Check SD card or file format");
+    copy_str(sh->launch_status, sizeof(sh->launch_status), sh->load_error_reason);
+    sh->load_error_can_retry = can_retry;
+    sd_router_stop_autokey(&sh->router);
+    sd_router_clear_toggles_and_pulses(&sh->router);
+    sd_router_set_owner(&sh->router, SD_OWNER_UI);
+    sd_vw_switch(&sh->vm, SD_VIEW_LOAD_ERROR, sh, false);
+    sd_shell_render_current(sh);
 }
 
 void sd_shell_finish_launch(sd_shell *sh, bool has_autokey, bool is_48k, uint32_t now_ms) {

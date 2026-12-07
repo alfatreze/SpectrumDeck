@@ -2038,32 +2038,50 @@ int main(void)
 				IO_RW(PAUSE_Z80) = 0u;
 				IO_RW(SEND_FKEYS) = 0u;
 				fkey_clear_ms = 0u;
+				int launch_failed = 0;
 				if (!boot_rom_loaded) {
 					sd_fw_set_loading_stage("Loading ROM...");
-					native_ioctl_transfer(0x200u, 0x34000u, 0u, 0u, 0u, 0, 1);
-					boot_rom_loaded = 1;
+					int rom_err = native_ioctl_transfer_err(0x200u, 0x34000u, 0u, 0u, 0u, 0, 1);
+					if (rom_err != 0 && rom_err != 1) {
+						status0 |= 1u;
+						IO_RW(IO_STATUS0) = status0;
+						sd_fw_fail_launch("Boot ROM read failed", "Check boot.rom on SD card", 1);
+						launch_failed = 1;
+					} else {
+						boot_rom_loaded = 1;
+					}
 				}
-				if (!guest_released) {
-					guest_release_native();
-					guest_released = 1;
+				if (!launch_failed) {
+					if (!guest_released) {
+						guest_release_native();
+						guest_released = 1;
+					}
+					currmenu = 0;
+					cursorpos = 1;
+					oldpos = 1;
+					status0 &= 0xfffffffeu;
+					IO_RW(IO_STATUS0) = status0;
+					if (step_res.launch_plan.launch_game &&
+						step_res.launch_plan.slot_id != 0u &&
+						step_res.launch_plan.bytes != 0u) {
+						sd_fw_set_loading_stage("Streaming media...");
+						int media_err = native_ioctl_transfer_err(step_res.launch_plan.slot_id,
+												  step_res.launch_plan.bytes,
+												  0u, 0u,
+												  step_res.launch_plan.ioctl_index, 1, 0);
+						if (media_err != 0 && media_err != 1) {
+							status0 |= 1u;
+							IO_RW(IO_STATUS0) = status0;
+							sd_fw_fail_launch("SD media read failed", "Check SD card or re-sync title", 1);
+							launch_failed = 1;
+						}
+					}
 				}
-				currmenu = 0;
-				cursorpos = 1;
-				oldpos = 1;
-				status0 &= 0xfffffffeu;
-				IO_RW(IO_STATUS0) = status0;
-				if (step_res.launch_plan.launch_game &&
-					step_res.launch_plan.slot_id != 0u &&
-					step_res.launch_plan.bytes != 0u) {
-					sd_fw_set_loading_stage("Streaming media...");
-					native_ioctl_transfer(step_res.launch_plan.slot_id,
-										  step_res.launch_plan.bytes,
-										  0u, 0u,
-										  step_res.launch_plan.ioctl_index, 1, 0);
+				if (!launch_failed) {
+					sd_fw_notify_launched(
+						(step_res.launch_plan.launch_game && step_res.launch_plan.slot_id == 2u) ? 1 : 0,
+						(step_res.launch_plan.model == 1u) ? 1 : 0);
 				}
-				sd_fw_notify_launched(
-					(step_res.launch_plan.launch_game && step_res.launch_plan.slot_id == 2u) ? 1 : 0,
-					(step_res.launch_plan.model == 1u) ? 1 : 0);
 			}
 		} else {
 			tape_autokey_step();

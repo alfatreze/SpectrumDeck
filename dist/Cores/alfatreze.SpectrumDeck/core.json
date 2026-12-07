@@ -9,7 +9,7 @@
             "description": "ZX Spectrum core with SpectrumDeck architecture (M2)",
             "author": "alfatreze",
             "url": "https://github.com/alfatreze/SpectrumDeck",
-            "version": "0.6.0-m6",
+            "version": "0.6.1-m6",
             "date_release": "2026-12-07"
         },
         "framework": {

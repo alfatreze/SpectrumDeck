@@ -42,6 +42,7 @@ const unsigned char *fw_get_fallback_charfont(void);
 int sd_fw_init_companion(void);
 void sd_fw_get_global_settings(sd_fw_settings *out);
 void sd_fw_set_loading_stage(const char *stage);
+void sd_fw_fail_launch(const char *reason, const char *hint, int can_retry);
 void sd_fw_notify_launched(int has_autokey, int is_48k);
 void sd_fw_step(unsigned int pad_now, unsigned int now_ms, sd_fw_step_result *res);
 void sd_fw_stop_to_library(void);

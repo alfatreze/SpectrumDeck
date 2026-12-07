@@ -140,6 +140,9 @@ typedef struct {
     bool pending_settings_apply;
     bool pending_stop_to_library;
     uint32_t pending_fkey;
+    char load_error_reason[48];
+    char load_error_hint[48];
+    bool load_error_can_retry;
 } sd_shell;
 
 bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
@@ -152,6 +155,8 @@ void sd_shell_draw_cover_card_at(sd_shell *sh, uint16_t card_x, uint16_t card_y,
 bool sd_shell_step_cover_reveal(sd_shell *sh);
 void sd_shell_render_current(sd_shell *sh);
 void sd_shell_set_loading_stage(sd_shell *sh, const char *stage);
+void sd_shell_fail_launch(sd_shell *sh, const char *reason, const char *hint, bool can_retry);
+void sd_shell_retry_launch(sd_shell *sh);
 void sd_shell_finish_launch(sd_shell *sh, bool has_autokey, bool is_48k, uint32_t now_ms);
 void sd_shell_enter_action_tray(sd_shell *sh);
 void sd_shell_stop_to_library(sd_shell *sh);

@@ -347,7 +347,7 @@ void sd_shell_draw_cover_card_at(sd_shell *sh, uint16_t card_x, uint16_t card_y,
     draw_cover_card(sh, card_x, card_y, card_bg);
 }
 
-static void prepare_loading_curtain(sd_shell *sh, const uint8_t game_id[16], const char *title) {
+static void set_active_game_context(sd_shell *sh, const uint8_t game_id[16], const char *title) {
     if (game_id) {
         sd_memcpy(sh->active_game_id, game_id, 16u);
     } else {
@@ -357,6 +357,10 @@ static void prepare_loading_curtain(sd_shell *sh, const uint8_t game_id[16], con
     if (n >= sizeof(sh->loading_title)) n = sizeof(sh->loading_title) - 1u;
     if (n > 0u) sd_memcpy(sh->loading_title, title, n);
     sh->loading_title[n] = '\0';
+}
+
+static void prepare_loading_curtain(sd_shell *sh, const uint8_t game_id[16], const char *title) {
+    set_active_game_context(sh, game_id, title);
     sd_memcpy(sh->loading_stage, "Loading Spectrum ROM...", 24u);
     sh->loading_curtain_active = true;
     sd_vw_switch(&sh->vm, SD_VIEW_LOADING, sh, false);
@@ -382,6 +386,9 @@ static void try_launch_selected(sd_shell *sh) {
         set_launch_status(sh, "Release unavailable (Start 128K)");
         return;
     }
+    const sd_catalog_game *g = selected_game(sh);
+    set_active_game_context(sh, g ? g->id : NULL, g ? g->title : "ZX Spectrum");
+
     uint16_t slot = 0u;
     uint8_t idx = 0u;
     switch (sh->sel_release.format) {
@@ -393,7 +400,8 @@ static void try_launch_selected(sd_shell *sh) {
         set_launch_status(sh, "Fixture item (Start: 128K)");
         return;
     default:
-        set_launch_status(sh, "Format unsupported (Start: 128K)");
+        sd_shell_fail_launch(sh, "Unsupported release format",
+                             "Use TAP, TZX, Z80, or SNA release", false);
         return;
     }
 
@@ -405,29 +413,48 @@ static void try_launch_selected(sd_shell *sh) {
         sd_vw_switch(&sh->vm, SD_VIEW_RECOVERY, sh, true);
         return;
     }
+    sh->launch_game = true;
+    if (sh->sel_release.bytes == 0u) {
+        sd_shell_fail_launch(sh, "Empty game file (0 bytes)",
+                             "Replace file and re-sync library", false);
+        return;
+    }
     if (sh->plat.open_release_slot) {
         int rc = sh->plat.open_release_slot(sh->plat.slot_ctx, slot, sh->sel_release.path);
         if (rc != 0 && rc != 1) {
             if (rc == 3) {
-                set_launch_status(sh, "File not found (Start: 128K)");
+                sd_shell_fail_launch(sh, "File not found on SD",
+                                     "Check path or re-sync library", true);
             } else if (rc == 4) {
-                set_launch_status(sh, "Invalid path (Start: 128K)");
+                sd_shell_fail_launch(sh, "Invalid file path",
+                                     "Re-sync library with Tau Omega", false);
             } else {
-                set_launch_status(sh, "Open slot failed (Start: 128K)");
+                sd_shell_fail_launch(sh, "SD open failed",
+                                     "Check SD card and try again", true);
             }
             return;
         }
     }
     sh->launch_status[0] = '\0';
-    sh->launch_game = true;
     sh->launch_slot = slot;
     sh->launch_ioctl_index = idx;
     sh->launch_model = sh->sel_release.model;
     sh->launch_format = sh->sel_release.format;
     sh->launch_bytes = sh->sel_release.bytes;
-    const sd_catalog_game *g = selected_game(sh);
     prepare_loading_curtain(sh, g ? g->id : NULL, g ? g->title : "ZX Spectrum");
     sh->launch_requested = true;
+}
+
+void sd_shell_retry_launch(sd_shell *sh) {
+    if (!sh) return;
+    sh->load_error_reason[0] = '\0';
+    sh->load_error_hint[0] = '\0';
+    sh->launch_status[0] = '\0';
+    if (sh->launch_game) {
+        try_launch_selected(sh);
+    } else {
+        try_launch_guest(sh);
+    }
 }
 
 static void cycle_collection(sd_shell *sh, int32_t dir) {

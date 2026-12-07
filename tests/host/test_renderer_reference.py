@@ -97,6 +97,7 @@ class RendererTests(unittest.TestCase):
                     'm4_binding',
                     'm4_core_settings',
                     'm4_confirm_stop',
+                    'm6_load_error',
                 },
             )
             self.assertEqual(manifest['screens']['library']['coverSize'], [72, 104])

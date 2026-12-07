@@ -350,7 +350,7 @@ int main(int argc, char **argv) {
                               40u + 768u, sh.art.tile_stride, dummy_pal, &dummy_w, &dummy_h));
     sd.artwork.buf[40u + 768u + 128u] ^= 0x5Au;
 
-    /* 5. Direct Launch contracts (fixture block, APF open errors 3/4 staying in UI, playable Z80/SNA/TAP/TZX, Start 128K) */
+    /* 5. Direct Launch contracts (fixture block, APF open errors -> SD_VIEW_LOAD_ERROR + B/A Retry, post-stream fail, Start 128K) */
     sh.sel_release.format = SD_FMT_FIXTURE;
     assert(!sd_shell_step_buttons(&sh, SD_BTN_A));
     assert(!sd_shell_step_buttons(&sh, 0u));
@@ -360,23 +360,64 @@ int main(int argc, char **argv) {
     snprintf(sh.sel_release.path, sizeof(sh.sel_release.path), "games/space-crusade.z80");
     sh.sel_release.model = 2u;
     sh.sel_release.bytes = 49152u;
-    sd.open_rc = 3; /* File not found */
+    sd.open_rc = 3; /* File not found -> dedicated SD_VIEW_LOAD_ERROR (retryable) */
     assert(!sd_shell_step_buttons(&sh, SD_BTN_A));
     assert(!sd_shell_step_buttons(&sh, 0u));
-    assert(!sh.launch_requested && hw.committed_mode == SD_GFX_MODE_LIBRARY);
+    assert(!sh.launch_requested && sh.vm.current == SD_VIEW_LOAD_ERROR && hw.committed_mode == SD_GFX_MODE_LIBRARY);
     assert(sd.open_calls == 1u && sd.last_open_slot == SD_SLOT_SNAPSHOT);
-    assert(strstr(sh.launch_status, "not found") != NULL);
+    assert(sh.load_error_can_retry && strstr(sh.load_error_reason, "not found") != NULL);
+    /* Pressing B exits back to Library cleanly */
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_B));
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(sh.vm.current == SD_VIEW_LIBRARY && sh.launch_status[0] == '\0');
 
-    sd.open_rc = 4; /* Malformed path */
-    assert(!sd_shell_step_buttons(&sh, SD_BTN_X)); /* Navigate clears launch_status */
+    sd.open_rc = 4; /* Malformed path from Details -> SD_VIEW_LOAD_ERROR (non-retryable) */
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_X));
     assert(!sd_shell_step_buttons(&sh, 0u));
     assert(sh.vm.current == SD_VIEW_DETAILS && sh.launch_status[0] == '\0');
+    sh.sel_release.format = SD_FMT_Z80;
+    snprintf(sh.sel_release.path, sizeof(sh.sel_release.path), "games/space-crusade.z80");
+    sh.sel_release.model = 2u;
+    sh.sel_release.bytes = 49152u;
     assert(!sd_shell_step_buttons(&sh, SD_BTN_A));
     assert(!sd_shell_step_buttons(&sh, 0u));
-    assert(!sh.launch_requested && sh.vm.current == SD_VIEW_DETAILS);
-    assert(strstr(sh.launch_status, "Invalid path") != NULL);
+    assert(!sh.launch_requested && sh.vm.current == SD_VIEW_LOAD_ERROR);
+    assert(!sh.load_error_can_retry && strstr(sh.load_error_reason, "Invalid") != NULL);
+    /* A is ignored when non-retryable; B returns cleanly to Library */
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(sh.vm.current == SD_VIEW_LOAD_ERROR);
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_B));
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(sh.vm.current == SD_VIEW_LIBRARY);
 
-    sd.open_rc = 0; /* Success in Details view (.z80 -> slot 4 idx 0x04), holds Loading Curtain until finish_launch */
+    /* Retryable error -> A retries once SD file is repaired */
+    sh.sel_release.format = SD_FMT_Z80;
+    snprintf(sh.sel_release.path, sizeof(sh.sel_release.path), "games/space-crusade.z80");
+    sh.sel_release.model = 2u;
+    sh.sel_release.bytes = 49152u;
+    sd.open_rc = 3;
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(sh.vm.current == SD_VIEW_LOAD_ERROR && sh.load_error_can_retry);
+    sd.open_rc = 0;
+    assert(sd_shell_step_buttons(&sh, SD_BTN_A));
+    assert(sh.launch_requested && sh.launch_game && sh.launch_slot == SD_SLOT_SNAPSHOT);
+    assert(sh.launch_ioctl_index == 0x04u);
+    assert(sh.vm.current == SD_VIEW_LOADING && hw.committed_mode == SD_GFX_MODE_LIBRARY);
+    /* Simulate mid-stream IOCTL error returning to SD_VIEW_LOAD_ERROR and B back to Library */
+    sd_shell_fail_launch(&sh, "SD media read failed", "Check SD card or re-sync title", true);
+    assert(!sh.launch_requested && !sh.guest_running && !sh.loading_curtain_active);
+    assert(sh.vm.current == SD_VIEW_LOAD_ERROR && hw.committed_mode == SD_GFX_MODE_LIBRARY);
+    assert(!sd_shell_step_buttons(&sh, SD_BTN_B));
+    assert(!sd_shell_step_buttons(&sh, 0u));
+    assert(sh.vm.current == SD_VIEW_LIBRARY);
+
+    /* Launch Z80 from Library cleanly -> finish_launch */
+    sh.sel_release.format = SD_FMT_Z80;
+    snprintf(sh.sel_release.path, sizeof(sh.sel_release.path), "games/space-crusade.z80");
+    sh.sel_release.model = 2u;
+    sh.sel_release.bytes = 49152u;
     assert(sd_shell_step_buttons(&sh, SD_BTN_A));
     assert(sh.launch_requested && sh.launch_game && sh.launch_slot == SD_SLOT_SNAPSHOT);
     assert(sh.launch_ioctl_index == 0x04u);

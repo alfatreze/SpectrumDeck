@@ -584,6 +584,25 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('text', x=16, baseline=226, text='B  Keep Playing', font=f12r, color=0)
     screens['m4_confirm_stop'] = _commit(r, out_dir, 'm4_confirm_stop')
 
+    # 12. M6 LOAD ERROR SCREEN
+    r = Renderer()
+    r.submit('palette', colors=cover_colors)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=0)
+    r.submit('expand_mono', x=12, y=10, w=sprite['width'], h=sprite['height'],
+             stride=sprite['stride'], bitmap=sprite['bitmap'], color=3)
+    for i in range(4):
+        r.submit('fill', x=12 + i * 16, y=34, w=16, h=3, color=3 + i)
+    r.submit('fill', x=12, y=62, w=80, h=104, color=8)
+    r.submit('blit', x=12 + (80 - tw) // 2, y=62 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
+    r.submit('text', x=108, baseline=76, text='LOAD ERROR', font=f12b, color=3)
+    r.submit('text', x=108, baseline=102, text=fit_text(a14b, sel_game['title'], 198), font=f14b, color=1)
+    r.submit('text', x=108, baseline=128, text='SD media read failed', font=f12b, color=4)
+    r.submit('text', x=108, baseline=150, text=fit_text(a12r, 'Check SD card or re-sync title', 198), font=f12r, color=2)
+    r.submit('fill', x=108, y=184, w=140, h=3, color=3)
+    r.submit('fill', x=12, y=214, w=296, h=1, color=9)
+    r.submit('text', x=12, baseline=229, text='A Retry   B Back to Library', font=f12r, color=1)
+    screens['m6_load_error'] = _commit(r, out_dir, 'm6_load_error')
+
     input_files = [
         fixture / 'index.bin',
         fixture / 'artwork.bin',

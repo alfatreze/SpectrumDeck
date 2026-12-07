@@ -1,6 +1,6 @@
 # Issue 006: `tzxplayer.vhd` Unhandled Block Payloads & Zero-Length Underflows
 
-- **Status:** Open (deferred to next RTL/Quartus batch; external sync tools normalize/strip affected TZX blocks in the interim).
+- **Status:** RTL fix applied in `src/fpga/core/tzxplayer.vhd` (`code-review`; pending M6 Quartus map/fit, independent simulation when `ghdl`/toolchain available, and hardware verification). External sync tools keep normalization safeguard active until M6 release ships.
 - **Reported via:** Tau Omega interoperability audit against commit `f8d6afa` (source-verified in `src/fpga/core/tzxplayer.vhd`).
 - **Symptom / Risk:** Certain valid TZX 1.20 tapes can desynchronize the hardware TZX block parser (`tzxplayer.vhd`), causing subsequent tape blocks to be interpreted as garbage block IDs or skipped past EOF.
 - **Root Cause (`src/fpga/core/tzxplayer.vhd`):**
@@ -12,4 +12,4 @@
      - `0x35` (`TZX_CUSTOM_INFO`, lines 311–324): `N == 0` underflows `data_len_dword` to `0xFFFFFFFF`.
      - `0x13` (`TZX_PULSES`, lines 354–370): `N == 0` underflows `data_len(7 downto 0)` across 256 pulse entries.
 - **Workaround (Active):** Documented in `docs/specs/sd-catalog-contract.v1.json` (`knownMediaCaveats.tzxPlayer`) and `docs/specs/SD_CATALOG_CONTRACT.md` §7 so external sync tools (e.g., Tau Omega) strip or normalize affected TZX blocks before syncing to SD.
-- **Planned Fix:** Implement proper payload-skipping states for unhandled TZX blocks (`0x18`, `0x19`, `0x23`, `0x26`, `0x28`, `0x2B`), clear `data_len(23 downto 16)` in `TZX_ARCHIVE_INFO`, and guard `N == 0` on all variable-length metadata/pulse states with an independent simulation testbench in the next RTL batch.
+- **Applied Fix (`src/fpga/core/tzxplayer.vhd`, M6 Slice 1):** Added `TZX_SKIP_DWORD` (`0x18`, `0x19`, `0x2B`), `TZX_SKIP_2` (`0x23`), `TZX_SKIP_WORD2` (`0x26`), routed `0x28` to `TZX_ARCHIVE_INFO`, cleared `data_len(23 downto 16)` in `TZX_ARCHIVE_INFO`, and added `N == 0` early-exit guards across `TZX_HWTYPE`, `TZX_TEXT`, `TZX_ARCHIVE_INFO`, `TZX_CUSTOM_INFO`, `TZX_SKIP_DWORD`, `TZX_SKIP_WORD2`, and `TZX_PULSES`. Pending clean M6 Quartus synthesis/fit and hardware test before retiring the contract caveat.

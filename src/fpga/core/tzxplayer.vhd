@@ -72,6 +72,9 @@ type tzx_state_t is (
 	TZX_MESSAGE,
 	TZX_ARCHIVE_INFO,
 	TZX_CUSTOM_INFO,
+	TZX_SKIP_DWORD,
+	TZX_SKIP_2,
+	TZX_SKIP_WORD2,
 	TZX_GLUE,
 	TZX_TONE,
 	TZX_PULSES,
@@ -194,19 +197,19 @@ begin
 					when x"13" => tzx_state <= TZX_PULSES;
 					when x"14" => tzx_state <= TZX_DATA;
 					when x"15" => tzx_state <= TZX_DIRECT;
-					when x"18" => null; -- CSW recording (not implemented)
-					when x"19" => null; -- Generalized data block (not implemented)
+					when x"18" => tzx_state <= TZX_SKIP_DWORD; -- CSW recording
+					when x"19" => tzx_state <= TZX_SKIP_DWORD; -- Generalized data block
 					when x"20" => tzx_state <= TZX_PAUSE;
 					when x"21" => tzx_state <= TZX_TEXT; -- Group start
 					when x"22" => null; -- Group end
-					when x"23" => null; -- Jump to block (not implemented)
+					when x"23" => tzx_state <= TZX_SKIP_2; -- Jump to block
 					when x"24" => tzx_state <= TZX_LOOP_START;
 					when x"25" => tzx_state <= TZX_LOOP_END;
-					when x"26" => null; -- Call sequence (not implemented)
-					when x"27" => null; -- Return from sequence (not implemented)
-					when x"28" => null; -- Select block (not implemented)
+					when x"26" => tzx_state <= TZX_SKIP_WORD2; -- Call sequence
+					when x"27" => null; -- Return from sequence (0-byte payload)
+					when x"28" => tzx_state <= TZX_ARCHIVE_INFO; -- Select block
 					when x"2A" => tzx_state <= TZX_STOP48K;
-					when x"2B" => null; -- Set signal level (not implemented)
+					when x"2B" => tzx_state <= TZX_SKIP_DWORD; -- Set signal level
 					when x"30" => tzx_state <= TZX_TEXT;
 					when x"31" => tzx_state <= TZX_MESSAGE;
 					when x"32" => tzx_state <= TZX_ARCHIVE_INFO;
@@ -275,7 +278,11 @@ begin
 			when TZX_HWTYPE =>
 				tzx_offset <= tzx_offset + 1;
 				-- 0, 1-3, 1-3, ...
-				if    tzx_offset = x"00" then data_len( 7 downto  0) <= tap_fifo_do;
+				if    tzx_offset = x"00" then
+					data_len( 7 downto  0) <= tap_fifo_do;
+					if tap_fifo_do = x"00" then
+						tzx_state <= TZX_NEWBLOCK;
+					end if;
 				elsif tzx_offset = x"03" then
 					if data_len(7 downto 0) = x"01" then
 						tzx_state <= TZX_NEWBLOCK;
@@ -286,20 +293,30 @@ begin
 				end if;
 
 			when TZX_MESSAGE =>
-				-- skip display time, then then same as TEXT DESRCRIPTION
+				-- skip display time, then same as TEXT DESCRIPTION
 				tzx_state <= TZX_TEXT;
 
 			when TZX_TEXT =>
 				tzx_offset <= tzx_offset + 1;
-				if    tzx_offset = x"00" then data_len( 7 downto  0) <= tap_fifo_do;
+				if    tzx_offset = x"00" then
+					data_len( 7 downto  0) <= tap_fifo_do;
+					if tap_fifo_do = x"00" then
+						tzx_state <= TZX_NEWBLOCK;
+					end if;
 				elsif tzx_offset = data_len(7 downto 0) then
 						tzx_state <= TZX_NEWBLOCK;
 				end if;
 
 			when TZX_ARCHIVE_INFO =>
 				tzx_offset <= tzx_offset + 1;
-				if    tzx_offset = x"00" then data_len( 7 downto  0) <= tap_fifo_do;
-				elsif tzx_offset = x"01" then data_len(15 downto  8) <= tap_fifo_do;
+				if    tzx_offset = x"00" then
+					data_len(23 downto 16) <= (others => '0');
+					data_len( 7 downto  0) <= tap_fifo_do;
+				elsif tzx_offset = x"01" then
+					data_len(15 downto  8) <= tap_fifo_do;
+					if data_len(7 downto 0) = x"00" and tap_fifo_do = x"00" then
+						tzx_state <= TZX_NEWBLOCK;
+					end if;
 				else
 					tzx_offset <= x"02";
 					data_len <= data_len - 1;
@@ -313,13 +330,61 @@ begin
 				if    tzx_offset = x"10" then data_len_dword( 7 downto  0) <= tap_fifo_do;
 				elsif tzx_offset = x"11" then data_len_dword(15 downto  8) <= tap_fifo_do;
 				elsif tzx_offset = x"12" then data_len_dword(23 downto 16) <= tap_fifo_do;
-				elsif tzx_offset = x"13" then data_len_dword(31 downto 24) <= tap_fifo_do;
+				elsif tzx_offset = x"13" then
+					data_len_dword(31 downto 24) <= tap_fifo_do;
+					if data_len_dword(23 downto 0) = 0 and tap_fifo_do = x"00" then
+						tzx_state <= TZX_NEWBLOCK;
+					end if;
 				elsif tzx_offset = x"14" then
 					tzx_offset <= x"14";
 					if data_len_dword = 1 then
 						tzx_state <= TZX_NEWBLOCK;
 					else
 						data_len_dword <= data_len_dword - 1;
+					end if;
+				end if;
+
+			when TZX_SKIP_DWORD =>
+				tzx_offset <= tzx_offset + 1;
+				if    tzx_offset = x"00" then data_len_dword( 7 downto  0) <= tap_fifo_do;
+				elsif tzx_offset = x"01" then data_len_dword(15 downto  8) <= tap_fifo_do;
+				elsif tzx_offset = x"02" then data_len_dword(23 downto 16) <= tap_fifo_do;
+				elsif tzx_offset = x"03" then
+					data_len_dword(31 downto 24) <= tap_fifo_do;
+					if data_len_dword(23 downto 0) = 0 and tap_fifo_do = x"00" then
+						tzx_state <= TZX_NEWBLOCK;
+					end if;
+				elsif tzx_offset = x"04" then
+					tzx_offset <= x"04";
+					if data_len_dword = 1 then
+						tzx_state <= TZX_NEWBLOCK;
+					else
+						data_len_dword <= data_len_dword - 1;
+					end if;
+				end if;
+
+			when TZX_SKIP_2 =>
+				tzx_offset <= tzx_offset + 1;
+				if tzx_offset = x"01" then
+					tzx_state <= TZX_NEWBLOCK;
+				end if;
+
+			when TZX_SKIP_WORD2 =>
+				tzx_offset <= tzx_offset + 1;
+				if    tzx_offset = x"00" then
+					data_len(23 downto 17) <= (others => '0');
+					data_len( 8 downto  1) <= tap_fifo_do;
+					data_len(0) <= '0';
+				elsif tzx_offset = x"01" then
+					data_len(16 downto  9) <= tap_fifo_do;
+					if data_len(8 downto 1) = x"00" and tap_fifo_do = x"00" then
+						tzx_state <= TZX_NEWBLOCK;
+					end if;
+				else
+					tzx_offset <= x"02";
+					data_len <= data_len - 1;
+					if data_len = 1 then
+						tzx_state <= TZX_NEWBLOCK;
 					end if;
 				end if;
 
@@ -354,7 +419,11 @@ begin
 			when TZX_PULSES =>
 				tzx_offset <= tzx_offset + 1;
 				-- 0, 1-2+3, 1-2+3, ...
-				if    tzx_offset = x"00" then data_len( 7 downto  0) <= tap_fifo_do;
+				if    tzx_offset = x"00" then
+					data_len( 7 downto  0) <= tap_fifo_do;
+					if tap_fifo_do = x"00" then
+						tzx_state <= TZX_NEWBLOCK;
+					end if;
 				elsif tzx_offset = x"01" then one_l( 7 downto 0) <= tap_fifo_do;
 				elsif tzx_offset = x"02" then
 					tzx_req <= tzx_ack; -- don't request new byte

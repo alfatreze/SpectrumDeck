@@ -1,8 +1,13 @@
 # SpectrumDeck — Current Status
 
-**Updated:** 2026-12-06 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M4 Phase 4C Ready for Pocket Hardware (`0.5.0-m4`, Fit #2 16/16 GREEN `fe7f457e49e4...`) + External SD Sync Contract v1 Published (`ADR-011`, `AT-025`)**
+**Updated:** 2026-12-07 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M6 Live Overlay, Tape Accuracy & Matrix (`M4` & `M5` signed off on Pocket hardware, `AT-026`)**
 
 ## Verified Working Baseline
+- **M4 & M5 Pocket Hardware Sign-Off + JTAG Debug Stack (`pocket`, `quartus`, `simulation`, `host`, `AT-026`):**
+  - Built host JTAG CLI + `controls.sav` `SDEKSAV1` A/B CRC verifier (`tools/jtag_pocket.py`), zero-overhead gated Virtual JTAG tap (`ENABLE_JTAG_DEBUG=0` default, `src/fpga/core/sd_jtag_debug.sv`, `9e8ac3f`), and debug revision `ap_core_jtag` (`fit-1796586421-m4-jtag-fit1` -> `ap_core_jtag.sof`).
+  - Flashed via `apdt 0.5.10` `apdt jtag flash`, verified `0x53444A31` (`"SDJ1"`), and caught/fixed `sd_shell_step_cover_reveal()` omission in `sd_shell_step_live()` (`6127b88`) via fast `apdt quartus-fit run --update-mif` (`fit-1796610356-m4-jtag-mif1`), verifying smooth Library cover transitions on Pocket.
+  - Owner confirmed Bordered (`320×240`) & Borderless (`256×192`) 70% scrim Action Tray & 4×10 VKB (`nothing cut`), Virtual Keyboard keypresses, saved per-game control profile loading, and `controls.sav` persistence across core exit/reload. Per owner decision, `6127b88` ships together with **M6** (`tzxplayer.vhd` `docs/issues/006` fixes) in the next M6 release fit.
+  - Bilateral **M5** contract lock verified with Tau Omega (`0f9e417` vendored `sd-catalog-contract.v1.json`).
 - **External SD Catalog Contract v1 & Interop Hardening (`host`, `ADR-011`, `AT-025`):**
   - Published machine-readable `docs/specs/sd-catalog-contract.v1.json` + human spec `docs/specs/SD_CATALOG_CONTRACT.md` defining live SD paths, protected files (`boot.rom`, `controls.sav`, `tamzen-*.bin`), `SDEKIDX1`/`SDEKART1` v1.0 & v1.1 support, firmware path limits (`227 B` common-relative / `234 B` `common/`-prefixed), launchable formats (`TAP/TZX/Z80/SNA`), `game_id` immutability + UUIDv5 namespace (`7f3b9a20-4c18-5d42-9c10-500000000001`), zero-cache-clear library sync rule, and `tzxplayer.vhd` caveats (`docs/issues/006`).
   - Tightened `tools/catalog.py` `relative_path()` to enforce the exact `227`/`234`-byte firmware caps, added cross-artifact drift tests (`tests/host/test_sd_catalog_contract.py`), superseded `docs/specs/POCKET_SYNC_INTEGRATION.md`, and passed `verdict.py --only json,lint,host` (`VERDICT OK`, `107/107` host tests).
@@ -30,6 +35,6 @@
 - **Local Toolchain & Tooling Directive (`host`):** `python3` (3.11), `make`, `iverilog`, `verilator`, `sby` (0.71), `yosys` (0.70+), `z3`, `clang` 23.1.5 + `ld.lld` (`ghdl` missing locally). Pocket card/package operations use `apdt` CLI per owner directive.
 
 ## Active Blockers & Next Gate
-1. **M4 Hardware Qualification (`ROADMAP.md`):** Test `0.5.0-m4` (`fe7f457e49e4...`) staged on `/Volumes/Pock` on physical Pocket silicon: Seamless Loading Curtain, bottom-docked 70% scrim Action Tray (`Start + Select` `300 ms`) & 4x10 VKB, Controls/Presets/Binding edits & Core Settings persistence across full Pocket power-off (`controls.sav` `0x1006`), and Return to Library switching cleanly between games.
+1. **M6 Tape Accuracy & Release Fit (`ROADMAP.md`):** Apply & verify `tzxplayer.vhd` unhandled-block and zero-length underflow fixes (`docs/issues/006`), complete M6 verification matrix, and cut the clean M6 release fit (`ENABLE_JTAG_DEBUG = 0`) carrying the `6127b88` Library cover-transition fix + M6 RTL improvements onto `/Volumes/Pock`.
 2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before final M8 release sign-off.
 3. **External VHDL Z80/Spectrum Validation (deferred):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).

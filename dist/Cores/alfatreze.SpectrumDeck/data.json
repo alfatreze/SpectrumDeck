@@ -165,6 +165,17 @@
                 "extensions": [
                     "bin"
                 ]
+            },
+            {
+                "name": "Quick Save",
+                "id": "0x1008",
+                "required": false,
+                "deferload": true,
+                "parameters": 2,
+                "filename": "",
+                "extensions": [
+                    "ss0"
+                ]
             }
         ]
     }

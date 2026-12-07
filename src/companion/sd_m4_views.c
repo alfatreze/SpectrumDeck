@@ -228,14 +228,21 @@ static void tray_render(void *ctx, uint32_t dirty) {
 
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 10, (int16_t)(py + 16u), 100u,
                       SD_COL_GREEN, "GAME RUNNING");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 114, (int16_t)(py + 16u),
-                      (uint16_t)(vw - 124u), SD_COL_MUTED_INK,
-                      sh->loading_title[0] ? sh->loading_title : "Spectrum");
+    if (sh->save_banner[0] != '\0') {
+        uint8_t bcol = (sh->save_banner[0] == 'S' && sh->save_banner[1] == 't')
+                           ? SD_COL_GREEN : SD_COL_YELLOW;
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 114, (int16_t)(py + 16u),
+                          (uint16_t)(vw - 124u), bcol, sh->save_banner);
+    } else {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 114, (int16_t)(py + 16u),
+                          (uint16_t)(vw - 124u), SD_COL_MUTED_INK,
+                          sh->loading_title[0] ? sh->loading_title : "Spectrum");
+    }
     sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 21u), vw, 1u, SD_COL_DARK_LINE);
 
     sd_release_profile *prof = ensure_active_profile(sh);
     const bool has_macro = (sh->has_game_ctl && sh->game_ctl.macro_len > 0u);
-    const uint8_t total_rows = has_macro ? 9u : 8u;
+    const uint8_t total_rows = has_macro ? 11u : 10u;
     const uint8_t vis = 8u;
     uint8_t first_row = (sh->tray_sel >= vis) ? (uint8_t)(sh->tray_sel - vis + 1u) : 0u;
     for (uint8_t i = 0u; i < vis; i++) {
@@ -264,10 +271,14 @@ static void tray_render(void *ctx, uint32_t dirty) {
         } else if (has_macro && row == 4u) {
             append_str(line, sizeof(line), "Start Macro");
         } else if (tail == 4u) {
-            append_str(line, sizeof(line), "Virtual Keyboard");
+            append_str(line, sizeof(line), "Quick Save");
         } else if (tail == 5u) {
-            append_str(line, sizeof(line), "Controls & Binding");
+            append_str(line, sizeof(line), "Quick Load");
         } else if (tail == 6u) {
+            append_str(line, sizeof(line), "Virtual Keyboard");
+        } else if (tail == 7u) {
+            append_str(line, sizeof(line), "Controls & Binding");
+        } else if (tail == 8u) {
             append_str(line, sizeof(line), "Core Settings");
         } else {
             append_str(line, sizeof(line), "Return to Library");
@@ -286,7 +297,7 @@ static void tray_render(void *ctx, uint32_t dirty) {
 static bool tray_input(void *ctx, uint32_t btn) {
     sd_shell *sh = (sd_shell *)ctx;
     const bool has_macro = (sh->has_game_ctl && sh->game_ctl.macro_len > 0u);
-    const uint8_t total_rows = has_macro ? 9u : 8u;
+    const uint8_t total_rows = has_macro ? 11u : 10u;
     if (btn & SD_BTN_UP) {
         sh->tray_sel = (sh->tray_sel > 0u) ? (uint8_t)(sh->tray_sel - 1u) : (uint8_t)(total_rows - 1u);
         sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
@@ -329,13 +340,25 @@ static bool tray_input(void *ctx, uint32_t btn) {
         }
         uint8_t tail = has_macro ? (uint8_t)(sh->tray_sel - 1u) : sh->tray_sel;
         if (tail == 4u) {
+            sh->save_banner[0] = '\0';
+            sh->pending_savestate_op = 1u;
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+            return true;
+        }
+        if (tail == 5u) {
+            sh->save_banner[0] = '\0';
+            sh->pending_savestate_op = 2u;
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+            return true;
+        }
+        if (tail == 6u) {
             sh->vkb_row = 1u;
             sh->vkb_col = 0u;
             sd_router_set_vkb_rows(&sh->router, NULL);
             sd_vw_switch(&sh->vm, SD_VIEW_VKB, sh, true);
             return true;
         }
-        if (tail == 5u) {
+        if (tail == 7u) {
             sh->ctrl_sel = 0u;
             sh->ctrl_scroll = 0u;
             sh->ctrl_return_view = SD_VIEW_ACTION_TRAY;
@@ -343,7 +366,7 @@ static bool tray_input(void *ctx, uint32_t btn) {
             sd_vw_switch(&sh->vm, SD_VIEW_CONTROLS, sh, false);
             return true;
         }
-        if (tail == 6u) {
+        if (tail == 8u) {
             const sd_release_profile *p =
                 sh->launch_game ? sd_save_find_profile(&sh->save.data, sh->active_game_id) : NULL;
             sd_shell_open_settings(sh, sd_save_profile_has_overrides(p) ? 1u : 0u, SD_VIEW_ACTION_TRAY);
@@ -1452,6 +1475,27 @@ void sd_shell_enter_action_tray(sd_shell *sh) {
     sd_router_set_owner(&sh->router, SD_OWNER_ACTIONS);
     sd_vw_switch(&sh->vm, SD_VIEW_ACTION_TRAY, sh, false);
     sd_shell_render_current(sh);
+}
+
+void sd_shell_notify_savestate(sd_shell *sh, uint8_t op, bool ok) {
+    if (!sh) return;
+    if (op == 1u) {
+        copy_str(sh->save_banner, sizeof(sh->save_banner), ok ? "State Saved" : "Save Failed");
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+        sd_shell_render_current(sh);
+    } else if (op == 2u) {
+        if (ok) {
+            sh->save_banner[0] = '\0';
+            sd_router_clear_toggles_and_pulses(&sh->router);
+            sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+            sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+            sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+        } else {
+            copy_str(sh->save_banner, sizeof(sh->save_banner), "No Save Found");
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+            sd_shell_render_current(sh);
+        }
+    }
 }
 
 void sd_shell_open_settings(sd_shell *sh, uint8_t scope, uint8_t return_view) {

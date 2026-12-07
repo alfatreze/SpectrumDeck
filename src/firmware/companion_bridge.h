@@ -30,6 +30,7 @@ typedef struct {
     int apply_settings;
     int stop_to_library;
     unsigned int send_fkey;
+    unsigned char savestate_op;
 } sd_fw_step_result;
 
 /* Implemented in main.c without <stdint.h> collision */
@@ -46,6 +47,8 @@ void sd_fw_set_loading_stage(const char *stage);
 void sd_fw_fail_launch(const char *reason, const char *hint, int can_retry);
 void sd_fw_notify_launched(int has_autokey, int is_48k);
 void sd_fw_step(unsigned int pad_now, unsigned int now_ms, sd_fw_step_result *res);
+void sd_fw_get_active_game_id(unsigned char out[16]);
+void sd_fw_notify_savestate(unsigned int op, int ok);
 void sd_fw_stop_to_library(void);
 
 #endif

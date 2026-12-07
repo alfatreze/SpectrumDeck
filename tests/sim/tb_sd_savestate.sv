@@ -24,6 +24,9 @@ module tb_sd_savestate;
     reg [31:0]  bridge_addr    = 32'd0;
     reg [31:0]  bridge_wr_data = 32'd0;
     wire [31:0] bridge_rd_data;
+    reg         ext_capture_req = 1'b0;
+    reg         ext_restore_req = 1'b0;
+    wire        ext_busy, ext_ok, ext_err;
 
     reg [211:0] cpu_reg        = 212'd0;
     reg [7:0]   page_reg       = 8'd0;
@@ -89,11 +92,11 @@ module tb_sd_savestate;
         .bridge_addr          (bridge_addr),
         .bridge_wr_data       (bridge_wr_data),
         .bridge_rd_data       (bridge_rd_data),
-        .ext_capture_req      (1'b0),
-        .ext_restore_req      (1'b0),
-        .ext_busy             (),
-        .ext_ok               (),
-        .ext_err              (),
+        .ext_capture_req      (ext_capture_req),
+        .ext_restore_req      (ext_restore_req),
+        .ext_busy             (ext_busy),
+        .ext_ok               (ext_ok),
+        .ext_err              (ext_err),
         .cpu_reg              (cpu_reg),
         .page_reg             (page_reg),
         .page_reg_plus3       (page_reg_plus3),
@@ -427,7 +430,48 @@ module tb_sd_savestate;
             end
         end
 
-        $display("SAVESTATE_SIM PASS: cap_hdr=1 prefetch_cross=1 corrupt_reject=1 rst_ram=131072 ay_replay=69");
+        // 4. Phase 2B: ext_capture_req / ext_restore_req (sticky ext_ok / ext_err)
+        @(negedge clk_sys);
+        ext_capture_req = 1'b1;
+        repeat (8) @(posedge clk_sys); // >= 1 clk_pico hold
+        @(negedge clk_sys);
+        ext_capture_req = 1'b0;
+        cyc = 0;
+        while (ext_busy && cyc < 2000000) begin
+            @(posedge clk_sys);
+            cyc = cyc + 1;
+        end
+        if (!ext_ok || ext_err) begin
+            $display("FAIL: ext_capture failed ok=%b err=%b", ext_ok, ext_err);
+            $fatal(1);
+        end
+        // Verify ext_ok stays sticky for slow clk_pico readers
+        repeat (20) @(posedge clk_sys);
+        if (!ext_ok) begin
+            $display("FAIL: ext_ok did not stay sticky across clk_pico cycles");
+            $fatal(1);
+        end
+
+        // Wipe guest RAM & restore via ext_restore_req
+        for (i = 0; i < 131072; i = i + 1) guest_ram[i] = 8'h55;
+        ay_wr_count = 0;
+        @(negedge clk_sys);
+        ext_restore_req = 1'b1;
+        repeat (8) @(posedge clk_sys);
+        @(negedge clk_sys);
+        ext_restore_req = 1'b0;
+        cyc = 0;
+        while (ext_busy && cyc < 2000000) begin
+            @(posedge clk_sys);
+            cyc = cyc + 1;
+        end
+        if (!ext_ok || ext_err || ay_wr_count !== 69 || guest_ram[0] !== 8'hA5) begin
+            $display("FAIL: ext_restore failed ok=%b err=%b ay=%0d ram0=%h",
+                     ext_ok, ext_err, ay_wr_count, guest_ram[0]);
+            $fatal(1);
+        end
+
+        $display("SAVESTATE_SIM PASS: cap_hdr=1 prefetch_cross=1 corrupt_reject=1 rst_ram=131072 ay_replay=69 ext_op=1");
         $finish;
     end
 endmodule

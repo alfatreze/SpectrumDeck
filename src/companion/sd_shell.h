@@ -19,6 +19,7 @@ enum {
     SD_SLOT_SNAPSHOT = 4u,
     SD_SLOT_INDEX = 0x1000u,
     SD_SLOT_SPLASH = 0x1007u,
+    SD_SLOT_SAVESTATE = 0x1008u,
     SD_SLOT_ROM = 0x0200u
 };
 
@@ -151,6 +152,7 @@ typedef struct {
     sd_ctl_entry game_ctl;
     uint8_t active_ctl_scheme;
     uint8_t radial_sel;
+    uint8_t pending_savestate_op;
 } sd_shell;
 
 void sd_shell_load_game_controls(sd_shell *sh, uint32_t game_index, const uint8_t game_id[16]);
@@ -169,6 +171,7 @@ void sd_shell_fail_launch(sd_shell *sh, const char *reason, const char *hint, bo
 void sd_shell_retry_launch(sd_shell *sh);
 void sd_shell_finish_launch(sd_shell *sh, bool has_autokey, bool is_48k, uint32_t now_ms);
 void sd_shell_enter_action_tray(sd_shell *sh);
+void sd_shell_notify_savestate(sd_shell *sh, uint8_t op, bool ok);
 void sd_shell_open_settings(sd_shell *sh, uint8_t scope, uint8_t return_view);
 sd_global_settings sd_shell_effective_settings(const sd_shell *sh, uint8_t *out_model_override);
 void sd_shell_stop_to_library(sd_shell *sh);

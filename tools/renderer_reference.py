@@ -460,13 +460,13 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('fill', x=0, y=tray_py + 21, w=320, h=1, color=9)
     tray_rows = [
         '> Send: Fire 1', '  Send: Start', '  Send: Pause', '  Send: Space',
-        '  Virtual Keyboard', '  Controls & Binding', '  Core Settings', '  Return to Library'
+        '  Quick Save', '  Quick Load', '  Virtual Keyboard', '  Controls & Binding'
     ]
     for row, txt in enumerate(tray_rows):
         ry = tray_py + 25 + row * 15
         if row == 0:
             r.submit('fill', x=6, y=ry, w=308, h=14, color=1)
-        fg = 0 if row == 0 else (3 if row == 7 else 1)
+        fg = 0 if row == 0 else 1
         r.submit('text', x=12, baseline=ry + 11, text=fit_text(a12b if row == 0 else a12r, txt, 296),
                  font=f12b if row == 0 else f12r, color=fg)
     r.submit('fill', x=0, y=tray_py + 146, w=320, h=1, color=9)

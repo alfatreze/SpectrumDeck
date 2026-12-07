@@ -522,12 +522,28 @@ int main(int argc, char **argv) {
     assert(gout.kempston_bits == 0u);
     assert(!sd_shell_step_live(&sh, 0u, 4400u, &gout));
 
-    /* Enter Virtual Keyboard, move cursor, send key, return to Tray */
+    /* Step to Quick Save (row 4), Quick Load (row 5), then Virtual Keyboard (row 6) */
     for (int i = 0; i < 4; i++) {
         assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4410u + (uint32_t)(i * 20), &gout));
         assert(!sd_shell_step_live(&sh, 0u, 4420u + (uint32_t)(i * 20), &gout));
     }
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4500u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4490u, &gout));
+    assert(sh.pending_savestate_op == 1u);
+    sh.pending_savestate_op = 0u;
+    sd_shell_notify_savestate(&sh, 1u, true);
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && strcmp(sh.save_banner, "State Saved") == 0);
+    assert(!sd_shell_step_live(&sh, 0u, 4492u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4494u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4496u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4497u, &gout));
+    assert(sh.pending_savestate_op == 2u);
+    sh.pending_savestate_op = 0u;
+    sd_shell_notify_savestate(&sh, 2u, false);
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && strcmp(sh.save_banner, "No Save Found") == 0);
+    assert(!sd_shell_step_live(&sh, 0u, 4498u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4499u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4500u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4501u, &gout));
     assert(sh.vm.current == SD_VIEW_VKB && hw.committed_mode == SD_GFX_MODE_OVERLAY);
     assert(!sd_shell_step_live(&sh, 0u, 4510u, &gout));
     assert(!sd_shell_step_live(&sh, SD_BTN_A, 4520u, &gout));

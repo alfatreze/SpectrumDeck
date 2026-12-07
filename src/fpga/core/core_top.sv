@@ -2826,11 +2826,11 @@ sd_savestate_engine #(
     .bridge_wr_data        ( bridge_wr_data ),
     .bridge_rd_data        ( savestate_bridge_rdata ),
 
-    .ext_capture_req       ( 1'b0 ),
-    .ext_restore_req       ( 1'b0 ),
-    .ext_busy              ( ),
-    .ext_ok                ( ),
-    .ext_err               ( ),
+    .ext_capture_req       ( ss_ext_capture_req ),
+    .ext_restore_req       ( ss_ext_restore_req ),
+    .ext_busy              ( ss_ext_busy ),
+    .ext_ok                ( ss_ext_ok ),
+    .ext_err               ( ss_ext_err ),
 
     .cpu_reg               ( cpu_reg ),
     .page_reg              ( page_reg ),
@@ -3394,6 +3394,11 @@ end
 reg rom_loaded;
 reg bridge_req;
 reg bridge_wstrb;
+reg ss_ext_capture_req = 1'b0;
+reg ss_ext_restore_req = 1'b0;
+wire ss_ext_busy;
+wire ss_ext_ok;
+wire ss_ext_err;
 always @(posedge clk_pico or negedge pico_reset_n) begin
 if (!pico_reset_n) begin
 	ioctl_addr<=32'h0;
@@ -3407,6 +3412,8 @@ if (!pico_reset_n) begin
     ioctl_wr <= 0;
     bridge_req <= 0;
     bridge_wstrb <= 0;
+    ss_ext_capture_req <= 1'b0;
+    ss_ext_restore_req <= 1'b0;
     target_dataslot_read <= 0;
     target_dataslot_read_48 <= 0;
     target_dataslot_write <= 0;
@@ -3443,6 +3450,26 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 				else if (ioctl_addr_l_req==32'hFFFFFFFE) begin
 					ioctl_download<=0;
 					ioctl_state<=16;		//opening filename into dataslot (0x0192)
+					ioctl_addr_offset<=48'h0;
+				end
+				else if (ioctl_addr_l_req==32'hFFFFFFFD) begin
+					ioctl_download<=0;
+					ioctl_state<=20;		//direct savestate bridge write (0x0184) from 0x4000_0000
+					ioctl_addr_offset<=48'h0;
+				end
+				else if (ioctl_addr_l_req==32'hFFFFFFFC) begin
+					ioctl_download<=0;
+					ioctl_state<=24;		//direct savestate bridge read (0x0180) into 0x4000_0000
+					ioctl_addr_offset<=48'h0;
+				end
+				else if (ioctl_addr_l_req==32'hFFFFFFFB) begin
+					ioctl_download<=0;
+					ioctl_state<=28;		//trigger u_savestate capture
+					ioctl_addr_offset<=48'h0;
+				end
+				else if (ioctl_addr_l_req==32'hFFFFFFFA) begin
+					ioctl_download<=0;
+					ioctl_state<=30;		//trigger u_savestate restore
 					ioctl_addr_offset<=48'h0;
 				end
 				else begin
@@ -3641,6 +3668,96 @@ end else if (!ioctl_wait) begin		//make sure core isn't asserting wait
 				ioctl_error<=target_dataslot_err_s;
 				ioctl_state<=15;
 				bridge_req<=0;
+			end
+		end
+		'd20: begin // direct 0x0184 dataslot write from savestate bridge window 0x4000_0000
+			target_dataslot_id<=ioctl_id;
+			target_dataslot_slotoffset<=32'd0;
+			target_dataslot_slotoffset_48<=16'd0;
+			target_dataslot_bridgeaddr<=32'h4000_0000;
+			target_dataslot_length<=ioctl_size;
+			target_dataslot_write<=1'b1;
+			bridge_req<=1'b1;
+			bridge_wstrb<=1'b1;
+			ioctl_state<=21;
+		end
+		'd21: begin
+			if (o_ack_flag) begin
+				bridge_wstrb<=1'b0;
+				ioctl_state<=22;
+			end
+		end
+		'd22: begin
+			bridge_wstrb<=1'b0;
+			bridge_req<=~bridge_req;
+			if (target_dataslot_ack_s || target_dataslot_done_s) begin
+				ioctl_state<=23;
+				bridge_req<=1'b0;
+				target_dataslot_write<=1'b0;
+			end
+		end
+		'd23: begin
+			bridge_req<=~bridge_req;
+			if (target_dataslot_done_s) begin
+				ioctl_error<=target_dataslot_err_s;
+				ioctl_state<=15;
+				bridge_req<=1'b0;
+			end
+		end
+		'd24: begin // direct 0x0180 dataslot read into savestate bridge window 0x4000_0000
+			target_dataslot_id<=ioctl_id;
+			target_dataslot_slotoffset<=32'd0;
+			target_dataslot_slotoffset_48<=16'd0;
+			target_dataslot_bridgeaddr<=32'h4000_0000;
+			target_dataslot_length<=ioctl_size;
+			target_dataslot_read<=1'b1;
+			bridge_req<=1'b1;
+			bridge_wstrb<=1'b1;
+			ioctl_state<=25;
+		end
+		'd25: begin
+			if (o_ack_flag) begin
+				bridge_wstrb<=1'b0;
+				ioctl_state<=26;
+			end
+		end
+		'd26: begin
+			bridge_wstrb<=1'b0;
+			bridge_req<=~bridge_req;
+			if (target_dataslot_ack_s || target_dataslot_done_s) begin
+				ioctl_state<=27;
+				bridge_req<=1'b0;
+				target_dataslot_read<=1'b0;
+			end
+		end
+		'd27: begin
+			bridge_req<=~bridge_req;
+			if (target_dataslot_done_s) begin
+				ioctl_error<=target_dataslot_err_s;
+				ioctl_state<=15;
+				bridge_req<=1'b0;
+			end
+		end
+		'd28: begin // trigger u_savestate capture
+			ss_ext_capture_req<=1'b1;
+			ioctl_state<=29;
+		end
+		'd29: begin
+			ss_ext_capture_req<=1'b0;
+			if (!ss_ext_capture_req && !ss_ext_busy) begin
+				ioctl_error<=(ss_ext_err || !ss_ext_ok) ? 3'd1 : 3'd0;
+				ioctl_state<=15;
+			end
+		end
+		'd30: begin // trigger u_savestate restore
+			ss_ext_restore_req<=1'b1;
+			ioctl_state<=31;
+		end
+		'd31: begin
+			ss_ext_restore_req<=1'b0;
+			if (!ss_ext_restore_req && !ss_ext_busy) begin
+				ioctl_error<=(ss_ext_err || !ss_ext_ok) ? 3'd1 : 3'd0;
+				ioctl_state<=15;
 			end
 		end
 	endcase

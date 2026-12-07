@@ -1651,6 +1651,85 @@ int fw_open_release_slot(unsigned int slot_id, const char *rel_path) {
 	return native_ioctl_transfer_err((uint32_t)slot_id, 0u, 0u, 0xFFFFFFFEu, 0u, 0, 0);
 }
 
+static int fw_open_savestate_slot(const char *full_path, uint32_t flags, uint32_t size) {
+	unsigned char buf[256];
+	unsigned int i;
+	for (i = 0u; i < 256u; i++) buf[i] = 0u;
+	if (!full_path) return 4;
+	for (i = 0u; full_path[i] != '\0' && i + 1u < 256u; i++) {
+		buf[i] = (unsigned char)full_path[i];
+	}
+	for (i = 0u; i < 64u; i++) {
+		uint32_t w = (uint32_t)buf[i * 4u] |
+		             ((uint32_t)buf[i * 4u + 1u] << 8) |
+		             ((uint32_t)buf[i * 4u + 2u] << 16) |
+		             ((uint32_t)buf[i * 4u + 3u] << 24);
+		IOCTL_RW(FNAME_ADDR) = i;
+		IOCTL_RW(FNAME_DATA) = w;
+		IOCTL_RW(FNAME_WRITE) = 1u;
+		IOCTL_RW(FNAME_WRITE) = 0u;
+	}
+	IOCTL_RW(FNAME_ADDR) = 64u;
+	IOCTL_RW(FNAME_DATA) = flags;
+	IOCTL_RW(FNAME_WRITE) = 1u;
+	IOCTL_RW(FNAME_WRITE) = 0u;
+	IOCTL_RW(FNAME_ADDR) = 65u;
+	IOCTL_RW(FNAME_DATA) = size;
+	IOCTL_RW(FNAME_WRITE) = 1u;
+	IOCTL_RW(FNAME_WRITE) = 0u;
+	return native_ioctl_transfer_err(0x1008u, 0u, 0u, 0xFFFFFFFEu, 0u, 0, 0);
+}
+
+static void fw_run_savestate_op(unsigned int op) {
+	static const char k_ss_dir[] = "/Saves/spectrumdeck/alfatreze.SpectrumDeck/";
+	static const char k_hex[] = "0123456789abcdef";
+	unsigned char gid[16];
+	char path[80];
+	unsigned int p = 0u;
+	unsigned int i;
+	int all_zero = 1;
+	int ok = 0;
+
+	sd_fw_get_active_game_id(gid);
+	for (i = 0u; i < 16u; i++) {
+		if (gid[i] != 0u) all_zero = 0;
+	}
+	for (i = 0u; k_ss_dir[i] != '\0'; i++) {
+		path[p++] = k_ss_dir[i];
+	}
+	if (all_zero) {
+		static const char k_native[] = "native";
+		for (i = 0u; k_native[i] != '\0'; i++) path[p++] = k_native[i];
+	} else {
+		for (i = 0u; i < 8u; i++) {
+			path[p++] = k_hex[(gid[i] >> 4) & 0x0Fu];
+			path[p++] = k_hex[gid[i] & 0x0Fu];
+		}
+	}
+	path[p++] = '.';
+	path[p++] = 's';
+	path[p++] = 's';
+	path[p++] = '0';
+	path[p] = '\0';
+
+	if (op == 1u) {
+		if (native_ioctl_transfer_err(0x1008u, 0u, 0u, 0xFFFFFFFBu, 0u, 0, 0) == 0) {
+			int oerr = fw_open_savestate_slot(path, 3u, 131328u);
+			if ((oerr == 0 || oerr == 1) &&
+				native_ioctl_transfer_err(0x1008u, 0u, 0u, 0xFFFFFFFDu, 131328u, 0, 0) == 0) {
+				ok = 1;
+			}
+		}
+	} else if (op == 2u) {
+		if (fw_open_savestate_slot(path, 0u, 0u) == 0 &&
+			native_ioctl_transfer_err(0x1008u, 0u, 0u, 0xFFFFFFFCu, 131328u, 0, 0) == 0 &&
+			native_ioctl_transfer_err(0x1008u, 0u, 0u, 0xFFFFFFFAu, 0u, 0, 0) == 0) {
+			ok = 1;
+		}
+	}
+	sd_fw_notify_savestate(op, ok);
+}
+
 static int companion_transport_read(uint32_t slot, uint32_t offset, unsigned char *dst, uint32_t len) {
 	uint32_t done = 0u;
 	if (len == 0u) {
@@ -2025,6 +2104,9 @@ int main(void)
 			if (step_res.send_fkey != 0u) {
 				IO_RW(SEND_FKEYS) = step_res.send_fkey;
 				fkey_clear_ms = TRANS_RW(TRANS_MS) + 5u;
+			}
+			if (step_res.savestate_op != 0u) {
+				fw_run_savestate_op((unsigned int)step_res.savestate_op);
 			}
 			if (step_res.launch_requested) {
 				if (step_res.launch_plan.model == 1u) {

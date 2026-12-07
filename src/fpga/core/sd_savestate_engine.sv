@@ -589,10 +589,10 @@ module sd_savestate_engine #(
         wr_sys_consume <= 1'b0;
         rd_sys_consume <= 1'b0;
         rd_cache_b_wr <= 1'b0;
-        ext_ok        <= 1'b0;
-        ext_err       <= 1'b0;
 
         if (reset_sys) begin
+            ext_ok         <= 1'b0;
+            ext_err        <= 1'b0;
             ay_select_s    <= 1'b1;
             ay0_sel_s      <= 4'd0;
             ay1_sel_s      <= 4'd0;
@@ -635,6 +635,8 @@ module sd_savestate_engine #(
             end else if (ext_capture_req && !ext_cap_prev && !cap_pend && !rst_pend) begin
                 cap_pend       <= 1'b1;
                 pend_from_ext  <= 1'b1;
+                ext_ok         <= 1'b0;
+                ext_err        <= 1'b0;
             end
             if (load_req_tgl_sys != load_seen_sys) begin
                 load_seen_sys  <= load_req_tgl_sys;
@@ -643,6 +645,8 @@ module sd_savestate_engine #(
             end else if (ext_restore_req && !ext_rst_prev && !cap_pend && !rst_pend) begin
                 rst_pend       <= 1'b1;
                 pend_from_ext  <= 1'b1;
+                ext_ok         <= 1'b0;
+                ext_err        <= 1'b0;
             end
             ext_cap_prev <= ext_capture_req;
             ext_rst_prev <= ext_restore_req;

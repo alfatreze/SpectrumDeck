@@ -177,6 +177,7 @@ void sd_fw_step(unsigned int pad_now, unsigned int now_ms, sd_fw_step_result *re
         res->apply_settings = 0;
         res->stop_to_library = 0;
         res->send_fkey = 0u;
+        res->savestate_op = 0u;
     }
 
     sd_guest_input_out guest_out;
@@ -213,7 +214,20 @@ void sd_fw_step(unsigned int pad_now, unsigned int now_ms, sd_fw_step_result *re
             res->send_fkey = (unsigned int)g_companion_shell.pending_fkey;
             g_companion_shell.pending_fkey = 0u;
         }
+        if (g_companion_shell.pending_savestate_op != 0u) {
+            res->savestate_op = (unsigned char)g_companion_shell.pending_savestate_op;
+            g_companion_shell.pending_savestate_op = 0u;
+        }
     }
+}
+
+void sd_fw_get_active_game_id(unsigned char out[16]) {
+    if (!out) return;
+    memcpy(out, g_companion_shell.active_game_id, 16u);
+}
+
+void sd_fw_notify_savestate(unsigned int op, int ok) {
+    sd_shell_notify_savestate(&g_companion_shell, (uint8_t)op, ok != 0);
 }
 
 void sd_fw_stop_to_library(void) {

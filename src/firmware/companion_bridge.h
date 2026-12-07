@@ -21,6 +21,7 @@ typedef struct {
     unsigned char psg_stereo;
     unsigned char stereo_mix;
     unsigned char cpu_speed;
+    unsigned char audio_fx;
 } sd_fw_settings;
 
 typedef struct {

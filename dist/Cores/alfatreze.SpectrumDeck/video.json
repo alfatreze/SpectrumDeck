@@ -17,6 +17,28 @@
                 "aspect_h": 3,
                 "rotation": 0,
                 "mirror": 0
+            },
+            {
+                "width": 320,
+                "height": 288,
+                "aspect_w": 10,
+                "aspect_h": 9,
+                "rotation": 0,
+                "mirror": 0
+            }
+        ],
+        "display_modes": [
+            {
+                "id": "0x10"
+            },
+            {
+                "id": "0x30"
+            },
+            {
+                "id": "0x40"
+            },
+            {
+                "id": "0xE1"
             }
         ]
     }

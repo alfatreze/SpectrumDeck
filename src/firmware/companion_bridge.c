@@ -150,6 +150,7 @@ void sd_fw_get_global_settings(sd_fw_settings *out) {
     out->psg_stereo = g.psg_stereo;
     out->stereo_mix = g.stereo_mix;
     out->cpu_speed = g.cpu_speed;
+    out->audio_fx = g.audio_fx;
 }
 
 void sd_fw_set_loading_stage(const char *stage) {

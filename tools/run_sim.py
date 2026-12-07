@@ -114,6 +114,11 @@ M4_RTL_FILES = [
     'tests/sim/tb_m4_persistence_input.sv',
 ]
 
+AUDIO_FX_RTL_FILES = [
+    'src/fpga/core/sd_audio_fx.sv',
+    'tests/sim/tb_sd_audio_fx.sv',
+]
+
 
 def stage_dir(work, mutations=None, rtl_files=RTL_FILES):
     mutations = mutations or {}
@@ -330,7 +335,41 @@ def main():
             print('FAIL: m4_save_bram KB-002 allcomplete gate mutant survived in Icarus 4-state!')
             return 1
 
-    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line} | {m3_line} | {m4_line}); 6/6 mutants killed')
+    # Audio FX (Off / Warm / Room) Verilator + Icarus 4-state + saturation clamp mutant
+    with tempfile.TemporaryDirectory(prefix='sd_audio_fx_verilator_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=AUDIO_FX_RTL_FILES)
+        rc, out = run_verilator(w, staged, top='tb_sd_audio_fx')
+        if rc != 0 or 'AUDIO_FX_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Verilator sd_audio_fx simulation failed')
+            return 1
+        afx_line = next(l for l in out.splitlines() if 'AUDIO_FX_SIM PASS:' in l)
+
+    with tempfile.TemporaryDirectory(prefix='sd_audio_fx_icarus_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=AUDIO_FX_RTL_FILES)
+        rc, out = run_icarus(w, staged, top='tb_sd_audio_fx')
+        if rc != 0 or 'AUDIO_FX_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Icarus 4-state sd_audio_fx simulation failed')
+            return 1
+
+    # Mutant 7: drop saturation clamp on Warm -> must fail overflow/rail check in Verilator
+    with tempfile.TemporaryDirectory(prefix='sd_audio_fx_mut7_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=AUDIO_FX_RTL_FILES, mutations={
+            'src/fpga/core/sd_audio_fx.sv': (
+                'clamp16 = 16\'sd32767;',
+                'clamp16 = val[15:0];',
+            ),
+        })
+        rc, _ = run_verilator(w, staged, top='tb_sd_audio_fx')
+        if rc == 0:
+            print('FAIL: sd_audio_fx saturation clamp mutant survived in Verilator!')
+            return 1
+
+    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line} | {m3_line} | {m4_line} | {afx_line}); 7/7 mutants killed')
     return 0
 
 

@@ -81,7 +81,7 @@ module sd_draw_engine (
 
     // Clipped coordinates & loop counters
     reg [8:0]  clip_x, clip_w, rem_x, cur_x;
-    reg [7:0]  rem_y;
+    reg [8:0]  rem_y;
     reg [8:0]  src_col;
     reg [17:0] row_pix_byte;
     reg [16:0] row_mask_word;
@@ -100,8 +100,8 @@ module sd_draw_engine (
 
     assign engine_busy = (state != ST_IDLE);
 
-    wire [17:0] back_pix_base  = front_buf_sel ? 18'h00000 : 18'h14000;
-    wire [16:0] back_mask_word = front_buf_sel ? 17'h14000 : 17'h15800;
+    wire [17:0] back_pix_base  = front_buf_sel ? 18'h00000 : 18'h16800;
+    wire [16:0] back_mask_word = front_buf_sel ? 17'h16800 : 17'h17E80;
 
     // Compute bit coverage [0..15] within mask word `widx` for span [x0 .. x0 + width - 1].
     function automatic [15:0] calc_mask_cov(input [8:0] x0, input [8:0] width, input [4:0] widx);
@@ -162,7 +162,7 @@ module sd_draw_engine (
             clip_w              <= 9'd0;
             rem_x               <= 9'd0;
             cur_x               <= 9'd0;
-            rem_y               <= 8'd0;
+            rem_y               <= 9'd0;
             src_col             <= 9'd0;
             row_pix_byte        <= 18'd0;
             row_mask_word       <= 17'd0;
@@ -282,7 +282,7 @@ module sd_draw_engine (
 
                 ST_VALIDATE2: begin
                     if ((d_opcode == OP_BLIT_INDEXED || d_opcode == OP_EXPAND_MONO) &&
-                        (d_src_addr < 32'h0002_E000 || d_src_addr >= 32'h0004_0000 ||
+                        (d_src_addr < 32'h0003_2A00 || d_src_addr >= 32'h0004_0000 ||
                          d_src_bytes == 32'd0 ||
                          ({1'b0, d_src_addr} + {1'b0, d_src_bytes}) > 33'h00004_0000 ||
                          {16'd0, d_stride} < val_min_row ||
@@ -290,16 +290,15 @@ module sd_draw_engine (
                         engine_err <= 1'b1;
                         error_code <= ERR_SRC;
                         state      <= ST_CMD_DONE;
-                    end else if (d_x >= 16'd320 || d_y >= 16'd240) begin
+                    end else if (d_x >= 16'd320 || d_y >= 16'd288) begin
                         // Completely outside canvas after validation -> valid clipped no-op.
                         state <= ST_CMD_DONE;
                     end else begin : blk_clip_init
-                        reg [8:0] cx, cw;
-                        reg [7:0] cy, ch;
+                        reg [8:0] cx, cw, cy, ch;
                         cx = d_x[8:0];
-                        cy = d_y[7:0];
+                        cy = d_y[8:0];
                         cw = (d_w > (16'd320 - d_x)) ? (9'd320 - cx) : d_w[8:0];
-                        ch = (d_h > (16'd240 - d_y)) ? (8'd240 - cy) : d_h[7:0];
+                        ch = (d_h > (16'd288 - d_y)) ? (9'd288 - cy) : d_h[8:0];
 
                         clip_x        <= cx;
                         clip_w        <= cw;
@@ -307,8 +306,8 @@ module sd_draw_engine (
                         rem_x         <= cw;
                         rem_y         <= ch;
                         src_col       <= 9'd0;
-                        row_pix_byte  <= back_pix_base + ({10'd0, cy} << 8) + ({10'd0, cy} << 6);
-                        row_mask_word <= back_mask_word + ({9'd0, cy} << 4) + ({9'd0, cy} << 2);
+                        row_pix_byte  <= back_pix_base + ({9'd0, cy} << 8) + ({9'd0, cy} << 6);
+                        row_mask_word <= back_mask_word + ({8'd0, cy} << 4) + ({8'd0, cy} << 2);
                         row_src_byte  <= d_src_addr[17:0];
                         cache_valid   <= 1'b0;
 
@@ -542,10 +541,10 @@ module sd_draw_engine (
                 end
 
                 ST_NEXT_ROW: begin
-                    if (rem_y <= 8'd1) begin
+                    if (rem_y <= 9'd1) begin
                         state <= ST_CMD_DONE;
                     end else begin
-                        rem_y         <= rem_y - 8'd1;
+                        rem_y         <= rem_y - 9'd1;
                         cur_x         <= clip_x;
                         rem_x         <= clip_w;
                         src_col       <= 9'd0;

@@ -60,8 +60,8 @@ static void exec_ring_entry(mock_gfx_hw *hw, uint32_t idx) {
     if (x >= SD_GFX_WIDTH || y >= SD_GFX_HEIGHT) return;
     uint16_t cw = (w > SD_GFX_WIDTH - x) ? (uint16_t)(SD_GFX_WIDTH - x) : w;
     uint16_t ch = (h > SD_GFX_HEIGHT - y) ? (uint16_t)(SD_GFX_HEIGHT - y) : h;
-    uint32_t back_pix = hw->front_buf ? 0x00000u : 0x14000u;
-    uint32_t back_mask = hw->front_buf ? 0x28000u : 0x2B000u;
+    uint32_t back_pix = hw->front_buf ? 0x00000u : 0x16800u;
+    uint32_t back_mask = hw->front_buf ? 0x2D000u : 0x2FD00u;
 
     for (uint16_t row = 0u; row < ch; row++) {
         uint32_t py = (uint32_t)(y + row);
@@ -340,6 +340,21 @@ int main(int argc, char **argv) {
     assert(!sd_shell_step_buttons(&sh, 0u));
     assert(sh.active_collection != 0u && strcmp(sh.collection_label, "ALL GAMES") != 0);
 
+    /* Select opens inline A-Z Quick Jump bar and jumps via az_jump[] */
+    if (sh.cat.has_nav) {
+        assert(!sd_shell_step_buttons(&sh, SD_BTN_SELECT));
+        assert(!sd_shell_step_buttons(&sh, 0u));
+        assert(sh.az_open);
+        uint8_t init_az = sh.az_idx;
+        assert(!sd_shell_step_buttons(&sh, SD_BTN_RIGHT));
+        assert(!sd_shell_step_buttons(&sh, 0u));
+        assert(sh.az_open && sh.az_idx != init_az);
+        uint32_t expect_sel = sh.cat.az_jump[sh.az_idx];
+        assert(!sd_shell_step_buttons(&sh, SD_BTN_A));
+        assert(!sd_shell_step_buttons(&sh, 0u));
+        assert(!sh.az_open && sh.sel_index == expect_sel);
+    }
+
     /* 4. Corrupt cover tile CRC MUST trigger typographic fallback (Mutant 4 target!) */
     sd.artwork.buf[40u + 768u + 128u] ^= 0x5Au;
     assert(!sd_shell_step_buttons(&sh, SD_BTN_DOWN));
@@ -568,15 +583,22 @@ int main(int argc, char **argv) {
     assert(sd_shell_init(&sh2, &ops, &hw, &plat, 0u));
     assert(sh2.save.last_status == SD_SAVE_OK && sh2.save.data.global.border_mode == 1u);
 
-    /* 7b. Pre-launch Global Core Settings (Library -> Y) & Per-Game Settings (Details -> X) persistence */
+    /* 7b. Pre-launch Global Core Settings (Library -> Y) & Per-Game Settings (Details -> X) persistence (incl. Audio FX) */
     assert(!sd_shell_step_buttons(&sh2, SD_BTN_Y));
     assert(sh2.vm.current == SD_VIEW_SETTINGS && sh2.settings_scope == 0u);
     assert(!sd_shell_step_buttons(&sh2, 0u));
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 7; i++) {
         assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN));
         assert(!sd_shell_step_buttons(&sh2, 0u));
     }
-    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* default_preset -> Sinclair 1 */
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 7: Audio FX -> Warm (1) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.save.data.global.audio_fx == 1u);
+    for (int i = 0; i < 2; i++) {
+        assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN));
+        assert(!sd_shell_step_buttons(&sh2, 0u));
+    }
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 9: default_preset -> Sinclair 1 */
     assert(!sd_shell_step_buttons(&sh2, 0u));
     assert(sh2.save.data.global.default_preset == SD_PRESET_SINCLAIR_1);
     assert(!sd_shell_step_buttons(&sh2, SD_BTN_B));
@@ -599,7 +621,16 @@ int main(int argc, char **argv) {
         assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN));
         assert(!sd_shell_step_buttons(&sh2, 0u));
     }
-    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 7: Machine Model -> 48K (1) */
+    /* Row 7: Audio FX override -> Off (1), Warm (2), Room (3 -> audio_fx=2) */
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT));
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT));
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT));
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN)); /* Row 8: Machine Model */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Machine Model -> 48K (1) */
     assert(!sd_shell_step_buttons(&sh2, 0u));
     assert(!sd_shell_step_buttons(&sh2, SD_BTN_B));
     assert(!sd_shell_step_buttons(&sh2, 0u));
@@ -610,7 +641,9 @@ int main(int argc, char **argv) {
     memset(&hw, 0, sizeof(hw));
     assert(sd_shell_init(&sh3, &ops, &hw, &plat, 0u));
     assert(sh3.save.last_status == SD_SAVE_OK && sh3.save.data.global.default_preset == SD_PRESET_SINCLAIR_1);
+    assert(sh3.save.data.global.audio_fx == 1u);
     assert(sd_shell_effective_settings(&sh3, NULL).fast_tape == 0u);
+    assert(sd_shell_effective_settings(&sh3, NULL).audio_fx == 1u);
     sh3.sel_release.format = SD_FMT_TZX;
     sh3.sel_release.bytes = 22222u;
     sh3.sel_release.model = 2u; /* Catalog says 128K, per-game override says 48K */
@@ -618,7 +651,9 @@ int main(int argc, char **argv) {
     assert(sd_shell_step_buttons(&sh3, SD_BTN_A));
     assert(sh3.launch_requested && sh3.launch_model == 1u);
     assert(sd_shell_effective_settings(&sh3, NULL).fast_tape == 1u);
+    assert(sd_shell_effective_settings(&sh3, NULL).audio_fx == 2u);
     assert(sh3.save.data.global.fast_tape == 0u);
+    assert(sh3.save.data.global.audio_fx == 1u);
 
     /* 8. Randomized pad fuzzing under ASan+UBSan */
     plat.slot_ctx = &sd;
@@ -628,7 +663,7 @@ int main(int argc, char **argv) {
     assert(sd_shell_init(&sh, &ops, &hw, &plat, 0u));
     assert(sh.vm.current == SD_VIEW_LIBRARY);
     uint32_t rng = 0x12345678u;
-    const uint32_t btns[] = {SD_BTN_UP, SD_BTN_DOWN, SD_BTN_LEFT, SD_BTN_RIGHT, SD_BTN_L, SD_BTN_R, SD_BTN_X, SD_BTN_B, SD_BTN_A, 0u};
+    const uint32_t btns[] = {SD_BTN_UP, SD_BTN_DOWN, SD_BTN_LEFT, SD_BTN_RIGHT, SD_BTN_L, SD_BTN_R, SD_BTN_X, SD_BTN_Y, SD_BTN_SELECT, SD_BTN_B, SD_BTN_A, 0u};
     for (int i = 0; i < 2000; i++) {
         rng = rng * 1664525u + 1013904223u;
         sd_shell_step_buttons(&sh, btns[rng % (sizeof(btns) / sizeof(btns[0]))]);

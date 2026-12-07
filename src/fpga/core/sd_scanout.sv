@@ -52,7 +52,7 @@ module sd_scanout (
     reg        vbl_d, de_d;
     reg        vblank_start_d1;
     reg [8:0]  ui_x;
-    reg [7:0]  ui_y;
+    reg [8:0]  ui_y;
     reg        line_underflow;
 
     wire vblank_start = vbl && !vbl_d;
@@ -92,9 +92,10 @@ module sd_scanout (
     reg [16:0] pf_pix_base;
     reg [16:0] pf_mask_base;
 
-    wire [16:0] front_pix_word  = front_buf_sel ? 17'h0A000 : 17'h00000;
-    wire [16:0] front_mask_word = front_buf_sel ? 17'h15800 : 17'h14000;
+    wire [16:0] front_pix_word  = front_buf_sel ? 17'h0B400 : 17'h00000;
+    wire [16:0] front_mask_word = front_buf_sel ? 17'h17E80 : 17'h16800;
     wire        ui_enabled      = (committed_mode != 2'd0);
+    wire [8:0]  active_max_y    = (committed_mode == 2'd1) ? 9'd287 : 9'd239;
 
     always @(posedge clk_56 or negedge reset_n) begin
         if (!reset_n) begin
@@ -102,7 +103,7 @@ module sd_scanout (
             vblank_start_d1 <= 1'b0;
             de_d            <= 1'b0;
             ui_x            <= 9'd0;
-            ui_y            <= 8'd0;
+            ui_y            <= 9'd0;
             line_underflow  <= 1'b0;
             underflow_count <= 32'd0;
             line_ready      <= 2'b00;
@@ -140,7 +141,7 @@ module sd_scanout (
             // Raster coordinate tracking aligned with core_top ce_pix_7m -> ce_7mp sampling
             if (vblank_start) begin
                 ui_x           <= 9'd0;
-                ui_y           <= 8'd0;
+                ui_y           <= 9'd0;
                 line_underflow <= 1'b0;
                 line_ready     <= 2'b00;
             end else begin
@@ -157,8 +158,8 @@ module sd_scanout (
                 end else if (de_fall) begin
                     line_underflow <= 1'b0;
                     ui_x           <= 9'd0;
-                    if (ui_y < 8'd239) begin
-                        ui_y <= ui_y + 8'd1;
+                    if (ui_y < active_max_y) begin
+                        ui_y <= ui_y + 9'd1;
                     end
                 end else if (ce_pix_7m && de) begin
                     if (ui_x < 9'd319) begin
@@ -183,16 +184,16 @@ module sd_scanout (
             end else begin
                 case (pf_state)
                     PF_IDLE: begin
-                        if (de_rise && ui_y < 8'd239) begin : blk_next_line
-                            reg [7:0] next_l;
-                            next_l       = ui_y + 8'd1;
+                        if (de_rise && ui_y < active_max_y) begin : blk_next_line
+                            reg [8:0] next_l;
+                            next_l       = ui_y + 9'd1;
                             line_ready[next_l[0]] <= 1'b0;
                             pf_buf       <= next_l[0];
                             pf_widx      <= 8'd0;
-                            pf_pix_base  <= front_pix_word  + ({9'd0, next_l} << 7) + ({9'd0, next_l} << 5);
-                            pf_mask_base <= front_mask_word + ({9'd0, next_l} << 4) + ({9'd0, next_l} << 2);
+                            pf_pix_base  <= front_pix_word  + ({8'd0, next_l} << 7) + ({8'd0, next_l} << 5);
+                            pf_mask_base <= front_mask_word + ({8'd0, next_l} << 4) + ({8'd0, next_l} << 2);
                             sram_req     <= 1'b1;
-                            sram_addr    <= front_pix_word  + ({9'd0, next_l} << 7) + ({9'd0, next_l} << 5);
+                            sram_addr    <= front_pix_word  + ({8'd0, next_l} << 7) + ({8'd0, next_l} << 5);
                             pf_state     <= PF_PIX_RD;
                         end
                     end

@@ -42,8 +42,9 @@ module audio_mixer #(
     input  logic          reset,       //! Reset
     // Controls
     // input  logic [   3:0] afilter_sw,  //! Predefined Audio Filter Switch
-    input  logic [   3:0] vol_att,     //! Volume ([0] Max | [7] Min)
-    input  logic [   1:0] mix,         //! [0] No Mix | [1] 25% | [2] 50% | [3] 100% (mono)
+    input  wire  [   3:0] vol_att,     //! Volume ([0] Max | [7] Min)
+    input  wire  [   1:0] mix,         //! [0] No Mix | [1] 25% | [2] 50% | [3] 100% (mono)
+    input  logic [   1:0] audio_fx,    //! [0] Off | [1] Warm | [2] Room
     // input  logic          pause_core,  //! Mute Audio
     // Audio From Core
     input  logic          is_signed,   //! Signed Audio
@@ -64,13 +65,13 @@ module audio_mixer #(
   wire audio_locked;
   wire audio_reset_n, controls_valid;
   wire sample_reset_n;
-  wire [6:0] audio_controls;
+  wire [8:0] audio_controls;
   wire audio_async_reset_n = !reset && audio_locked;
   reset_release sample_release(clk_audio, audio_async_reset_n, sample_reset_n);
-  audio_control_cdc control_crossing (
+  audio_control_cdc #(.WIDTH(9)) control_crossing (
       .control_clk(control_clk), .audio_clk(audio_mclk),
       .async_reset_n(audio_async_reset_n),
-      .controls({is_signed, vol_att, mix}),
+      .controls({audio_fx, is_signed, vol_att, mix}),
       .audio_controls(audio_controls), .controls_valid(controls_valid),
       .audio_reset_n(audio_reset_n)
   );
@@ -164,6 +165,7 @@ module audio_mixer #(
   //! ------------------------------------------------------------------------
   //! Audio Filters
   //! ------------------------------------------------------------------------
+  logic [15:0] filt_l, filt_r;
   logic [15:0] audio_l, audio_r;
   //   logic mute_audio = MUTE_PAUSE ? pause_core : 1'b0;
 
@@ -187,8 +189,18 @@ module audio_mixer #(
       .core_l   (core_al_s),
       .core_r   (core_ar_s),
       // Filtered Audio Output
-      .audio_l  (audio_l),
-      .audio_r  (audio_r)
+      .audio_l  (filt_l),
+      .audio_r  (filt_r)
+  );
+
+  sd_audio_fx u_audio_fx (
+      .clk     (audio_mclk),
+      .reset   (!audio_reset_n),
+      .fx_mode (audio_controls[8:7]),
+      .in_l    (filt_l),
+      .in_r    (filt_r),
+      .out_l   (audio_l),
+      .out_r   (audio_r)
   );
 
   //! ------------------------------------------------------------------------

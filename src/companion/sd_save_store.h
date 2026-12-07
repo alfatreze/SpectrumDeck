@@ -68,7 +68,8 @@ typedef struct {
     uint8_t stereo_mix;
     uint8_t cpu_speed;
     uint8_t default_preset;
-    uint8_t reserved[7];
+    uint8_t audio_fx;
+    uint8_t reserved[6];
 } sd_global_settings;
 
 typedef struct {
@@ -137,6 +138,9 @@ const sd_release_profile *sd_save_find_profile(const sd_persist_data *data, cons
 sd_release_profile *sd_save_find_or_create_profile(sd_persist_data *data, const uint8_t game_id[16]);
 uint8_t sd_save_get_ovr_value(const sd_release_profile *p, uint8_t bit);
 void sd_save_set_ovr_value(sd_release_profile *p, uint8_t bit, bool enabled, uint8_t val);
+bool sd_save_get_audio_fx_ovr(const sd_release_profile *p, uint8_t *out_val);
+void sd_save_set_audio_fx_ovr(sd_release_profile *p, bool enabled, uint8_t val);
+bool sd_save_profile_has_overrides(const sd_release_profile *p);
 sd_global_settings sd_save_resolve_settings(const sd_persist_data *data, const uint8_t game_id[16],
                                             uint8_t *out_model_override);
 

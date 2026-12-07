@@ -424,8 +424,8 @@ module sd_gfx_subsystem (
                                 ready         <= 1'b1;
                             end
                             8'h44: begin
-                                // 16-bit write strictly inside staging (0x2E000..0x3FFFF) and halfword-aligned
-                                if (reg_sram_addr < 18'h2E000 || reg_sram_addr[0]) begin
+                                // 16-bit write strictly inside staging (0x32A00..0x3FFFF) and halfword-aligned
+                                if (reg_sram_addr < 18'h32A00 || reg_sram_addr[0]) begin
                                     cpu_err_latch <= ERR_RANGE;
                                     ready         <= 1'b1;
                                 end else begin
@@ -440,8 +440,8 @@ module sd_gfx_subsystem (
                                 end
                             end
                             8'h48: begin
-                                // 8-bit write strictly inside staging (0x2E000..0x3FFFF)
-                                if (reg_sram_addr < 18'h2E000) begin
+                                // 8-bit write strictly inside staging (0x32A00..0x3FFFF)
+                                if (reg_sram_addr < 18'h32A00) begin
                                     cpu_err_latch <= ERR_RANGE;
                                     ready         <= 1'b1;
                                 end else begin

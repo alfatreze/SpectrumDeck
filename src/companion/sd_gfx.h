@@ -10,7 +10,8 @@
 
 enum {
     SD_GFX_WIDTH = 320u,
-    SD_GFX_HEIGHT = 240u,
+    SD_GFX_HEIGHT = 288u,
+    SD_GFX_OVERLAY_HEIGHT = 240u,
     SD_GFX_RING_CAP = 64u,
     SD_GFX_SIGNATURE = 0x53444731u, /* "SDG1" */
     SD_GFX_VERSION = 0x00010000u,
@@ -70,16 +71,16 @@ enum {
 };
 
 enum {
-    SD_SRAM_STAGE_BASE = 0x2E000u,
+    SD_SRAM_STAGE_BASE = 0x32A00u,
     SD_SRAM_STAGE_END = 0x40000u,
-    SD_SRAM_WORDMARK_ADDR = 0x2E000u,
-    SD_SRAM_FONTS_BASE = 0x2E200u,
-    SD_SRAM_FONTS_LIMIT = 0x36800u, /* 34,304 B for 4 core Tamzen strikes (34,124 B actual) */
-    SD_SRAM_COVER_ADDR = 0x36800u,  /* 3 x 8,320 B cover cache slots up to 0x3C980 */
-    SD_COVER_CACHE_SLOTS = 3u,
+    SD_SRAM_WORDMARK_ADDR = 0x32A00u,
+    SD_SRAM_FONTS_BASE = 0x32BC0u,
+    SD_SRAM_FONTS_LIMIT = 0x3B200u, /* 34,368 B for 4 core Tamzen strikes (34,124 B actual) */
+    SD_SRAM_COVER_ADDR = 0x3B200u,  /* 2 x 8,320 B cover cache slots up to 0x3F300 */
+    SD_COVER_CACHE_SLOTS = 2u,
     SD_COVER_SLOT_STRIDE = 8320u,
-    SD_SRAM_FALLBACK_ADDR = 0x3E000u, /* 768 B for 96x8 ASCII fallback glyphs */
-    SD_SRAM_PROBE_ADDR = 0x3FE00u   /* 64 B BLIT_READY probe scratch */
+    SD_SRAM_FALLBACK_ADDR = 0x3F300u, /* 768 B for 96x8 ASCII fallback glyphs */
+    SD_SRAM_PROBE_ADDR = 0x3FFC0u   /* 64 B BLIT_READY probe scratch */
 };
 
 typedef struct {

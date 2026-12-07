@@ -49,6 +49,7 @@ module tb_sd_gfx_subsystem;
     wire      de  = ~(hbl | vbl);
 
     reg [23:0] guest_rgb = 24'h112233;
+    wire [1:0] committed_mode;
 
     always @(posedge clk_sys) begin
         if (ce_7mp) begin : blk_ula
@@ -64,8 +65,13 @@ module tb_sd_gfx_subsystem;
             vc <= vc_n;
             if (hc_n == 9'd302) phblank <= 1'b1;
             else if (hc_n == 9'd438) phblank <= 1'b0;
-            if (vc_n == 9'd215 && hc_n == 9'd302) pvblank <= 1'b1;
-            else if (vc_n == 9'd286 && hc_n == 9'd302) pvblank <= 1'b0;
+            if (committed_mode == 2'd1) begin
+                if (vc_n == 9'd236 && hc_n == 9'd302) pvblank <= 1'b1;
+                else if (vc_n == 9'd259 && hc_n == 9'd302) pvblank <= 1'b0;
+            end else begin
+                if (vc_n == 9'd215 && hc_n == 9'd302) pvblank <= 1'b1;
+                else if (vc_n == 9'd286 && hc_n == 9'd302) pvblank <= 1'b0;
+            end
         end
     end
 
@@ -86,7 +92,6 @@ module tb_sd_gfx_subsystem;
     wire [31:0] mmio_rdata;
 
     wire [23:0] comp_rgb;
-    wire [1:0]  committed_mode;
 
     // Physical 256 KB Async SRAM pins + timing/contention protocol checker
     wire [16:0] sram_a;
@@ -245,15 +250,15 @@ module tb_sd_gfx_subsystem;
     endtask
 
     // ---- Independent Golden Framebuffer Oracle (1D for fast Icarus + Verilator elaboration) ----
-    reg [7:0]  golden_pix  [0:76799];
-    reg        golden_mask [0:76799];
+    reg [7:0]  golden_pix  [0:92159];
+    reg        golden_mask [0:92159];
     reg [23:0] golden_pal  [0:255];
 
     task golden_fill(input integer x0, input integer y0, input integer w, input integer h,
                      input [7:0] c, input integer m_op);
         integer yy, xx, idx;
         begin
-            for (yy = y0; yy < y0 + h && yy < 240; yy = yy + 1) begin
+            for (yy = y0; yy < y0 + h && yy < 288; yy = yy + 1) begin
                 for (xx = x0; xx < x0 + w && xx < 320; xx = xx + 1) begin
                     idx = yy * 320 + xx;
                     golden_pix[idx] = c;
@@ -287,7 +292,7 @@ module tb_sd_gfx_subsystem;
                         $fatal(1, "ACTIVE WIDTH MISMATCH on line %0d: got %0d px != 320", scan_py, scan_px);
                     end
                     scan_px = 0;
-                    if (scan_py == 239) begin
+                    if (scan_py == ((verify_mode == 2'd1) ? 287 : 239)) begin
                         scan_py = 0;
                         frames_checked = frames_checked + 1;
                     end else begin
@@ -297,7 +302,7 @@ module tb_sd_gfx_subsystem;
             end else begin : blk_chk_px
                 reg [23:0] exp_rgb;
                 integer    gidx;
-                if (scan_px >= 320 || scan_py >= 240) begin
+                if (scan_px >= 320 || scan_py >= ((verify_mode == 2'd1) ? 288 : 240)) begin
                     $fatal(1, "ACTIVE WINDOW OVERRUN: (%0d,%0d)", scan_px, scan_py);
                 end
                 gidx = scan_py * 320 + scan_px;
@@ -370,15 +375,15 @@ module tb_sd_gfx_subsystem;
         mmio_read(32'h7000_000C, rval);
         if (rval !== 32'd0) $fatal(1, "Error did not clear: %h", rval);
 
-        // 4. Upload 16x16 indexed tile (0x2E000..0x2E0FF) and 8x8 mono glyph (0x2E200..0x2E207) via SRAM_DATA16
-        mmio_write(32'h7000_0040, 32'h0002_E000);
+        // 4. Upload 16x16 indexed tile (0x32A00..0x32AFF) and 8x8 mono glyph (0x32C00..0x32C07) via SRAM_DATA16
+        mmio_write(32'h7000_0040, 32'h0003_2A00);
         for (k = 0; k < 128; k = k + 1) begin : blk_st_tile
             integer idx0, idx1;
             idx0 = 32 + ((k * 2) & 7'h7F);
             idx1 = 32 + ((k * 2 + 1) & 7'h7F);
             mmio_write(32'h7000_0044, {16'd0, idx1[7:0], idx0[7:0]});
         end
-        mmio_write(32'h7000_0040, 32'h0002_E200);
+        mmio_write(32'h7000_0040, 32'h0003_2C00);
         // Checker/diagonal 8x8 1-bit glyph (bit 0 = leftmost)
         mmio_write(32'h7000_0044, 32'h0000_AA55);
         mmio_write(32'h7000_0044, 32'h0000_3CC3);
@@ -386,18 +391,18 @@ module tb_sd_gfx_subsystem;
         mmio_write(32'h7000_0044, 32'h0000_8118);
 
         // 5. Submit command ring batch & mirror into golden oracle
-        // 5a: FILL_RECT full 320x240 background color=1, mask=set (1)
-        push_cmd(pidx, 8'd1, 8'd1, 8'd1, 8'hFF, 16'd0, 16'd0, 16'd320, 16'd240, 32'd0, 16'd0, 32'd0, 32'd1);
+        // 5a: FILL_RECT full 320x288 background color=1, mask=set (1)
+        push_cmd(pidx, 8'd1, 8'd1, 8'd1, 8'hFF, 16'd0, 16'd0, 16'd320, 16'd288, 32'd0, 16'd0, 32'd0, 32'd1);
         pidx = pidx + 6'd1;
-        golden_fill(0, 0, 320, 240, 8'd1, 1);
+        golden_fill(0, 0, 320, 288, 8'd1, 1);
 
-        // 5b: Clipped FILL_RECT at (310, 230, 20, 20) -> clips to (310..319, 230..239), color=2, mask=set
-        push_cmd(pidx, 8'd1, 8'd1, 8'd2, 8'hFF, 16'd310, 16'd230, 16'd20, 16'd20, 32'd0, 16'd0, 32'd0, 32'd2);
+        // 5b: Clipped FILL_RECT at (310, 278, 20, 20) -> clips to (310..319, 278..287), tests 9-bit y>255, color=2, mask=set
+        push_cmd(pidx, 8'd1, 8'd1, 8'd2, 8'hFF, 16'd310, 16'd278, 16'd20, 16'd20, 32'd0, 16'd0, 32'd0, 32'd2);
         pidx = pidx + 6'd1;
-        golden_fill(310, 230, 10, 10, 8'd2, 1);
+        golden_fill(310, 278, 10, 10, 8'd2, 1);
 
         // 5c: BLIT_INDEXED 16x16 at (20, 30), mask=set
-        push_cmd(pidx, 8'd2, 8'd1, 8'd0, 8'hFF, 16'd20, 16'd30, 16'd16, 16'd16, 32'h0002_E000, 16'd16, 32'd256, 32'd3);
+        push_cmd(pidx, 8'd2, 8'd1, 8'd0, 8'hFF, 16'd20, 16'd30, 16'd16, 16'd16, 32'h0003_2A00, 16'd16, 32'd256, 32'd3);
         pidx = pidx + 6'd1;
         for (row = 0; row < 16; row = row + 1) begin
             for (col = 0; col < 16; col = col + 1) begin
@@ -407,8 +412,8 @@ module tb_sd_gfx_subsystem;
             end
         end
 
-        // 5d: EXPAND_MONO 8x8 at (100, 50), color=3, mask=set
-        push_cmd(pidx, 8'd3, 8'd1, 8'd3, 8'hFF, 16'd100, 16'd50, 16'd8, 16'd8, 32'h0002_E200, 16'd1, 32'd8, 32'd4);
+        // 5d: EXPAND_MONO 8x8 at (100, 260), color=3, mask=set (exercises 9-bit Y expansion past y=255)
+        push_cmd(pidx, 8'd3, 8'd1, 8'd3, 8'hFF, 16'd100, 16'd260, 16'd8, 16'd8, 32'h0003_2C00, 16'd1, 32'd8, 32'd4);
         pidx = pidx + 6'd1;
         for (row = 0; row < 8; row = row + 1) begin
             case (row)
@@ -424,8 +429,8 @@ module tb_sd_gfx_subsystem;
             endcase
             for (col = 0; col < 8; col = col + 1) begin
                 if (glyph_row[col]) begin
-                    golden_pix[(50 + row) * 320 + (100 + col)]  = 8'd3;
-                    golden_mask[(50 + row) * 320 + (100 + col)] = 1'b1;
+                    golden_pix[(260 + row) * 320 + (100 + col)]  = 8'd3;
+                    golden_mask[(260 + row) * 320 + (100 + col)] = 1'b1;
                 end
             end
         end
@@ -451,15 +456,15 @@ module tb_sd_gfx_subsystem;
         if (rval[7:0] !== 8'h01) $fatal(1, "Expected ERR_OPCODE (0x01), got %h", rval);
         mmio_write(32'h7000_000C, 32'd1);
 
-        // 6. Off-screen BLIT_READY read-back self-test on back buffer (Buffer 1 -> base 0x14000)
+        // 6. Off-screen BLIT_READY read-back self-test on back buffer (Buffer 1 -> base 0x16800)
         // Pixel at (25, 32) came from BLIT_INDEXED row 2 col 5 -> 32 + 37 = 69
-        mmio_write(32'h7000_0040, 32'h0001_4000 + (32 * 320 + 25));
+        mmio_write(32'h7000_0040, 32'h0001_6800 + (32 * 320 + 25));
         mmio_read(32'h7000_0048, rval);
         if (rval[7:0] !== golden_pix[32 * 320 + 25]) $fatal(1, "BLIT_READY mismatch at (25,32): got %0d exp %0d", rval[7:0], golden_pix[32 * 320 + 25]);
-        // Clipped corner at (319, 239) -> color=2
-        mmio_write(32'h7000_0040, 32'h0001_4000 + (239 * 320 + 319));
+        // Clipped corner at (319, 287) -> color=2 (proves 9-bit Y scanout write path)
+        mmio_write(32'h7000_0040, 32'h0001_6800 + (287 * 320 + 319));
         mmio_read(32'h7000_0048, rval);
-        if (rval[7:0] !== 8'd2) $fatal(1, "Clipped corner mismatch at (319,239): got %0d exp 2", rval[7:0]);
+        if (rval[7:0] !== 8'd2) $fatal(1, "Clipped corner mismatch at (319,287): got %0d exp 2", rval[7:0]);
 
         // 7. Request LIBRARY mode (1) + atomic presentation gen 1
         // First wait until active display (de == 1) so we prove swap NEVER happens mid-frame!
@@ -483,8 +488,8 @@ module tb_sd_gfx_subsystem;
         mmio_read(32'h7000_004C, rval);
         if (rval === 32'd0) $fatal(1, "Expected frame_counter > 0");
 
-        // 8. Scan out full 320x240 LIBRARY frame while simultaneously checking zero underflows & pixel-exact match!
-        // Sync arm at start of active frame (line 287 -> wait for vbl == 0 right before de_rise on line 287)
+        // 8. Scan out full 320x288 LIBRARY frame while simultaneously checking zero underflows & pixel-exact match!
+        // Sync arm at start of active frame (wait for vbl == 0 right before de_rise on line 0)
         wait (vbl === 1'b1);
         @(negedge vbl);
         scan_px = 0;
@@ -499,7 +504,7 @@ module tb_sd_gfx_subsystem;
         // Verify 16 full active lines (5,120 pixels) + HBlank zeros under 4-state X-prop
         wait (scan_py == 16 && !de);
 `else
-        // Full 320x240 frame (76,800 pixels) + full vblank/hblank zero-outside-DE check
+        // Full 320x288 frame (92,160 pixels, including y=260..287) + full vblank/hblank zero-outside-DE check
         wait (frames_checked == 1);
 `endif
         verify_frame_en = 1'b0;

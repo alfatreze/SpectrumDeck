@@ -62,17 +62,17 @@ module sd_sram_ctrl (
     reg [3:0] state;
     reg [1:0] active_client;
 
-    // Front-buffer word ranges:
-    //   Buffer 0: Pixel A 0x00000..0x095FF, Mask A 0x14000..0x152BF
-    //   Buffer 1: Pixel B 0x0A000..0x135FF, Mask B 0x15800..0x16ABF
+    // Front-buffer word ranges (320x288 double-buffered):
+    //   Buffer 0: Pixel A 0x00000..0x0B3FF, Mask A 0x16800..0x17E7F
+    //   Buffer 1: Pixel B 0x0B400..0x167FF, Mask B 0x17E80..0x194FF
     function automatic is_front_word(input front_sel, input [16:0] waddr);
         begin
             if (!front_sel) begin
-                is_front_word = (waddr <= 17'h095FF) ||
-                                (waddr >= 17'h14000 && waddr <= 17'h152BF);
+                is_front_word = (waddr <= 17'h0B3FF) ||
+                                (waddr >= 17'h16800 && waddr <= 17'h17E7F);
             end else begin
-                is_front_word = (waddr >= 17'h0A000 && waddr <= 17'h135FF) ||
-                                (waddr >= 17'h15800 && waddr <= 17'h16ABF);
+                is_front_word = (waddr >= 17'h0B400 && waddr <= 17'h167FF) ||
+                                (waddr >= 17'h17E80 && waddr <= 17'h194FF);
             end
         end
     endfunction

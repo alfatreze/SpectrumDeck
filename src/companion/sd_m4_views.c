@@ -104,22 +104,22 @@ static void loading_render(void *ctx, uint32_t dirty) {
     sd_shell *sh = (sd_shell *)ctx;
     (void)dirty;
     sd_gfx_set_ui_palette(&sh->gfx);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_INK);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, SD_GFX_WIDTH, SD_GFX_HEIGHT, SD_COL_INK);
     draw_header_bar(sh);
 
-    sd_shell_draw_cover_card_at(sh, 12u, 62u, SD_COL_DARK_CARD);
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 76, 198u, SD_COL_CYAN, "LOADING LAUNCH");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 108, 102, 198u, SD_COL_PAPER,
+    sd_shell_draw_cover_card_at(sh, 12u, 76u, SD_COL_DARK_CARD);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 92, 198u, SD_COL_CYAN, "LAUNCHING");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 108, 120, 198u, SD_COL_PAPER,
                       sh->loading_title[0] ? sh->loading_title : "ZX Spectrum 128K");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 108, 130, 198u, SD_COL_YELLOW,
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 108, 148, 198u, SD_COL_YELLOW,
                       sh->loading_stage[0] ? sh->loading_stage : "Preparing Spectrum...");
 
     for (uint16_t i = 0u; i < 4u; i++) {
-        sd_gfx_fill_rect(&sh->gfx, (uint16_t)(108u + i * 36u), 146u, 32u, 4u, (uint8_t)(SD_COL_RED + i));
+        sd_gfx_fill_rect(&sh->gfx, (uint16_t)(108u + i * 36u), 166u, 32u, 4u, (uint8_t)(SD_COL_RED + i));
     }
-    sd_gfx_fill_rect(&sh->gfx, 12u, 214u, 296u, 1u, SD_COL_DARK_LINE);
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 229, 296u, SD_COL_MUTED_INK,
-                      "Hold Start+Select for Action Tray once running");
+    sd_gfx_fill_rect(&sh->gfx, 12u, 260u, 296u, 1u, SD_COL_DARK_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 276, 296u, SD_COL_MUTED_INK,
+                      "Hold Start + Select for Action Tray in game");
 }
 
 static bool loading_input(void *ctx, uint32_t btn) {
@@ -133,21 +133,21 @@ static void load_error_render(void *ctx, uint32_t dirty) {
     sd_shell *sh = (sd_shell *)ctx;
     (void)dirty;
     sd_gfx_set_ui_palette(&sh->gfx);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_INK);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, SD_GFX_WIDTH, SD_GFX_HEIGHT, SD_COL_INK);
     draw_header_bar(sh);
 
-    sd_shell_draw_cover_card_at(sh, 12u, 62u, SD_COL_DARK_CARD);
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 76, 198u, SD_COL_RED, "LOAD ERROR");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 108, 102, 198u, SD_COL_PAPER,
+    sd_shell_draw_cover_card_at(sh, 12u, 76u, SD_COL_DARK_CARD);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 92, 198u, SD_COL_RED, "LOAD FAILED");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 108, 120, 198u, SD_COL_PAPER,
                       sh->loading_title[0] ? sh->loading_title : "ZX Spectrum");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 128, 198u, SD_COL_YELLOW,
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 108, 148, 198u, SD_COL_YELLOW,
                       sh->load_error_reason[0] ? sh->load_error_reason : "Game failed to load");
-    sd_font_draw_wrapped(&sh->fonts, &sh->gfx, SD_FONT_12R, 108, 150, 198u, 15u, 2u,
+    sd_font_draw_wrapped(&sh->fonts, &sh->gfx, SD_FONT_12R, 108, 172, 198u, 15u, 2u,
                          SD_COL_MUTED_INK,
                          sh->load_error_hint[0] ? sh->load_error_hint : "Check SD card or file format");
-    sd_gfx_fill_rect(&sh->gfx, 108u, 184u, 140u, 3u, SD_COL_RED);
-    sd_gfx_fill_rect(&sh->gfx, 12u, 214u, 296u, 1u, SD_COL_DARK_LINE);
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 229, 296u, SD_COL_PAPER,
+    sd_gfx_fill_rect(&sh->gfx, 108u, 216u, 140u, 3u, SD_COL_RED);
+    sd_gfx_fill_rect(&sh->gfx, 12u, 260u, 296u, 1u, SD_COL_DARK_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 276, 296u, SD_COL_PAPER,
                       sh->load_error_can_retry ? "A Retry   B Back to Library" : "B Back to Library");
 }
 
@@ -283,7 +283,7 @@ static bool tray_input(void *ctx, uint32_t btn) {
         if (sh->tray_sel == 6u) {
             const sd_release_profile *p =
                 sh->launch_game ? sd_save_find_profile(&sh->save.data, sh->active_game_id) : NULL;
-            sd_shell_open_settings(sh, (p && p->ovr_mask != 0u) ? 1u : 0u, SD_VIEW_ACTION_TRAY);
+            sd_shell_open_settings(sh, sd_save_profile_has_overrides(p) ? 1u : 0u, SD_VIEW_ACTION_TRAY);
             return true;
         }
         sd_vw_switch(&sh->vm, SD_VIEW_CONFIRM_STOP, sh, false);
@@ -468,8 +468,8 @@ static void controls_render(void *ctx, uint32_t dirty) {
     (void)dirty;
     sd_release_profile *prof = ensure_active_profile(sh);
     sd_gfx_set_ui_palette(&sh->gfx);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_YELLOW);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, SD_GFX_WIDTH, SD_GFX_HEIGHT, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, SD_GFX_HEIGHT, SD_COL_YELLOW);
 
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 14, 24, 150u, SD_COL_INK, "CONTROLS");
     if (sh->save_banner[0] != '\0') {
@@ -478,14 +478,14 @@ static void controls_render(void *ctx, uint32_t dirty) {
                           ok ? SD_COL_GREEN : SD_COL_RED, sh->save_banner);
     }
 
-    const uint8_t visible = 8u;
+    const uint8_t visible = 10u;
     if (sh->ctrl_sel < sh->ctrl_scroll) sh->ctrl_scroll = sh->ctrl_sel;
     if (sh->ctrl_sel >= sh->ctrl_scroll + visible) sh->ctrl_scroll = (uint8_t)(sh->ctrl_sel - visible + 1u);
 
     for (uint8_t i = 0u; i < visible; i++) {
         uint8_t idx = (uint8_t)(sh->ctrl_scroll + i);
         if (idx >= 12u) break;
-        uint16_t ry = (uint16_t)(38u + i * 21u);
+        uint16_t ry = (uint16_t)(40u + i * 21u);
         bool sel = (idx == sh->ctrl_sel);
         if (sel) {
             sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 19u, SD_COL_INK);
@@ -500,7 +500,7 @@ static void controls_render(void *ctx, uint32_t dirty) {
             append_str(right, sizeof(right), sd_preset_name(prof ? prof->preset_id : 0u));
             append_str(right, sizeof(right), " >");
         } else if (idx == 1u) {
-            copy_str(left, sizeof(left), "Escape");
+            copy_str(left, sizeof(left), "Tray Shortcut");
             copy_str(right, sizeof(right), "< ");
             append_str(right, sizeof(right), escape_mode_label(sh->save.data.global.escape_mode));
             append_str(right, sizeof(right), " >");
@@ -512,13 +512,13 @@ static void controls_render(void *ctx, uint32_t dirty) {
 
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
                           18, (int16_t)(ry + 14u), 84u, sel ? SD_COL_PAPER : SD_COL_INK, left);
-        sd_gfx_fill_rect(&sh->gfx, 96u, (uint16_t)(ry + 9u), 16u, 2u, SD_COL_CYAN);
+        sd_gfx_fill_rect(&sh->gfx, 102u, (uint16_t)(ry + 9u), 12u, 2u, SD_COL_CYAN);
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          118, (int16_t)(ry + 14u), 184u, sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER, right);
+                          120, (int16_t)(ry + 14u), 182u, sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER, right);
     }
 
-    sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
+    sd_gfx_fill_rect(&sh->gfx, 14u, 260u, 292u, 1u, SD_COL_LIGHT_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 276, 292u, SD_COL_INK,
                       "A Edit   Y Save   B Back");
 }
 
@@ -584,8 +584,8 @@ static void binding_render(void *ctx, uint32_t dirty) {
     sd_shell *sh = (sd_shell *)ctx;
     (void)dirty;
     sd_gfx_set_ui_palette(&sh->gfx);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_YELLOW);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, SD_GFX_WIDTH, SD_GFX_HEIGHT, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, SD_GFX_HEIGHT, SD_COL_YELLOW);
 
     char hdr[32];
     copy_str(hdr, sizeof(hdr), "BIND POCKET: ");
@@ -594,9 +594,9 @@ static void binding_render(void *ctx, uint32_t dirty) {
 
     const char *labels[4] = {"Type", "Output", "Modifiers", "Behavior"};
     for (uint8_t f = 0u; f < 4u; f++) {
-        uint16_t ry = (uint16_t)(48u + f * 28u);
+        uint16_t ry = (uint16_t)(58u + f * 32u);
         bool sel = (f == sh->bind_field);
-        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 22u, SD_COL_INK);
+        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 24u, SD_COL_INK);
 
         char val[28];
         val[0] = '\0';
@@ -629,17 +629,17 @@ static void binding_render(void *ctx, uint32_t dirty) {
         }
 
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          18, (int16_t)(ry + 16u), 90u, sel ? SD_COL_PAPER : SD_COL_INK, labels[f]);
-        sd_gfx_fill_rect(&sh->gfx, 110u, (uint16_t)(ry + 10u), 16u, 2u, SD_COL_CYAN);
+                          18, (int16_t)(ry + 17u), 90u, sel ? SD_COL_PAPER : SD_COL_INK, labels[f]);
+        sd_gfx_fill_rect(&sh->gfx, 110u, (uint16_t)(ry + 11u), 16u, 2u, SD_COL_CYAN);
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          132, (int16_t)(ry + 16u), 170u, sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER, val);
+                          132, (int16_t)(ry + 17u), 170u, sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER, val);
     }
 
     char preview[40];
     fmt_binding_text(&sh->bind_edit, preview, sizeof(preview));
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 188, 292u, SD_COL_MUTED_PAPER, preview);
-    sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 214, 292u, SD_COL_MUTED_PAPER, preview);
+    sd_gfx_fill_rect(&sh->gfx, 14u, 260u, 292u, 1u, SD_COL_LIGHT_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 276, 292u, SD_COL_INK,
                       "A Apply   Left/Right Change   B Cancel");
 }
 
@@ -724,8 +724,8 @@ static void fmt_ovr_val(char *dst, uint32_t cap, bool overridden, const char *va
 }
 
 static uint8_t settings_row_count(const sd_shell *sh) {
-    if (sh->guest_running) return 10u;
-    return (sh->settings_scope != 0u) ? 8u : 9u;
+    if (sh->guest_running) return 11u;
+    return (sh->settings_scope != 0u) ? 9u : 10u;
 }
 
 static uint8_t global_setting_value(const sd_global_settings *g, uint8_t idx) {
@@ -736,7 +736,8 @@ static uint8_t global_setting_value(const sd_global_settings *g, uint8_t idx) {
     case 3u: return (g->cpu_speed < 5u) ? g->cpu_speed : 0u;
     case 4u: return g->psg_mode & 1u;
     case 5u: return g->psg_stereo & 1u;
-    default: return g->stereo_mix & 3u;
+    case 6u: return g->stereo_mix & 3u;
+    default: return (g->audio_fx <= 2u) ? g->audio_fx : 0u;
     }
 }
 
@@ -755,8 +756,8 @@ static void settings_render(void *ctx, uint32_t dirty) {
     const uint8_t count = settings_row_count(sh);
 
     sd_gfx_set_ui_palette(&sh->gfx);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, game_scope ? SD_COL_BLUE : SD_COL_GREEN);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, SD_GFX_WIDTH, SD_GFX_HEIGHT, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, SD_GFX_HEIGHT, game_scope ? SD_COL_BLUE : SD_COL_GREEN);
 
     if (game_scope) {
         sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 14, 22, 144u, SD_COL_BLUE, "GAME SETTINGS");
@@ -785,28 +786,39 @@ static void settings_render(void *ctx, uint32_t dirty) {
 
     static const char *const k_cpu[5] = {"Original", "7 MHz", "14 MHz", "28 MHz", "56 MHz"};
     static const char *const k_mix[4] = {"None", "25%", "50%", "100%"};
+    static const char *const k_fx[3]  = {"Off", "Warm", "Room"};
     static const char *const k_mdl[4] = {"Auto", "48K", "128K", "Pentagon"};
     static const char *const k_tape_act[3] = {"Pause / Resume", "Prev Block", "Next Block"};
     static const char *const k_rst_act[3] = {"Warm Reset", "Cold Reset", "Issue NMI"};
-    static const char *const k_core_rows[7] = {
+    static const char *const k_core_rows[8] = {
         "Border Mode", "Fast Tape Load", "Tape Sound", "CPU Speed",
-        "PSG Chip", "PSG Stereo", "Stereo Mix"
+        "PSG Chip", "PSG Stereo", "Stereo Mix", "Audio FX"
     };
 
     for (uint8_t i = 0u; i < count; i++) {
-        uint16_t ry = (uint16_t)(30u + i * 18u);
+        uint16_t ry = (uint16_t)(36u + i * 20u);
         bool sel = (i == sh->settings_sel);
-        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 17u, SD_COL_INK);
+        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 18u, SD_COL_INK);
 
         const char *label = "";
         char val_buf[32];
         val_buf[0] = '\0';
+        bool row_ovr = false;
 
-        if (i < 7u) {
+        if (i < 8u) {
             label = k_core_rows[i];
-            uint8_t ovr_bit = (uint8_t)(1u << i);
-            bool has_ovr = (game_scope && prof && (prof->ovr_mask & ovr_bit) != 0u);
-            uint8_t raw = has_ovr ? sd_save_get_ovr_value(prof, ovr_bit) : global_setting_value(g, i);
+            uint8_t raw = global_setting_value(g, i);
+            if (game_scope && prof) {
+                if (i < 7u) {
+                    uint8_t ovr_bit = (uint8_t)(1u << i);
+                    row_ovr = ((prof->ovr_mask & ovr_bit) != 0u);
+                    if (row_ovr) raw = sd_save_get_ovr_value(prof, ovr_bit);
+                } else {
+                    uint8_t fx_val = 0u;
+                    row_ovr = sd_save_get_audio_fx_ovr(prof, &fx_val);
+                    if (row_ovr) raw = fx_val;
+                }
+            }
             const char *vtext = "";
             switch (i) {
             case 0u: vtext = raw ? "Borderless" : "Bordered"; break;
@@ -815,20 +827,21 @@ static void settings_render(void *ctx, uint32_t dirty) {
             case 3u: vtext = (raw < 5u) ? k_cpu[raw] : "Original"; break;
             case 4u: vtext = raw ? "AY8910" : "YM2149"; break;
             case 5u: vtext = raw ? "ACB" : "ABC"; break;
-            default: vtext = (raw < 4u) ? k_mix[raw] : "None"; break;
+            case 6u: vtext = (raw < 4u) ? k_mix[raw] : "None"; break;
+            default: vtext = (raw < 3u) ? k_fx[raw] : "Off"; break;
             }
             if (game_scope) {
-                fmt_ovr_val(val_buf, sizeof(val_buf), has_ovr, vtext);
+                fmt_ovr_val(val_buf, sizeof(val_buf), row_ovr, vtext);
             } else {
                 append_str(val_buf, sizeof(val_buf), "< ");
                 append_str(val_buf, sizeof(val_buf), vtext);
                 append_str(val_buf, sizeof(val_buf), " >");
             }
         } else if (in_game) {
-            if (i == 7u) {
+            if (i == 8u) {
                 label = "Edit Scope";
                 copy_str(val_buf, sizeof(val_buf), game_scope ? "< This Game >" : "< Global >");
-            } else if (i == 8u) {
+            } else if (i == 9u) {
                 label = "Tape Action";
                 copy_str(val_buf, sizeof(val_buf), k_tape_act[sh->tape_action_idx % 3u]);
             } else {
@@ -837,13 +850,12 @@ static void settings_render(void *ctx, uint32_t dirty) {
             }
         } else if (game_scope) {
             label = "Machine Model";
-            uint8_t mdl = (prof && (prof->ovr_mask & SD_OVR_MODEL))
-                              ? sd_save_get_ovr_value(prof, SD_OVR_MODEL)
-                              : 0u;
+            row_ovr = (prof && (prof->ovr_mask & SD_OVR_MODEL) != 0u);
+            uint8_t mdl = row_ovr ? sd_save_get_ovr_value(prof, SD_OVR_MODEL) : 0u;
             append_str(val_buf, sizeof(val_buf), "< ");
             append_str(val_buf, sizeof(val_buf), k_mdl[mdl & 3u]);
             append_str(val_buf, sizeof(val_buf), " >");
-        } else if (i == 7u) {
+        } else if (i == 8u) {
             label = "Tray Shortcut";
             append_str(val_buf, sizeof(val_buf), "< ");
             append_str(val_buf, sizeof(val_buf), escape_mode_label(g->escape_mode));
@@ -855,21 +867,15 @@ static void settings_render(void *ctx, uint32_t dirty) {
             append_str(val_buf, sizeof(val_buf), " >");
         }
 
-        uint8_t val_col = sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER;
-        if (game_scope && !sel && i < 7u && prof && (prof->ovr_mask & (uint8_t)(1u << i))) {
-            val_col = SD_COL_BLUE;
-        }
-        if (game_scope && !sel && !in_game && i == 7u && prof && (prof->ovr_mask & SD_OVR_MODEL)) {
-            val_col = SD_COL_BLUE;
-        }
+        uint8_t val_col = sel ? SD_COL_YELLOW : (row_ovr ? SD_COL_BLUE : SD_COL_MUTED_PAPER);
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          18, (int16_t)(ry + 12u), 124u, sel ? SD_COL_PAPER : SD_COL_INK, label);
+                          18, (int16_t)(ry + 13u), 124u, sel ? SD_COL_PAPER : SD_COL_INK, label);
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          150, (int16_t)(ry + 12u), 152u, val_col, val_buf);
+                          150, (int16_t)(ry + 13u), 152u, val_col, val_buf);
     }
 
-    sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
+    sd_gfx_fill_rect(&sh->gfx, 14u, 260u, 292u, 1u, SD_COL_LIGHT_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 276, 292u, SD_COL_INK,
                       in_game ? "Left/Right Edit  A Trigger  B Back"
                               : (game_scope ? "Left/Right Edit  X Reset  B Back"
                                             : "Left/Right Edit  B Back"));
@@ -906,23 +912,35 @@ static bool settings_input(void *ctx, uint32_t btn) {
     }
     if (btn & (SD_BTN_LEFT | SD_BTN_RIGHT)) {
         int32_t dir = (btn & SD_BTN_RIGHT) ? 1 : -1;
-        static const uint8_t k_max_vals[7] = {2u, 2u, 2u, 5u, 2u, 2u, 4u};
+        static const uint8_t k_max_vals[8] = {2u, 2u, 2u, 5u, 2u, 2u, 4u, 3u};
         const bool game_scope = (sh->settings_scope != 0u);
 
-        if (sh->settings_sel < 7u) {
+        if (sh->settings_sel < 8u) {
             if (game_scope) {
                 sd_release_profile *prof = ensure_active_profile(sh);
                 if (prof) {
-                    uint8_t bit = (uint8_t)(1u << sh->settings_sel);
-                    uint8_t maxv = k_max_vals[sh->settings_sel];
-                    uint8_t state = (prof->ovr_mask & bit)
-                                        ? (uint8_t)(1u + sd_save_get_ovr_value(prof, bit))
-                                        : 0u;
-                    state = cycle_u8(state, (uint8_t)(maxv + 1u), dir);
-                    if (state == 0u) {
-                        sd_save_set_ovr_value(prof, bit, false, 0u);
+                    if (sh->settings_sel < 7u) {
+                        uint8_t bit = (uint8_t)(1u << sh->settings_sel);
+                        uint8_t maxv = k_max_vals[sh->settings_sel];
+                        uint8_t state = (prof->ovr_mask & bit)
+                                            ? (uint8_t)(1u + sd_save_get_ovr_value(prof, bit))
+                                            : 0u;
+                        state = cycle_u8(state, (uint8_t)(maxv + 1u), dir);
+                        if (state == 0u) {
+                            sd_save_set_ovr_value(prof, bit, false, 0u);
+                        } else {
+                            sd_save_set_ovr_value(prof, bit, true, (uint8_t)(state - 1u));
+                        }
                     } else {
-                        sd_save_set_ovr_value(prof, bit, true, (uint8_t)(state - 1u));
+                        uint8_t cur_fx = 0u;
+                        bool has_fx = sd_save_get_audio_fx_ovr(prof, &cur_fx);
+                        uint8_t state = has_fx ? (uint8_t)(1u + cur_fx) : 0u;
+                        state = cycle_u8(state, 4u, dir);
+                        if (state == 0u) {
+                            sd_save_set_audio_fx_ovr(prof, false, 0u);
+                        } else {
+                            sd_save_set_audio_fx_ovr(prof, true, (uint8_t)(state - 1u));
+                        }
                     }
                 }
             } else {
@@ -933,18 +951,19 @@ static bool settings_input(void *ctx, uint32_t btn) {
                 case 3u: g->cpu_speed = cycle_u8(g->cpu_speed & 7u, 5u, dir); break;
                 case 4u: g->psg_mode ^= 1u; break;
                 case 5u: g->psg_stereo ^= 1u; break;
-                default: g->stereo_mix = cycle_u8(g->stereo_mix & 3u, 4u, dir); break;
+                case 6u: g->stereo_mix = cycle_u8(g->stereo_mix & 3u, 4u, dir); break;
+                default: g->audio_fx = cycle_u8((g->audio_fx <= 2u) ? g->audio_fx : 0u, 3u, dir); break;
                 }
             }
         } else if (in_game) {
-            if (sh->settings_sel == 7u) {
+            if (sh->settings_sel == 8u) {
                 if (sh->launch_game) {
                     sh->settings_scope ^= 1u;
                 }
                 sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
                 return true;
             }
-            if (sh->settings_sel == 8u) {
+            if (sh->settings_sel == 9u) {
                 sh->tape_action_idx = cycle_u8(sh->tape_action_idx % 3u, 3u, dir);
                 sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
                 return true;
@@ -961,7 +980,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
                 mdl = cycle_u8(mdl & 3u, 4u, dir);
                 sd_save_set_ovr_value(prof, SD_OVR_MODEL, mdl != 0u, mdl);
             }
-        } else if (sh->settings_sel == 7u) {
+        } else if (sh->settings_sel == 8u) {
             g->escape_mode = cycle_u8(g->escape_mode % 3u, 3u, dir);
             sd_router_set_escape_mode(&sh->router, g->escape_mode);
         } else {
@@ -974,7 +993,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
         return true;
     }
     if (btn & SD_BTN_A) {
-        if (in_game && sh->settings_sel == 8u) {
+        if (in_game && sh->settings_sel == 9u) {
             static const uint32_t k_tape_fkeys[3] = {0x00001u, 0x00002u, 0x00004u};
             sh->pending_fkey = k_tape_fkeys[sh->tape_action_idx % 3u];
             sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
@@ -982,7 +1001,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
             sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
             return true;
         }
-        if (in_game && sh->settings_sel == 9u) {
+        if (in_game && sh->settings_sel == 10u) {
             static const uint32_t k_rst_fkeys[3] = {0x40400u, 0x20400u, 0x00400u};
             sh->pending_fkey = k_rst_fkeys[sh->reset_action_idx % 3u];
             sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
@@ -1006,17 +1025,18 @@ static void confirm_stop_render(void *ctx, uint32_t dirty) {
     (void)dirty;
     sd_gfx_set_ui_palette(&sh->gfx);
     sd_gfx_clear_cover_palette(&sh->gfx);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_RED);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, SD_GFX_WIDTH, SD_GFX_HEIGHT, SD_COL_PAPER);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, SD_GFX_HEIGHT, SD_COL_RED);
 
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 16, 26, 160u, SD_COL_RED, "END SESSION");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_20B, 16, 64, 288u, SD_COL_INK, "Return to Library?");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 16, 98, 288u, SD_COL_MUTED_PAPER,
-                      "Current ZX Spectrum session will stop.");
-    sd_gfx_fill_rect(&sh->gfx, 16u, 138u, 252u, 26u, SD_COL_INK);
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 24, 155, 236u, SD_COL_PAPER,
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_20B, 16, 74, 288u, SD_COL_INK, "Return to Library?");
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 16, 108, 288u, SD_COL_MUTED_PAPER,
+                      "Current ZX Spectrum session will end.");
+    sd_gfx_fill_rect(&sh->gfx, 16u, 152u, 252u, 26u, SD_COL_INK);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 24, 169, 236u, SD_COL_PAPER,
                       "A  Stop Game & Open Library");
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 16, 226, 288u, SD_COL_INK,
+    sd_gfx_fill_rect(&sh->gfx, 16u, 260u, 288u, 1u, SD_COL_LIGHT_LINE);
+    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 16, 276, 288u, SD_COL_INK,
                       "B  Keep Playing");
 }
 

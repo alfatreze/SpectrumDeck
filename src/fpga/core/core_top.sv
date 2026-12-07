@@ -1130,7 +1130,7 @@ reg [1:0] gfx_mode_sys;
 always @(posedge clk_sys) gfx_mode_sys <= gfx_committed_mode;
 
 //ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]));
-ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]), .HOut(ULA_HC), .VOut(ULA_VC), .borderon((gfx_mode_sys == 2'd1) ? 1'b1 : ~status[4]));
+ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]), .HOut(ULA_HC), .VOut(ULA_VC), .borderon((gfx_mode_sys == 2'd1) ? 1'b1 : ~status[4]), .lib_mode(gfx_mode_sys == 2'd1));
 
 reg ce_7mp_s1, ce_7mn_s1;
 always @(posedge clk_sys) begin
@@ -1280,7 +1280,8 @@ wire [23:0] comp_rgb;
   reg [2:0] hs_delay;
   reg vs_prev;
   reg de_prev;
-wire [23:0] video_slot_rgb = {10'b0, (gfx_mode_sys == 2'd1) ? 1'b0 : status[4], 10'b0, 3'b0};
+wire [10:0] video_slot_idx = (gfx_mode_sys == 2'd1) ? 11'd2 : {10'b0, status[4]};
+wire [23:0] video_slot_rgb = {video_slot_idx, 10'b0, 3'b0};
 
   always @(posedge ce_7mp) begin//pix_clk) begin
     video_hs_reg  <= 0;
@@ -3137,6 +3138,7 @@ end*/
 
       .vol_att(0),
       .mix(status[3:2]),
+      .audio_fx(status[44:43]),
 
       .is_signed(1),
       .core_l(audio_buffer_l),

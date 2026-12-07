@@ -41,7 +41,7 @@ class RendererTests(unittest.TestCase):
         self.r.submit('clear', x=1, y=0, w=1, h=1)
         self.r.submit('fill', x=2, y=0, w=1, h=1, color=12)
         self.commit()
-        im = self.r.image(Image.new('RGB', (320, 240), (160, 80, 32)))
+        im = self.r.image(Image.new('RGB', (320, 288), (160, 80, 32)))
         self.assertEqual(im.getpixel((0, 0)), UI_PALETTE_32[1])
         self.assertEqual(im.getpixel((1, 0)), (160, 80, 32))
         self.assertEqual(im.getpixel((2, 0)), (50, 25, 10))
@@ -54,14 +54,14 @@ class RendererTests(unittest.TestCase):
 
     def test_blit_copy_and_expand_mono(self):
         pixels = bytearray([1] * 4)
-        self.r.submit('blit', x=319, y=239, w=2, h=2, pixels=pixels)
+        self.r.submit('blit', x=319, y=287, w=2, h=2, pixels=pixels)
         pixels[:] = bytes(4)
         spr = decode_wordmark_sprite((ROOT / 'assets/fonts/spectrumdeck-v1/wordmark-sprite.bin').read_bytes())
         self.r.submit('expand_mono', x=10, y=10, w=spr['width'], h=spr['height'],
                       stride=spr['stride'], bitmap=spr['bitmap'], color=3)
         self.commit()
         im = self.r.image()
-        self.assertEqual(im.getpixel((319, 239)), UI_PALETTE_32[1])
+        self.assertEqual(im.getpixel((319, 287)), UI_PALETTE_32[1])
         with self.assertRaises(ValueError):
             self.r.submit('blit', x=0, y=0, w=80, h=104, pixels=b'bad')
 
@@ -75,7 +75,7 @@ class RendererTests(unittest.TestCase):
                 r.drain(64)
                 r.present()
                 r.vsync()
-                expected = Image.new('RGB', (320, 240))
+                expected = Image.new('RGB', (320, 288))
                 draw_text(expected, decode(blob), (-3, 22), text_fold.fold_text('Café Spectrum £ → 🎮'), UI_PALETTE_32[1])
                 self.assertEqual(r.image().tobytes(), expected.tobytes())
 

@@ -22,6 +22,7 @@ int sym_shift;
 uint32_t status_bits[64];
 uint32_t status0;
 uint32_t status1;
+static uint8_t fw_audio_fx = 0u;
 
 char filename[256];
 char ext[4];
@@ -406,10 +407,12 @@ void encode_status() {
 	status_bits[40]=menuListVals[0x0b] & 0x01;		//PSG Stereo 40
 	status_bits[41]=menuListVals[0x0c] & 0x01;		//PSG Model 41
 	status_bits[42]=(menuType[1] [7]>>24) & 0x01;	//Disk LED
+	status_bits[43]=fw_audio_fx & 0x01u;			//Audio FX [44:43]
+	status_bits[44]=(fw_audio_fx >> 1) & 0x01u;
 	
 	uint32_t i;
 	
-	for (i=43;i<64;i++) { //zero unused bits
+	for (i=45;i<64;i++) { //zero unused bits
 		status_bits[i]=0;
 	}
 	
@@ -1877,6 +1880,7 @@ static void apply_fw_settings_to_core(void)
 	menuListVals[0x03] = (uint32_t)(s.cpu_speed & 7u);
 	menuListVals[0x0b] = (uint32_t)(s.psg_stereo & 1u);
 	menuListVals[0x0c] = (uint32_t)(s.psg_mode & 1u);
+	fw_audio_fx = (uint8_t)((s.audio_fx <= 2u) ? s.audio_fx : 0u);
 	encode_status();
 	status0 |= prev_reset;
 	IO_RW(IO_STATUS1) = status1;

@@ -251,10 +251,10 @@ bool sd_gfx_probe_blit_ready(sd_gfx *g) {
 
     uint32_t st_before = rreg(g, SD_GFX_REG_STATUS);
     uint32_t front_sel = (st_before & SD_GFX_STATUS_FRONT_BUF) ? 1u : 0u;
-    uint32_t back_base = front_sel ? 0x00000u : 0x14000u;
-    uint32_t dst_addr = back_base + (239u * SD_GFX_WIDTH);
+    uint32_t back_base = front_sel ? 0x00000u : 0x16800u;
+    uint32_t dst_addr = back_base + ((SD_GFX_HEIGHT - 1u) * SD_GFX_WIDTH);
 
-    if (!sd_gfx_blit_indexed(g, 0u, 239u, 4u, 1u, SD_SRAM_PROBE_ADDR, 4u, 4u)) {
+    if (!sd_gfx_blit_indexed(g, 0u, (uint16_t)(SD_GFX_HEIGHT - 1u), 4u, 1u, SD_SRAM_PROBE_ADDR, 4u, 4u)) {
         return false;
     }
     if (!sd_gfx_drain(g, 50000u)) {

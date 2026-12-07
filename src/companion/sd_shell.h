@@ -101,6 +101,8 @@ typedef struct {
     uint32_t sel_index;
     uint32_t page_first;
     uint8_t active_collection;
+    bool az_open;
+    uint8_t az_idx;
     char collection_label[24];
     uint32_t prev_pad;
     bool launch_requested;

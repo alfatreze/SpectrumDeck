@@ -70,6 +70,7 @@ module ULA
 	input   [2:0] border_color,
 	input   [1:0] wide,
 	input			  borderon,  //pocket border status
+	input         lib_mode,  //288-line full-screen library video window
 
 	// Video outputs
 	output reg    HSync,
@@ -211,7 +212,10 @@ always @(posedge clk_sys) begin
 				else if (vc_next == 272) VBlank <= 0;
 			if (vc_next == 248) VSync <= 1;			
 				else if (vc_next == 256) VSync <= 0;
-			if (borderon) begin
+			if (lib_mode) begin
+				if (vc_next == 236 && hc_next == 302) PVBlank <= 1;
+					else if (vc_next == 268 && hc_next == 302) PVBlank <= 0;
+			end else if (borderon) begin
 				if (vc_next == 210 && hc_next == 302) PVBlank <= 1;
 					else if (vc_next == 290 && hc_next == 302) PVBlank <= 0;
 			end else begin
@@ -223,7 +227,10 @@ always @(posedge clk_sys) begin
 				else if (vc_next == 264) VBlank <= 0;
 			if (vc_next == 240) VSync <= 1;			
 				else if (vc_next == 244) VSync <= 0;			
-			if (borderon) begin
+			if (lib_mode) begin
+				if (vc_next == 236 && hc_next == 302) PVBlank <= 1;
+					else if (vc_next == 259 && hc_next == 302) PVBlank <= 0;
+			end else if (borderon) begin
 				if (vc_next == 215 && hc_next == 302) PVBlank <= 1;
 					else if (vc_next == 286 && hc_next == 302) PVBlank <= 0;
 			end else begin
@@ -235,7 +242,10 @@ always @(posedge clk_sys) begin
 				else if (vc_next == 264) VBlank <= 0;
 			if (vc_next == 240) VSync <= 1;			
 				else if (vc_next == 244) VSync <= 0;
-			if (borderon) begin
+			if (lib_mode) begin
+				if (vc_next == 236 && hc_next == 302) PVBlank <= 1;
+					else if (vc_next == 260 && hc_next == 302) PVBlank <= 0;
+			end else if (borderon) begin
 				if (vc_next == 215 && hc_next == 302) PVBlank <= 1;
 					else if (vc_next == 287 && hc_next == 302) PVBlank <= 0;
 			end else begin

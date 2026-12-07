@@ -15,7 +15,8 @@ import font_atlas
 import text_fold
 
 ROOT = Path(__file__).resolve().parents[1]
-WIDTH, HEIGHT = 320, 240
+WIDTH, HEIGHT = 320, 288
+OVERLAY_HEIGHT = 240
 SPRITE_HEADER = struct.Struct('<8s4H')
 SCRIM_INDEX = 12
 
@@ -39,18 +40,20 @@ UI_PALETTE_32 = UI_PALETTE_12 + [(0, 0, 0)] * (32 - len(UI_PALETTE_12))
 # Build-time fixed-string pixel-fit contract (font_file, label, max_width_px).
 UI_FIXED_STRINGS = [
     ('tamzen-12-regular.bin', 'ALL GAMES', 140),
-    ('tamzen-12-regular.bin', 'A Play   X Details   Start Menu', 296),
-    ('tamzen-12-regular.bin', 'DETAILS', 140),
-    ('tamzen-14-bold.bin', '48K / FIXTURE TILE', 196),
-    ('tamzen-12-regular.bin', 'A Play   B Back   Y Controls', 296),
-    ('tamzen-20-bold.bin', 'No library yet', 296),
+    ('tamzen-12-regular.bin', 'A Play  X Info  Y Settings  SEL A-Z', 296),
+    ('tamzen-12-regular.bin', 'Left/Right Letter   A Jump   B Cancel', 296),
+    ('tamzen-12-bold.bin', 'GAME DETAILS', 160),
+    ('tamzen-14-bold.bin', '48K', 110),
+    ('tamzen-12-regular.bin', 'A Play  X Settings  Y Controls  B Back', 292),
+    ('tamzen-20-bold.bin', 'No library found', 296),
     ('tamzen-12-regular.bin', 'Copy index & artwork onto SD card', 296),
-    ('tamzen-12-regular.bin', 'Start  Advanced / Boot Spectrum', 296),
+    ('tamzen-12-regular.bin', 'Start  Boot ZX Spectrum 128K', 220),
     ('tamzen-20-bold.bin', 'Missing Spectrum ROM', 288),
     ('tamzen-12-regular.bin', 'Place valid 48K/128K boot.rom in', 288),
     ('tamzen-12-regular.bin', 'A Retry   B Back to Library', 288),
-    ('tamzen-12-bold.bin', 'LOADING LAUNCH', 198),
-    ('tamzen-12-regular.bin', 'Hold Start+Select for Action Tray once running', 296),
+    ('tamzen-12-bold.bin', 'LAUNCHING', 198),
+    ('tamzen-12-bold.bin', 'LOAD FAILED', 198),
+    ('tamzen-12-regular.bin', 'Hold Start + Select for Action Tray in game', 296),
     ('tamzen-12-bold.bin', 'GAME RUNNING', 100),
     ('tamzen-12-regular.bin', 'Virtual Keyboard', 210),
     ('tamzen-12-regular.bin', 'Controls & Binding', 210),
@@ -64,7 +67,9 @@ UI_FIXED_STRINGS = [
     ('tamzen-14-bold.bin', 'BIND POCKET: A', 290),
     ('tamzen-12-regular.bin', 'A Apply   Left/Right Change   B Cancel', 292),
     ('tamzen-14-bold.bin', 'CORE SETTINGS', 160),
-    ('tamzen-12-regular.bin', 'Left/Right Edit   A Trigger   B Back', 292),
+    ('tamzen-14-bold.bin', 'GAME SETTINGS', 144),
+    ('tamzen-12-regular.bin', 'Left/Right Edit  A Trigger  B Back', 292),
+    ('tamzen-12-regular.bin', 'Left/Right Edit  X Reset  B Back', 292),
     ('tamzen-12-bold.bin', 'END SESSION', 160),
     ('tamzen-20-bold.bin', 'Return to Library?', 288),
     ('tamzen-12-bold.bin', 'A  Stop Game & Open Library', 236),
@@ -122,14 +127,16 @@ def decode_wordmark_sprite(blob):
 
 
 class Renderer:
-    def __init__(self):
-        self.front = bytearray(WIDTH * HEIGHT)
-        self.back = bytearray(WIDTH * HEIGHT)
-        self.front_coverage = bytearray(WIDTH * HEIGHT // 8)
-        self.back_coverage = bytearray(WIDTH * HEIGHT // 8)
+    def __init__(self, width=WIDTH, height=HEIGHT):
+        self.width = width
+        self.height = height
+        self.front = bytearray(width * height)
+        self.back = bytearray(width * height)
+        self.front_coverage = bytearray(width * height // 8)
+        self.back_coverage = bytearray(width * height // 8)
         self.palette = [(0, 0, 0)] * 256
         self.back_palette = list(self.palette)
-        self.clip = (0, 0, WIDTH, HEIGHT)
+        self.clip = (0, 0, width, height)
         self.queue = deque()
         self.pending = False
         self.frames = 0
@@ -183,9 +190,9 @@ class Renderer:
 
     def _pixel(self, x, y, color, covered=True):
         cx, cy, cw, ch = self.clip
-        if not (0 <= x < WIDTH and 0 <= y < HEIGHT and cx <= x < cx + cw and cy <= y < cy + ch):
+        if not (0 <= x < self.width and 0 <= y < self.height and cx <= x < cx + cw and cy <= y < cy + ch):
             return
-        offset = y * WIDTH + x
+        offset = y * self.width + x
         mask = 1 << (offset & 7)
         if covered:
             self.back[offset] = color
@@ -204,7 +211,7 @@ class Renderer:
                 x, y, w, h = (args[k] for k in ('x', 'y', 'w', 'h'))
                 left = max(0, x)
                 top = max(0, y)
-                self.clip = (left, top, max(0, min(WIDTH, x + w) - left), max(0, min(HEIGHT, y + h) - top))
+                self.clip = (left, top, max(0, min(self.width, x + w) - left), max(0, min(self.height, y + h) - top))
                 continue
             if operation == 'expand_mono':
                 x, y, w, h, stride, bitmap, color = (args[k] for k in ('x', 'y', 'w', 'h', 'stride', 'bitmap', 'color'))
@@ -226,8 +233,8 @@ class Renderer:
                 continue
             x, y, w, h = (args[k] for k in ('x', 'y', 'w', 'h'))
             cx, cy, cw, ch = self.clip
-            for py in range(max(0, y, cy), min(HEIGHT, y + h, cy + ch)):
-                for px in range(max(0, x, cx), min(WIDTH, x + w, cx + cw)):
+            for py in range(max(0, y, cy), min(self.height, y + h, cy + ch)):
+                for px in range(max(0, x, cx), min(self.width, x + w, cx + cw)):
                     color = args['pixels'][(py - y) * w + px - x] if operation == 'blit' else args.get('color', 0)
                     self._pixel(px, py, color, operation != 'clear')
         return len(self.queue)
@@ -244,18 +251,18 @@ class Renderer:
         self.palette, self.back_palette = self.back_palette, self.palette
         self.pending = False
         self.frames += 1
-        self.clip = (0, 0, WIDTH, HEIGHT)
+        self.clip = (0, 0, self.width, self.height)
         return True
 
     def image(self, guest=None):
         if guest is None:
-            guest = Image.new('RGB', (WIDTH, HEIGHT), (0, 0, 0))
-        check(guest.size == (WIDTH, HEIGHT), 'guest dimensions')
+            guest = Image.new('RGB', (self.width, self.height), (0, 0, 0))
+        check(guest.size == (self.width, self.height), 'guest dimensions')
         result = guest.convert('RGB').copy()
         for offset, index in enumerate(self.front):
             if self.front_coverage[offset // 8] & (1 << (offset & 7)):
-                px = offset % WIDTH
-                py = offset // WIDTH
+                px = offset % self.width
+                py = offset // self.width
                 if index == SCRIM_INDEX:
                     gr, gg, gb = result.getpixel((px, py))
                     result.putpixel((px, py), ((gr >> 2) + (gr >> 4), (gg >> 2) + (gg >> 4), (gb >> 2) + (gb >> 4)))
@@ -290,7 +297,7 @@ def _commit(r, out_dir, name, background=None):
     preview = out_dir / f'{name}-preview.png'
     im = r.image(background)
     im.save(native)
-    im.resize((960, 720), Image.Resampling.NEAREST).save(preview)
+    im.resize((r.width * 3, r.height * 3), Image.Resampling.NEAREST).save(preview)
     return {
         'native': _rel(native),
         'preview': _rel(preview),
@@ -300,7 +307,7 @@ def _commit(r, out_dir, name, background=None):
 
 def _mock_spectrum_bg():
     """Simulated bordered 256x192 ZX Spectrum frame inside 320x240 for overlay previews."""
-    bg = Image.new('RGB', (WIDTH, HEIGHT), (24, 96, 132))
+    bg = Image.new('RGB', (WIDTH, OVERLAY_HEIGHT), (24, 96, 132))
     for y in range(24, 216):
         for x in range(32, 288):
             band = (x + y) // 24
@@ -336,107 +343,111 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
 
     screens = {}
 
-    # 1. LIBRARY screen (black ink canvas, wordmark sprite + 4 stripes, cover left, 5 list rows right)
+    # 1. LIBRARY screen (320x288 black ink canvas, wordmark sprite + 4 stripes, cover + tag left, 5 rows right)
     r = Renderer()
     r.submit('palette', colors=cover_colors)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=0)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=0)
     r.submit('expand_mono', x=12, y=10, w=sprite['width'], h=sprite['height'],
              stride=sprite['stride'], bitmap=sprite['bitmap'], color=3)
     for i in range(4):
         r.submit('fill', x=12 + i * 16, y=34, w=16, h=3, color=3 + i)
-    r.submit('text', x=12, baseline=52, text='ALL GAMES', font=f12r, color=2)
-    r.submit('text', x=268, baseline=52, text=f'{sel_idx + 1:02d} / {len(cat["games"]):02d}', font=f12r, color=2)
-    r.submit('fill', x=12, y=62, w=80, h=104, color=8)
-    r.submit('blit', x=12 + (80 - tw) // 2, y=62 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
+    r.submit('text', x=12, baseline=56, text='ALL GAMES', font=f12r, color=2)
+    r.submit('text', x=256, baseline=56, text=f'{sel_idx + 1:02d} / {len(cat["games"]):02d}', font=f12r, color=2)
+    r.submit('fill', x=12, y=68, w=80, h=104, color=8)
+    r.submit('blit', x=12 + (80 - tw) // 2, y=68 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
+    r.submit('fill', x=12, y=180, w=80, h=1, color=9)
+    r.submit('text', x=12, baseline=198, text='48K / TZX', font=f12r, color=2)
     for row in range(5):
         gi = row
         g = cat['games'][gi]
-        ry = 60 + row * 26
+        ry = 68 + row * 30
         selected = (gi == sel_idx)
         if selected:
-            r.submit('fill', x=104, y=ry, w=204, h=24, color=1)
-        label = fit_text(a14b, ('\u2192 ' if selected else '  ') + g['title'], 192)
-        r.submit('text', x=110, baseline=ry + 17, text=label, font=f14b if selected else f12b, color=0 if selected else 1)
-    meta_line = fit_text(a12r, f'48K / {sel_game["releaseCount"]} release / {sel_game["details"]}', 204)
-    r.submit('text', x=104, baseline=205, text=meta_line, font=f12r, color=2)
-    r.submit('fill', x=12, y=214, w=296, h=1, color=9)
-    r.submit('text', x=12, baseline=229, text='A Play   X Details   Start Menu', font=f12r, color=1)
+            r.submit('fill', x=104, y=ry, w=204, h=26, color=1)
+        label = fit_text(a14b, ('> ' if selected else '  ') + g['title'], 192)
+        r.submit('text', x=110, baseline=ry + 18, text=label, font=f14b if selected else f12b, color=0 if selected else 1)
+    meta_line = fit_text(a12r, cat['releases'][sel_game['firstRelease']]['path'], 296)
+    r.submit('text', x=12, baseline=240, text=meta_line, font=f12r, color=2)
+    r.submit('fill', x=12, y=260, w=296, h=1, color=9)
+    r.submit('text', x=12, baseline=276, text='A Play  X Info  Y Settings  SEL A-Z', font=f12r, color=1)
     screens['library'] = _commit(r, out_dir, 'library')
     screens['library'].update({'coverReuseKey': sel_game['id'], 'coverSize': [tw, th]})
 
-    # 2. DETAILS screen (paper canvas, blue chapter rail, cover right/left & wrapped metadata)
+    # 2. DETAILS screen (320x288 paper canvas, blue rail, cover left & wrapped metadata)
     r = Renderer()
     r.submit('palette', colors=cover_colors)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
-    r.submit('fill', x=0, y=0, w=4, h=240, color=7)
-    r.submit('text', x=14, baseline=22, text='DETAILS', font=f12b, color=7)
-    r.submit('text', x=14, baseline=44, text=fit_text(font_atlas.decode(f20b), sel_game['title'], 294), font=f20b, color=0)
-    r.submit('fill', x=14, y=54, w=80, h=104, color=10)
-    r.submit('blit', x=14 + (80 - tw) // 2, y=54 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
-    r.submit('text', x=106, baseline=70, text='48K / FIXTURE TILE', font=f14b, color=0)
-    for li, line in enumerate(wrap_text(font_atlas.decode(f12r), sel_game['details'], 198, max_lines=5)):
-        r.submit('text', x=106, baseline=92 + li * 16, text=line, font=f12r, color=11)
-    r.submit('text', x=14, baseline=182, text=cat['releases'][sel_game['firstRelease']]['path'], font=f12r, color=11)
-    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
-    r.submit('text', x=14, baseline=229, text='A Play   B Back   Y Controls', font=f12r, color=0)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=288, color=7)
+    r.submit('text', x=14, baseline=22, text='GAME DETAILS', font=f12b, color=7)
+    r.submit('text', x=14, baseline=48, text=fit_text(font_atlas.decode(f20b), sel_game['title'], 294), font=f20b, color=0)
+    r.submit('fill', x=14, y=62, w=80, h=104, color=10)
+    r.submit('blit', x=14 + (80 - tw) // 2, y=62 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
+    r.submit('text', x=106, baseline=78, text='48K', font=f14b, color=0)
+    for li, line in enumerate(wrap_text(font_atlas.decode(f12r), cat['releases'][sel_game['firstRelease']]['path'], 198, max_lines=5)):
+        r.submit('text', x=106, baseline=102 + li * 16, text=line, font=f12r, color=11)
+    r.submit('text', x=14, baseline=236, text='X customizes game, Y maps controls.', font=f12r, color=11)
+    r.submit('fill', x=14, y=260, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=276, text='A Play  X Settings  Y Controls  B Back', font=f12r, color=0)
     screens['details'] = _commit(r, out_dir, 'details')
     screens['details'].update({'coverReuseKey': sel_game['id'], 'coverSize': [tw, th]})
 
-    # 3. EMPTY LIBRARY screen (wordmark + setup guidance, guest held)
+    # 3. EMPTY LIBRARY screen (320x288)
     r = Renderer()
     r.submit('palette', colors=UI_PALETTE_32 + [(0, 0, 0)] * 224)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=0)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=0)
     r.submit('expand_mono', x=12, y=10, w=sprite['width'], h=sprite['height'],
              stride=sprite['stride'], bitmap=sprite['bitmap'], color=3)
     for i in range(4):
         r.submit('fill', x=12 + i * 16, y=34, w=16, h=3, color=3 + i)
-    r.submit('text', x=12, baseline=88, text='No library yet', font=f20b, color=1)
-    r.submit('text', x=12, baseline=116, text='Copy index & artwork onto SD card', font=f12r, color=2)
-    r.submit('text', x=12, baseline=134, text='or use Desktop Companion to publish.', font=f12r, color=2)
-    r.submit('fill', x=12, y=156, w=232, h=26, color=1)
-    r.submit('text', x=20, baseline=173, text='Start  Advanced / Boot Spectrum', font=f12b, color=0)
-    r.submit('text', x=12, baseline=228, text='GUEST: HELD IN RESET', font=f12r, color=2)
+    r.submit('text', x=12, baseline=104, text='No library found', font=f20b, color=1)
+    r.submit('text', x=12, baseline=134, text='Copy index & artwork onto SD card', font=f12r, color=2)
+    r.submit('text', x=12, baseline=152, text='or press Start to boot ZX Spectrum 128K.', font=f12r, color=2)
+    r.submit('fill', x=12, y=180, w=236, h=26, color=1)
+    r.submit('text', x=20, baseline=197, text='Start  Boot ZX Spectrum 128K', font=f12b, color=0)
+    r.submit('fill', x=12, y=260, w=296, h=1, color=9)
+    r.submit('text', x=12, baseline=276, text='Y Settings   B Rescan SD   Guest: Held', font=f12r, color=2)
     screens['empty'] = _commit(r, out_dir, 'empty')
 
-    # 4. RECOVERY screen (paper canvas, red rail, actionable cause & next action)
+    # 4. RECOVERY screen (320x288)
     r = Renderer()
     r.submit('palette', colors=UI_PALETTE_32 + [(0, 0, 0)] * 224)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
-    r.submit('fill', x=0, y=0, w=4, h=240, color=3)
-    r.submit('text', x=16, baseline=24, text='RECOVERY', font=f12b, color=3)
-    r.submit('text', x=16, baseline=62, text='Missing Spectrum ROM', font=f20b, color=0)
-    r.submit('text', x=16, baseline=96, text='Place valid 48K/128K boot.rom in', font=f12r, color=11)
-    r.submit('text', x=16, baseline=114, text='Assets/zxspectrum/common/boot.rom.', font=f12r, color=11)
-    r.submit('fill', x=16, y=144, w=244, h=26, color=0)
-    r.submit('text', x=24, baseline=161, text='A Retry   B Back to Library', font=f12b, color=1)
-    r.submit('text', x=16, baseline=228, text='B Back   GUEST: HELD', font=f12r, color=11)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=288, color=3)
+    r.submit('text', x=16, baseline=26, text='RECOVERY', font=f12b, color=3)
+    r.submit('text', x=16, baseline=74, text='Missing Spectrum ROM', font=f20b, color=0)
+    r.submit('text', x=16, baseline=108, text='Place valid 48K/128K boot.rom in', font=f12r, color=11)
+    r.submit('text', x=16, baseline=126, text='Assets/spectrumdeck/alfatreze.SpectrumDeck', font=f12r, color=11)
+    r.submit('fill', x=16, y=164, w=232, h=26, color=0)
+    r.submit('text', x=24, baseline=181, text='A Retry   B Back to Library', font=f12b, color=1)
+    r.submit('fill', x=16, y=260, w=288, h=1, color=10)
+    r.submit('text', x=16, baseline=276, text='B Back   Guest: Held', font=f12r, color=11)
     screens['recovery'] = _commit(r, out_dir, 'recovery')
 
     a12b = font_atlas.decode(f12b)
     spectrum_bg = _mock_spectrum_bg()
     ui_only_pal = UI_PALETTE_32 + [(0, 0, 0)] * 224
 
-    # 5. M4 SEAMLESS LOADING CURTAIN
+    # 5. M4 SEAMLESS LOADING CURTAIN (320x288)
     r = Renderer()
     r.submit('palette', colors=cover_colors)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=0)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=0)
     r.submit('expand_mono', x=12, y=10, w=sprite['width'], h=sprite['height'],
              stride=sprite['stride'], bitmap=sprite['bitmap'], color=3)
     for i in range(4):
         r.submit('fill', x=12 + i * 16, y=34, w=16, h=3, color=3 + i)
-    r.submit('fill', x=12, y=62, w=80, h=104, color=8)
-    r.submit('blit', x=12 + (80 - tw) // 2, y=62 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
-    r.submit('text', x=108, baseline=76, text='LOADING LAUNCH', font=f12b, color=6)
-    r.submit('text', x=108, baseline=102, text=fit_text(a14b, sel_game['title'], 198), font=f14b, color=1)
-    r.submit('text', x=108, baseline=130, text='Auto-loading tape...', font=f12r, color=4)
+    r.submit('fill', x=12, y=76, w=80, h=104, color=8)
+    r.submit('blit', x=12 + (80 - tw) // 2, y=76 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
+    r.submit('text', x=108, baseline=92, text='LAUNCHING', font=f12b, color=6)
+    r.submit('text', x=108, baseline=120, text=fit_text(a14b, sel_game['title'], 198), font=f14b, color=1)
+    r.submit('text', x=108, baseline=148, text='Auto-loading tape...', font=f12r, color=4)
     for i in range(4):
-        r.submit('fill', x=108 + i * 36, y=146, w=32, h=4, color=3 + i)
-    r.submit('fill', x=12, y=214, w=296, h=1, color=9)
-    r.submit('text', x=12, baseline=229, text='Hold Start+Select for Action Tray once running', font=f12r, color=2)
+        r.submit('fill', x=108 + i * 36, y=166, w=32, h=4, color=3 + i)
+    r.submit('fill', x=12, y=260, w=296, h=1, color=9)
+    r.submit('text', x=12, baseline=276, text='Hold Start + Select for Action Tray in game', font=f12r, color=2)
     screens['m4_loading_curtain'] = _commit(r, out_dir, 'm4_loading_curtain')
 
-    # 6. M4 ACTION TRAY (full-width bottom sheet: 320px docked)
-    r = Renderer()
+    # 6. M4 ACTION TRAY (full-width bottom sheet: 320x240 overlay!)
+    r = Renderer(height=OVERLAY_HEIGHT)
     r.submit('palette', colors=ui_only_pal)
     r.submit('clear', x=0, y=0, w=320, h=240)
     tray_py, tray_ph = 78, 162
@@ -460,8 +471,8 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('text', x=10, baseline=tray_py + 158, text='A Select   B Resume', font=f12r, color=2)
     screens['m4_action_tray'] = _commit(r, out_dir, 'm4_action_tray', background=spectrum_bg)
 
-    # 7. M4 NATIVE VIRTUAL KEYBOARD (full-width bottom sheet: 320px docked)
-    r = Renderer()
+    # 7. M4 NATIVE VIRTUAL KEYBOARD (full-width bottom sheet: 320x240 overlay!)
+    r = Renderer(height=OVERLAY_HEIGHT)
     r.submit('palette', colors=ui_only_pal)
     r.submit('clear', x=0, y=0, w=320, h=240)
     vkb_py, vkb_ph = 144, 96
@@ -487,41 +498,43 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('text', x=10, baseline=vkb_py + 92, text='A Key   X Caps   Y Sym   B Tray', font=f12r, color=2)
     screens['m4_vkb'] = _commit(r, out_dir, 'm4_vkb', background=spectrum_bg)
 
-    # 8. M4 CONTROLS & PRESETS VIEW
+    # 8. M4 CONTROLS & PRESETS VIEW (320x288)
     r = Renderer()
     r.submit('palette', colors=ui_only_pal)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
-    r.submit('fill', x=0, y=0, w=4, h=240, color=4)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=288, color=4)
     r.submit('text', x=14, baseline=24, text='CONTROLS', font=f14b, color=0)
     r.submit('text', x=166, baseline=24, text='Saved', font=f12b, color=5)
     ctrl_rows = [
         ('Preset', '< Kempston >'),
-        ('Escape', '< Start + Select >'),
+        ('Tray Shortcut', '< Start + Select >'),
         ('Up', 'Kemp Up'),
         ('Down', 'Kemp Down'),
         ('Left', 'Kemp Left'),
         ('Right', 'Kemp Right'),
         ('A', 'Kemp Fire 1'),
-        ('B', 'Key SPACE'),
+        ('B', 'Kemp Fire 2'),
+        ('X', 'Key 0'),
+        ('Y', 'Layer Shift'),
     ]
     for idx, (k, v) in enumerate(ctrl_rows):
-        ry = 38 + idx * 21
+        ry = 40 + idx * 21
         sel = (idx == 0)
         if sel:
             r.submit('fill', x=12, y=ry, w=296, h=19, color=0)
         r.submit('text', x=18, baseline=ry + 14, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
-        r.submit('fill', x=96, y=ry + 9, w=16, h=2, color=6)
-        r.submit('text', x=118, baseline=ry + 14, text=fit_text(a12b if sel else a12r, v, 184),
+        r.submit('fill', x=102, y=ry + 9, w=12, h=2, color=6)
+        r.submit('text', x=120, baseline=ry + 14, text=fit_text(a12b if sel else a12r, v, 182),
                  font=f12b if sel else f12r, color=4 if sel else 11)
-    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
-    r.submit('text', x=14, baseline=229, text='A Edit   Y Save   B Back', font=f12r, color=0)
+    r.submit('fill', x=14, y=260, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=276, text='A Edit   Y Save   B Back', font=f12r, color=0)
     screens['m4_controls'] = _commit(r, out_dir, 'm4_controls')
 
-    # 9. M4 SINGLE-BUTTON BINDING EDITOR
+    # 9. M4 SINGLE-BUTTON BINDING EDITOR (320x288)
     r = Renderer()
     r.submit('palette', colors=ui_only_pal)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
-    r.submit('fill', x=0, y=0, w=4, h=240, color=4)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=288, color=4)
     r.submit('text', x=14, baseline=26, text='BIND POCKET: A', font=f14b, color=0)
     bind_rows = [
         ('Type', '< Kempston >'),
@@ -530,84 +543,87 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
         ('Behavior', '< Hold >'),
     ]
     for f, (k, v) in enumerate(bind_rows):
-        ry = 48 + f * 28
+        ry = 58 + f * 32
         sel = (f == 1)
         if sel:
-            r.submit('fill', x=12, y=ry, w=296, h=22, color=0)
-        r.submit('text', x=18, baseline=ry + 16, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
-        r.submit('fill', x=110, y=ry + 10, w=16, h=2, color=6)
-        r.submit('text', x=132, baseline=ry + 16, text=v, font=f12b if sel else f12r, color=4 if sel else 11)
-    r.submit('text', x=14, baseline=188, text='Kemp Fire 1', font=f12r, color=11)
-    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
-    r.submit('text', x=14, baseline=229, text='A Apply   Left/Right Change   B Cancel', font=f12r, color=0)
+            r.submit('fill', x=12, y=ry, w=296, h=24, color=0)
+        r.submit('text', x=18, baseline=ry + 17, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
+        r.submit('fill', x=110, y=ry + 11, w=16, h=2, color=6)
+        r.submit('text', x=132, baseline=ry + 17, text=v, font=f12b if sel else f12r, color=4 if sel else 11)
+    r.submit('text', x=14, baseline=214, text='Kemp Fire 1', font=f12r, color=11)
+    r.submit('fill', x=14, y=260, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=276, text='A Apply   Left/Right Change   B Cancel', font=f12r, color=0)
     screens['m4_binding'] = _commit(r, out_dir, 'm4_binding')
 
-    # 10. M4 NATIVE CORE SETTINGS
+    # 10. M4 NATIVE CORE SETTINGS (320x288, incl. Audio FX)
     r = Renderer()
     r.submit('palette', colors=ui_only_pal)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
-    r.submit('fill', x=0, y=0, w=4, h=240, color=5)
-    r.submit('text', x=14, baseline=24, text='CORE SETTINGS', font=f14b, color=0)
-    r.submit('text', x=174, baseline=24, text='Saved', font=f12b, color=5)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=288, color=5)
+    r.submit('text', x=14, baseline=22, text='CORE SETTINGS', font=f14b, color=0)
+    r.submit('text', x=174, baseline=22, text='Global Defaults', font=f12r, color=11)
     set_rows = [
         ('Border Mode', '< Bordered >'),
         ('Fast Tape Load', '< On >'),
         ('Tape Sound', '< On >'),
-        ('CPU Speed', 'Original'),
+        ('CPU Speed', '< Original >'),
         ('PSG Chip', '< YM2149 >'),
         ('PSG Stereo', '< ABC >'),
-        ('Stereo Mix', 'None'),
+        ('Stereo Mix', '< None >'),
+        ('Audio FX', '< Warm >'),
+        ('Edit Scope', '< Global >'),
         ('Tape Action', 'Pause / Resume'),
         ('Reset Core', 'Warm Reset'),
     ]
     for i, (k, v) in enumerate(set_rows):
-        ry = 34 + i * 19
-        sel = (i == 0)
+        ry = 36 + i * 20
+        sel = (i == 7)
         if sel:
             r.submit('fill', x=12, y=ry, w=296, h=18, color=0)
         r.submit('text', x=18, baseline=ry + 13, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
-        r.submit('text', x=160, baseline=ry + 13, text=v, font=f12b if sel else f12r, color=4 if sel else 11)
-    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
-    r.submit('text', x=14, baseline=229, text='Left/Right Edit   A Trigger   B Back', font=f12r, color=0)
+        r.submit('text', x=150, baseline=ry + 13, text=v, font=f12b if sel else f12r, color=4 if sel else 11)
+    r.submit('fill', x=14, y=260, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=276, text='Left/Right Edit  A Trigger  B Back', font=f12r, color=0)
     screens['m4_core_settings'] = _commit(r, out_dir, 'm4_core_settings')
 
-    # 11. M4 CONFIRM STOP GAME -> LIBRARY
+    # 11. M4 CONFIRM STOP GAME -> LIBRARY (320x288)
     r = Renderer()
     r.submit('palette', colors=ui_only_pal)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
-    r.submit('fill', x=0, y=0, w=4, h=240, color=3)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=288, color=3)
     r.submit('text', x=16, baseline=26, text='END SESSION', font=f12b, color=3)
-    r.submit('text', x=16, baseline=64, text='Return to Library?', font=f20b, color=0)
-    r.submit('text', x=16, baseline=98, text='Current ZX Spectrum session will stop.', font=f12r, color=11)
-    r.submit('fill', x=16, y=138, w=252, h=26, color=0)
-    r.submit('text', x=24, baseline=155, text='A  Stop Game & Open Library', font=f12b, color=1)
-    r.submit('text', x=16, baseline=226, text='B  Keep Playing', font=f12r, color=0)
+    r.submit('text', x=16, baseline=74, text='Return to Library?', font=f20b, color=0)
+    r.submit('text', x=16, baseline=108, text='Current ZX Spectrum session will end.', font=f12r, color=11)
+    r.submit('fill', x=16, y=152, w=252, h=26, color=0)
+    r.submit('text', x=24, baseline=169, text='A  Stop Game & Open Library', font=f12b, color=1)
+    r.submit('fill', x=16, y=260, w=288, h=1, color=10)
+    r.submit('text', x=16, baseline=276, text='B  Keep Playing', font=f12r, color=0)
     screens['m4_confirm_stop'] = _commit(r, out_dir, 'm4_confirm_stop')
 
-    # 12. M6 LOAD ERROR SCREEN
+    # 12. M6 LOAD ERROR SCREEN (320x288)
     r = Renderer()
     r.submit('palette', colors=cover_colors)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=0)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=0)
     r.submit('expand_mono', x=12, y=10, w=sprite['width'], h=sprite['height'],
              stride=sprite['stride'], bitmap=sprite['bitmap'], color=3)
     for i in range(4):
         r.submit('fill', x=12 + i * 16, y=34, w=16, h=3, color=3 + i)
-    r.submit('fill', x=12, y=62, w=80, h=104, color=8)
-    r.submit('blit', x=12 + (80 - tw) // 2, y=62 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
-    r.submit('text', x=108, baseline=76, text='LOAD ERROR', font=f12b, color=3)
-    r.submit('text', x=108, baseline=102, text=fit_text(a14b, sel_game['title'], 198), font=f14b, color=1)
-    r.submit('text', x=108, baseline=128, text='SD media read failed', font=f12b, color=4)
-    r.submit('text', x=108, baseline=150, text=fit_text(a12r, 'Check SD card or re-sync title', 198), font=f12r, color=2)
-    r.submit('fill', x=108, y=184, w=140, h=3, color=3)
-    r.submit('fill', x=12, y=214, w=296, h=1, color=9)
-    r.submit('text', x=12, baseline=229, text='A Retry   B Back to Library', font=f12r, color=1)
+    r.submit('fill', x=12, y=76, w=80, h=104, color=8)
+    r.submit('blit', x=12 + (80 - tw) // 2, y=76 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
+    r.submit('text', x=108, baseline=92, text='LOAD FAILED', font=f12b, color=3)
+    r.submit('text', x=108, baseline=120, text=fit_text(a14b, sel_game['title'], 198), font=f14b, color=1)
+    r.submit('text', x=108, baseline=148, text='SD media read failed', font=f12b, color=4)
+    r.submit('text', x=108, baseline=172, text=fit_text(a12r, 'Check SD card or re-sync title', 198), font=f12r, color=2)
+    r.submit('fill', x=108, y=216, w=140, h=3, color=3)
+    r.submit('fill', x=12, y=260, w=296, h=1, color=9)
+    r.submit('text', x=12, baseline=276, text='A Retry   B Back to Library', font=f12r, color=1)
     screens['m6_load_error'] = _commit(r, out_dir, 'm6_load_error')
 
-    # 13. M6 PER-GAME SETTINGS OVERRIDES
+    # 13. M6 PER-GAME SETTINGS OVERRIDES (320x288, incl. Audio FX)
     r = Renderer()
     r.submit('palette', colors=ui_only_pal)
-    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
-    r.submit('fill', x=0, y=0, w=4, h=240, color=7)
+    r.submit('fill', x=0, y=0, w=320, h=288, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=288, color=7)
     r.submit('text', x=14, baseline=22, text='GAME SETTINGS', font=f14b, color=7)
     r.submit('text', x=162, baseline=22, text=fit_text(a12r, sel_game['title'], 146), font=f12r, color=11)
     gset_rows = [
@@ -618,18 +634,19 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
         ('PSG Chip', 'Global (YM2149)', False),
         ('PSG Stereo', 'Global (ABC)', False),
         ('Stereo Mix', 'Global (None)', False),
+        ('Audio FX', '< Warm >', True),
         ('Machine Model', '< 48K >', True),
     ]
     for i, (k, v, ovr) in enumerate(gset_rows):
-        ry = 30 + i * 18
+        ry = 36 + i * 20
         sel = (i == 1)
         if sel:
-            r.submit('fill', x=12, y=ry, w=296, h=17, color=0)
+            r.submit('fill', x=12, y=ry, w=296, h=18, color=0)
         vcol = 4 if sel else (7 if ovr else 11)
-        r.submit('text', x=18, baseline=ry + 12, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
-        r.submit('text', x=150, baseline=ry + 12, text=v, font=f12b if sel else f12r, color=vcol)
-    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
-    r.submit('text', x=14, baseline=229, text='Left/Right Edit  X Reset  B Back', font=f12r, color=0)
+        r.submit('text', x=18, baseline=ry + 13, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
+        r.submit('text', x=150, baseline=ry + 13, text=v, font=f12b if sel else f12r, color=vcol)
+    r.submit('fill', x=14, y=260, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=276, text='Left/Right Edit  X Reset  B Back', font=f12r, color=0)
     screens['m6_game_settings'] = _commit(r, out_dir, 'm6_game_settings')
 
     input_files = [

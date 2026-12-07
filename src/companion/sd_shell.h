@@ -135,6 +135,7 @@ typedef struct {
     bool vkb_sym;
     uint8_t settings_sel;
     uint8_t settings_return_view;
+    uint8_t settings_scope; /* 0 = Global, 1 = Per-Game */
     uint8_t tape_action_idx;
     uint8_t reset_action_idx;
     bool pending_settings_apply;
@@ -159,6 +160,8 @@ void sd_shell_fail_launch(sd_shell *sh, const char *reason, const char *hint, bo
 void sd_shell_retry_launch(sd_shell *sh);
 void sd_shell_finish_launch(sd_shell *sh, bool has_autokey, bool is_48k, uint32_t now_ms);
 void sd_shell_enter_action_tray(sd_shell *sh);
+void sd_shell_open_settings(sd_shell *sh, uint8_t scope, uint8_t return_view);
+sd_global_settings sd_shell_effective_settings(const sd_shell *sh, uint8_t *out_model_override);
 void sd_shell_stop_to_library(sd_shell *sh);
 bool sd_shell_step_live(sd_shell *sh, uint32_t pad_now, uint32_t now_ms, sd_guest_input_out *out_guest);
 

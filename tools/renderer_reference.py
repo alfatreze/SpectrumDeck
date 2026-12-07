@@ -603,6 +603,35 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('text', x=12, baseline=229, text='A Retry   B Back to Library', font=f12r, color=1)
     screens['m6_load_error'] = _commit(r, out_dir, 'm6_load_error')
 
+    # 13. M6 PER-GAME SETTINGS OVERRIDES
+    r = Renderer()
+    r.submit('palette', colors=ui_only_pal)
+    r.submit('fill', x=0, y=0, w=320, h=240, color=1)
+    r.submit('fill', x=0, y=0, w=4, h=240, color=7)
+    r.submit('text', x=14, baseline=22, text='GAME SETTINGS', font=f14b, color=7)
+    r.submit('text', x=162, baseline=22, text=fit_text(a12r, sel_game['title'], 146), font=f12r, color=11)
+    gset_rows = [
+        ('Border Mode', 'Global (Bordered)', False),
+        ('Fast Tape Load', '< Off >', True),
+        ('Tape Sound', 'Global (On)', False),
+        ('CPU Speed', 'Global (Original)', False),
+        ('PSG Chip', 'Global (YM2149)', False),
+        ('PSG Stereo', 'Global (ABC)', False),
+        ('Stereo Mix', 'Global (None)', False),
+        ('Machine Model', '< 48K >', True),
+    ]
+    for i, (k, v, ovr) in enumerate(gset_rows):
+        ry = 30 + i * 18
+        sel = (i == 1)
+        if sel:
+            r.submit('fill', x=12, y=ry, w=296, h=17, color=0)
+        vcol = 4 if sel else (7 if ovr else 11)
+        r.submit('text', x=18, baseline=ry + 12, text=k, font=f12b if sel else f12r, color=1 if sel else 0)
+        r.submit('text', x=150, baseline=ry + 12, text=v, font=f12b if sel else f12r, color=vcol)
+    r.submit('fill', x=14, y=214, w=292, h=1, color=10)
+    r.submit('text', x=14, baseline=229, text='Left/Right Edit  X Reset  B Back', font=f12r, color=0)
+    screens['m6_game_settings'] = _commit(r, out_dir, 'm6_game_settings')
+
     input_files = [
         fixture / 'index.bin',
         fixture / 'artwork.bin',

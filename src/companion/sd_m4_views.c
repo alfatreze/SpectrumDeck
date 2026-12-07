@@ -175,7 +175,7 @@ static void tray_render(void *ctx, uint32_t dirty) {
     sd_gfx_set_ui_palette(&sh->gfx);
     sd_gfx_clear_mask(&sh->gfx, 0u, 0u, 320u, 240u);
 
-    const bool borderless = (sh->save.data.global.border_mode != 0u);
+    const bool borderless = (sd_shell_effective_settings(sh, NULL).border_mode != 0u);
     const uint16_t vw = borderless ? 256u : 320u;
     const uint16_t vh = borderless ? 192u : 240u;
     const uint16_t ph = 162u;
@@ -281,10 +281,9 @@ static bool tray_input(void *ctx, uint32_t btn) {
             return true;
         }
         if (sh->tray_sel == 6u) {
-            sh->settings_sel = 0u;
-            sh->settings_return_view = SD_VIEW_ACTION_TRAY;
-            sh->save_banner[0] = '\0';
-            sd_vw_switch(&sh->vm, SD_VIEW_SETTINGS, sh, false);
+            const sd_release_profile *p =
+                sh->launch_game ? sd_save_find_profile(&sh->save.data, sh->active_game_id) : NULL;
+            sd_shell_open_settings(sh, (p && p->ovr_mask != 0u) ? 1u : 0u, SD_VIEW_ACTION_TRAY);
             return true;
         }
         sd_vw_switch(&sh->vm, SD_VIEW_CONFIRM_STOP, sh, false);
@@ -347,7 +346,7 @@ static void vkb_render(void *ctx, uint32_t dirty) {
     sd_gfx_set_ui_palette(&sh->gfx);
     sd_gfx_clear_mask(&sh->gfx, 0u, 0u, 320u, 240u);
 
-    const bool borderless = (sh->save.data.global.border_mode != 0u);
+    const bool borderless = (sd_shell_effective_settings(sh, NULL).border_mode != 0u);
     const uint16_t vw = borderless ? 256u : 320u;
     const uint16_t vh = borderless ? 192u : 240u;
     const uint16_t ph = 96u;
@@ -710,118 +709,272 @@ static bool binding_input(void *ctx, uint32_t btn) {
     return false;
 }
 
-/* ---- 6. NATIVE CORE SETTINGS (REPLACES LEGACY 1-BIT OSD MENU) ---- */
+/* ---- 6. NATIVE CORE SETTINGS (GLOBAL + PER-GAME OVERRIDES) ---- */
+static void fmt_ovr_val(char *dst, uint32_t cap, bool overridden, const char *val) {
+    dst[0] = '\0';
+    if (overridden) {
+        append_str(dst, cap, "< ");
+        append_str(dst, cap, val);
+        append_str(dst, cap, " >");
+    } else {
+        append_str(dst, cap, "Global (");
+        append_str(dst, cap, val);
+        append_str(dst, cap, ")");
+    }
+}
+
+static uint8_t settings_row_count(const sd_shell *sh) {
+    if (sh->guest_running) return 10u;
+    return (sh->settings_scope != 0u) ? 8u : 9u;
+}
+
+static uint8_t global_setting_value(const sd_global_settings *g, uint8_t idx) {
+    switch (idx) {
+    case 0u: return g->border_mode & 1u;
+    case 1u: return g->fast_tape & 1u;
+    case 2u: return g->tape_sound & 1u;
+    case 3u: return (g->cpu_speed < 5u) ? g->cpu_speed : 0u;
+    case 4u: return g->psg_mode & 1u;
+    case 5u: return g->psg_stereo & 1u;
+    default: return g->stereo_mix & 3u;
+    }
+}
+
+static uint8_t cycle_u8(uint8_t cur, uint8_t max_count, int32_t dir) {
+    int32_t next = (int32_t)cur + dir;
+    if (next < 0) next = (int32_t)max_count - 1;
+    if (next >= (int32_t)max_count) next = 0;
+    return (uint8_t)next;
+}
+
 static void settings_render(void *ctx, uint32_t dirty) {
     sd_shell *sh = (sd_shell *)ctx;
     (void)dirty;
+    const bool in_game = sh->guest_running;
+    const bool game_scope = (sh->settings_scope != 0u);
+    const uint8_t count = settings_row_count(sh);
+
     sd_gfx_set_ui_palette(&sh->gfx);
     sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 320u, 240u, SD_COL_PAPER);
-    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, SD_COL_GREEN);
+    sd_gfx_fill_rect(&sh->gfx, 0u, 0u, 4u, 240u, game_scope ? SD_COL_BLUE : SD_COL_GREEN);
 
-    sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 14, 24, 160u, SD_COL_INK, "CORE SETTINGS");
-    if (sh->save_banner[0] != '\0') {
-        bool ok = (sh->save.last_status == SD_SAVE_OK);
-        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 174, 24, 134u,
-                          ok ? SD_COL_GREEN : SD_COL_RED, sh->save_banner);
+    if (game_scope) {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 14, 22, 144u, SD_COL_BLUE, "GAME SETTINGS");
+        if (sh->save_banner[0] != '\0') {
+            bool ok = (sh->save.last_status == SD_SAVE_OK);
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 162, 22, 146u,
+                              ok ? SD_COL_GREEN : SD_COL_RED, sh->save_banner);
+        } else if (sh->loading_title[0] != '\0') {
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 162, 22, 146u, SD_COL_MUTED_PAPER,
+                              sh->loading_title);
+        }
+    } else {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 14, 22, 160u, SD_COL_INK, "CORE SETTINGS");
+        if (sh->save_banner[0] != '\0') {
+            bool ok = (sh->save.last_status == SD_SAVE_OK);
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 174, 22, 134u,
+                              ok ? SD_COL_GREEN : SD_COL_RED, sh->save_banner);
+        } else {
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 174, 22, 134u, SD_COL_MUTED_PAPER, "Global Defaults");
+        }
     }
 
     const sd_global_settings *g = &sh->save.data.global;
+    const sd_release_profile *prof =
+        game_scope ? sd_save_find_profile(&sh->save.data, sh->active_game_id) : NULL;
+
     static const char *const k_cpu[5] = {"Original", "7 MHz", "14 MHz", "28 MHz", "56 MHz"};
     static const char *const k_mix[4] = {"None", "25%", "50%", "100%"};
+    static const char *const k_mdl[4] = {"Auto", "48K", "128K", "Pentagon"};
     static const char *const k_tape_act[3] = {"Pause / Resume", "Prev Block", "Next Block"};
     static const char *const k_rst_act[3] = {"Warm Reset", "Cold Reset", "Issue NMI"};
-    static const char *const k_rows[9] = {
+    static const char *const k_core_rows[7] = {
         "Border Mode", "Fast Tape Load", "Tape Sound", "CPU Speed",
-        "PSG Chip", "PSG Stereo", "Stereo Mix", "Tape Action", "Reset Core"
+        "PSG Chip", "PSG Stereo", "Stereo Mix"
     };
 
-    for (uint8_t i = 0u; i < 9u; i++) {
-        uint16_t ry = (uint16_t)(34u + i * 19u);
+    for (uint8_t i = 0u; i < count; i++) {
+        uint16_t ry = (uint16_t)(30u + i * 18u);
         bool sel = (i == sh->settings_sel);
-        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 18u, SD_COL_INK);
+        if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, 17u, SD_COL_INK);
 
-        const char *val = "";
-        switch (i) {
-        case 0u: val = g->border_mode ? "< Borderless >" : "< Bordered >"; break;
-        case 1u: val = g->fast_tape ? "< Off >" : "< On >"; break;
-        case 2u: val = g->tape_sound ? "< Off >" : "< On >"; break;
-        case 3u: val = (g->cpu_speed < 5u) ? k_cpu[g->cpu_speed] : "Original"; break;
-        case 4u: val = g->psg_mode ? "< AY8910 >" : "< YM2149 >"; break;
-        case 5u: val = g->psg_stereo ? "< ACB >" : "< ABC >"; break;
-        case 6u: val = (g->stereo_mix < 4u) ? k_mix[g->stereo_mix] : "None"; break;
-        case 7u: val = k_tape_act[sh->tape_action_idx % 3u]; break;
-        default: val = k_rst_act[sh->reset_action_idx % 3u]; break;
+        const char *label = "";
+        char val_buf[32];
+        val_buf[0] = '\0';
+
+        if (i < 7u) {
+            label = k_core_rows[i];
+            uint8_t ovr_bit = (uint8_t)(1u << i);
+            bool has_ovr = (game_scope && prof && (prof->ovr_mask & ovr_bit) != 0u);
+            uint8_t raw = has_ovr ? sd_save_get_ovr_value(prof, ovr_bit) : global_setting_value(g, i);
+            const char *vtext = "";
+            switch (i) {
+            case 0u: vtext = raw ? "Borderless" : "Bordered"; break;
+            case 1u: vtext = raw ? "Off" : "On"; break;
+            case 2u: vtext = raw ? "Off" : "On"; break;
+            case 3u: vtext = (raw < 5u) ? k_cpu[raw] : "Original"; break;
+            case 4u: vtext = raw ? "AY8910" : "YM2149"; break;
+            case 5u: vtext = raw ? "ACB" : "ABC"; break;
+            default: vtext = (raw < 4u) ? k_mix[raw] : "None"; break;
+            }
+            if (game_scope) {
+                fmt_ovr_val(val_buf, sizeof(val_buf), has_ovr, vtext);
+            } else {
+                append_str(val_buf, sizeof(val_buf), "< ");
+                append_str(val_buf, sizeof(val_buf), vtext);
+                append_str(val_buf, sizeof(val_buf), " >");
+            }
+        } else if (in_game) {
+            if (i == 7u) {
+                label = "Edit Scope";
+                copy_str(val_buf, sizeof(val_buf), game_scope ? "< This Game >" : "< Global >");
+            } else if (i == 8u) {
+                label = "Tape Action";
+                copy_str(val_buf, sizeof(val_buf), k_tape_act[sh->tape_action_idx % 3u]);
+            } else {
+                label = "Reset Core";
+                copy_str(val_buf, sizeof(val_buf), k_rst_act[sh->reset_action_idx % 3u]);
+            }
+        } else if (game_scope) {
+            label = "Machine Model";
+            uint8_t mdl = (prof && (prof->ovr_mask & SD_OVR_MODEL))
+                              ? sd_save_get_ovr_value(prof, SD_OVR_MODEL)
+                              : 0u;
+            append_str(val_buf, sizeof(val_buf), "< ");
+            append_str(val_buf, sizeof(val_buf), k_mdl[mdl & 3u]);
+            append_str(val_buf, sizeof(val_buf), " >");
+        } else if (i == 7u) {
+            label = "Tray Shortcut";
+            append_str(val_buf, sizeof(val_buf), "< ");
+            append_str(val_buf, sizeof(val_buf), escape_mode_label(g->escape_mode));
+            append_str(val_buf, sizeof(val_buf), " >");
+        } else {
+            label = "Default Preset";
+            append_str(val_buf, sizeof(val_buf), "< ");
+            append_str(val_buf, sizeof(val_buf), sd_preset_name(g->default_preset));
+            append_str(val_buf, sizeof(val_buf), " >");
+        }
+
+        uint8_t val_col = sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER;
+        if (game_scope && !sel && i < 7u && prof && (prof->ovr_mask & (uint8_t)(1u << i))) {
+            val_col = SD_COL_BLUE;
+        }
+        if (game_scope && !sel && !in_game && i == 7u && prof && (prof->ovr_mask & SD_OVR_MODEL)) {
+            val_col = SD_COL_BLUE;
         }
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          18, (int16_t)(ry + 13u), 130u, sel ? SD_COL_PAPER : SD_COL_INK, k_rows[i]);
+                          18, (int16_t)(ry + 12u), 124u, sel ? SD_COL_PAPER : SD_COL_INK, label);
         sd_font_draw_text(&sh->fonts, &sh->gfx, sel ? SD_FONT_12B : SD_FONT_12R,
-                          160, (int16_t)(ry + 13u), 140u, sel ? SD_COL_YELLOW : SD_COL_MUTED_PAPER, val);
+                          150, (int16_t)(ry + 12u), 152u, val_col, val_buf);
     }
 
     sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
-                      "Left/Right Edit   A Trigger   B Back");
+                      in_game ? "Left/Right Edit  A Trigger  B Back"
+                              : (game_scope ? "Left/Right Edit  X Reset  B Back"
+                                            : "Left/Right Edit  B Back"));
 }
 
 static bool settings_input(void *ctx, uint32_t btn) {
     sd_shell *sh = (sd_shell *)ctx;
     sd_global_settings *g = &sh->save.data.global;
+    const bool in_game = sh->guest_running;
+    const uint8_t count = settings_row_count(sh);
+
+    if (sh->settings_sel >= count) sh->settings_sel = (uint8_t)(count - 1u);
+
     if (btn & SD_BTN_UP) {
-        sh->settings_sel = (sh->settings_sel > 0u) ? (uint8_t)(sh->settings_sel - 1u) : 8u;
+        sh->settings_sel = (sh->settings_sel > 0u) ? (uint8_t)(sh->settings_sel - 1u) : (uint8_t)(count - 1u);
         sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
         return true;
     }
     if (btn & SD_BTN_DOWN) {
-        sh->settings_sel = (uint8_t)((sh->settings_sel + 1u) % 9u);
+        sh->settings_sel = (uint8_t)((sh->settings_sel + 1u) % count);
         sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if ((btn & SD_BTN_X) && sh->settings_scope != 0u && !in_game) {
+        sd_release_profile *prof = ensure_active_profile(sh);
+        if (prof) {
+            prof->ovr_mask = 0u;
+            prof->ovr_bits1 = 0u;
+            prof->ovr_bits2 = 0u;
+            copy_str(sh->save_banner, sizeof(sh->save_banner), "Reset to Global");
+        }
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
         return true;
     }
     if (btn & (SD_BTN_LEFT | SD_BTN_RIGHT)) {
         int32_t dir = (btn & SD_BTN_RIGHT) ? 1 : -1;
-        switch (sh->settings_sel) {
-        case 0u: g->border_mode ^= 1u; break;
-        case 1u: g->fast_tape ^= 1u; break;
-        case 2u: g->tape_sound ^= 1u; break;
-        case 3u: {
-            int32_t s = (int32_t)g->cpu_speed + dir;
-            if (s < 0) s = 4;
-            if (s > 4) s = 0;
-            g->cpu_speed = (uint8_t)s;
-            break;
-        }
-        case 4u: g->psg_mode ^= 1u; break;
-        case 5u: g->psg_stereo ^= 1u; break;
-        case 6u: {
-            int32_t m = (int32_t)g->stereo_mix + dir;
-            if (m < 0) m = 3;
-            if (m > 3) m = 0;
-            g->stereo_mix = (uint8_t)m;
-            break;
-        }
-        case 7u: {
-            int32_t t = (int32_t)sh->tape_action_idx + dir;
-            if (t < 0) t = 2;
-            if (t > 2) t = 0;
-            sh->tape_action_idx = (uint8_t)t;
+        static const uint8_t k_max_vals[7] = {2u, 2u, 2u, 5u, 2u, 2u, 4u};
+        const bool game_scope = (sh->settings_scope != 0u);
+
+        if (sh->settings_sel < 7u) {
+            if (game_scope) {
+                sd_release_profile *prof = ensure_active_profile(sh);
+                if (prof) {
+                    uint8_t bit = (uint8_t)(1u << sh->settings_sel);
+                    uint8_t maxv = k_max_vals[sh->settings_sel];
+                    uint8_t state = (prof->ovr_mask & bit)
+                                        ? (uint8_t)(1u + sd_save_get_ovr_value(prof, bit))
+                                        : 0u;
+                    state = cycle_u8(state, (uint8_t)(maxv + 1u), dir);
+                    if (state == 0u) {
+                        sd_save_set_ovr_value(prof, bit, false, 0u);
+                    } else {
+                        sd_save_set_ovr_value(prof, bit, true, (uint8_t)(state - 1u));
+                    }
+                }
+            } else {
+                switch (sh->settings_sel) {
+                case 0u: g->border_mode ^= 1u; break;
+                case 1u: g->fast_tape ^= 1u; break;
+                case 2u: g->tape_sound ^= 1u; break;
+                case 3u: g->cpu_speed = cycle_u8(g->cpu_speed & 7u, 5u, dir); break;
+                case 4u: g->psg_mode ^= 1u; break;
+                case 5u: g->psg_stereo ^= 1u; break;
+                default: g->stereo_mix = cycle_u8(g->stereo_mix & 3u, 4u, dir); break;
+                }
+            }
+        } else if (in_game) {
+            if (sh->settings_sel == 7u) {
+                if (sh->launch_game) {
+                    sh->settings_scope ^= 1u;
+                }
+                sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+                return true;
+            }
+            if (sh->settings_sel == 8u) {
+                sh->tape_action_idx = cycle_u8(sh->tape_action_idx % 3u, 3u, dir);
+                sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+                return true;
+            }
+            sh->reset_action_idx = cycle_u8(sh->reset_action_idx % 3u, 3u, dir);
             sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
             return true;
+        } else if (game_scope) {
+            sd_release_profile *prof = ensure_active_profile(sh);
+            if (prof) {
+                uint8_t mdl = (prof->ovr_mask & SD_OVR_MODEL)
+                                  ? sd_save_get_ovr_value(prof, SD_OVR_MODEL)
+                                  : 0u;
+                mdl = cycle_u8(mdl & 3u, 4u, dir);
+                sd_save_set_ovr_value(prof, SD_OVR_MODEL, mdl != 0u, mdl);
+            }
+        } else if (sh->settings_sel == 7u) {
+            g->escape_mode = cycle_u8(g->escape_mode % 3u, 3u, dir);
+            sd_router_set_escape_mode(&sh->router, g->escape_mode);
+        } else {
+            g->default_preset = cycle_u8(g->default_preset % 5u, 5u, dir);
         }
-        default: {
-            int32_t r = (int32_t)sh->reset_action_idx + dir;
-            if (r < 0) r = 2;
-            if (r > 2) r = 0;
-            sh->reset_action_idx = (uint8_t)r;
-            sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
-            return true;
-        }
-        }
+
         sh->pending_settings_apply = true;
         sh->save_banner[0] = '\0';
         sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
         return true;
     }
     if (btn & SD_BTN_A) {
-        if (sh->settings_sel == 7u) {
+        if (in_game && sh->settings_sel == 8u) {
             static const uint32_t k_tape_fkeys[3] = {0x00001u, 0x00002u, 0x00004u};
             sh->pending_fkey = k_tape_fkeys[sh->tape_action_idx % 3u];
             sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
@@ -829,7 +982,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
             sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
             return true;
         }
-        if (sh->settings_sel == 8u) {
+        if (in_game && sh->settings_sel == 9u) {
             static const uint32_t k_rst_fkeys[3] = {0x40400u, 0x20400u, 0x00400u};
             sh->pending_fkey = k_rst_fkeys[sh->reset_action_idx % 3u];
             sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
@@ -965,13 +1118,36 @@ void sd_shell_enter_action_tray(sd_shell *sh) {
     sd_shell_render_current(sh);
 }
 
+void sd_shell_open_settings(sd_shell *sh, uint8_t scope, uint8_t return_view) {
+    if (!sh) return;
+    sh->settings_sel = 0u;
+    sh->settings_scope = (scope != 0u) ? 1u : 0u;
+    sh->settings_return_view = return_view;
+    sh->save_banner[0] = '\0';
+    sd_vw_switch(&sh->vm, SD_VIEW_SETTINGS, sh, false);
+}
+
+sd_global_settings sd_shell_effective_settings(const sd_shell *sh, uint8_t *out_model_override) {
+    sd_global_settings empty;
+    sd_memset(&empty, 0u, sizeof(empty));
+    if (out_model_override) *out_model_override = 0u;
+    if (!sh) return empty;
+    if (((sh->guest_running || sh->launch_requested) && sh->launch_game) ||
+        (sh->vm.current == SD_VIEW_SETTINGS && sh->settings_scope != 0u)) {
+        return sd_save_resolve_settings(&sh->save.data, sh->active_game_id, out_model_override);
+    }
+    return sh->save.data.global;
+}
+
 void sd_shell_stop_to_library(sd_shell *sh) {
     if (!sh) return;
     sh->guest_running = false;
     sh->loading_curtain_active = false;
     sh->launch_requested = false;
+    sh->launch_game = false;
     sh->vkb_caps = false;
     sh->vkb_sym = false;
+    sh->pending_settings_apply = true;
     sd_router_stop_autokey(&sh->router);
     sd_router_clear_toggles_and_pulses(&sh->router);
     sd_router_set_owner(&sh->router, SD_OWNER_UI);

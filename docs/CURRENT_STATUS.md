@@ -3,6 +3,9 @@
 **Updated:** 2026-12-07 · **Branch:** `spectrumdeck/reset-v2` · **Active Milestone:** **M6 Live Overlay, Tape Accuracy & Matrix (`M4` & `M5` signed off on Pocket hardware, `AT-026`)**
 
 ## Verified Working Baseline
+- **M6 `0.6.2-m6` Pre-Launch & Per-Game Settings UI + Live JTAG Flash (`pocket`, `quartus`, `host`, `AT-029`):**
+  - On Pocket (`0.6.1-m6` JTAG), owner confirmed *Cybernoid* (`.tap`), *Space Crusade* (`.z80`), *Diag 128* (`.sna`), and `Fast Tape: Off` unblocking *Auf Wiedersehen Monty*'s Spectrum loader UI.
+  - Added backwards-compatible per-game settings overrides in `sd_save_store.{h,c}` (`ovr_mask`, `ovr_bits1`, `ovr_bits2` inside existing `3`-byte padding), pre-launch Global Settings (`Library -> Y`, `Empty -> Y`), pre-launch Per-Game Settings (`Details -> X`, supporting `Machine Model` + all 7 core settings), and in-game `Edit Scope` switching in `Action Tray -> Core Settings`, packaged as `0.6.2-m6` (`414c8a19d714...`, `54,296 / 65,536 B` ROM, `apdt lint` `0`E/`0`W, `VERDICT OK` `json,lint,fuzz`, `13/13` host tests) and flashed live onto Pocket via `apdt jtag flash`.
 - **M6 `0.6.1-m6` Load Error Recovery & Live JTAG Flash (`pocket`, `quartus`, `host`, `AT-028`):**
   - On physical Pocket (`0.6.0-m6` installed on `/Volumes/Pock` with preserved live library, `boot.rom`, fonts, and `controls.sav`), owner confirmed Library cover reveals, Bordered/Borderless live overlays, and *Chase H.Q.* (`.tzx`).
   - Added dedicated `SD_VIEW_LOAD_ERROR` screen (`view_core.h`, `sd_shell.*`, `sd_m4_views.c`) and `native_ioctl_transfer_err()` `ioctl_error` checks in `src/firmware/main.c` (`51,336 / 65,536 B` ROM, `22,568 / 32,768 B` RAM), verified `VERDICT OK` (`json,lint,fuzz` `6/6` mutants) + `13/13` host tests + `m6_load_error` preview, patched `ap_core` via `--update-mif` (`fit-1796650217-updated_sprom`, retaining 16/16 4-corner GREEN), packaged `0.6.1-m6` (`9a2a21a386ae...`, `apdt lint` `0`E/`0`W), and flashed `build/quartus-m6-mif1/ap_core.sof` live onto Pocket over JTAG (`USB-Blaster [5-3]`).
@@ -42,6 +45,6 @@
 - **Local Toolchain & Tooling Directive (`host`):** `python3` (3.11), `make`, `iverilog`, `verilator`, `sby` (0.71), `yosys` (0.70+), `z3`, `clang` 23.1.5 + `ld.lld` (`ghdl` missing locally). Pocket card/package operations use `apdt` CLI per owner directive.
 
 ## Active Blockers & Next Gate
-1. **M6 Pocket Hardware Spot-Check & Final Sign-Off (`0.6.1-m6`, `ROADMAP.md`):** Spot-check `.tap`, `.z80`, `.sna`, Return to Library, and *Auf Wiedersehen Monty* (`Fast Tape: Off` / `.tap`) on the Pocket currently running `0.6.1-m6` over JTAG, then install `0.6.1-m6` onto `/Volumes/Pock` to close **M6**.
+1. **M6 Final Hardware Check & SD Install (`0.6.2-m6`, `ROADMAP.md`):** Verify `Library -> Y`, `Details -> X` (e.g. *Auf Wiedersehen Monty* `Fast Tape: Off`), and `Return to Library` on Pocket (currently running `0.6.2-m6` from JTAG), then install `0.6.2-m6` onto `/Volumes/Pock` to close **M6**.
 2. **Active I/O Delay Contracts (`docs/issues/004`):** 91 active external pins (`dram_*`, `cram0_*`, `scal_*`) still need board-level `set_input_delay`/`set_output_delay` audit before final M8 release sign-off.
 3. **External VHDL Z80/Spectrum Validation (deferred):** Running `ZEXDOC`/`ZEXALL`/`FUSE` directly on VHDL `T80pa` / `tzxplayer` requires installing `ghdl` locally (`tests/external/README.md`).

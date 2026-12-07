@@ -142,14 +142,14 @@ int sd_fw_init_companion(void) {
 
 void sd_fw_get_global_settings(sd_fw_settings *out) {
     if (!out) return;
-    const sd_global_settings *g = &g_companion_shell.save.data.global;
-    out->border_mode = g->border_mode;
-    out->fast_tape = g->fast_tape;
-    out->tape_sound = g->tape_sound;
-    out->psg_mode = g->psg_mode;
-    out->psg_stereo = g->psg_stereo;
-    out->stereo_mix = g->stereo_mix;
-    out->cpu_speed = g->cpu_speed;
+    const sd_global_settings g = sd_shell_effective_settings(&g_companion_shell, NULL);
+    out->border_mode = g.border_mode;
+    out->fast_tape = g.fast_tape;
+    out->tape_sound = g.tape_sound;
+    out->psg_mode = g.psg_mode;
+    out->psg_stereo = g.psg_stereo;
+    out->stereo_mix = g.stereo_mix;
+    out->cpu_speed = g.cpu_speed;
 }
 
 void sd_fw_set_loading_stage(const char *stage) {

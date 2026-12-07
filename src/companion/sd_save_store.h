@@ -83,10 +83,23 @@ typedef struct {
     char label[12];
 } sd_quick_action;
 
+enum {
+    SD_OVR_BORDER = 1u << 0,
+    SD_OVR_FAST_TAPE = 1u << 1,
+    SD_OVR_TAPE_SOUND = 1u << 2,
+    SD_OVR_CPU_SPEED = 1u << 3,
+    SD_OVR_PSG_MODE = 1u << 4,
+    SD_OVR_PSG_STEREO = 1u << 5,
+    SD_OVR_STEREO_MIX = 1u << 6,
+    SD_OVR_MODEL = 1u << 7
+};
+
 typedef struct {
     uint8_t game_id[16];
     uint8_t preset_id;
-    uint8_t pad[3];
+    uint8_t ovr_mask;
+    uint8_t ovr_bits1;
+    uint8_t ovr_bits2;
     sd_btn_binding bindings[SD_SAVE_MAX_BUTTONS];
     sd_quick_action actions[SD_SAVE_MAX_ACTIONS];
 } sd_release_profile;
@@ -120,6 +133,11 @@ void sd_save_fill_preset(uint8_t preset_id, sd_btn_binding out_bindings[SD_SAVE_
                          sd_quick_action out_actions[SD_SAVE_MAX_ACTIONS]);
 sd_save_status sd_save_load(sd_save_store *st, const sd_save_ops *ops, void *ctx);
 sd_save_status sd_save_commit(sd_save_store *st);
+const sd_release_profile *sd_save_find_profile(const sd_persist_data *data, const uint8_t game_id[16]);
 sd_release_profile *sd_save_find_or_create_profile(sd_persist_data *data, const uint8_t game_id[16]);
+uint8_t sd_save_get_ovr_value(const sd_release_profile *p, uint8_t bit);
+void sd_save_set_ovr_value(sd_release_profile *p, uint8_t bit, bool enabled, uint8_t val);
+sd_global_settings sd_save_resolve_settings(const sd_persist_data *data, const uint8_t game_id[16],
+                                            uint8_t *out_model_override);
 
 #endif

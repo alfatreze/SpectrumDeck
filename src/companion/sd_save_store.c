@@ -388,6 +388,95 @@ sd_save_status sd_save_commit(sd_save_store *st) {
     return SD_SAVE_OK;
 }
 
+const sd_release_profile *sd_save_find_profile(const sd_persist_data *data, const uint8_t game_id[16]) {
+    if (!data || !game_id) return NULL;
+    for (uint8_t i = 0u; i < data->profile_count && i < SD_SAVE_MAX_PROFILES; i++) {
+        if (save_memcmp(data->profiles[i].game_id, game_id, 16u) == 0) {
+            return &data->profiles[i];
+        }
+    }
+    return NULL;
+}
+
+uint8_t sd_save_get_ovr_value(const sd_release_profile *p, uint8_t bit) {
+    if (!p) return 0u;
+    switch (bit) {
+    case SD_OVR_BORDER: return p->ovr_bits1 & 1u;
+    case SD_OVR_FAST_TAPE: return (p->ovr_bits1 >> 1) & 1u;
+    case SD_OVR_TAPE_SOUND: return (p->ovr_bits1 >> 2) & 1u;
+    case SD_OVR_CPU_SPEED: {
+        uint8_t v = (p->ovr_bits1 >> 3) & 7u;
+        return (v <= 4u) ? v : 0u;
+    }
+    case SD_OVR_PSG_MODE: return (p->ovr_bits1 >> 6) & 1u;
+    case SD_OVR_PSG_STEREO: return (p->ovr_bits1 >> 7) & 1u;
+    case SD_OVR_STEREO_MIX: return p->ovr_bits2 & 3u;
+    case SD_OVR_MODEL: return (p->ovr_bits2 >> 2) & 3u;
+    default: return 0u;
+    }
+}
+
+void sd_save_set_ovr_value(sd_release_profile *p, uint8_t bit, bool enabled, uint8_t val) {
+    if (!p) return;
+    if (enabled) {
+        p->ovr_mask |= bit;
+    } else {
+        p->ovr_mask &= (uint8_t)~bit;
+        val = 0u;
+    }
+    switch (bit) {
+    case SD_OVR_BORDER:
+        p->ovr_bits1 = (uint8_t)((p->ovr_bits1 & ~0x01u) | (val & 1u));
+        break;
+    case SD_OVR_FAST_TAPE:
+        p->ovr_bits1 = (uint8_t)((p->ovr_bits1 & ~0x02u) | ((val & 1u) << 1));
+        break;
+    case SD_OVR_TAPE_SOUND:
+        p->ovr_bits1 = (uint8_t)((p->ovr_bits1 & ~0x04u) | ((val & 1u) << 2));
+        break;
+    case SD_OVR_CPU_SPEED:
+        if (val > 4u) val = 0u;
+        p->ovr_bits1 = (uint8_t)((p->ovr_bits1 & ~0x38u) | ((val & 7u) << 3));
+        break;
+    case SD_OVR_PSG_MODE:
+        p->ovr_bits1 = (uint8_t)((p->ovr_bits1 & ~0x40u) | ((val & 1u) << 6));
+        break;
+    case SD_OVR_PSG_STEREO:
+        p->ovr_bits1 = (uint8_t)((p->ovr_bits1 & ~0x80u) | ((val & 1u) << 7));
+        break;
+    case SD_OVR_STEREO_MIX:
+        p->ovr_bits2 = (uint8_t)((p->ovr_bits2 & ~0x03u) | (val & 3u));
+        break;
+    case SD_OVR_MODEL:
+        p->ovr_bits2 = (uint8_t)((p->ovr_bits2 & ~0x0Cu) | ((val & 3u) << 2));
+        break;
+    default:
+        break;
+    }
+}
+
+sd_global_settings sd_save_resolve_settings(const sd_persist_data *data, const uint8_t game_id[16],
+                                            uint8_t *out_model_override) {
+    sd_global_settings eff;
+    save_memset(&eff, 0u, (uint32_t)sizeof(eff));
+    if (out_model_override) *out_model_override = 0u;
+    if (!data) return eff;
+    eff = data->global;
+    const sd_release_profile *p = sd_save_find_profile(data, game_id);
+    if (!p) return eff;
+    if (p->ovr_mask & SD_OVR_BORDER) eff.border_mode = sd_save_get_ovr_value(p, SD_OVR_BORDER);
+    if (p->ovr_mask & SD_OVR_FAST_TAPE) eff.fast_tape = sd_save_get_ovr_value(p, SD_OVR_FAST_TAPE);
+    if (p->ovr_mask & SD_OVR_TAPE_SOUND) eff.tape_sound = sd_save_get_ovr_value(p, SD_OVR_TAPE_SOUND);
+    if (p->ovr_mask & SD_OVR_CPU_SPEED) eff.cpu_speed = sd_save_get_ovr_value(p, SD_OVR_CPU_SPEED);
+    if (p->ovr_mask & SD_OVR_PSG_MODE) eff.psg_mode = sd_save_get_ovr_value(p, SD_OVR_PSG_MODE);
+    if (p->ovr_mask & SD_OVR_PSG_STEREO) eff.psg_stereo = sd_save_get_ovr_value(p, SD_OVR_PSG_STEREO);
+    if (p->ovr_mask & SD_OVR_STEREO_MIX) eff.stereo_mix = sd_save_get_ovr_value(p, SD_OVR_STEREO_MIX);
+    if (out_model_override && (p->ovr_mask & SD_OVR_MODEL)) {
+        *out_model_override = sd_save_get_ovr_value(p, SD_OVR_MODEL);
+    }
+    return eff;
+}
+
 sd_release_profile *sd_save_find_or_create_profile(sd_persist_data *data, const uint8_t game_id[16]) {
     if (!data || !game_id) return NULL;
     for (uint8_t i = 0u; i < data->profile_count && i < SD_SAVE_MAX_PROFILES; i++) {

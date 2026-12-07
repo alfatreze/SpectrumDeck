@@ -568,6 +568,58 @@ int main(int argc, char **argv) {
     assert(sd_shell_init(&sh2, &ops, &hw, &plat, 0u));
     assert(sh2.save.last_status == SD_SAVE_OK && sh2.save.data.global.border_mode == 1u);
 
+    /* 7b. Pre-launch Global Core Settings (Library -> Y) & Per-Game Settings (Details -> X) persistence */
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_Y));
+    assert(sh2.vm.current == SD_VIEW_SETTINGS && sh2.settings_scope == 0u);
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    for (int i = 0; i < 8; i++) {
+        assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN));
+        assert(!sd_shell_step_buttons(&sh2, 0u));
+    }
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* default_preset -> Sinclair 1 */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.save.data.global.default_preset == SD_PRESET_SINCLAIR_1);
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_B));
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.vm.current == SD_VIEW_LIBRARY && sh2.save.last_status == SD_SAVE_OK);
+
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_X)); /* Enter Details */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.vm.current == SD_VIEW_DETAILS);
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_X)); /* Details -> Per-Game Settings */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.vm.current == SD_VIEW_SETTINGS && sh2.settings_scope == 1u);
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN)); /* Row 1: Fast Tape Load */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Override = 0 (On) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Override = 1 (Off) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    for (int i = 0; i < 6; i++) {
+        assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN));
+        assert(!sd_shell_step_buttons(&sh2, 0u));
+    }
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 7: Machine Model -> 48K (1) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_B));
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.vm.current == SD_VIEW_DETAILS && sh2.save.last_status == SD_SAVE_OK);
+
+    /* Reboot cleanly and launch with per-game overrides applied automatically */
+    sd_shell sh3;
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh3, &ops, &hw, &plat, 0u));
+    assert(sh3.save.last_status == SD_SAVE_OK && sh3.save.data.global.default_preset == SD_PRESET_SINCLAIR_1);
+    assert(sd_shell_effective_settings(&sh3, NULL).fast_tape == 0u);
+    sh3.sel_release.format = SD_FMT_TZX;
+    sh3.sel_release.bytes = 22222u;
+    sh3.sel_release.model = 2u; /* Catalog says 128K, per-game override says 48K */
+    snprintf(sh3.sel_release.path, sizeof(sh3.sel_release.path), "games/monty.tzx");
+    assert(sd_shell_step_buttons(&sh3, SD_BTN_A));
+    assert(sh3.launch_requested && sh3.launch_model == 1u);
+    assert(sd_shell_effective_settings(&sh3, NULL).fast_tape == 1u);
+    assert(sh3.save.data.global.fast_tape == 0u);
+
     /* 8. Randomized pad fuzzing under ASan+UBSan */
     plat.slot_ctx = &sd;
     sd.rom_present = false;

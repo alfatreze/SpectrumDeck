@@ -438,7 +438,9 @@ static void try_launch_selected(sd_shell *sh) {
     sh->launch_status[0] = '\0';
     sh->launch_slot = slot;
     sh->launch_ioctl_index = idx;
-    sh->launch_model = sh->sel_release.model;
+    uint8_t model_ovr = 0u;
+    (void)sd_save_resolve_settings(&sh->save.data, sh->active_game_id, &model_ovr);
+    sh->launch_model = (model_ovr != 0u) ? (uint16_t)model_ovr : sh->sel_release.model;
     sh->launch_format = sh->sel_release.format;
     sh->launch_bytes = sh->sel_release.bytes;
     prepare_loading_curtain(sh, g ? g->id : NULL, g ? g->title : "ZX Spectrum");
@@ -559,7 +561,7 @@ static void lib_render(void *ctx, uint32_t dirty) {
     }
     sd_gfx_fill_rect(&sh->gfx, 12u, 214u, 296u, 1u, SD_COL_DARK_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 229, 296u, SD_COL_PAPER,
-                      "A Play   X Details   Start 128K");
+                      "A Play  X Details  Y Settings  Start 128K");
 }
 
 static bool lib_input(void *ctx, uint32_t btn) {
@@ -589,6 +591,11 @@ static bool lib_input(void *ctx, uint32_t btn) {
         sh->launch_status[0] = '\0';
         finish_pending_cover_sync(sh);
         sd_vw_switch(&sh->vm, SD_VIEW_DETAILS, sh, true);
+        return true;
+    } else if (btn & SD_BTN_Y) {
+        sh->launch_status[0] = '\0';
+        finish_pending_cover_sync(sh);
+        sd_shell_open_settings(sh, 0u, SD_VIEW_LIBRARY);
         return true;
     } else if (btn & SD_BTN_A) {
         sh->cover_loading = false;
@@ -626,8 +633,14 @@ static void details_render(void *ctx, uint32_t dirty) {
     draw_cover_card(sh, 14u, 54u, SD_COL_LIGHT_LINE);
 
     if (sh->has_release) {
-        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 106, 70, 198u, SD_COL_INK,
-                          model_name(sh->sel_release.model));
+        uint8_t model_ovr = 0u;
+        const sd_release_profile *prof = g ? sd_save_find_profile(&sh->save.data, g->id) : NULL;
+        if (g) (void)sd_save_resolve_settings(&sh->save.data, g->id, &model_ovr);
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_14B, 106, 70, 110u, SD_COL_INK,
+                          model_name(model_ovr != 0u ? (uint16_t)model_ovr : sh->sel_release.model));
+        if (prof && prof->ovr_mask != 0u) {
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 210, 70, 96u, SD_COL_BLUE, "[Custom]");
+        }
         sd_font_draw_wrapped(&sh->fonts, &sh->gfx, SD_FONT_12R, 106, 92, 198u, 16u, 4u,
                              SD_COL_MUTED_PAPER, sh->sel_release.path);
     } else {
@@ -639,7 +652,7 @@ static void details_render(void *ctx, uint32_t dirty) {
     }
     sd_gfx_fill_rect(&sh->gfx, 14u, 214u, 292u, 1u, SD_COL_LIGHT_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 229, 292u, SD_COL_INK,
-                      "A Play   B Back   Y Controls");
+                      "A Play  X Settings  Y Controls  B Back");
 }
 
 static bool details_input(void *ctx, uint32_t btn) {
@@ -647,6 +660,12 @@ static bool details_input(void *ctx, uint32_t btn) {
     if (btn & SD_BTN_B) {
         sh->launch_status[0] = '\0';
         sd_vw_back(&sh->vm, sh);
+        return true;
+    }
+    if (btn & SD_BTN_X) {
+        const sd_catalog_game *g = selected_game(sh);
+        set_active_game_context(sh, g ? g->id : NULL, g ? g->title : "ZX Spectrum");
+        sd_shell_open_settings(sh, 1u, SD_VIEW_DETAILS);
         return true;
     }
     if (btn & SD_BTN_Y) {
@@ -688,7 +707,7 @@ static void empty_render(void *ctx, uint32_t dirty) {
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 20, 173, 228u, SD_COL_INK,
                       "Start  Advanced / Boot Spectrum");
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 12, 228, 296u, SD_COL_MUTED_INK,
-                      "GUEST: HELD IN RESET");
+                      "Y Settings   B Rescan   GUEST: HELD");
 }
 
 static void mount_catalog_and_art(sd_shell *sh) {
@@ -739,6 +758,10 @@ static bool empty_input(void *ctx, uint32_t btn) {
     sd_shell *sh = (sd_shell *)ctx;
     if (btn & (SD_BTN_A | SD_BTN_START)) {
         try_launch_guest(sh);
+        return true;
+    }
+    if (btn & SD_BTN_Y) {
+        sd_shell_open_settings(sh, 0u, SD_VIEW_EMPTY);
         return true;
     }
     if (btn & SD_BTN_B) {

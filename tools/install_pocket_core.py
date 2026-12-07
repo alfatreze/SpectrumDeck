@@ -226,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         [
             sys.executable,
             str(ROOT / "tools" / "check_package.py"),
-            str(ROOT / "build" / "core.rbf_r"),
+            str(ROOT / "dist" / "Cores" / args.core / "bitstream.rbf_r"),
             str(card / "Cores" / args.core / "bitstream.rbf_r"),
         ],
         cwd=ROOT,

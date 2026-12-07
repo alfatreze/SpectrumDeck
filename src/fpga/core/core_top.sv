@@ -8,6 +8,7 @@
 
 module core_top #(
     parameter bit ENABLE_GENERAL_SOUND = 1'b0,
+    parameter bit ENABLE_DISK_SUBSYSTEM = 1'b0,
 `ifdef ENABLE_JTAG_DEBUG_BUILD
     parameter bit ENABLE_JTAG_DEBUG    = 1'b1
 `else
@@ -2116,8 +2117,64 @@ always @(posedge clk_sys) begin
 end
 
 
+always @(posedge clk_sys) begin
+	psg_reset <= m1 && (addr == 'h66); // reset AY upon NMI.
+end
+
+wire  [1:0] mmc_mode;
+wire        mmc_reset;
+wire        mmc_sel;
+wire  [7:0] mmc_dout;
+wire        mmc_mem_en;
+wire        mmc_rom_en;
+wire        mmc_ram_en;
+wire  [3:0] mmc_ram_bank;
+wire        mmc_ready;
+wire        sd_act;
+
+wire        plusd_en;
+wire        plusd_mem;
+wire        trdos_en;
+wire        fdd_ready;
+wire        plus3_fdd_ready;
+wire  [7:0] fdc_dout;
+wire        fdc_sel;
+
+// read video page.
+// available for MF128 and PlusD(patched).
+wire        portBF = mf128_port & addr[7] & (mf128_mem | plusd_mem);
+
+wire        sd_rd_mmc;
+wire        sd_wr_mmc;
+wire [31:0] sd_lba_mmc;
+wire  [7:0] sd_buff_din_mmc;
+
+wire        sd_rd_plus3;
+wire        sd_wr_plus3;
+wire [31:0] sd_lba_plus3;
+wire  [7:0] sd_buff_din_plus3;
+
+wire        sd_rd_wd;
+wire        sd_wr_wd;
+wire [31:0] sd_lba_wd;
+wire  [7:0] sd_buff_din_wd;
+
+wire [31:0] sd_lba[2] = '{plus3_fdd_ready ? sd_lba_plus3 : sd_lba_wd, sd_lba_mmc};
+wire  [1:0] sd_rd = {sd_rd_mmc, plus3_fdd_ready ? sd_rd_plus3 : sd_rd_wd};
+wire  [1:0] sd_wr = {sd_wr_mmc, plus3_fdd_ready ? sd_wr_plus3 : sd_wr_wd};
+wire  [1:0] sd_ack;
+reg   [8:0] sd_buff_addr;
+wire  [7:0] sd_buff_dout;
+wire  [7:0] sd_buff_din[2] = '{plus3_fdd_ready ? sd_buff_din_plus3 : sd_buff_din_wd, sd_buff_din_mmc};
+wire        sd_buff_wr;
+reg   [1:0] img_mounted;
+reg  [63:0] img_size;
+reg         img_readonly;
+
+generate
+if (ENABLE_DISK_SUBSYSTEM) begin : gen_disk_subsystem
 //////////////////   MMC   //////////////////
-reg [1:0] mmc_mode;
+reg [1:0] r_mmc_mode;
 reg       vsd_sel = 1;
 reg vhd_en = 0;
 always @(posedge clk_sys) begin
@@ -2128,27 +2185,21 @@ always @(posedge clk_sys) begin
 	
 	if(reset) begin
 		vsd_sel  <= vhd_en;// && !status[33:32]);
-		//mmc_mode <= (vhd_en || status[33:32]) ? (status[31:30] ? status[31:30] : 2'b11) : 2'b00;
-		mmc_mode <= vhd_en ? (status[31:30] ? status[31:30] : 2'b11) : 2'b00;
+		//r_mmc_mode <= (vhd_en || status[33:32]) ? (status[31:30] ? status[31:30] : 2'b11) : 2'b00;
+		r_mmc_mode <= vhd_en ? (status[31:30] ? status[31:30] : 2'b11) : 2'b00;
 	end
 end
 
-//wire       mmc_reset = (img_mounted[1] & !status[33:32]);
-wire       mmc_reset = img_mounted[1];
-
-wire       mmc_sel;
-wire [7:0] mmc_dout;
-wire       mmc_mem_en;
-wire       mmc_rom_en;
-wire       mmc_ram_en;
-wire [3:0] mmc_ram_bank;
-wire       mmc_ready;
+assign mmc_mode   = r_mmc_mode;
+//assign mmc_reset = (img_mounted[1] & !status[33:32]);
+assign mmc_reset  = img_mounted[1];
+assign mmc_mem_en = 1'b0;
 
 divmmc divmmc
 (
 	.*,
 	.disable_pagein(tape_loaded),
-	.mode(mmc_mode), //00-off, 01-divmmc, 10-zxmmc, 11-divmmc+esxdos
+	.mode(r_mmc_mode), //00-off, 01-divmmc, 10-zxmmc, 11-divmmc+esxdos
 	.din(cpu_dout),
 	.dout(mmc_dout),
 	.active_io(mmc_sel),
@@ -2205,7 +2256,8 @@ sd_card sd_card
 //assign SD_SCK  = sdclk  & ~vsd_sel;
 //assign SD_MOSI = sdmosi & ~vsd_sel;
 
-reg sd_act;
+reg r_sd_act;
+assign sd_act = r_sd_act;
 always @(posedge clk_sys) begin
 	reg old_mosi, old_miso;
 	integer timeout = 0;
@@ -2213,10 +2265,10 @@ always @(posedge clk_sys) begin
 	old_mosi <= sdmosi;
 	old_miso <= sdmiso;
 
-	sd_act <= 0;
+	r_sd_act <= 0;
 	if(timeout < 1000000) begin
 		timeout <= timeout + 1;
-		sd_act <= 1;
+		r_sd_act <= 1;
 	end
 
 	if((old_mosi ^ sdmosi) || (old_miso ^ sdmiso)) timeout <= 0;
@@ -2224,30 +2276,35 @@ end
 
 
 ///////////////////   FDC   ///////////////////
-reg         plusd_en;
-reg         plusd_mem;
-wire        plusd_ena = plusd_stealth ? plusd_mem : plusd_en;
+reg         r_plusd_en;
+reg         r_plusd_mem;
+assign      plusd_en  = r_plusd_en;
+assign      plusd_mem = r_plusd_mem;
+wire        plusd_ena = plusd_stealth ? r_plusd_mem : r_plusd_en;
 wire        fdd_sel2 = plusd_ena & &addr[7:5] & ~addr[2] & &addr[1:0];
 
-reg         trdos_en;
+reg         r_trdos_en;
+assign      trdos_en = r_trdos_en;
 wire  [7:0] wd_dout;
 wire        fdd_rd;
-reg         fdd_ready;
+reg         r_fdd_ready;
+assign      fdd_ready = r_fdd_ready;
 reg         fdd_drive1;
 reg         fdd_side;
 reg         fdd_reset;
 wire        fdd_intrq;
 wire        fdd_drq;
-wire        fdd_sel  = trdos_en & addr[2] & addr[1];
+wire        fdd_sel  = r_trdos_en & addr[2] & addr[1];
 reg         fdd_ro;
-wire  [7:0] wdc_dout = (addr[7] & ~plusd_en) ? {fdd_intrq, fdd_drq, 6'h3F} : wd_dout;
+wire  [7:0] wdc_dout = (addr[7] & ~r_plusd_en) ? {fdd_intrq, fdd_drq, 6'h3F} : wd_dout;
 
-reg         plus3_fdd_ready;
+reg         r_plus3_fdd_ready;
+assign      plus3_fdd_ready = r_plus3_fdd_ready;
 wire        plus3_fdd = ~addr[1] & addr[13] & ~addr[14] & ~addr[15] & plus3 & ~page_disable;
 wire [7:0]  u765_dout;
 
-wire  [7:0] fdc_dout = plus3_fdd ? u765_dout : wdc_dout; 
-wire        fdc_sel  = fdd_sel | fdd_sel2 | plus3_fdd;
+assign      fdc_dout = plus3_fdd ? u765_dout : wdc_dout; 
+assign      fdc_sel  = fdd_sel | fdd_sel2 | plus3_fdd;
 
 //
 // current +D implementation notes:
@@ -2260,92 +2317,58 @@ wire        fdc_sel  = fdd_sel | fdd_sel2 | plus3_fdd;
 //
 wire        plusd_stealth = 1;
 
-// read video page.
-// available for MF128 and PlusD(patched).
-wire        portBF = mf128_port & addr[7] & (mf128_mem | plusd_mem);
-
 always @(posedge clk_sys) begin
 	reg old_wr, old_rd;
 	reg old_mounted;
 	reg old_m1;
 
-	if(cold_reset) {plus3_fdd_ready, fdd_ready, plusd_en} <= 0;
-	if(reset)      {plusd_mem, trdos_en} <= 0;
+	if(cold_reset) {r_plus3_fdd_ready, r_fdd_ready, r_plusd_en} <= 0;
+	if(reset)      {r_plusd_mem, r_trdos_en} <= 0;
 
 	old_mounted <= img_mounted[0];
 	if(~old_mounted & img_mounted[0]) begin
 		fdd_ro    <= img_readonly;
 
 	   //Only TRDs on +3
-		//fdd_ready <= (((ioctl_id == 'h101) & plus3) | ~plus3) && (img_size != 0);
-		//plusd_en  <= ((ioctl_id != 'h101) & ~plus3) && (img_size != 0);
-		fdd_ready <= ((!ioctl_index_sys[7:6] & plus3) | ~plus3) && (img_size != 0);
-		plusd_en  <= (|ioctl_index_sys[7:6] & ~plus3) && (img_size != 0);
+		//r_fdd_ready <= (((ioctl_id == 'h101) & plus3) | ~plus3) && (img_size != 0);
+		//r_plusd_en  <= ((ioctl_id != 'h101) & ~plus3) && (img_size != 0);
+		r_fdd_ready <= ((!ioctl_index_sys[7:6] & plus3) | ~plus3) && (img_size != 0);
+		r_plusd_en  <= (|ioctl_index_sys[7:6] & ~plus3) && (img_size != 0);
 		//DSK only for +3
-		plus3_fdd_ready <= (plus3 & (ioctl_index_sys[7:6] == 2)) && (img_size != 0);
-		//plus3_fdd_ready <= (plus3 & (ioctl_id == 'h100)) && (img_size != 0);
+		r_plus3_fdd_ready <= (plus3 & (ioctl_index_sys[7:6] == 2)) && (img_size != 0);
+		//r_plus3_fdd_ready <= (plus3 & (ioctl_id == 'h100)) && (img_size != 0);
 	end
 
 	old_rd <= io_rd;
 	old_wr <= io_wr;
 	old_m1 <= m1;
 
-	psg_reset <= m1 && (addr == 'h66); // reset AY upon NMI.
-
-	if(plusd_en) begin
-		trdos_en <= 0;
+	if(r_plusd_en) begin
+		r_trdos_en <= 0;
 		if(~old_wr & io_wr  & (addr[7:0] == 'hEF) & plusd_ena) {fdd_side, fdd_drive1} <= {cpu_dout[7], cpu_dout[1:0] != 2};
-		if(~old_wr & io_wr  & (addr[7:0] == 'hE7)) plusd_mem <= 0;
-		if(~old_rd & io_rd  & (addr[7:0] == 'hE7) & ~plusd_stealth) plusd_mem <= 1;
-		if(~old_m1 & m1 & ((addr == 'h08) | (addr == 'h3A) | (~mod[0] & ~&mmc_mode & (addr == 'h66)))) plusd_mem <= 1;
+		if(~old_wr & io_wr  & (addr[7:0] == 'hE7)) r_plusd_mem <= 0;
+		if(~old_rd & io_rd  & (addr[7:0] == 'hE7) & ~plusd_stealth) r_plusd_mem <= 1;
+		if(~old_m1 & m1 & ((addr == 'h08) | (addr == 'h3A) | (~mod[0] & ~&r_mmc_mode & (addr == 'h66)))) r_plusd_mem <= 1;
 	end else begin
-		plusd_mem <= 0;
+		r_plusd_mem <= 0;
 		if(~old_wr & io_wr & fdd_sel & addr[7]) {fdd_side, fdd_reset, fdd_drive1} <= {~cpu_dout[4], ~cpu_dout[2], !cpu_dout[1:0]};
 		if(m1 && ~old_m1) begin
-			if(addr[15:14]) trdos_en <= 0;
-				else if((addr[13:8] == 'h3D) & active_48_rom & ~&mmc_mode) trdos_en <= 1;				
-				//else if(~mod[0] & (addr == 'h66)) trdos_en <= 1;
+			if(addr[15:14]) r_trdos_en <= 0;
+				else if((addr[13:8] == 'h3D) & active_48_rom & ~&r_mmc_mode) r_trdos_en <= 1;				
+				//else if(~mod[0] & (addr == 'h66)) r_trdos_en <= 1;
 		end
 	end
 end
-
-
-wire        sd_rd_mmc;
-wire        sd_wr_mmc;
-wire [31:0] sd_lba_mmc;
-wire [7:0]  sd_buff_din_mmc;
-
-wire 			sd_rd_plus3;
-wire 			sd_wr_plus3;
-wire [31:0] sd_lba_plus3;
-wire [7:0]  sd_buff_din_plus3;
-
-wire 			sd_rd_wd;
-wire 			sd_wr_wd;
-wire [31:0] sd_lba_wd;
-wire [7:0]  sd_buff_din_wd;
-
-wire [31:0] sd_lba[2] = '{plus3_fdd_ready ? sd_lba_plus3 : sd_lba_wd, sd_lba_mmc};
-wire  [1:0] sd_rd = {sd_rd_mmc, plus3_fdd_ready ? sd_rd_plus3 : sd_rd_wd};
-wire  [1:0] sd_wr = {sd_wr_mmc, plus3_fdd_ready ? sd_wr_plus3 : sd_wr_wd};
-wire  [1:0] sd_ack;
-reg  [8:0] sd_buff_addr;
-wire  [7:0] sd_buff_dout;
-wire  [7:0] sd_buff_din[2] = '{plus3_fdd_ready ? sd_buff_din_plus3 : sd_buff_din_wd, sd_buff_din_mmc};
-wire        sd_buff_wr;
-reg  [1:0] img_mounted;
-reg [63:0] img_size;
-reg        img_readonly;
 
 wd1793 #(1) wd1793
 (
 	.clk_sys(clk_sys),
 	.ce(ce_wd1793),
-	.reset((fdd_reset & ~plusd_en) | reset),
+	.reset((fdd_reset & ~r_plusd_en) | reset),
 	.io_en((fdd_sel2 | (fdd_sel & ~addr[7])) & ~nIORQ & nM1),
 	.rd(~nRD),
 	.wr(~nWR),
-	.addr(plusd_en ? addr[4:3] : addr[6:5]),
+	.addr(r_plusd_en ? addr[4:3] : addr[6:5]),
 	.din(cpu_dout),
 	.dout(wd_dout),
 	.drq(fdd_drq),
@@ -2365,11 +2388,11 @@ wd1793 #(1) wd1793
 
 	.wp(fdd_ro),
 
-	.size_code(plusd_en ? 3'd4 : 3'd1),
+	.size_code(r_plusd_en ? 3'd4 : 3'd1),
 	//.layout(ioctl_id == 'h103),   // 0 = Track-Side-Sector, 1 - Side-Track-Sector
 	.layout(ioctl_index_sys[7:6] == 1),
 	.side(fdd_side),
-	.ready(fdd_drive1 & fdd_ready),
+	.ready(fdd_drive1 & r_fdd_ready),
 
 	.input_active(0),
 	.input_addr(0),
@@ -2402,7 +2425,7 @@ u765 #(20'd1800,1) u765
 	.ce(ce_u765),
 	.reset(reset),
 	.a0(addr[12]),
-	.ready(plus3_fdd_ready),
+	.ready(r_plus3_fdd_ready),
 	.motor(motor_plus3),
 	.available(2'b01),
 	.fast(1),
@@ -2434,6 +2457,42 @@ u765 #(20'd1800,1) u765
 	.debug_image_track_offsets_in(debug_image_track_offsets_in),
 	.debug_i_sector_size(debug_i_sector_size)*/
 );
+end else begin : gen_no_disk_subsystem
+assign mmc_mode        = 2'b00;
+assign mmc_reset       = 1'b0;
+assign mmc_sel         = 1'b0;
+assign mmc_dout        = 8'hFF;
+assign mmc_mem_en      = 1'b0;
+assign mmc_rom_en      = 1'b0;
+assign mmc_ram_en      = 1'b0;
+assign mmc_ram_bank    = 4'd0;
+assign mmc_ready       = 1'b1;
+assign sd_act          = 1'b0;
+
+assign plusd_en        = 1'b0;
+assign plusd_mem       = 1'b0;
+assign trdos_en        = 1'b0;
+assign fdd_ready       = 1'b0;
+assign plus3_fdd_ready = 1'b0;
+assign fdc_dout        = 8'hFF;
+assign fdc_sel         = 1'b0;
+
+assign sd_rd_mmc       = 1'b0;
+assign sd_wr_mmc       = 1'b0;
+assign sd_lba_mmc      = 32'd0;
+assign sd_buff_din_mmc = 8'd0;
+
+assign sd_rd_plus3       = 1'b0;
+assign sd_wr_plus3       = 1'b0;
+assign sd_lba_plus3      = 32'd0;
+assign sd_buff_din_plus3 = 8'd0;
+
+assign sd_rd_wd        = 1'b0;
+assign sd_wr_wd        = 1'b0;
+assign sd_lba_wd       = 32'd0;
+assign sd_buff_din_wd  = 8'd0;
+end
+endgenerate
 
 wire [1:0] sd_sector_request;
 sector_request_port sector_requests (

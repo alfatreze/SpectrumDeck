@@ -13,6 +13,19 @@ static bool index_read_adapter(void *ctx, uint32_t offset, void *out, uint32_t n
     return sh->plat.slot_read(sh->plat.slot_ctx, SD_SLOT_INDEX, offset, out, n);
 }
 
+static void append_str(char *dst, uint32_t cap, const char *src) {
+    if (!dst || !src || cap == 0u) {
+        return;
+    }
+    uint32_t len = (uint32_t)sd_strlen(dst);
+    uint32_t i = 0u;
+    while (src[i] != '\0' && len + i + 1u < cap) {
+        dst[len + i] = src[i];
+        i++;
+    }
+    dst[len + i] = '\0';
+}
+
 static void fmt_u32_2(char *dst, uint32_t v) {
     dst[0] = (char)('0' + ((v / 10u) % 10u));
     dst[1] = (char)('0' + (v % 10u));
@@ -83,6 +96,55 @@ static const sd_catalog_game *selected_game(const sd_shell *sh) {
     return &sh->page.rows[rel];
 }
 
+void sd_shell_read_cat_str(const sd_shell *sh, uint32_t off, char *dst, uint32_t cap) {
+    if (dst && cap > 0u) {
+        dst[0] = '\0';
+    }
+    if (!sh || !sh->has_catalog || !sh->cat.read || !dst || cap <= 1u || off >= sh->cat.string_bytes) {
+        return;
+    }
+    uint32_t avail = sh->cat.string_bytes - off;
+    if (avail > cap - 1u) {
+        avail = cap - 1u;
+    }
+    if (avail > 256u) {
+        avail = 256u;
+    }
+    if (avail == 0u || !sh->cat.read(sh->cat.context, sh->cat.string_offset + off, dst, avail)) {
+        dst[0] = '\0';
+        return;
+    }
+    uint32_t len = 0u;
+    while (len < avail && dst[len] != '\0') {
+        len++;
+    }
+    if (len == avail) {
+        uint32_t end = len;
+        uint32_t cont = 0u;
+        while (end > 0u && (((uint8_t)dst[end - 1u] & 0xC0u) == 0x80u)) {
+            end--;
+            cont++;
+        }
+        if (end > 0u && (uint8_t)dst[end - 1u] >= 0xC0u) {
+            uint8_t lead = (uint8_t)dst[end - 1u];
+            uint32_t need = 0u;
+            if ((lead & 0xE0u) == 0xC0u) {
+                need = 1u;
+            } else if ((lead & 0xF0u) == 0xE0u) {
+                need = 2u;
+            } else if ((lead & 0xF8u) == 0xF0u) {
+                need = 3u;
+            }
+            if (cont < need || need == 0u) {
+                len = end - 1u;
+            }
+        } else if (cont > 0u) {
+            len = end;
+        }
+    }
+    dst[len] = '\0';
+}
+
 static void load_collection_label(sd_shell *sh) {
     if (!sh->has_catalog || !sh->cat.has_nav || sh->active_collection == 0u) {
         sd_memcpy(sh->collection_label, "ALL GAMES", 10u);
@@ -94,23 +156,29 @@ static void load_collection_label(sd_shell *sh) {
         sd_memcpy(sh->collection_label, "ALL GAMES", 10u);
         return;
     }
-    uint8_t buf[24];
-    uint32_t avail = sh->cat.string_bytes > off ? sh->cat.string_bytes - off : 0u;
-    if (avail > sizeof(buf) - 1u) {
-        avail = sizeof(buf) - 1u;
-    }
-    if (avail > 0u && sh->cat.read(sh->cat.context, sh->cat.string_offset + off, buf, avail)) {
-        uint32_t len = 0u;
-        while (len < avail && buf[len] != 0u) {
-            sh->collection_label[len] = (char)buf[len];
-            len++;
-        }
-        sh->collection_label[len] = '\0';
-        if (len > 0u) {
-            return;
-        }
+    sd_shell_read_cat_str(sh, off, sh->collection_label, sizeof(sh->collection_label));
+    if (sh->collection_label[0] != '\0') {
+        return;
     }
     sd_memcpy(sh->collection_label, "COLLECTION", 11u);
+}
+
+static void load_selected_release(sd_shell *sh, const sd_catalog_game *g, uint16_t rel_off) {
+    if (!g || g->releases == 0u) {
+        sh->has_release = false;
+        sh->sel_rel_label[0] = '\0';
+        return;
+    }
+    if (rel_off >= g->releases) {
+        rel_off = 0u;
+    }
+    sh->sel_rel_offset = rel_off;
+    sh->has_release = (sd_catalog_get_release(&sh->cat, g->first_release + rel_off, &sh->sel_release) == SD_CAT_OK);
+    if (sh->has_release) {
+        sd_shell_read_cat_str(sh, sh->sel_release.label_offset, sh->sel_rel_label, sizeof(sh->sel_rel_label));
+    } else {
+        sh->sel_rel_label[0] = '\0';
+    }
 }
 
 static bool game_matches_filter(const sd_shell *sh, const sd_catalog_game *g) {
@@ -199,10 +267,21 @@ static void sync_selection_assets(sd_shell *sh, bool allow_defer, bool allow_cac
         sh->cover_loading = false;
         sh->has_cover = false;
         sh->has_release = false;
+        sh->sel_rel_offset = 0u;
+        sh->sel_details[0] = '\0';
+        sh->sel_rel_label[0] = '\0';
         sh->cover_reveal = 8u;
         sd_vw_clear_cover_key(&sh->vm);
         sd_gfx_clear_cover_palette(&sh->gfx);
         return;
+    }
+
+    uint16_t def_off = (g->default_release < g->releases) ? g->default_release : 0u;
+    sh->sel_rel_offset = def_off;
+    if (g->details_bytes > 0u) {
+        sd_shell_read_cat_str(sh, g->details_offset, sh->sel_details, sizeof(sh->sel_details));
+    } else {
+        sh->sel_details[0] = '\0';
     }
 
     uint32_t rel_row = sh->sel_index - sh->page.first;
@@ -210,12 +289,17 @@ static void sync_selection_assets(sd_shell *sh, bool allow_defer, bool allow_cac
         sh->sel_release = sh->page_releases[rel_row];
         sh->has_release = true;
     } else {
-        uint32_t rel_idx = g->first_release + g->default_release;
+        uint32_t rel_idx = g->first_release + def_off;
         sh->has_release = (sd_catalog_get_release(&sh->cat, rel_idx, &sh->sel_release) == SD_CAT_OK);
         if (sh->has_release && rel_row < SD_CATALOG_PAGE_ROWS) {
             sh->page_releases[rel_row] = sh->sel_release;
             sh->page_rel_valid[rel_row] = true;
         }
+    }
+    if (sh->has_release) {
+        sd_shell_read_cat_str(sh, sh->sel_release.label_offset, sh->sel_rel_label, sizeof(sh->sel_rel_label));
+    } else {
+        sh->sel_rel_label[0] = '\0';
     }
 
     sh->cover_loading = false;
@@ -430,6 +514,9 @@ static void prepare_loading_curtain(sd_shell *sh, const uint8_t game_id[16], con
 static void try_launch_guest(sd_shell *sh) {
     sh->launch_game = false;
     sh->launch_status[0] = '\0';
+    sh->active_first_release = 0u;
+    sh->active_release_count = 0u;
+    sh->active_release_idx = 0u;
     sd_shell_load_game_controls(sh, 0xFFFFFFFFu, NULL);
     if (sh->plat.check_boot_rom) {
         sh->has_boot_rom = sh->plat.check_boot_rom(sh->plat.slot_ctx);
@@ -505,6 +592,9 @@ static void try_launch_selected(sd_shell *sh) {
     sh->launch_model = (model_ovr != 0u) ? (uint16_t)model_ovr : sh->sel_release.model;
     sh->launch_format = sh->sel_release.format;
     sh->launch_bytes = sh->sel_release.bytes;
+    sh->active_first_release = g ? g->first_release : 0u;
+    sh->active_release_count = g ? g->releases : 0u;
+    sh->active_release_idx = sh->sel_rel_offset;
     prepare_loading_curtain(sh, g ? g->id : NULL, g ? g->title : "ZX Spectrum");
     sh->launch_requested = true;
 }
@@ -806,14 +896,40 @@ static void details_render(void *ctx, uint32_t dirty) {
         if (sd_save_profile_has_overrides(prof)) {
             sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 212, 78, 96u, SD_COL_BLUE, "[Custom]");
         }
-        sd_font_draw_wrapped(&sh->fonts, &sh->gfx, SD_FONT_12R, 106, 102, 198u, 16u, 5u,
-                             SD_COL_MUTED_PAPER, sh->sel_release.path);
+        const char *desc = (sh->sel_details[0] != '\0') ? sh->sel_details : sh->sel_release.path;
+        if (g && g->releases > 1u) {
+            char sel_row[64];
+            char num[12];
+            sel_row[0] = '\0';
+            append_str(sel_row, sizeof(sel_row), "< ");
+            fmt_u32_dec(num, (uint32_t)sh->sel_rel_offset + 1u);
+            append_str(sel_row, sizeof(sel_row), num);
+            append_str(sel_row, sizeof(sel_row), "/");
+            fmt_u32_dec(num, (uint32_t)g->releases);
+            append_str(sel_row, sizeof(sel_row), num);
+            append_str(sel_row, sizeof(sel_row), " ");
+            append_str(sel_row, sizeof(sel_row), sh->sel_rel_label[0] ? sh->sel_rel_label : "Side");
+            append_str(sel_row, sizeof(sel_row), " >");
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12B, 106, 98, 198u, SD_COL_BLUE, sel_row);
+            sd_font_draw_wrapped(&sh->fonts, &sh->gfx, SD_FONT_12R, 106, 118, 198u, 15u, 5u,
+                                 SD_COL_MUTED_PAPER, desc);
+        } else {
+            sd_font_draw_wrapped(&sh->fonts, &sh->gfx, SD_FONT_12R, 106, 102, 198u, 15u, 6u,
+                                 SD_COL_MUTED_PAPER, desc);
+        }
+        if (sh->sel_details[0] != '\0') {
+            sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 214, 292u,
+                              SD_COL_MUTED_PAPER, sh->sel_release.path);
+        }
     } else {
         sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 106, 102, 198u, SD_COL_MUTED_PAPER,
                           "Release file info unavailable");
     }
     if (sh->launch_status[0] != '\0') {
         sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 236, 292u, SD_COL_RED, sh->launch_status);
+    } else if (g && g->releases > 1u) {
+        sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 236, 292u, SD_COL_MUTED_PAPER,
+                          "Left/Right Side  X Settings  Y Controls");
     } else {
         sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 236, 292u, SD_COL_MUTED_PAPER,
                           "X customizes game, Y maps controls.");
@@ -825,6 +941,19 @@ static void details_render(void *ctx, uint32_t dirty) {
 
 static bool details_input(void *ctx, uint32_t btn) {
     sd_shell *sh = (sd_shell *)ctx;
+    if (btn & (SD_BTN_LEFT | SD_BTN_RIGHT)) {
+        const sd_catalog_game *g = selected_game(sh);
+        if (g && g->releases > 1u) {
+            uint16_t cur = (sh->sel_rel_offset < g->releases) ? sh->sel_rel_offset : 0u;
+            uint16_t next_off = (btn & SD_BTN_LEFT)
+                ? (uint16_t)((cur + g->releases - 1u) % g->releases)
+                : (uint16_t)((cur + 1u) % g->releases);
+            sh->launch_status[0] = '\0';
+            load_selected_release(sh, g, next_off);
+            sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+            return true;
+        }
+    }
     if (btn & SD_BTN_B) {
         sh->launch_status[0] = '\0';
         sd_vw_back(&sh->vm, sh);

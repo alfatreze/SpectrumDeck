@@ -121,6 +121,7 @@ AUDIO_FX_RTL_FILES = [
 
 SAVESTATE_RTL_FILES = [
     'src/fpga/apf/common.v',
+    'src/fpga/core/reset_release.sv',
     'src/fpga/core/cdc_mailbox.sv',
     'src/fpga/core/sd_savestate_engine.sv',
     'tests/sim/tb_sd_savestate.sv',

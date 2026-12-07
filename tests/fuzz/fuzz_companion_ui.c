@@ -522,11 +522,17 @@ int main(int argc, char **argv) {
     assert(gout.kempston_bits == 0u);
     assert(!sd_shell_step_live(&sh, 0u, 4400u, &gout));
 
-    /* Step to Quick Save (row 4), Quick Load (row 5), then Virtual Keyboard (row 6) */
+    /* Step to Swap Tape (row 4), cycle target, then Quick Save (row 5), Quick Load (row 6), Virtual Keyboard (row 7) */
     for (int i = 0; i < 4; i++) {
         assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4410u + (uint32_t)(i * 20), &gout));
         assert(!sd_shell_step_live(&sh, 0u, 4420u + (uint32_t)(i * 20), &gout));
     }
+    assert(sh.tray_sel == 4u && sh.swap_target_idx == 1u);
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4482u, &gout));
+    assert(sh.swap_target_idx == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4484u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4486u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4488u, &gout));
     assert(!sd_shell_step_live(&sh, SD_BTN_A, 4490u, &gout));
     assert(sh.pending_savestate_op == 1u);
     sh.pending_savestate_op = 0u;

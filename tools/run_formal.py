@@ -129,6 +129,8 @@ def run_bmc():
         extra_files=(
             '../../../src/fpga/apf/common.v',
             '../m4_save_cdc/bram_stub.sv',
+            '../../../src/fpga/core/reset_release.sv',
+            '../reset_release/reset_release_formal.svh',
             '../../../src/fpga/core/cdc_mailbox.sv',
             '../cdc_mailbox/cdc_mailbox_formal.svh',
         ),

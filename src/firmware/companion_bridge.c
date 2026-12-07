@@ -179,6 +179,9 @@ void sd_fw_step(unsigned int pad_now, unsigned int now_ms, sd_fw_step_result *re
         res->stop_to_library = 0;
         res->send_fkey = 0u;
         res->savestate_op = 0u;
+        res->tape_swap_requested = 0;
+        res->swap_ioctl_index = 0u;
+        res->swap_bytes = 0u;
     }
 
     sd_guest_input_out guest_out;
@@ -219,6 +222,12 @@ void sd_fw_step(unsigned int pad_now, unsigned int now_ms, sd_fw_step_result *re
             res->savestate_op = (unsigned char)g_companion_shell.pending_savestate_op;
             g_companion_shell.pending_savestate_op = 0u;
         }
+        if (g_companion_shell.pending_tape_swap) {
+            res->tape_swap_requested = 1;
+            res->swap_ioctl_index = (unsigned int)g_companion_shell.swap_ioctl_index;
+            res->swap_bytes = (unsigned int)g_companion_shell.swap_bytes;
+            g_companion_shell.pending_tape_swap = false;
+        }
     }
 }
 
@@ -229,6 +238,10 @@ void sd_fw_get_active_game_id(unsigned char out[16]) {
 
 void sd_fw_notify_savestate(unsigned int op, int ok) {
     sd_shell_notify_savestate(&g_companion_shell, (uint8_t)op, ok != 0);
+}
+
+void sd_fw_notify_tape_swap(int ok) {
+    sd_shell_notify_tape_swap(&g_companion_shell, ok != 0);
 }
 
 void sd_fw_stop_to_library(void) {

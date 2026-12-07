@@ -67,12 +67,13 @@ typedef struct {
     uint8_t id[16];
     char title[256];
     uint32_t first_release, collection_mask, art_offset, art_bytes;
+    uint32_t details_offset, details_bytes;
     uint16_t releases, default_release;
 } sd_catalog_game;
 typedef struct {
     uint8_t sha256[32];
     char path[256];
-    uint32_t bytes;
+    uint32_t bytes, label_offset;
     uint16_t format, model;
 } sd_catalog_release;
 #define SD_CATALOG_PAGE_ROWS 5

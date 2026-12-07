@@ -332,6 +332,7 @@ sd_catalog_result sd_catalog_get_page(sd_catalog *c,uint32_t first,sd_catalog_pa
         if(result!=SD_CAT_OK || bytes!=u32(g+52))return result==SD_CAT_OK?SD_CAT_INVALID:result;
         row->first_release=u32(g+28);row->releases=u16(g+32);row->default_release=u16(g+44);
         row->art_offset=u32(g+36);row->art_bytes=u32(g+40);row->collection_mask=u32(g+48);
+        row->details_offset=u32(g+24);row->details_bytes=u32(g+52);
     }
     page->count=(uint8_t)count;return SD_CAT_OK;
 }
@@ -362,6 +363,7 @@ sd_catalog_result sd_catalog_get_release(sd_catalog *c,uint32_t index,sd_catalog
     result=string_at(c,u32(record+68),4096,0,0,0);if(result!=SD_CAT_OK)return result;
     for(unsigned i=0;i<32;i++)release->sha256[i]=record[i];
     release->bytes=u32(record+36);release->format=u16(record+40);release->model=u16(record+42);
+    release->label_offset=u32(record+68);
     return SD_CAT_OK;
 }
 void sd_catalog_cache_clear(sd_catalog_page_cache *cache) {cache->valid=false;}
@@ -450,6 +452,7 @@ sd_catalog_result sd_catalog_release_step(sd_catalog_release_read *r,uint32_t bu
             else {
                 for(unsigned i=0;i<32;i++)r->out->sha256[i]=r->record[i];
                 r->out->bytes=u32(r->record+36);r->out->format=u16(r->record+40);r->out->model=u16(r->record+42);
+                r->out->label_offset=u32(r->record+68);
                 return release_finish(r,SD_CAT_OK);
             }
         }
@@ -514,6 +517,7 @@ sd_catalog_result sd_catalog_page_step(sd_catalog_page_read *p,uint32_t budget) 
                 row->first_release=u32(p->record+28);row->releases=u16(p->record+32);
                 row->default_release=u16(p->record+44);row->art_offset=u32(p->record+36);
                 row->art_bytes=u32(p->record+40);row->collection_mask=u32(p->record+48);
+                row->details_offset=u32(p->record+24);row->details_bytes=u32(p->record+52);
                 p->row++;p->phase=p->row<p->total?P_RECORD:P_RECHECK;
             }
             continue;

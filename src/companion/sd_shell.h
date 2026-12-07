@@ -153,6 +153,17 @@ typedef struct {
     uint8_t active_ctl_scheme;
     uint8_t radial_sel;
     uint8_t pending_savestate_op;
+    uint16_t sel_rel_offset;
+    char sel_details[224];
+    char sel_rel_label[40];
+    uint32_t active_first_release;
+    uint16_t active_release_count;
+    uint16_t active_release_idx;
+    uint16_t swap_target_idx;
+    char swap_rel_label[32];
+    bool pending_tape_swap;
+    uint8_t swap_ioctl_index;
+    uint32_t swap_bytes;
 } sd_shell;
 
 void sd_shell_load_game_controls(sd_shell *sh, uint32_t game_index, const uint8_t game_id[16]);
@@ -176,5 +187,8 @@ void sd_shell_open_settings(sd_shell *sh, uint8_t scope, uint8_t return_view);
 sd_global_settings sd_shell_effective_settings(const sd_shell *sh, uint8_t *out_model_override);
 void sd_shell_stop_to_library(sd_shell *sh);
 bool sd_shell_step_live(sd_shell *sh, uint32_t pad_now, uint32_t now_ms, sd_guest_input_out *out_guest);
+void sd_shell_read_cat_str(const sd_shell *sh, uint32_t off, char *dst, uint32_t cap);
+void sd_shell_refresh_swap_label(sd_shell *sh);
+void sd_shell_notify_tape_swap(sd_shell *sh, bool ok);
 
 #endif

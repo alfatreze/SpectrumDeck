@@ -45,19 +45,21 @@ set_multicycle_path -from $t80_u0_regs -to $t80_u0_regs -hold 1
 
 # PROVED-BY: tests/formal/ce_cadence/ce_cadence.sby (ce_wd1793 >= 2 clk_sys cycles via turbo[0]==1)
 # Scoped strictly to ce-gated wd1793 internal registers; excludes raw clk_sys sbuf, edsk_rtl_0, layout_r*, and reset.
-set wd_ce_from [get_registers {ic|wd1793|disk_track* ic|wd1793|edsk_addr* ic|wd1793|state[*] ic|wd1793|wait_time[*]}]
-set wd_ce_to   [get_registers {ic|wd1793|edsk_addr* ic|wd1793|state[*] ic|wd1793|wait_time[*]}]
-if {[get_collection_size $wd_ce_from] == 0 || [get_collection_size $wd_ce_to] == 0} { error "Missing wd1793 ce-gated registers" }
-set_multicycle_path -from $wd_ce_from -to $wd_ce_to -setup 2
-set_multicycle_path -from $wd_ce_from -to $wd_ce_to -hold 1
+set wd_ce_from [get_registers -nowarn {ic|gen_disk_subsystem|wd1793|disk_track* ic|gen_disk_subsystem|wd1793|edsk_addr* ic|gen_disk_subsystem|wd1793|state[*] ic|gen_disk_subsystem|wd1793|wait_time[*]}]
+set wd_ce_to   [get_registers -nowarn {ic|gen_disk_subsystem|wd1793|edsk_addr* ic|gen_disk_subsystem|wd1793|state[*] ic|gen_disk_subsystem|wd1793|wait_time[*]}]
+if {[get_collection_size $wd_ce_from] > 0 && [get_collection_size $wd_ce_to] > 0} {
+    set_multicycle_path -from $wd_ce_from -to $wd_ce_to -setup 2
+    set_multicycle_path -from $wd_ce_from -to $wd_ce_to -hold 1
+}
 
 # PROVED-BY: tests/formal/ce_cadence/ce_cadence.sby (ce_u765 >= 2 clk_sys cycles via turbo[0]==1)
 # Scoped strictly to ce-gated u765 internal registers; excludes raw clk_sys sbuf,
 # image_track_offsets, buff_wait, img_mounted (i_current_sector_pos), and reset paths.
-set u765_ce_regs [remove_from_collection [get_registers {ic|u765|i_* ic|u765|state[*] ic|u765|pcn[*] ic|u765|ncn[*] ic|u765|status[*]}] [get_registers -nowarn {ic|u765|i_current_sector_pos*}]]
-if {[get_collection_size $u765_ce_regs] == 0} { error "Missing u765 ce-gated registers" }
-set_multicycle_path -from $u765_ce_regs -to $u765_ce_regs -setup 2
-set_multicycle_path -from $u765_ce_regs -to $u765_ce_regs -hold 1
+set u765_ce_regs [remove_from_collection [get_registers -nowarn {ic|gen_disk_subsystem|u765|i_* ic|gen_disk_subsystem|u765|state[*] ic|gen_disk_subsystem|u765|pcn[*] ic|gen_disk_subsystem|u765|ncn[*] ic|gen_disk_subsystem|u765|status[*]}] [get_registers -nowarn {ic|gen_disk_subsystem|u765|i_current_sector_pos*}]]
+if {[get_collection_size $u765_ce_regs] > 0} {
+    set_multicycle_path -from $u765_ce_regs -to $u765_ce_regs -setup 2
+    set_multicycle_path -from $u765_ce_regs -to $u765_ce_regs -hold 1
+}
 
 # Removed unsound legacy MCPs/false-paths after M0 Step 1 RTL audit (raw clk_sys/clk_aud updates):
 # ic|tape|*, ic|wd1793|sbuf|*, ic|wd1793|edsk_rtl_0|*, ic|wd1793|layout_r*, ic|wd1793|s_seekerr,
@@ -173,17 +175,23 @@ set m4_save_sync_dst [get_registers {ic|u_save_bram|u_sync_allcomplete|stage_1[0
 if {[get_collection_size $m4_save_sync_dst] != 2} { error "Expected two m4_save_bram synch_3 stage_1[0] flops" }
 set_false_path -from [get_clocks {clk_74a}] -to $m4_save_sync_dst
 
+# PROVED-BY: tests/formal/reset_release/reset_release.sby (savestate clk_sys mailbox reset release)
+set ss_reset_clear [get_pins {ic|u_savestate|u_ss_sys_release|release_pipe*|clrn}]
+if {[get_collection_size $ss_reset_clear] != 3} { error "Expected three u_savestate reset release clear pins" }
+set_false_path -to $ss_reset_clear
+
 # PROVED-BY: tests/formal/savestate_cdc/savestate_cdc.sby (toggle-ack CDC + 3-stage synch_3 across clk_74a <-> clk_sys)
-set ss_to_sys_sync [get_registers {ic|u_savestate|u_sync_pll_sys|stage_1[0] ic|u_savestate|u_sync_start_req|stage_1[0] ic|u_savestate|u_sync_load_req|stage_1[0] ic|u_savestate|u_sync_wr_empty|stage_1[0]}]
+set ss_to_sys_sync [get_registers {ic|u_savestate|u_sync_start_req|stage_1[0] ic|u_savestate|u_sync_load_req|stage_1[0] ic|u_savestate|u_sync_wr_empty|stage_1[0]}]
+set ss_to_74_src   [get_registers {ic|u_savestate|done_tgl_sys ic|u_savestate|rd_ack_tgl_sys}]
 set ss_to_74_sync  [get_registers {ic|u_savestate|u_sync_done_tgl|stage_1[0] ic|u_savestate|u_sync_rd_ack|stage_1[0]}]
-if {[get_collection_size $ss_to_sys_sync] != 4 || [get_collection_size $ss_to_74_sync] != 2} { error "Expected six u_savestate synch_3 stage_1[0] flops" }
+if {[get_collection_size $ss_to_sys_sync] != 3 || [get_collection_size $ss_to_74_src] != 2 || [get_collection_size $ss_to_74_sync] != 2} { error "Expected u_savestate synch_3 CDC endpoints" }
 set_false_path -from [get_clocks {clk_74a}] -to $ss_to_sys_sync
-set_false_path -from [get_clocks {clk_sys}] -to $ss_to_74_sync
+set_false_path -from $ss_to_74_src -to $ss_to_74_sync
 set ss_done_err_src [get_registers {ic|u_savestate|done_err_sys}]
-set ss_done_dst     [get_registers {ic|u_savestate|savestate_start_ok ic|u_savestate|savestate_start_err ic|u_savestate|savestate_load_ok ic|u_savestate|savestate_load_err}]
+set ss_done_dst     [get_registers {ic|u_savestate|savestate_start_ok ic|u_savestate|savestate_start_err ic|u_savestate|savestate_load_ok ic|u_savestate|savestate_load_err ic|u_savestate|cache_valid* ic|u_savestate|cache_tag0* ic|u_savestate|cache_tag1*}]
 set ss_rd_tag_src   [get_registers {ic|u_savestate|rd_ack_tag_sys*}]
-set ss_rd_tag_dst   [get_registers {ic|u_savestate|cache_tag0* ic|u_savestate|cache_tag1*}]
-if {[get_collection_size $ss_done_err_src] != 1 || [get_collection_size $ss_done_dst] != 4 || [get_collection_size $ss_rd_tag_src] == 0 || [get_collection_size $ss_rd_tag_dst] == 0} { error "Missing u_savestate held payload CDC nodes" }
+set ss_rd_tag_dst   [get_registers {ic|u_savestate|cache_valid* ic|u_savestate|cache_tag0* ic|u_savestate|cache_tag1*}]
+if {[get_collection_size $ss_done_err_src] != 1 || [get_collection_size $ss_done_dst] != 24 || [get_collection_size $ss_rd_tag_src] == 0 || [get_collection_size $ss_rd_tag_dst] != 20} { error "Missing u_savestate held payload CDC nodes" }
 set_max_delay -from $ss_done_err_src -to $ss_done_dst 20.000
 set_min_delay -from $ss_done_err_src -to $ss_done_dst 0.000
 set_max_delay -from $ss_rd_tag_src -to $ss_rd_tag_dst 20.000

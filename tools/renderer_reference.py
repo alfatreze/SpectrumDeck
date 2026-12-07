@@ -45,6 +45,7 @@ UI_FIXED_STRINGS = [
     ('tamzen-12-bold.bin', 'GAME DETAILS', 160),
     ('tamzen-14-bold.bin', '48K', 110),
     ('tamzen-12-regular.bin', 'A Play  X Settings  Y Controls  B Back', 292),
+    ('tamzen-12-regular.bin', 'Left/Right Side  X Settings  Y Controls', 292),
     ('tamzen-20-bold.bin', 'No library found', 296),
     ('tamzen-12-regular.bin', 'Copy index & artwork onto SD card', 296),
     ('tamzen-12-regular.bin', 'Start  Boot ZX Spectrum 128K', 220),
@@ -385,8 +386,11 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('fill', x=14, y=62, w=80, h=104, color=10)
     r.submit('blit', x=14 + (80 - tw) // 2, y=62 + (104 - th) // 2, w=tw, h=th, pixels=cover_pix)
     r.submit('text', x=106, baseline=78, text='48K', font=f14b, color=0)
-    for li, line in enumerate(wrap_text(font_atlas.decode(f12r), cat['releases'][sel_game['firstRelease']]['path'], 198, max_lines=5)):
-        r.submit('text', x=106, baseline=102 + li * 16, text=line, font=f12r, color=11)
+    desc = sel_game.get('details') or cat['releases'][sel_game['firstRelease']]['path']
+    for li, line in enumerate(wrap_text(a12r, desc, 198, max_lines=6)):
+        r.submit('text', x=106, baseline=102 + li * 15, text=line, font=f12r, color=11)
+    if sel_game.get('details'):
+        r.submit('text', x=14, baseline=214, text=fit_text(a12r, cat['releases'][sel_game['firstRelease']]['path'], 292), font=f12r, color=11)
     r.submit('text', x=14, baseline=236, text='X customizes game, Y maps controls.', font=f12r, color=11)
     r.submit('fill', x=14, y=260, w=292, h=1, color=10)
     r.submit('text', x=14, baseline=276, text='A Play  X Settings  Y Controls  B Back', font=f12r, color=0)
@@ -460,7 +464,7 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('fill', x=0, y=tray_py + 21, w=320, h=1, color=9)
     tray_rows = [
         '> Send: Fire 1', '  Send: Start', '  Send: Pause', '  Send: Space',
-        '  Quick Save', '  Quick Load', '  Virtual Keyboard', '  Controls & Binding'
+        '  Swap 2/2: Side 2 (TZX)', '  Quick Save', '  Quick Load', '  Virtual Keyboard'
     ]
     for row, txt in enumerate(tray_rows):
         ry = tray_py + 25 + row * 15

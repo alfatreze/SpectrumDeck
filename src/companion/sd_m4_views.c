@@ -34,6 +34,25 @@ static void append_str(char *dst, uint32_t cap, const char *src) {
     dst[len + i] = '\0';
 }
 
+static void append_u32(char *dst, uint32_t cap, uint32_t v) {
+    char tmp[12];
+    uint32_t n = 0u;
+    if (v == 0u) {
+        append_str(dst, cap, "0");
+        return;
+    }
+    while (v > 0u && n < sizeof(tmp)) {
+        tmp[n++] = (char)('0' + (v % 10u));
+        v /= 10u;
+    }
+    char rev[12];
+    for (uint32_t i = 0u; i < n; i++) {
+        rev[i] = tmp[n - 1u - i];
+    }
+    rev[n] = '\0';
+    append_str(dst, cap, rev);
+}
+
 static sd_release_profile *ensure_active_profile(sd_shell *sh) {
     bool had_existing = (sd_save_find_profile(&sh->save.data, sh->active_game_id) != NULL);
     sd_release_profile *prof = sd_save_find_or_create_profile(&sh->save.data, sh->active_game_id);
@@ -210,6 +229,26 @@ static bool load_error_input(void *ctx, uint32_t btn) {
     return false;
 }
 
+static bool has_tape_swap(const sd_shell *sh) {
+    return sh->launch_game && sh->active_release_count > 1u &&
+           (sh->launch_format == SD_FMT_TAP || sh->launch_format == SD_FMT_TZX);
+}
+
+void sd_shell_refresh_swap_label(sd_shell *sh) {
+    if (!sh) return;
+    sh->swap_rel_label[0] = '\0';
+    if (sh->has_catalog && sh->active_release_count > 0u) {
+        uint16_t idx = (sh->swap_target_idx < sh->active_release_count) ? sh->swap_target_idx : 0u;
+        sd_catalog_release rel;
+        if (sd_catalog_get_release(&sh->cat, sh->active_first_release + idx, &rel) == SD_CAT_OK) {
+            sd_shell_read_cat_str(sh, rel.label_offset, sh->swap_rel_label, sizeof(sh->swap_rel_label));
+        }
+    }
+    if (sh->swap_rel_label[0] == '\0') {
+        copy_str(sh->swap_rel_label, sizeof(sh->swap_rel_label), "Tape");
+    }
+}
+
 /* ---- 2. LIVE ACTION TRAY (FULL-WIDTH BOTTOM SHEET: 320x240 / 256x192 SAFE) ---- */
 static void tray_render(void *ctx, uint32_t dirty) {
     sd_shell *sh = (sd_shell *)ctx;
@@ -242,7 +281,13 @@ static void tray_render(void *ctx, uint32_t dirty) {
 
     sd_release_profile *prof = ensure_active_profile(sh);
     const bool has_macro = (sh->has_game_ctl && sh->game_ctl.macro_len > 0u);
-    const uint8_t total_rows = has_macro ? 11u : 10u;
+    const bool has_swap = has_tape_swap(sh);
+    const uint8_t swap_row = (uint8_t)(4u + (has_macro ? 1u : 0u));
+    const uint8_t tail_base = (uint8_t)(swap_row + (has_swap ? 1u : 0u));
+    const uint8_t total_rows = (uint8_t)(tail_base + 6u);
+    if (sh->tray_sel >= total_rows) {
+        sh->tray_sel = (uint8_t)(total_rows - 1u);
+    }
     const uint8_t vis = 8u;
     uint8_t first_row = (sh->tray_sel >= vis) ? (uint8_t)(sh->tray_sel - vis + 1u) : 0u;
     for (uint8_t i = 0u; i < vis; i++) {
@@ -257,7 +302,6 @@ static void tray_render(void *ctx, uint32_t dirty) {
         line[0] = sel ? '>' : ' ';
         line[1] = ' ';
         line[2] = '\0';
-        uint8_t tail = has_macro ? (uint8_t)(row - 1u) : row;
         if (row < 4u) {
             append_str(line, sizeof(line), "Send: ");
             if (prof && prof->actions[row].label[0]) {
@@ -270,18 +314,28 @@ static void tray_render(void *ctx, uint32_t dirty) {
             }
         } else if (has_macro && row == 4u) {
             append_str(line, sizeof(line), "Start Macro");
-        } else if (tail == 4u) {
-            append_str(line, sizeof(line), "Quick Save");
-        } else if (tail == 5u) {
-            append_str(line, sizeof(line), "Quick Load");
-        } else if (tail == 6u) {
-            append_str(line, sizeof(line), "Virtual Keyboard");
-        } else if (tail == 7u) {
-            append_str(line, sizeof(line), "Controls & Binding");
-        } else if (tail == 8u) {
-            append_str(line, sizeof(line), "Core Settings");
+        } else if (has_swap && row == swap_row) {
+            append_str(line, sizeof(line), "Swap ");
+            append_u32(line, sizeof(line), (uint32_t)sh->swap_target_idx + 1u);
+            append_str(line, sizeof(line), "/");
+            append_u32(line, sizeof(line), (uint32_t)sh->active_release_count);
+            append_str(line, sizeof(line), ": ");
+            append_str(line, sizeof(line), sh->swap_rel_label[0] ? sh->swap_rel_label : "Tape");
         } else {
-            append_str(line, sizeof(line), "Return to Library");
+            uint8_t tail = (uint8_t)(row - tail_base);
+            if (tail == 0u) {
+                append_str(line, sizeof(line), "Quick Save");
+            } else if (tail == 1u) {
+                append_str(line, sizeof(line), "Quick Load");
+            } else if (tail == 2u) {
+                append_str(line, sizeof(line), "Virtual Keyboard");
+            } else if (tail == 3u) {
+                append_str(line, sizeof(line), "Controls & Binding");
+            } else if (tail == 4u) {
+                append_str(line, sizeof(line), "Core Settings");
+            } else {
+                append_str(line, sizeof(line), "Return to Library");
+            }
         }
         bool is_quit = (row == (uint8_t)(total_rows - 1u));
         uint8_t fg = sel ? SD_COL_INK : (is_quit ? SD_COL_RED : SD_COL_PAPER);
@@ -291,13 +345,21 @@ static void tray_render(void *ctx, uint32_t dirty) {
 
     sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 146u), vw, 1u, SD_COL_DARK_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 10, (int16_t)(py + 158u),
-                      (uint16_t)(vw - 20u), SD_COL_MUTED_INK, "A Select   B Resume");
+                      (uint16_t)(vw - 20u), SD_COL_MUTED_INK,
+                      (has_swap && sh->tray_sel == swap_row) ? "A Swap  Left/Right Side  B Resume"
+                                                             : "A Select   B Resume");
 }
 
 static bool tray_input(void *ctx, uint32_t btn) {
     sd_shell *sh = (sd_shell *)ctx;
     const bool has_macro = (sh->has_game_ctl && sh->game_ctl.macro_len > 0u);
-    const uint8_t total_rows = has_macro ? 11u : 10u;
+    const bool has_swap = has_tape_swap(sh);
+    const uint8_t swap_row = (uint8_t)(4u + (has_macro ? 1u : 0u));
+    const uint8_t tail_base = (uint8_t)(swap_row + (has_swap ? 1u : 0u));
+    const uint8_t total_rows = (uint8_t)(tail_base + 6u);
+    if (sh->tray_sel >= total_rows) {
+        sh->tray_sel = (uint8_t)(total_rows - 1u);
+    }
     if (btn & SD_BTN_UP) {
         sh->tray_sel = (sh->tray_sel > 0u) ? (uint8_t)(sh->tray_sel - 1u) : (uint8_t)(total_rows - 1u);
         sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
@@ -305,6 +367,16 @@ static bool tray_input(void *ctx, uint32_t btn) {
     }
     if (btn & SD_BTN_DOWN) {
         sh->tray_sel = (uint8_t)((sh->tray_sel + 1u) % total_rows);
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        return true;
+    }
+    if (has_swap && sh->tray_sel == swap_row && (btn & (SD_BTN_LEFT | SD_BTN_RIGHT))) {
+        if (btn & SD_BTN_LEFT) {
+            sh->swap_target_idx = (uint16_t)((sh->swap_target_idx + sh->active_release_count - 1u) % sh->active_release_count);
+        } else {
+            sh->swap_target_idx = (uint16_t)((sh->swap_target_idx + 1u) % sh->active_release_count);
+        }
+        sd_shell_refresh_swap_label(sh);
         sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
         return true;
     }
@@ -338,27 +410,52 @@ static bool tray_input(void *ctx, uint32_t btn) {
             sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
             return true;
         }
-        uint8_t tail = has_macro ? (uint8_t)(sh->tray_sel - 1u) : sh->tray_sel;
-        if (tail == 4u) {
+        if (has_swap && sh->tray_sel == swap_row) {
+            sd_catalog_release rel;
+            if (!sh->has_catalog ||
+                sd_catalog_get_release(&sh->cat, sh->active_first_release + sh->swap_target_idx, &rel) != SD_CAT_OK ||
+                rel.bytes == 0u ||
+                (rel.format != SD_FMT_TAP && rel.format != SD_FMT_TZX)) {
+                copy_str(sh->save_banner, sizeof(sh->save_banner), "Tape open failed");
+                sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+                return true;
+            }
+            if (sh->plat.open_release_slot) {
+                int rc = sh->plat.open_release_slot(sh->plat.slot_ctx, SD_SLOT_TAPE, rel.path);
+                if (rc != 0 && rc != 1) {
+                    copy_str(sh->save_banner, sizeof(sh->save_banner), "Tape open failed");
+                    sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+                    return true;
+                }
+            }
+            sh->pending_tape_swap = true;
+            sh->swap_ioctl_index = (rel.format == SD_FMT_TZX) ? 0x82u : 0x02u;
+            sh->swap_bytes = rel.bytes;
+            sh->active_release_idx = sh->swap_target_idx;
+            sh->save_banner[0] = '\0';
+            return true;
+        }
+        uint8_t tail = (uint8_t)(sh->tray_sel - tail_base);
+        if (tail == 0u) {
             sh->save_banner[0] = '\0';
             sh->pending_savestate_op = 1u;
             sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
             return true;
         }
-        if (tail == 5u) {
+        if (tail == 1u) {
             sh->save_banner[0] = '\0';
             sh->pending_savestate_op = 2u;
             sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
             return true;
         }
-        if (tail == 6u) {
+        if (tail == 2u) {
             sh->vkb_row = 1u;
             sh->vkb_col = 0u;
             sd_router_set_vkb_rows(&sh->router, NULL);
             sd_vw_switch(&sh->vm, SD_VIEW_VKB, sh, true);
             return true;
         }
-        if (tail == 7u) {
+        if (tail == 3u) {
             sh->ctrl_sel = 0u;
             sh->ctrl_scroll = 0u;
             sh->ctrl_return_view = SD_VIEW_ACTION_TRAY;
@@ -366,7 +463,7 @@ static bool tray_input(void *ctx, uint32_t btn) {
             sd_vw_switch(&sh->vm, SD_VIEW_CONTROLS, sh, false);
             return true;
         }
-        if (tail == 8u) {
+        if (tail == 4u) {
             const sd_release_profile *p =
                 sh->launch_game ? sd_save_find_profile(&sh->save.data, sh->active_game_id) : NULL;
             sd_shell_open_settings(sh, sd_save_profile_has_overrides(p) ? 1u : 0u, SD_VIEW_ACTION_TRAY);
@@ -1478,9 +1575,27 @@ void sd_shell_enter_action_tray(sd_shell *sh) {
     sh->repeat_btn = 0u;
     sh->tray_sel = 0u;
     sh->save_banner[0] = '\0';
+    if (has_tape_swap(sh)) {
+        sh->swap_target_idx = (uint16_t)((sh->active_release_idx + 1u) % sh->active_release_count);
+        sd_shell_refresh_swap_label(sh);
+    }
     sd_router_set_owner(&sh->router, SD_OWNER_ACTIONS);
     sd_vw_switch(&sh->vm, SD_VIEW_ACTION_TRAY, sh, false);
     sd_shell_render_current(sh);
+}
+
+void sd_shell_notify_tape_swap(sd_shell *sh, bool ok) {
+    if (!sh) return;
+    if (ok) {
+        sh->save_banner[0] = '\0';
+        sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+        sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+        sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+    } else {
+        copy_str(sh->save_banner, sizeof(sh->save_banner), "Tape read failed");
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
+        sd_shell_render_current(sh);
+    }
 }
 
 void sd_shell_notify_savestate(sd_shell *sh, uint8_t op, bool ok) {
@@ -1531,6 +1646,10 @@ void sd_shell_stop_to_library(sd_shell *sh) {
     sh->loading_curtain_active = false;
     sh->launch_requested = false;
     sh->launch_game = false;
+    sh->pending_tape_swap = false;
+    sh->active_first_release = 0u;
+    sh->active_release_count = 0u;
+    sh->active_release_idx = 0u;
     sh->vkb_caps = false;
     sh->vkb_sym = false;
     sh->pending_settings_apply = true;

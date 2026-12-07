@@ -32,6 +32,9 @@ typedef struct {
     int stop_to_library;
     unsigned int send_fkey;
     unsigned char savestate_op;
+    int tape_swap_requested;
+    unsigned int swap_ioctl_index;
+    unsigned int swap_bytes;
 } sd_fw_step_result;
 
 /* Implemented in main.c without <stdint.h> collision */
@@ -50,6 +53,7 @@ void sd_fw_notify_launched(int has_autokey, int is_48k);
 void sd_fw_step(unsigned int pad_now, unsigned int now_ms, sd_fw_step_result *res);
 void sd_fw_get_active_game_id(unsigned char out[16]);
 void sd_fw_notify_savestate(unsigned int op, int ok);
+void sd_fw_notify_tape_swap(int ok);
 void sd_fw_stop_to_library(void);
 
 #endif

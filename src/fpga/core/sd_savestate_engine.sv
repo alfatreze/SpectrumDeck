@@ -112,9 +112,12 @@ module sd_savestate_engine #(
     // Keep cdc_mailbox resets coupled monotonically to pll_locked_74a (released on clk_sys)
     // so soft Spectrum resets never decouple src/dst toggles inside u_wr_box / u_rd_box.
     wire sys_reset_n = ~reset_sys;
-    wire sys_pll_ok;
-    synch_3 u_sync_pll_sys (.i(pll_locked_74a), .o(sys_pll_ok), .clk(clk_sys), .rise(), .fall());
-    wire mailbox_dst_rst_n = pll_locked_74a & sys_pll_ok;
+    wire mailbox_dst_rst_n;
+    reset_release u_ss_sys_release (
+        .clk          (clk_sys),
+        .async_reset_n(pll_locked_74a),
+        .reset_n      (mailbox_dst_rst_n)
+    );
     wire bridge_sel = (bridge_addr[31:18] == BRIDGE_BASE[31:18]);
     wire [15:0] bridge_word_idx = bridge_addr[17:2];
     wire        bridge_word_valid = bridge_sel && (bridge_word_idx < SS_MAX_WORDS);
@@ -1035,6 +1038,32 @@ module sd_savestate_engine #(
 `ifdef FORMAL
     always @(posedge clk_74a) begin
         if (pll_locked_74a) assert(wr_fifo_count <= 7'd64);
+    end
+
+    // Held-payload stability across clk_sys -> clk_74a capture (done_err_sys & rd_ack_tag_sys)
+    reg       cap_done_tgl_prev = 1'b0;
+    reg       cap_done_err_prev = 1'b0;
+    reg       cap_rd_ack_prev   = 1'b0;
+    reg [8:0] cap_rd_tag_prev   = 9'd0;
+
+    always @(posedge clk_sys) begin
+        if (reset_sys) begin
+            cap_done_tgl_prev <= done_tgl_sys;
+            cap_done_err_prev <= done_err_sys;
+            cap_rd_ack_prev   <= rd_ack_tgl_sys;
+            cap_rd_tag_prev   <= rd_ack_tag_sys;
+        end else begin
+            if (done_tgl_sys != done_ack_tgl_74 && done_tgl_sys == cap_done_tgl_prev) begin
+                assert(done_err_sys == cap_done_err_prev);
+            end
+            if (rd_ack_tgl_sys != rd_ack_seen_74 && rd_ack_tgl_sys == cap_rd_ack_prev) begin
+                assert(rd_ack_tag_sys == cap_rd_tag_prev);
+            end
+            cap_done_tgl_prev <= done_tgl_sys;
+            cap_done_err_prev <= done_err_sys;
+            cap_rd_ack_prev   <= rd_ack_tgl_sys;
+            cap_rd_tag_prev   <= rd_ack_tag_sys;
+        end
     end
 `endif
 

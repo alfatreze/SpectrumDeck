@@ -486,6 +486,18 @@ async function handleSubscribe(req, res) {
 const server = createServer(async (req, res) => {
   try {
     const reqUrl = new URL(req.url || '/', `http://${req.headers.host || `${HOST}:${PORT}`}`);
+    if (reqUrl.pathname === '/u/t.js') {
+      res.writeHead(200, {
+        'Content-Type': 'application/javascript; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end('/* Umami disabled in local preview */\n');
+      return;
+    }
+    if (reqUrl.pathname === '/u/api/send') {
+      sendJson(res, 200, { ok: true, localPreview: true });
+      return;
+    }
     if (reqUrl.pathname === '/api/subscribe') {
       await handleSubscribe(req, res);
       return;

@@ -7,6 +7,7 @@ import {
   normalizeTitle,
 } from './catalog.js';
 import { LAUNCHABLE_EXTS, normalizeGameKey } from './custom-games.js';
+import { trackEvent } from './analytics.js';
 
 const FFLATE_CDN = 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js';
 const MAX_ZIP_BYTES = 200 * 1024 * 1024;
@@ -847,6 +848,13 @@ export function initInstaller({
       appendLog(`Done! ${C.MESSAGES.eject}`);
 
       await inspectCardStatus();
+      const curatedCount = gameList.filter((g) => g.kind === 'curated').length;
+      trackEvent('sd_install_complete', {
+        has_core: hasCore,
+        game_count: gameList.length,
+        curated_count: curatedCount,
+        custom_count: gameList.length - curatedCount,
+      });
       if (gameList.length > 0 && typeof onInstallComplete === 'function') {
         onInstallComplete();
       }
@@ -997,6 +1005,7 @@ export function initInstaller({
       await C.sweepNow();
       appendLog(`Saved ZX Spectrum system ROM "${file.name}" (${bytes.byteLength} bytes) to your Pocket SD card.`);
       await inspectCardStatus();
+      trackEvent('sd_boot_rom_install');
       notify('ZX Spectrum system ROM (boot.rom) installed to your SD card.');
     } catch (err) {
       const msg = C.friendlyError(err);
@@ -1016,7 +1025,12 @@ export function initInstaller({
       const info = await C.chooseCard();
       if (info?.identified) {
         appendLog(`Connected to Pocket SD card "${info.name}".`);
-        return await inspectCardStatus();
+        const status = await inspectCardStatus();
+        trackEvent('sd_card_connect', {
+          core_installed: Boolean(status?.coreInstalled),
+          on_card_games: Number(status?.onCardGamesCount || 0),
+        });
+        return status;
       }
       appendLog(`Selected "${info?.name || 'folder'}", but ${C.MESSAGES.notPocket}`);
       notify(C.MESSAGES.notPocket);

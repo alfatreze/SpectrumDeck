@@ -1,4 +1,5 @@
 import { CONFIG } from "../config.js";
+import { trackEvent } from "./analytics.js";
 
 const lightboxDialog = document.getElementById("media-lightbox");
 const lightboxImg = document.getElementById("lightbox-img");
@@ -211,13 +212,20 @@ function initCinemaStage() {
     }
   };
 
-  const selectFilter = async (targetBtn, { autoPlay = false } = {}) => {
+  const selectFilter = async (targetBtn, { autoPlay = false, fromUser = false } = {}) => {
     if (!targetBtn) return;
     const src = targetBtn.dataset.reelSrc;
     const poster = targetBtn.dataset.reelPoster || "";
     const title = targetBtn.dataset.reelTitle || "";
     const desc = targetBtn.dataset.reelDesc || "";
     if (!src) return;
+
+    if (fromUser && targetBtn !== activeButton) {
+      trackEvent("fx_preset_select", {
+        preset: targetBtn.dataset.reelSlug || title,
+        category: targetBtn.dataset.reelGroup || "all",
+      });
+    }
 
     if (targetBtn === activeButton) {
       if (autoPlay && (video.paused || video.ended) && !reducedMotionQuery.matches) {
@@ -293,7 +301,7 @@ function initCinemaStage() {
     syncPlayButton();
   };
 
-  const stepVisibleFilter = (delta) => {
+  const stepVisibleFilter = (delta, { fromUser = false } = {}) => {
     const visible = getVisibleButtons();
     if (visible.length === 0) return;
     const currentIndex = visible.indexOf(activeButton);
@@ -303,11 +311,14 @@ function initCinemaStage() {
     } else {
       nextIndex = (currentIndex + delta + visible.length) % visible.length;
     }
-    selectFilter(visible[nextIndex]);
+    selectFilter(visible[nextIndex], { fromUser });
   };
 
-  const applyCategoryFilter = (cat) => {
+  const applyCategoryFilter = (cat, { fromUser = false } = {}) => {
     activeCategory = cat || "all";
+    if (fromUser) {
+      trackEvent("fx_category_filter", { category: activeCategory });
+    }
 
     for (const pill of categoryButtons) {
       const isActive = (pill.dataset.fxCat || "all") === activeCategory;
@@ -331,6 +342,7 @@ function initCinemaStage() {
 
   const toggleCompareOriginal = () => {
     const isComparingOff = activeButton === offButton;
+    trackEvent("fx_compare_toggle", { comparing_original: !isComparingOff });
     if (isComparingOff) {
       const target =
         lastNonOffButton && !lastNonOffButton.hidden
@@ -365,6 +377,7 @@ function initCinemaStage() {
     const normalized = validScales.has(String(scale)) ? String(scale) : "2";
     if (fromUser) {
       userSelectedScale = true;
+      trackEvent("fx_scale_change", { scale: `${normalized}x` });
     }
     video.dataset.scale = normalized;
     for (const btn of scaleButtons) {
@@ -375,10 +388,10 @@ function initCinemaStage() {
   };
 
   if (prevBtn) {
-    prevBtn.addEventListener("click", () => stepVisibleFilter(-1));
+    prevBtn.addEventListener("click", () => stepVisibleFilter(-1, { fromUser: true }));
   }
   if (nextBtn) {
-    nextBtn.addEventListener("click", () => stepVisibleFilter(1));
+    nextBtn.addEventListener("click", () => stepVisibleFilter(1, { fromUser: true }));
   }
   if (playBtn) {
     playBtn.addEventListener("click", togglePlayback);
@@ -392,11 +405,11 @@ function initCinemaStage() {
   }
 
   for (const pill of categoryButtons) {
-    pill.addEventListener("click", () => applyCategoryFilter(pill.dataset.fxCat || "all"));
+    pill.addEventListener("click", () => applyCategoryFilter(pill.dataset.fxCat || "all", { fromUser: true }));
   }
 
   for (const btn of reelButtons) {
-    btn.addEventListener("click", () => selectFilter(btn, { autoPlay: true }));
+    btn.addEventListener("click", () => selectFilter(btn, { autoPlay: true, fromUser: true }));
   }
 
   stage.addEventListener("keydown", (event) => {
@@ -405,10 +418,10 @@ function initCinemaStage() {
     }
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      stepVisibleFilter(-1);
+      stepVisibleFilter(-1, { fromUser: true });
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      stepVisibleFilter(1);
+      stepVisibleFilter(1, { fromUser: true });
     }
   });
 
@@ -477,6 +490,7 @@ function initUiSwitcher() {
         other.classList.toggle("is-active", active);
         other.setAttribute("aria-pressed", String(active));
       }
+      trackEvent("ui_screen_preview", { screen: code || title });
     });
   }
 }
@@ -670,6 +684,9 @@ function initTauOmegaSubscribe() {
       }
 
       const okMsg = data.message || "You're on the list!";
+      trackEvent("tau_omega_subscribe", {
+        status: data.alreadySubscribed ? "already_subscribed" : "subscribed",
+      });
       setInvalid(false);
       setStatus(okMsg, "success");
       toast(okMsg);

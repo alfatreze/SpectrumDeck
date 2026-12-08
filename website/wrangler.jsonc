@@ -33,7 +33,9 @@
       "/sitemap.xml",
       "/site.webmanifest",
       "/proxy",
-      "/api/subscribe"
+      "/api/subscribe",
+      "/u/t.js",
+      "/u/api/send"
     ]
   }
 }

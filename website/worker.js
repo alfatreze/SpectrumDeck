@@ -390,9 +390,125 @@ async function handleSubscribe(request, env) {
   );
 }
 
+const UMAMI_SCRIPT_URL = 'https://cloud.umami.is/script.js';
+const UMAMI_SEND_URL = 'https://gateway.umami.is/api/send';
+const MAX_UMAMI_BYTES = 16384;
+
+async function handleUmamiScript(request, ctx) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return fail(405, 'GET only');
+  }
+
+  const cache = caches.default;
+  const cacheKey = new Request(request.url, { method: 'GET' });
+  let cached = await cache.match(cacheKey);
+
+  if (!cached) {
+    let upstream;
+    try {
+      upstream = await fetch(UMAMI_SCRIPT_URL, {
+        cf: { cacheTtlByStatus: { '200-299': 3600, '400-599': 0 } },
+      });
+    } catch {
+      return fail(502, 'analytics script unavailable');
+    }
+    if (!upstream.ok) {
+      return fail(502, `upstream answered ${upstream.status}`);
+    }
+    const body = await upstream.text();
+    cached = new Response(body, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/javascript; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+    if (ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(cache.put(cacheKey, cached.clone()));
+    }
+  }
+
+  if (request.method === 'HEAD') {
+    return new Response(null, { status: cached.status, headers: cached.headers });
+  }
+  return cached;
+}
+
+async function handleUmamiSend(request, env) {
+  const c = corsHeaders(request, env);
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...c.headers,
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, x-umami-cache',
+        'Access-Control-Max-Age': '86400',
+      },
+    });
+  }
+  if (request.method !== 'POST') return fail(405, 'POST only', c.headers);
+  if (!c.ok) return fail(403, 'origin not allowed', c.headers);
+
+  const contentLength = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(contentLength) && contentLength > MAX_UMAMI_BYTES) {
+    return fail(413, 'payload too large', c.headers);
+  }
+
+  let body;
+  try {
+    body = await request.text();
+  } catch {
+    return fail(400, 'invalid body', c.headers);
+  }
+  if (new TextEncoder().encode(body).byteLength > MAX_UMAMI_BYTES) {
+    return fail(413, 'payload too large', c.headers);
+  }
+
+  const forwardHeaders = new Headers({
+    'Content-Type': request.headers.get('Content-Type') || 'application/json',
+  });
+  const ua = request.headers.get('User-Agent');
+  if (ua) forwardHeaders.set('User-Agent', ua);
+  const lang = request.headers.get('Accept-Language');
+  if (lang) forwardHeaders.set('Accept-Language', lang);
+  const umamiCache = request.headers.get('x-umami-cache');
+  if (umamiCache) forwardHeaders.set('x-umami-cache', umamiCache);
+  const clientIp = request.headers.get('CF-Connecting-IP');
+  if (clientIp) forwardHeaders.set('X-Forwarded-For', clientIp);
+
+  let upstream;
+  try {
+    upstream = await fetch(UMAMI_SEND_URL, {
+      method: 'POST',
+      headers: forwardHeaders,
+      body,
+    });
+  } catch {
+    return fail(502, 'analytics gateway unavailable', c.headers);
+  }
+
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: {
+      ...c.headers,
+      'Content-Type': upstream.headers.get('Content-Type') || 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/u/t.js') {
+      return handleUmamiScript(request, ctx);
+    }
+    if (url.pathname === '/u/api/send') {
+      return handleUmamiSend(request, env);
+    }
     if (url.pathname === '/api/subscribe') {
       return handleSubscribe(request, env);
     }

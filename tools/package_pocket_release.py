@@ -2,7 +2,7 @@
 """Package an openFPGA Analogue Pocket release for alfatreze.SpectrumDeck.
 
 Stages:
-  - dist/Cores/alfatreze.SpectrumDeck/{core,audio,data,input,interact,variants,video}.json
+  - dist/Cores/alfatreze.SpectrumDeck/{core,audio,data,input,interact,updaters,variants,video}.json
   - dist/Cores/alfatreze.SpectrumDeck/{bitstream.rbf_r,icon.bin,info.txt}
   - dist/Platforms/spectrumdeck.json
   - dist/Platforms/_images/spectrumdeck.bin (521x165 raw 16-bit LE monochrome, 90 CCW)
@@ -39,6 +39,7 @@ CORE_DIR_NAME = f"{AUTHOR}.{SHORTNAME}"
 PLATFORM_ID = "spectrumdeck"
 DEFAULT_VERSION = "1.0.0"
 DEFAULT_DATE = "2026-12-08"
+POCKET_SYNC_PLUGIN_URL = "https://github.com/alfatreze/spectrumdeck-pocket-sync"
 
 
 def load_font(path: str, size: int, index: int = 0) -> ImageFont.FreeTypeFont:
@@ -149,6 +150,11 @@ def render_platform_banner() -> Image.Image:
     return img.resize((BANNER_W, BANNER_H), Image.Resampling.LANCZOS)
 
 
+def build_updaters_json() -> dict:
+    """Return Pocket Sync / pupdate plugin recommendation metadata for this core."""
+    return {"plugins": [POCKET_SYNC_PLUGIN_URL]}
+
+
 def build_core_json(version: str, date_release: str) -> dict:
     return {
         "core": {
@@ -235,6 +241,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Stage JSON metadata & sidecar files (preserve existing SpectrumDeck sidecars and data.json)
     (core_out / "core.json").write_text(json.dumps(build_core_json(args.version, args.date), indent=4) + "\n")
+    (core_out / "updaters.json").write_text(json.dumps(build_updaters_json(), indent=4) + "\n")
     for fname in ("audio.json", "input.json", "interact.json", "variants.json", "video.json"):
         dst_json = core_out / fname
         if dst_json.is_file():

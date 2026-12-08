@@ -51,7 +51,8 @@ enum {
     SD_ESC_START_SELECT_300 = 0u,
     SD_ESC_SELECT_600 = 1u,
     SD_ESC_L_START_300 = 2u,
-    SD_AUDIO_FX_COUNT = 13u
+    SD_AUDIO_FX_COUNT = 13u,
+    SD_VIDEO_FX_COUNT = 8u
 };
 
 typedef enum {
@@ -73,7 +74,8 @@ typedef struct {
     uint8_t default_preset;
     uint8_t audio_fx;
     uint8_t ula_plus;
-    uint8_t reserved[5];
+    uint8_t video_fx;
+    uint8_t reserved[4];
 } sd_global_settings;
 
 typedef struct {

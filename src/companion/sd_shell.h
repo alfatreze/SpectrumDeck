@@ -137,7 +137,9 @@ typedef struct {
     uint8_t vkb_col;
     bool vkb_caps;
     bool vkb_sym;
+    bool vkb_direct;
     uint8_t settings_sel;
+    uint8_t settings_scroll;
     uint8_t settings_return_view;
     uint8_t settings_scope; /* 0 = Global, 1 = Per-Game */
     uint8_t tape_action_idx;

@@ -14,6 +14,7 @@ uint32_t status_bits[64];
 uint32_t status0;
 uint32_t status1;
 static uint8_t fw_audio_fx = 0u;
+static uint8_t fw_video_fx = 0u;
 
 char filename[256];
 char ext[4];
@@ -352,10 +353,13 @@ void encode_status() {
 	status_bits[44]=(fw_audio_fx >> 1) & 0x01u;
 	status_bits[45]=(fw_audio_fx >> 2) & 0x01u;
 	status_bits[46]=(fw_audio_fx >> 3) & 0x01u;
+	status_bits[47]=fw_video_fx & 0x01u;			//Video FX [49:47]
+	status_bits[48]=(fw_video_fx >> 1) & 0x01u;
+	status_bits[49]=(fw_video_fx >> 2) & 0x01u;
 	
 	uint32_t i;
 	
-	for (i=47;i<64;i++) { //zero unused bits
+	for (i=50;i<64;i++) { //zero unused bits
 		status_bits[i]=0;
 	}
 	
@@ -975,6 +979,7 @@ static void apply_fw_settings_to_core(void)
 	menuListVals[0x0c] = (uint32_t)(s.psg_mode & 1u);
 	menuListVals[0x0f] = (uint32_t)(s.ula_plus & 1u);
 	fw_audio_fx = (uint8_t)((s.audio_fx <= 12u) ? s.audio_fx : 0u);
+	fw_video_fx = (uint8_t)((s.video_fx < 8u) ? s.video_fx : 0u);
 	encode_status();
 	status0 |= prev_reset;
 	IO_RW(IO_STATUS1) = status1;

@@ -888,4 +888,5 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/sd_compositor.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/sd_gfx_subsystem.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/m4_save_bram.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/sd_savestate_engine.sv
+set_global_assignment -name SYSTEMVERILOG_FILE core/sd_video_fx.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/sd_jtag_debug.sv

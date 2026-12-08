@@ -10,12 +10,12 @@
             "author": "alfatreze",
             "url": "https://github.com/alfatreze/SpectrumDeck",
             "version": "1.0.0",
-            "date_release": "2026-12-07"
+            "date_release": "2026-12-08"
         },
         "framework": {
             "target_product": "Analogue Pocket",
             "version_required": "2.1",
-            "sleep_supported": false,
+            "sleep_supported": true,
             "dock": {
                 "supported": true,
                 "analog_output": false

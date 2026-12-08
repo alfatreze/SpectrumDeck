@@ -80,6 +80,8 @@ void sd_router_set_owner(sd_input_router *r, sd_input_owner owner) {
     r->owner = owner;
     r->neutral_required = true;
     r->escape_holding = false;
+    r->start_holding = false;
+    r->sel_holding = false;
     r->prev_pad = 0u;
     /* Clear transient button pulses on exit/entry; preserve explicit toggles. */
     for (uint32_t i = 0u; i < SD_SAVE_MAX_BUTTONS; i++) {
@@ -91,6 +93,8 @@ void sd_router_set_escape_mode(sd_input_router *r, uint8_t escape_mode) {
     if (!r) return;
     r->escape_mode = (escape_mode <= SD_ESC_L_START_300) ? escape_mode : SD_ESC_START_SELECT_300;
     r->escape_holding = false;
+    r->start_holding = false;
+    r->sel_holding = false;
 }
 
 void sd_router_apply_bindings(sd_input_router *r, const sd_btn_binding bindings[SD_SAVE_MAX_BUTTONS]) {
@@ -271,6 +275,7 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
     ev.ui_newly_pressed = 0u;
     ev.open_actions = false;
     ev.open_radial = false;
+    ev.open_vkb = false;
     ev.autokey_finished = false;
     if (!r || !out) return ev;
 
@@ -346,6 +351,40 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
         }
     } else {
         r->escape_holding = false;
+    }
+
+    /* Long Start (500 ms) -> Action Tray */
+    if ((pad_now & (k_btn_start | k_btn_select)) == k_btn_start &&
+        !(r->escape_mode == SD_ESC_L_START_300 && (pad_now & k_btn_l) != 0u)) {
+        if (!r->start_holding) {
+            r->start_holding = true;
+            r->start_hold_start_ms = now_ms;
+        } else if ((uint32_t)(now_ms - r->start_hold_start_ms) >= 500u) {
+            ev.open_actions = true;
+            sd_router_set_owner(r, SD_OWNER_ACTIONS);
+            clear_rows(out->key_rows);
+            out->kempston_bits = 0u;
+            return ev;
+        }
+    } else {
+        r->start_holding = false;
+    }
+
+    /* Long Select (500 ms) -> Virtual Keyboard */
+    if ((pad_now & (k_btn_start | k_btn_select)) == k_btn_select &&
+        r->escape_mode != SD_ESC_SELECT_600) {
+        if (!r->sel_holding) {
+            r->sel_holding = true;
+            r->sel_hold_start_ms = now_ms;
+        } else if ((uint32_t)(now_ms - r->sel_hold_start_ms) >= 500u) {
+            ev.open_vkb = true;
+            sd_router_set_owner(r, SD_OWNER_ACTIONS);
+            clear_rows(out->key_rows);
+            out->kempston_bits = 0u;
+            return ev;
+        }
+    } else {
+        r->sel_holding = false;
     }
 
     bool suppress_l_chord = (r->escape_mode == SD_ESC_L_START_300) && ((pad_now & k_btn_start) != 0u);

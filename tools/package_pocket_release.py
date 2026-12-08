@@ -148,7 +148,7 @@ def build_core_json(version: str, date_release: str) -> dict:
             "framework": {
                 "target_product": "Analogue Pocket",
                 "version_required": "2.1",
-                "sleep_supported": False,
+                "sleep_supported": True,
                 "dock": {
                     "supported": True,
                     "analog_output": False,
@@ -264,9 +264,10 @@ def main(argv: list[str] | None = None) -> int:
         f"{SHORTNAME} ({args.version})",
         f"Author: {AUTHOR}",
         "",
-        "* 320x240 Cover-Art Library, Action Tray, Virtual Keyboard & Per-Game Settings",
-        "* Supports 48K / 128K / +2A / +3 / Pentagon modes (TAP / TZX / Z80 / SNA)",
-        "* Non-blocking missing-ROM & load-error recovery (boot.rom in /Assets/spectrumdeck/alfatreze.SpectrumDeck/)",
+        "* 320x288 Cover-Art Library, Action Tray, Virtual Keyboard & Per-Game Settings",
+        "* Multi-Tape Swap, Hardware Save States / Memories & Sleep/Wake support",
+        "* 13-Mode Audio FX (Stereo/TurboSound/PSG), ULA+ 64-color palette & 48K/128K/+2A/+3/Pentagon",
+        "* Supports TAP / TZX / Z80 / SNA with non-blocking boot.rom recovery",
         "* Durable dual-gen A/B controls & per-game overrides saved to controls.sav",
     ]
     (core_out / "info.txt").write_text("\n".join(info_lines) + "\n")

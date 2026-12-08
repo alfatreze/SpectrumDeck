@@ -35,6 +35,7 @@ typedef struct {
     uint32_t ui_newly_pressed;
     bool open_actions;
     bool open_radial;
+    bool open_vkb;
     bool autokey_finished;
 } sd_router_events;
 
@@ -44,6 +45,10 @@ typedef struct {
     uint8_t escape_mode;
     uint32_t escape_hold_start_ms;
     bool escape_holding;
+    uint32_t start_hold_start_ms;
+    bool start_holding;
+    uint32_t sel_hold_start_ms;
+    bool sel_holding;
     uint32_t prev_pad;
     sd_btn_binding bindings[SD_SAVE_MAX_BUTTONS];
     sd_btn_binding layer_binds[4]; /* A, B, X, Y menu-layer overrides */

@@ -152,6 +152,7 @@ void sd_fw_get_global_settings(sd_fw_settings *out) {
     out->cpu_speed = g.cpu_speed;
     out->audio_fx = g.audio_fx;
     out->ula_plus = g.ula_plus & 1u;
+    out->video_fx = g.video_fx & 7u;
 }
 
 void sd_fw_set_loading_stage(const char *stage) {

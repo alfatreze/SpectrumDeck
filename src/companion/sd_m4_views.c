@@ -451,6 +451,7 @@ static bool tray_input(void *ctx, uint32_t btn) {
         if (tail == 2u) {
             sh->vkb_row = 1u;
             sh->vkb_col = 0u;
+            sh->vkb_direct = false;
             sd_router_set_vkb_rows(&sh->router, NULL);
             sd_vw_switch(&sh->vm, SD_VIEW_VKB, sh, true);
             return true;
@@ -574,7 +575,8 @@ static void vkb_render(void *ctx, uint32_t dirty) {
 
     sd_gfx_fill_rect(&sh->gfx, 0u, (uint16_t)(py + 81u), vw, 1u, SD_COL_DARK_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 10, (int16_t)(py + 92u), (uint16_t)(vw - 20u),
-                      SD_COL_MUTED_INK, "A Key   X Caps   Y Sym   B Tray");
+                      SD_COL_MUTED_INK,
+                      sh->vkb_direct ? "A Key   X Caps   Y Sym   B Game" : "A Key   X Caps   Y Sym   B Tray");
 }
 
 static bool vkb_input(void *ctx, uint32_t btn) {
@@ -639,7 +641,14 @@ static bool vkb_input(void *ctx, uint32_t btn) {
         sh->vkb_caps = false;
         sh->vkb_sym = false;
         sd_router_set_vkb_rows(&sh->router, NULL);
-        sd_vw_switch(&sh->vm, SD_VIEW_ACTION_TRAY, sh, false);
+        if (sh->vkb_direct) {
+            sh->vkb_direct = false;
+            sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+            sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+            sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+        } else {
+            sd_vw_switch(&sh->vm, SD_VIEW_ACTION_TRAY, sh, false);
+        }
         return true;
     }
     return false;
@@ -947,8 +956,8 @@ static void fmt_ovr_val(char *dst, uint32_t cap, bool overridden, const char *va
 }
 
 static uint8_t settings_row_count(const sd_shell *sh) {
-    if (sh->guest_running) return 12u;
-    return (sh->settings_scope != 0u) ? 9u : 11u;
+    if (sh->guest_running) return 13u;
+    return (sh->settings_scope != 0u) ? 9u : 12u;
 }
 
 static uint8_t global_setting_value(const sd_global_settings *g, uint8_t idx) {
@@ -961,7 +970,8 @@ static uint8_t global_setting_value(const sd_global_settings *g, uint8_t idx) {
     case 5u: return g->psg_stereo & 1u;
     case 6u: return g->stereo_mix & 3u;
     case 7u: return (g->audio_fx < SD_AUDIO_FX_COUNT) ? g->audio_fx : 0u;
-    default: return g->ula_plus & 1u;
+    case 8u: return g->ula_plus & 1u;
+    default: return (g->video_fx < SD_VIDEO_FX_COUNT) ? g->video_fx : 0u;
     }
 }
 
@@ -1014,18 +1024,38 @@ static void settings_render(void *ctx, uint32_t dirty) {
         "Off", "Warm", "Room", "Lounge", "Chorus", "Hall", "Wide",
         "Arcade", "48K Speaker", "CRT TV", "Tape Deck", "Slapback", "8-Bit Crush"
     };
+    static const char *const k_video_fx[SD_VIDEO_FX_COUNT] = {
+        "Off", "Soft", "Warm TV", "Green CRT", "Amber CRT", "B&W TV", "High Contrast", "Night"
+    };
     static const char *const k_mdl[4] = {"Auto", "48K", "128K", "Pentagon"};
     static const char *const k_tape_act[3] = {"Pause / Resume", "Prev Block", "Next Block"};
     static const char *const k_rst_act[3] = {"Warm Reset", "Cold Reset", "Issue NMI"};
-    static const char *const k_core_rows[9] = {
+    static const char *const k_core_rows[10] = {
         "Border Mode", "Fast Tape Load", "Tape Sound", "CPU Speed",
-        "PSG Chip", "PSG Stereo", "Stereo Mix", "Audio FX", "ULA+ Palette"
+        "PSG Chip", "PSG Stereo", "Stereo Mix", "Audio FX", "ULA+ Palette",
+        "Screen FX"
     };
-    const uint16_t row_step = (count > 11u) ? 18u : 20u;
-    const uint16_t row_h = (count > 11u) ? 16u : 18u;
+    const uint8_t visible = 12u;
+    uint8_t sel_idx = (sh->settings_sel < count) ? sh->settings_sel : (uint8_t)(count - 1u);
+    if (count <= visible) {
+        sh->settings_scroll = 0u;
+    } else {
+        if (sel_idx < sh->settings_scroll) sh->settings_scroll = sel_idx;
+        if (sel_idx >= (uint8_t)(sh->settings_scroll + visible)) {
+            sh->settings_scroll = (uint8_t)(sel_idx - visible + 1u);
+        }
+        if (sh->settings_scroll > (uint8_t)(count - visible)) {
+            sh->settings_scroll = (uint8_t)(count - visible);
+        }
+    }
+    const uint8_t shown = (count < visible) ? count : visible;
+    const uint16_t row_step = (shown > 11u) ? 18u : 20u;
+    const uint16_t row_h = (shown > 11u) ? 16u : 18u;
 
-    for (uint8_t i = 0u; i < count; i++) {
-        uint16_t ry = (uint16_t)(36u + i * row_step);
+    for (uint8_t vi = 0u; vi < shown; vi++) {
+        uint8_t i = (uint8_t)(sh->settings_scroll + vi);
+        if (i >= count) break;
+        uint16_t ry = (uint16_t)(36u + vi * row_step);
         bool sel = (i == sh->settings_sel);
         if (sel) sd_gfx_fill_rect(&sh->gfx, 12u, ry, 296u, row_h, SD_COL_INK);
 
@@ -1034,7 +1064,7 @@ static void settings_render(void *ctx, uint32_t dirty) {
         val_buf[0] = '\0';
         bool row_ovr = false;
 
-        if (i < 8u || (i == 8u && (!game_scope || in_game))) {
+        if (i < 8u || ((i == 8u || i == 9u) && (!game_scope || in_game))) {
             label = k_core_rows[i];
             uint8_t raw = global_setting_value(g, i);
             if (game_scope && prof && i < 8u) {
@@ -1058,7 +1088,8 @@ static void settings_render(void *ctx, uint32_t dirty) {
             case 5u: vtext = raw ? "ACB" : "ABC"; break;
             case 6u: vtext = (raw < 4u) ? k_mix[raw] : "None"; break;
             case 7u: vtext = (raw < SD_AUDIO_FX_COUNT) ? k_fx[raw] : "Off"; break;
-            default: vtext = raw ? "Off" : "On"; break;
+            case 8u: vtext = raw ? "Off" : "On"; break;
+            default: vtext = (raw < SD_VIDEO_FX_COUNT) ? k_video_fx[raw] : "Off"; break;
             }
             if (game_scope && i < 8u) {
                 fmt_ovr_val(val_buf, sizeof(val_buf), row_ovr, vtext);
@@ -1068,10 +1099,10 @@ static void settings_render(void *ctx, uint32_t dirty) {
                 append_str(val_buf, sizeof(val_buf), " >");
             }
         } else if (in_game) {
-            if (i == 9u) {
+            if (i == 10u) {
                 label = "Edit Scope";
                 copy_str(val_buf, sizeof(val_buf), game_scope ? "< This Game >" : "< Global >");
-            } else if (i == 10u) {
+            } else if (i == 11u) {
                 label = "Tape Action";
                 copy_str(val_buf, sizeof(val_buf), k_tape_act[sh->tape_action_idx % 3u]);
             } else {
@@ -1085,7 +1116,7 @@ static void settings_render(void *ctx, uint32_t dirty) {
             append_str(val_buf, sizeof(val_buf), "< ");
             append_str(val_buf, sizeof(val_buf), k_mdl[mdl & 3u]);
             append_str(val_buf, sizeof(val_buf), " >");
-        } else if (i == 9u) {
+        } else if (i == 10u) {
             label = "Tray Shortcut";
             append_str(val_buf, sizeof(val_buf), "< ");
             append_str(val_buf, sizeof(val_buf), escape_mode_label(g->escape_mode));
@@ -1146,7 +1177,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
         static const uint8_t k_max_vals[8] = {2u, 2u, 2u, 5u, 2u, 2u, 4u, 3u};
         const bool game_scope = (sh->settings_scope != 0u);
 
-        if (sh->settings_sel < 8u || (sh->settings_sel == 8u && (!game_scope || in_game))) {
+        if (sh->settings_sel < 8u || ((sh->settings_sel == 8u || sh->settings_sel == 9u) && (!game_scope || in_game))) {
             if (game_scope && sh->settings_sel < 8u) {
                 sd_release_profile *prof = ensure_active_profile(sh);
                 if (prof) {
@@ -1184,18 +1215,19 @@ static bool settings_input(void *ctx, uint32_t btn) {
                 case 5u: g->psg_stereo ^= 1u; break;
                 case 6u: g->stereo_mix = cycle_u8(g->stereo_mix & 3u, 4u, dir); break;
                 case 7u: g->audio_fx = cycle_u8((g->audio_fx < SD_AUDIO_FX_COUNT) ? g->audio_fx : 0u, SD_AUDIO_FX_COUNT, dir); break;
-                default: g->ula_plus ^= 1u; break;
+                case 8u: g->ula_plus ^= 1u; break;
+                default: g->video_fx = cycle_u8((g->video_fx < SD_VIDEO_FX_COUNT) ? g->video_fx : 0u, SD_VIDEO_FX_COUNT, dir); break;
                 }
             }
         } else if (in_game) {
-            if (sh->settings_sel == 9u) {
+            if (sh->settings_sel == 10u) {
                 if (sh->launch_game) {
                     sh->settings_scope ^= 1u;
                 }
                 sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
                 return true;
             }
-            if (sh->settings_sel == 10u) {
+            if (sh->settings_sel == 11u) {
                 sh->tape_action_idx = cycle_u8(sh->tape_action_idx % 3u, 3u, dir);
                 sd_vw_invalidate(&sh->vm, SD_DIRTY_LIST);
                 return true;
@@ -1212,7 +1244,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
                 mdl = cycle_u8(mdl & 3u, 4u, dir);
                 sd_save_set_ovr_value(prof, SD_OVR_MODEL, mdl != 0u, mdl);
             }
-        } else if (sh->settings_sel == 9u) {
+        } else if (sh->settings_sel == 10u) {
             g->escape_mode = cycle_u8(g->escape_mode % 3u, 3u, dir);
             sd_router_set_escape_mode(&sh->router, g->escape_mode);
         } else {
@@ -1225,7 +1257,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
         return true;
     }
     if (btn & SD_BTN_A) {
-        if (in_game && sh->settings_sel == 10u) {
+        if (in_game && sh->settings_sel == 11u) {
             static const uint32_t k_tape_fkeys[3] = {0x00001u, 0x00002u, 0x00004u};
             sh->pending_fkey = k_tape_fkeys[sh->tape_action_idx % 3u];
             sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
@@ -1233,7 +1265,7 @@ static bool settings_input(void *ctx, uint32_t btn) {
             sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
             return true;
         }
-        if (in_game && sh->settings_sel == 11u) {
+        if (in_game && sh->settings_sel == 12u) {
             static const uint32_t k_rst_fkeys[3] = {0x40400u, 0x20400u, 0x00400u};
             sh->pending_fkey = k_rst_fkeys[sh->reset_action_idx % 3u];
             sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
@@ -1484,6 +1516,21 @@ static bool radial_input(void *ctx, uint32_t btn) {
     return false;
 }
 
+static void sd_shell_enter_vkb_direct(sd_shell *sh) {
+    if (!sh) return;
+    sh->repeat_btn = 0u;
+    sh->save_banner[0] = '\0';
+    sh->vkb_row = 1u;
+    sh->vkb_col = 0u;
+    sh->vkb_caps = false;
+    sh->vkb_sym = false;
+    sh->vkb_direct = true;
+    sd_router_set_vkb_rows(&sh->router, NULL);
+    sd_router_set_owner(&sh->router, SD_OWNER_ACTIONS);
+    sd_vw_switch(&sh->vm, SD_VIEW_VKB, sh, false);
+    sd_shell_render_current(sh);
+}
+
 static void sd_shell_enter_radial(sd_shell *sh) {
     if (!sh) return;
     sh->repeat_btn = 0u;
@@ -1622,6 +1669,7 @@ void sd_shell_notify_savestate(sd_shell *sh, uint8_t op, bool ok) {
 void sd_shell_open_settings(sd_shell *sh, uint8_t scope, uint8_t return_view) {
     if (!sh) return;
     sh->settings_sel = 0u;
+    sh->settings_scroll = 0u;
     sh->settings_scope = (scope != 0u) ? 1u : 0u;
     sh->settings_return_view = return_view;
     sh->save_banner[0] = '\0';
@@ -1652,6 +1700,7 @@ void sd_shell_stop_to_library(sd_shell *sh) {
     sh->active_release_idx = 0u;
     sh->vkb_caps = false;
     sh->vkb_sym = false;
+    sh->vkb_direct = false;
     sh->pending_settings_apply = true;
     sd_router_stop_autokey(&sh->router);
     sd_router_clear_toggles_and_pulses(&sh->router);
@@ -1675,6 +1724,11 @@ bool sd_shell_step_live(sd_shell *sh, uint32_t pad_now, uint32_t now_ms, sd_gues
     if (ev.open_actions && sh->guest_running) {
         sh->loading_curtain_active = false;
         sd_shell_enter_action_tray(sh);
+        return sh->launch_requested;
+    }
+    if (ev.open_vkb && sh->guest_running) {
+        sh->loading_curtain_active = false;
+        sd_shell_enter_vkb_direct(sh);
         return sh->launch_requested;
     }
     if (ev.open_radial && sh->guest_running) {

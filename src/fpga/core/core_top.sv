@@ -1401,6 +1401,17 @@ reset_release gfx_56_release(.clk(clk_56), .async_reset_n(reset_n), .reset_n(gfx
 wire        gfx_selected = pico_mem_valid && (pico_address[31:28] == 4'h7);
 wire        gfx_ready;
 wire [31:0] gfx_rdata;
+wire [23:0] guest_rgb_fx;
+
+sd_video_fx u_video_fx (
+    .clk_56    (clk_56),
+    .ce_pix_7m (ce_pix_7m),
+    .de        (de),
+    .vbl       (vbl),
+    .mode      (status[49:47]),
+    .rgb_in    (video_pre_led),
+    .rgb_out   (guest_rgb_fx)
+);
 
 sd_gfx_subsystem u_gfx (
     .clk_pico        (clk_pico),
@@ -1416,7 +1427,7 @@ sd_gfx_subsystem u_gfx (
     .de              (de),
     .vbl             (vbl),
     .ce_pix_7m       (ce_pix_7m),
-    .guest_rgb       (video_pre_led),
+    .guest_rgb       (guest_rgb_fx),
     .comp_rgb        (comp_rgb),
     .committed_mode  (gfx_committed_mode),
     .sram_a          (gfx_sram_a),

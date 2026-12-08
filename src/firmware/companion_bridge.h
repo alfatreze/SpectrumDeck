@@ -23,6 +23,7 @@ typedef struct {
     unsigned char cpu_speed;
     unsigned char audio_fx;
     unsigned char ula_plus;
+    unsigned char video_fx;
 } sd_fw_settings;
 
 typedef struct {

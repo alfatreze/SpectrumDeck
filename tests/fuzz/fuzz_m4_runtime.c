@@ -291,6 +291,29 @@ static void test_input_router(void) {
         if ((out.key_rows[6] & 1u) == 0u) saw_menter = true;
     }
     assert(saw_m2 && saw_menter);
+
+    /* Long Start (500 ms) -> Action Tray */
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
+    (void)sd_router_step(&r, 0u, 8000u, &out);
+    ev = sd_router_step(&r, (1u << 15), 8010u, &out);
+    assert(!ev.open_actions && r.owner == SD_OWNER_GUEST);
+    ev = sd_router_step(&r, (1u << 15), 8490u, &out);
+    assert(!ev.open_actions && r.owner == SD_OWNER_GUEST);
+    ev = sd_router_step(&r, (1u << 15), 8515u, &out);
+    assert(ev.open_actions && r.owner == SD_OWNER_ACTIONS);
+    (void)sd_router_step(&r, 0u, 8530u, &out);
+
+    /* Long Select (500 ms) -> Virtual Keyboard */
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
+    (void)sd_router_step(&r, 0u, 9000u, &out);
+    ev = sd_router_step(&r, (1u << 14), 9010u, &out);
+    assert(!ev.open_vkb && r.owner == SD_OWNER_GUEST);
+    ev = sd_router_step(&r, (1u << 14), 9490u, &out);
+    assert(!ev.open_vkb && r.owner == SD_OWNER_GUEST);
+    ev = sd_router_step(&r, (1u << 14), 9515u, &out);
+    assert(ev.open_vkb && r.owner == SD_OWNER_ACTIONS);
+    (void)sd_router_step(&r, 0u, 9530u, &out);
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
 }
 
 int main(void) {

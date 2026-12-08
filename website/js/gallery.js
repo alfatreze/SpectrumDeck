@@ -10,15 +10,22 @@ import {
 } from './custom-games.js';
 
 const COVER_EXT_RE = /\.(?:png|jpe?g|webp|bmp|gif|scr)$/i;
+const STORAGE_KEY = 'spectrumdeck.selectedCuratedSlugs';
 
 const FILTER_OPTIONS = [
-  { id: 'all', label: 'All' },
+  { id: 'all', label: 'All Genres' },
   { id: 'starter', label: 'Starter Pack' },
   { id: 'Platformer', label: 'Platformer' },
   { id: 'Action', label: 'Action' },
   { id: 'Arcade', label: 'Arcade' },
   { id: 'Puzzle / Adventure', label: 'Puzzle / Adventure' },
   { id: '128K Showcase', label: '128K Showcase' },
+];
+
+const MACHINE_OPTIONS = [
+  { id: 'all', label: 'All Machines' },
+  { id: '48k', label: '48K' },
+  { id: '128k', label: '128K' },
 ];
 
 function fmtBytes(bytes) {
@@ -32,15 +39,34 @@ function getFileStemKey(filename) {
 }
 
 function getControlsBadgeClass(source) {
-  if (/curated/i.test(source)) return 'badge-cyan';
-  if (/zxdb/i.test(source)) return 'badge-green';
+  if (/custom/i.test(source)) return 'badge-cyan';
+  if (/pre-mapped|4,813|zxdb/i.test(source)) return 'badge-green';
   return 'badge-yellow';
 }
 
 function getControlsBadgeText(source) {
-  if (/curated/i.test(source)) return 'Curated CTL1';
-  if (/zxdb/i.test(source)) return 'ZXDB 4,813 Library';
-  return 'Default Preset';
+  if (/custom/i.test(source)) return 'Custom Mapped';
+  if (/pre-mapped|4,813|zxdb/i.test(source)) return 'Auto-Matched (4,813 Games)';
+  return 'Default Kempston';
+}
+
+function loadStoredSelection() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((s) => typeof s === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredSelection(slugsSet) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(slugsSet)));
+  } catch {
+    // Ignore storage quota or private mode restrictions.
+  }
 }
 
 export async function initGallery({ toast, onRequestInstallBundle, getCardState, onSelectionChange } = {}) {
@@ -50,12 +76,15 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
 
   const el = {
     filterChips: document.getElementById('gallery-filter-chips'),
+    machineChips: document.getElementById('gallery-machine-chips'),
     searchInput: document.getElementById('gallery-search'),
     selectStarterBtn: document.getElementById('gallery-select-starter'),
     selectAllBtn: document.getElementById('gallery-select-all'),
     clearSelectionBtn: document.getElementById('gallery-clear-selection'),
     resultsCount: document.getElementById('gallery-results-count'),
     grid: document.getElementById('gallery-grid'),
+    featuredGrid: document.getElementById('featured-games-grid'),
+    featuredSelectionNote: document.getElementById('featured-selection-note'),
     customDropzone: document.getElementById('custom-dropzone'),
     customInput: document.getElementById('custom-media-input'),
     customErrorsList: document.getElementById('custom-errors-list'),
@@ -68,11 +97,12 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
   };
 
   let curatedGames = [];
-  const selectedCuratedSlugs = new Set();
+  const selectedCuratedSlugs = new Set(loadStoredSelection());
   const customGames = [];
   const customErrors = [];
 
   let activeFilter = 'all';
+  let activeMachine = 'all';
   let searchQuery = '';
   let onCardState = {
     sha256s: new Set(),
@@ -80,6 +110,10 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
     basenames: new Set(),
     normTitles: new Set(),
   };
+
+  function persistSelection() {
+    saveStoredSelection(selectedCuratedSlugs);
+  }
 
   function isCuratedOnCard(game) {
     if (!onCardState) return false;
@@ -119,6 +153,9 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       if (activeFilter !== 'all' && activeFilter !== 'starter' && game.genre !== activeFilter) {
         return false;
       }
+      if (activeMachine !== 'all' && (game.model || '48k').toLowerCase() !== activeMachine) {
+        return false;
+      }
       if (!q) return true;
       const haystack = [
         game.title,
@@ -155,6 +192,16 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
     if (typeof onSelectionChange === 'function') {
       onSelectionChange(getSelectedGamesForInstall());
     }
+    if (el.featuredSelectionNote) {
+      const count = selectedCuratedSlugs.size;
+      if (count > 0) {
+        const noun = count === 1 ? 'game' : 'games';
+        el.featuredSelectionNote.textContent = `${count} free ${noun} selected for your Pocket SD card — ready to install below or keep browsing.`;
+        el.featuredSelectionNote.hidden = false;
+      } else {
+        el.featuredSelectionNote.hidden = true;
+      }
+    }
     if (!el.actionBar || !el.actionSummary || !el.actionBreakdown || !el.barInstallBtn) return;
 
     const { curated, custom, totalCount } = getSelectedGamesForInstall();
@@ -165,140 +212,156 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
 
     el.actionBar.hidden = false;
     const noun = totalCount === 1 ? 'game' : 'games';
-    el.actionSummary.textContent = `${totalCount} ${noun} ready for Pocket SD`;
-    el.actionBreakdown.textContent = `${curated.length} curated · ${custom.length} your tapes`;
+    el.actionSummary.textContent = `${totalCount} ${noun} ready for your Pocket SD card`;
+    el.actionBreakdown.textContent = `${curated.length} free gallery · ${custom.length} your files`;
 
     const card = typeof getCardState === 'function' ? getCardState() : null;
     const connected = Boolean(card?.identified && !card?.disconnected);
 
     if (!connected) {
-      el.barInstallBtn.textContent = `Connect Pocket SD to Install (${totalCount})`;
+      el.barInstallBtn.textContent = `Connect SD Card to Install (${totalCount})`;
     } else if (!card.coreInstalled) {
-      el.barInstallBtn.textContent = `Install Core + ${totalCount} ${totalCount === 1 ? 'Game' : 'Games'} to Card`;
+      el.barInstallBtn.textContent = `Install Core + ${totalCount} ${totalCount === 1 ? 'Game' : 'Games'}`;
     } else {
-      el.barInstallBtn.textContent = `Add ${totalCount} ${totalCount === 1 ? 'Game' : 'Games'} to Card Library`;
+      el.barInstallBtn.textContent = `Add ${totalCount} ${totalCount === 1 ? 'Game' : 'Games'} to Card`;
     }
   }
 
   function renderFilterChips() {
-    if (!el.filterChips) return;
-    el.filterChips.replaceChildren();
-    for (const opt of FILTER_OPTIONS) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'filter-chip';
-      const active = activeFilter === opt.id;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-      btn.textContent = opt.label;
-      btn.addEventListener('click', () => {
-        activeFilter = opt.id;
-        renderFilterChips();
-        renderCuratedGrid();
-      });
-      el.filterChips.append(btn);
+    if (el.filterChips) {
+      el.filterChips.replaceChildren();
+      for (const opt of FILTER_OPTIONS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'filter-chip';
+        const active = activeFilter === opt.id;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          activeFilter = opt.id;
+          renderFilterChips();
+          renderCuratedGrid();
+        });
+        el.filterChips.append(btn);
+      }
+    }
+
+    if (el.machineChips) {
+      el.machineChips.replaceChildren();
+      for (const opt of MACHINE_OPTIONS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'filter-chip';
+        const active = activeMachine === opt.id;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          activeMachine = opt.id;
+          renderFilterChips();
+          renderCuratedGrid();
+        });
+        el.machineChips.append(btn);
+      }
     }
   }
 
-  function renderCuratedGrid() {
-    if (!el.grid) return;
-    const list = getFilteredCuratedGames();
-    if (el.resultsCount) {
-      el.resultsCount.textContent = `Showing ${list.length} of ${curatedGames.length} free homebrew titles · ${selectedCuratedSlugs.size} selected`;
+  function buildGameCardElement(game, { compact = false } = {}) {
+    const selected = selectedCuratedSlugs.has(game.slug);
+    const onCard = isCuratedOnCard(game);
+
+    const card = document.createElement('article');
+    card.className = 'game-card';
+    if (selected) card.classList.add('is-selected');
+
+    // Clean cover artwork container — ZERO overlaid badges or pills.
+    const mediaWrap = document.createElement('div');
+    mediaWrap.className = 'game-cover-wrap';
+
+    const img = document.createElement('img');
+    img.src = `./${game.coverImage}`;
+    img.alt = `${game.title} cover art`;
+    img.width = 320;
+    img.height = 416;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    mediaWrap.append(img);
+
+    const body = document.createElement('div');
+    body.className = 'game-card-body';
+
+    const pillsRow = document.createElement('div');
+    pillsRow.className = 'game-pills-row';
+
+    const modelPill = document.createElement('span');
+    modelPill.className = 'meta-pill meta-pill-model';
+    modelPill.textContent = (game.model || '48k').toUpperCase();
+    pillsRow.append(modelPill);
+
+    if (game.genre) {
+      const genrePill = document.createElement('span');
+      genrePill.className = 'meta-pill';
+      genrePill.textContent = game.genre;
+      pillsRow.append(genrePill);
     }
 
-    el.grid.replaceChildren();
-    if (list.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'gallery-empty-state';
-      empty.textContent = 'No curated games match that filter or search query.';
-      el.grid.append(empty);
-      updateActionBar();
-      return;
+    if (game.starterPack) {
+      const starterPill = document.createElement('span');
+      starterPill.className = 'meta-pill meta-pill-starter';
+      starterPill.textContent = 'Starter Pack';
+      pillsRow.append(starterPill);
     }
 
-    const frag = document.createDocumentFragment();
-    for (const game of list) {
-      const selected = selectedCuratedSlugs.has(game.slug);
-      const onCard = isCuratedOnCard(game);
+    if (onCard) {
+      const onCardPill = document.createElement('span');
+      onCardPill.className = 'meta-pill meta-pill-oncard';
+      onCardPill.textContent = 'On Your Card';
+      pillsRow.append(onCardPill);
+    }
 
-      const card = document.createElement('article');
-      card.className = 'game-card';
-      if (selected) card.classList.add('is-selected');
-
-      const mediaWrap = document.createElement('div');
-      mediaWrap.className = 'game-cover-wrap';
-
-      const img = document.createElement('img');
-      img.src = `./${game.coverImage}`;
-      img.alt = `${game.title} cover art`;
-      img.width = 320;
-      img.height = 416;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      mediaWrap.append(img);
-
-      if (game.starterPack) {
-        const starterTag = document.createElement('span');
-        starterTag.className = 'game-cover-tag';
-        starterTag.textContent = 'Starter Pack';
-        mediaWrap.append(starterTag);
-      }
-
-      if (onCard) {
-        const cardBadge = document.createElement('span');
-        cardBadge.className = 'game-on-card-badge';
-        cardBadge.textContent = 'On Your Card ✓';
-        mediaWrap.append(cardBadge);
-      }
-
-      const body = document.createElement('div');
-      body.className = 'game-card-body';
-
-      const pillsRow = document.createElement('div');
-      pillsRow.className = 'game-pills-row';
-
-      const modelPill = document.createElement('span');
-      modelPill.className = 'meta-pill meta-pill-model';
-      modelPill.textContent = (game.model || '48k').toUpperCase();
-
+    if (!compact) {
       const formatPill = document.createElement('span');
       formatPill.className = 'meta-pill meta-pill-format';
       formatPill.textContent = (game.format || 'tap').toUpperCase();
+      pillsRow.append(formatPill);
 
       const licensePill = document.createElement('span');
       licensePill.className = 'meta-pill meta-pill-license';
       licensePill.textContent = game.license || 'Freeware';
+      pillsRow.append(licensePill);
+    }
 
-      pillsRow.append(modelPill, formatPill, licensePill);
+    const titleRow = document.createElement('div');
+    titleRow.className = 'game-title-row';
+    const titleEl = document.createElement('h3');
+    titleEl.textContent = game.title;
+    const yearEl = document.createElement('span');
+    yearEl.className = 'game-year';
+    yearEl.textContent = String(game.year || '');
+    titleRow.append(titleEl, yearEl);
 
-      const titleRow = document.createElement('div');
-      titleRow.className = 'game-title-row';
-      const titleEl = document.createElement('h3');
-      titleEl.textContent = game.title;
-      const yearEl = document.createElement('span');
-      yearEl.className = 'game-year';
-      yearEl.textContent = String(game.year || '');
-      titleRow.append(titleEl, yearEl);
+    const authorP = document.createElement('p');
+    authorP.className = 'game-author';
+    authorP.append('By ');
+    if (game.creatorUrl) {
+      const link = document.createElement('a');
+      link.href = game.creatorUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = game.author;
+      authorP.append(link);
+    } else {
+      authorP.append(game.author);
+    }
 
-      const authorP = document.createElement('p');
-      authorP.className = 'game-author';
-      authorP.append('By ');
-      if (game.creatorUrl) {
-        const link = document.createElement('a');
-        link.href = game.creatorUrl;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = game.author;
-        authorP.append(link);
-      } else {
-        authorP.append(game.author);
-      }
+    const blurbEl = document.createElement('p');
+    blurbEl.className = 'game-blurb';
+    blurbEl.textContent = game.blurb;
 
-      const blurbEl = document.createElement('p');
-      blurbEl.className = 'game-blurb';
-      blurbEl.textContent = game.blurb;
+    body.append(pillsRow, titleRow, authorP, blurbEl);
 
+    if (!compact) {
       const ctlBox = document.createElement('div');
       ctlBox.className = 'game-controls-box';
 
@@ -311,7 +374,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
         const details = document.createElement('details');
         details.className = 'game-controls-details';
         const summary = document.createElement('summary');
-        summary.textContent = 'Pocket Controls Map';
+        summary.textContent = 'Pocket Controls';
         details.append(summary);
 
         const listEl = document.createElement('dl');
@@ -329,31 +392,84 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
         ctlBox.append(details);
       }
 
-      const footer = document.createElement('div');
-      footer.className = 'game-card-footer';
+      body.append(ctlBox);
+    }
 
-      const selectBtn = document.createElement('button');
-      selectBtn.type = 'button';
-      selectBtn.className = selected ? 'btn btn-sm btn-accent game-select-btn' : 'btn btn-sm btn-secondary game-select-btn';
-      selectBtn.setAttribute('aria-pressed', String(selected));
-      selectBtn.textContent = selected ? 'Selected ✓' : 'Select for Card';
-      selectBtn.addEventListener('click', () => {
-        if (selectedCuratedSlugs.has(game.slug)) {
-          selectedCuratedSlugs.delete(game.slug);
-        } else {
-          selectedCuratedSlugs.add(game.slug);
-        }
-        renderCuratedGrid();
-      });
+    const footer = document.createElement('div');
+    footer.className = 'game-card-footer';
 
-      footer.append(selectBtn);
-      body.append(pillsRow, titleRow, authorP, blurbEl, ctlBox, footer);
-      card.append(mediaWrap, body);
-      frag.append(card);
+    const selectBtn = document.createElement('button');
+    selectBtn.type = 'button';
+    selectBtn.className = selected
+      ? 'btn btn-sm btn-accent game-select-btn'
+      : 'btn btn-sm btn-secondary game-select-btn';
+    selectBtn.setAttribute('aria-pressed', String(selected));
+    selectBtn.textContent = selected ? 'Selected for Card ✓' : 'Select for Card';
+    selectBtn.addEventListener('click', () => {
+      if (selectedCuratedSlugs.has(game.slug)) {
+        selectedCuratedSlugs.delete(game.slug);
+      } else {
+        selectedCuratedSlugs.add(game.slug);
+      }
+      persistSelection();
+      renderAllGrids();
+    });
+
+    footer.append(selectBtn);
+    body.append(footer);
+    card.append(mediaWrap, body);
+    return card;
+  }
+
+  function renderCuratedGrid() {
+    if (!el.grid) return;
+    const list = getFilteredCuratedGames();
+    if (el.resultsCount) {
+      el.resultsCount.textContent = `Showing ${list.length} of ${curatedGames.length} free Spectrum games · ${selectedCuratedSlugs.size} selected`;
+    }
+
+    el.grid.replaceChildren();
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'gallery-empty-state';
+      empty.textContent = 'No games match that filter or search yet.';
+      el.grid.append(empty);
+      updateActionBar();
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const game of list) {
+      frag.append(buildGameCardElement(game, { compact: false }));
     }
 
     el.grid.append(frag);
     updateActionBar();
+  }
+
+  function renderFeaturedGrid() {
+    if (!el.featuredGrid) return;
+    el.featuredGrid.replaceChildren();
+    if (curatedGames.length === 0) return;
+
+    const starters = curatedGames.filter((g) => g.starterPack);
+    const extras = curatedGames.filter((g) => !g.starterPack);
+    const sample = [...starters, ...extras].slice(0, 6);
+
+    const frag = document.createDocumentFragment();
+    for (const game of sample) {
+      frag.append(buildGameCardElement(game, { compact: true }));
+    }
+    el.featuredGrid.append(frag);
+    updateActionBar();
+  }
+
+  function renderAllGrids() {
+    renderCuratedGrid();
+    renderFeaturedGrid();
+    if (!el.grid && !el.featuredGrid) {
+      updateActionBar();
+    }
   }
 
   function renderCustomErrors() {
@@ -369,7 +485,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
 
       const textWrap = document.createElement('div');
       const strong = document.createElement('strong');
-      strong.textContent = `${errItem.filename} — Unsupported / Invalid`;
+      strong.textContent = `${errItem.filename} — Could not add file`;
       const p = document.createElement('p');
       p.textContent = errItem.errors.join(' ');
       textWrap.append(strong, p);
@@ -394,24 +510,24 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       const tile = await processCoverToTile(coverFile);
       game.tileBytes = tile.tileBytes;
       game.previewUrl = renderTilePreviewDataUrl(tile.tileBytes);
-      game.coverLabel = `${tile.width}×${tile.height} TILE (${coverFile.name})`;
+      game.coverLabel = `${tile.width}×${tile.height} Cover (${coverFile.name})`;
       renderCustomStagedList();
-      notify(`Quantized cover art for "${game.title}" (${tile.width}×${tile.height}).`);
+      notify(`Cover artwork ready for "${game.title}".`);
     } catch (err) {
-      notify(`Could not process cover "${coverFile.name}": ${err?.message || err}`);
+      notify(`Could not load cover "${coverFile.name}": ${err?.message || err}`);
     }
   }
 
   async function runOmegaLookup(game) {
     if (game.omegaBusy) return;
     game.omegaBusy = true;
-    game.omegaStatus = 'Searching Libretro ZX Spectrum DB…';
+    game.omegaStatus = 'Searching ZX Spectrum game database…';
     renderCustomStagedList();
 
     try {
       const meta = await lookupOmegaMetadata(game.title || game.filename, game.crc32Hex);
       if (!meta.found) {
-        game.omegaStatus = 'No Libretro match found (you can still attach a local cover).';
+        game.omegaStatus = 'No online match found (you can still attach your own cover image).';
         return;
       }
 
@@ -441,13 +557,13 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
         const tile = await processCoverToTile(meta.coverUrl);
         game.tileBytes = tile.tileBytes;
         game.previewUrl = renderTilePreviewDataUrl(tile.tileBytes);
-        game.coverLabel = `${tile.width}×${tile.height} TILE (Omega Libretro)`;
-        game.omegaStatus = `Matched "${meta.matchedName}" · ${meta.detailsString || 'cover loaded'}`;
+        game.coverLabel = `${tile.width}×${tile.height} Cover (Matched Online)`;
+        game.omegaStatus = `Matched "${meta.matchedName}" · ${meta.detailsString || 'cover art loaded'}`;
       } else {
-        game.omegaStatus = `Metadata matched (${meta.detailsString || meta.matchedName}), no boxart on Libretro.`;
+        game.omegaStatus = `Matched "${meta.matchedName}" (${meta.detailsString || 'info loaded'}), no online cover image available.`;
       }
-    } catch (err) {
-      game.omegaStatus = `Omega lookup unavailable (${err?.message || 'network blocked'}).`;
+    } catch {
+      game.omegaStatus = 'Online cover lookup is currently unavailable (you can still attach a local image).';
     } finally {
       game.omegaBusy = false;
       renderCustomStagedList();
@@ -477,7 +593,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       if (game.previewUrl) {
         const previewImg = document.createElement('img');
         previewImg.src = game.previewUrl;
-        previewImg.alt = `${game.title} 80×104 cover preview`;
+        previewImg.alt = `${game.title} cover preview`;
         previewImg.width = 80;
         previewImg.height = 104;
         previewImg.className = 'staged-cover-img';
@@ -485,7 +601,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       } else {
         const placeholder = document.createElement('div');
         placeholder.className = 'staged-cover-placeholder';
-        placeholder.innerHTML = '<span>80×104</span><small>NO TILE</small>';
+        placeholder.innerHTML = '<span>80×104</span><small>NO COVER</small>';
         previewCol.append(placeholder);
       }
       if (game.coverLabel) {
@@ -510,7 +626,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
 
       const validPill = document.createElement('span');
       validPill.className = 'badge badge-green';
-      validPill.textContent = `Valid ${game.format.toUpperCase()} ${game.model.toUpperCase()}`;
+      validPill.textContent = `Ready · ${game.format.toUpperCase()} ${game.model.toUpperCase()}`;
 
       const sizeSpan = document.createElement('span');
       sizeSpan.className = 'staged-size';
@@ -521,7 +637,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       if (game.warnings.length > 0) {
         const warnBadge = document.createElement('span');
         warnBadge.className = 'badge badge-yellow';
-        warnBadge.textContent = `${game.warnings.length} TZX Caveat${game.warnings.length > 1 ? 's' : ''}`;
+        warnBadge.textContent = `${game.warnings.length} Playback Note${game.warnings.length > 1 ? 's' : ''}`;
         warnBadge.title = game.warnings.join('\n');
         fileMeta.append(warnBadge);
       }
@@ -529,7 +645,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       if (onCard) {
         const onCardBadge = document.createElement('span');
         onCardBadge.className = 'badge badge-cyan';
-        onCardBadge.textContent = 'On Card ✓';
+        onCardBadge.textContent = 'On Your Card ✓';
         fileMeta.append(onCardBadge);
       }
 
@@ -571,7 +687,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       titleField.className = 'field-group';
       const titleLabel = document.createElement('label');
       titleLabel.htmlFor = `staged-title-${game.id}`;
-      titleLabel.textContent = 'Library Title';
+      titleLabel.textContent = 'Game Title';
       const titleInput = document.createElement('input');
       titleInput.id = `staged-title-${game.id}`;
       titleInput.type = 'text';
@@ -586,7 +702,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       modelField.className = 'field-group';
       const modelLabel = document.createElement('label');
       modelLabel.htmlFor = `staged-model-${game.id}`;
-      modelLabel.textContent = 'Machine';
+      modelLabel.textContent = 'Spectrum Model';
       const modelSelect = document.createElement('select');
       modelSelect.id = `staged-model-${game.id}`;
       for (const opt of [
@@ -602,7 +718,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       modelSelect.value = game.model;
       modelSelect.addEventListener('change', () => {
         game.model = modelSelect.value;
-        validPill.textContent = `Valid ${game.format.toUpperCase()} ${game.model.toUpperCase()}`;
+        validPill.textContent = `Ready · ${game.format.toUpperCase()} ${game.model.toUpperCase()}`;
       });
       modelField.append(modelLabel, modelSelect);
 
@@ -610,7 +726,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       presetField.className = 'field-group';
       const presetLabel = document.createElement('label');
       presetLabel.htmlFor = `staged-preset-${game.id}`;
-      presetLabel.textContent = 'Pocket Controls';
+      presetLabel.textContent = 'Controller Layout';
       const presetSelect = document.createElement('select');
       presetSelect.id = `staged-preset-${game.id}`;
 
@@ -638,7 +754,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
           const preset = CONTROL_PRESETS.find((p) => p.id === pid);
           game.presetOverride = val;
           game.controls = buildControlsFromPresetId(pid);
-          game.controlsSource = 'Manual Preset Override';
+          game.controlsSource = 'Manual Preset';
           game.controlsSummary = preset ? preset.displayName : 'Kempston';
         }
         renderCustomStagedList();
@@ -647,7 +763,6 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
 
       fieldsGrid.append(titleField, modelField, presetField);
 
-      // Controls badge + Omega + Cover upload row
       const toolsRow = document.createElement('div');
       toolsRow.className = 'staged-tools-row';
 
@@ -655,7 +770,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       ctlInfo.className = 'staged-ctl-info';
       const ctlBadge = document.createElement('span');
       ctlBadge.className = `badge ${getControlsBadgeClass(game.controlsSource)}`;
-      ctlBadge.textContent = game.presetOverride ? 'Manual Override' : getControlsBadgeText(game.controlsSource);
+      ctlBadge.textContent = game.presetOverride ? 'Manual Layout' : getControlsBadgeText(game.controlsSource);
       const ctlSummarySpan = document.createElement('span');
       ctlSummarySpan.className = 'staged-ctl-summary';
       ctlSummarySpan.textContent = game.controlsSummary;
@@ -668,7 +783,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       omegaBtn.type = 'button';
       omegaBtn.className = 'btn btn-xs btn-secondary';
       omegaBtn.disabled = Boolean(game.omegaBusy);
-      omegaBtn.textContent = game.omegaBusy ? 'Looking up…' : 'Omega Auto-Lookup Cover & Info';
+      omegaBtn.textContent = game.omegaBusy ? 'Searching…' : 'Auto-Find Cover & Info';
       omegaBtn.addEventListener('click', () => runOmegaLookup(game));
 
       const coverFileLabel = document.createElement('label');
@@ -796,9 +911,9 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
     }
 
     if (coverFiles.length > 0 && pairedCovers === 0 && mediaFiles.length === 0) {
-      notify('Drop a tape/snapshot with a matching filename, or use "Attach Cover Image" on a staged game.');
+      notify('Drop a game file with a matching filename, or click "Attach Cover Image" on a staged game.');
     } else if (addedCount > 0) {
-      notify(`Staged ${addedCount} custom tape/snapshot file${addedCount > 1 ? 's' : ''}.`);
+      notify(`Added ${addedCount} ZX Spectrum game file${addedCount > 1 ? 's' : ''} ready for your SD card.`);
     } else if (customErrors.length > 0 && mediaFiles.length > 0) {
       notify(customErrors[0].errors[0]);
     }
@@ -814,16 +929,18 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
         selectedCuratedSlugs.add(game.slug);
       }
     }
-    renderCuratedGrid();
+    persistSelection();
+    renderAllGrids();
     return getSelectedGamesForInstall();
   }
 
   function clearSelectionsAfterInstall() {
     selectedCuratedSlugs.clear();
+    persistSelection();
     for (const game of customGames) {
       game.selected = false;
     }
-    renderCuratedGrid();
+    renderAllGrids();
     renderCustomStagedList();
     updateActionBar();
   }
@@ -862,7 +979,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       };
     }
 
-    renderCuratedGrid();
+    renderAllGrids();
     renderCustomStagedList();
     updateActionBar();
   }
@@ -878,7 +995,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
   if (el.selectStarterBtn) {
     el.selectStarterBtn.addEventListener('click', () => {
       const sel = selectStarterPack();
-      notify(`Selected Starter Pack (${sel.curated.length} flagship homebrew games).`);
+      notify(`Selected Starter Pack (${sel.curated.length} free games).`);
     });
   }
 
@@ -888,8 +1005,9 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       for (const game of visible) {
         selectedCuratedSlugs.add(game.slug);
       }
-      renderCuratedGrid();
-      notify(`Selected ${visible.length} curated games.`);
+      persistSelection();
+      renderAllGrids();
+      notify(`Selected ${visible.length} free games.`);
     });
   }
 
@@ -942,21 +1060,42 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
     });
   }
 
+  window.addEventListener('storage', (e) => {
+    if (e.key !== STORAGE_KEY) return;
+    selectedCuratedSlugs.clear();
+    const validSlugs = new Set(curatedGames.map((g) => g.slug));
+    for (const s of loadStoredSelection()) {
+      if (validSlugs.has(s)) selectedCuratedSlugs.add(s);
+    }
+    renderAllGrids();
+  });
+
   // Load curated catalog JSON
   try {
     const res = await fetch('./data/homebrew-games.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const payload = await res.json();
     curatedGames = Array.isArray(payload?.games) ? payload.games : [];
+
+    // Drop any stale slugs that are no longer in catalog.
+    const validSlugs = new Set(curatedGames.map((g) => g.slug));
+    let changed = false;
+    for (const s of Array.from(selectedCuratedSlugs)) {
+      if (!validSlugs.has(s)) {
+        selectedCuratedSlugs.delete(s);
+        changed = true;
+      }
+    }
+    if (changed) persistSelection();
   } catch (err) {
     console.warn('Could not load ./data/homebrew-games.json:', err);
     if (el.resultsCount) {
-      el.resultsCount.textContent = 'Could not load curated homebrew catalog.';
+      el.resultsCount.textContent = 'Could not load the free games catalog.';
     }
   }
 
   renderFilterChips();
-  renderCuratedGrid();
+  renderAllGrids();
 
   return {
     getSelectedGamesForInstall,

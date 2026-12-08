@@ -304,7 +304,7 @@ function validateTzx(bytes, errors, warnings) {
     if (TZX_UNHANDLED_DESYNC.has(id) && !warnedUnhandled.has(id)) {
       warnedUnhandled.add(id);
       warnings.push(
-        `TZX block 0x${id.toString(16).toUpperCase().padStart(2, '0')} (${TZX_UNHANDLED_DESYNC.get(id)}) is flagged under SD_CATALOG_CONTRACT.md §7 (tzxplayer.vhd unhandled block caveat).`
+        `This .tzx tape uses an advanced block (${TZX_UNHANDLED_DESYNC.get(id)}) that may pause or need a .tap copy on Pocket.`
       );
     }
 
@@ -335,7 +335,7 @@ function validateTzx(bytes, errors, warnings) {
         const n = bytes[pos];
         if (n === 0 && !warnedZeroLen.has(id)) {
           warnedZeroLen.add(id);
-          warnings.push('TZX block 0x13 has N=0 pulses (SD_CATALOG_CONTRACT.md §7 zero-length block caveat).');
+          warnings.push('This .tzx tape includes an empty block that will be skipped during playback.');
         }
         payloadLen = 1 + n * 2;
         break;
@@ -378,7 +378,7 @@ function validateTzx(bytes, errors, warnings) {
         if (n === 0 && !warnedZeroLen.has(id)) {
           warnedZeroLen.add(id);
           warnings.push(
-            `TZX block 0x${id.toString(16)} has N=0 length (SD_CATALOG_CONTRACT.md §7 zero-length block caveat).`
+            'This .tzx tape includes an empty text block that will be skipped during playback.'
           );
         }
         payloadLen = 1 + n;
@@ -414,7 +414,7 @@ function validateTzx(bytes, errors, warnings) {
         const n = bytes[pos + 1];
         if (n === 0 && !warnedZeroLen.has(id)) {
           warnedZeroLen.add(id);
-          warnings.push('TZX block 0x31 has N=0 length (SD_CATALOG_CONTRACT.md §7 zero-length block caveat).');
+          warnings.push('This .tzx tape includes an empty message block that will be skipped.');
         }
         payloadLen = 2 + n;
         break;
@@ -427,7 +427,7 @@ function validateTzx(bytes, errors, warnings) {
         const len = u16le(bytes, pos);
         if ((len === 0 || (pos + 2 < bytes.length && bytes[pos + 2] === 0)) && !warnedZeroLen.has(id)) {
           warnedZeroLen.add(id);
-          warnings.push('TZX block 0x32 has N=0 entries (SD_CATALOG_CONTRACT.md §7 zero-length block caveat).');
+          warnings.push('This .tzx tape includes an empty archive info block that will be skipped.');
         }
         payloadLen = 2 + len;
         break;
@@ -440,7 +440,7 @@ function validateTzx(bytes, errors, warnings) {
         const n = bytes[pos];
         if (n === 0 && !warnedZeroLen.has(id)) {
           warnedZeroLen.add(id);
-          warnings.push('TZX block 0x33 has N=0 entries (SD_CATALOG_CONTRACT.md §7 zero-length block caveat).');
+          warnings.push('This .tzx tape includes an empty hardware info block that will be skipped.');
         }
         payloadLen = 1 + n * 3;
         break;
@@ -453,7 +453,7 @@ function validateTzx(bytes, errors, warnings) {
         const len = u32le(bytes, pos + 16);
         if (len === 0 && !warnedZeroLen.has(id)) {
           warnedZeroLen.add(id);
-          warnings.push('TZX block 0x35 has N=0 length (SD_CATALOG_CONTRACT.md §7 zero-length block caveat).');
+          warnings.push('This .tzx tape includes an empty custom info block that will be skipped.');
         }
         payloadLen = 20 + len;
         break;
@@ -547,7 +547,7 @@ export function validateSpectrumMediaFile(filename, bytesInput) {
   if (UNSUPPORTED_EXTS.has(ext)) {
     if (ext === 'dsk' || ext === 'trd' || ext === 'vhd' || ext === 'szx') {
       errors.push(
-        `.${ext} is not launchable in index.bin per SD_CATALOG_CONTRACT.md §4 (only .tap, .tzx, .z80, and .sna are launchable).`
+        `.${ext} files cannot launch directly in the Pocket game browser — please use a .tap, .tzx, .z80, or .sna ZX Spectrum game file.`
       );
     } else if (ext === 'zip' || ext === '7z' || ext === 'rar') {
       errors.push(
@@ -847,7 +847,7 @@ export async function lookupSpectrumControls(titleOrFilename) {
       const controls = cloneCtlSpec(hit.controls);
       return {
         matched: true,
-        source: 'Curated CTL1 Profile',
+        source: 'Custom Mapped',
         zxdbId: hit.zxdbId,
         primaryPreset: hit.primaryPreset,
         secondaryPreset: controls.schemes.length > 1 ? null : 255,
@@ -864,7 +864,7 @@ export async function lookupSpectrumControls(titleOrFilename) {
       const controls = buildControlsFromPresetId(row.primaryPreset, row.secondaryPreset);
       return {
         matched: true,
-        source: 'ZXDB Prebuilt Controls (4,813 library)',
+        source: 'Pre-Mapped (4,813 Games)',
         zxdbId: row.zxdbId,
         primaryPreset: row.primaryPreset,
         secondaryPreset: row.secondaryPreset,

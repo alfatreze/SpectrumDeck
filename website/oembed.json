@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "type": "link",
+  "provider_name": "SpectrumDeck",
+  "provider_url": "https://spectrumdeck.tau-six2eight.com/",
+  "author_name": "Analogue Pocket · Free Core & 52 Homebrew Games",
+  "title": "SpectrumDeck — ZX Spectrum for Analogue Pocket",
+  "thumbnail_url": "https://spectrumdeck.tau-six2eight.com/assets/images/og-card.jpg",
+  "thumbnail_width": 1200,
+  "thumbnail_height": 630
+}

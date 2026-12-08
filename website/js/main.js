@@ -127,6 +127,138 @@ function initTabs() {
 }
 
 /* --------------------------------------------------------------------------
+ * Single-Screen Cinema Stage Video Player (#fx-stage-video)
+ * -------------------------------------------------------------------------- */
+function initCinemaStage() {
+  const stage = document.getElementById("fx-cinema-stage");
+  const video = document.getElementById("fx-stage-video");
+  const prevBtn = document.getElementById("fx-prev-btn");
+  const nextBtn = document.getElementById("fx-next-btn");
+  const playBtn = document.getElementById("fx-play-btn");
+  const counterEl = document.getElementById("fx-reel-counter");
+  const titleEl = document.getElementById("fx-stage-title");
+  const descEl = document.getElementById("fx-stage-desc");
+  const reelButtons = Array.from(document.querySelectorAll(".fx-reel-btn"));
+
+  if (!stage || !video || reelButtons.length === 0) return;
+
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let activeIndex = Math.max(
+    0,
+    reelButtons.findIndex((b) => b.classList.contains("is-active") || b.getAttribute("aria-pressed") === "true"),
+  );
+
+  const syncPlayButton = () => {
+    if (!playBtn) return;
+    const isPlaying = !video.paused && !video.ended;
+    playBtn.textContent = isPlaying ? "Pause" : "Play";
+    playBtn.setAttribute("aria-pressed", String(isPlaying));
+  };
+
+  const applyReducedMotion = () => {
+    if (reducedMotionQuery.matches) {
+      video.autoplay = false;
+      video.removeAttribute("autoplay");
+      video.pause();
+    }
+    syncPlayButton();
+  };
+
+  const selectReel = async (nextIndex, { autoPlay = false } = {}) => {
+    const wrapped = (nextIndex + reelButtons.length) % reelButtons.length;
+    const btn = reelButtons[wrapped];
+    if (!btn) return;
+
+    const src = btn.dataset.reelSrc;
+    const poster = btn.dataset.reelPoster || "";
+    const title = btn.dataset.reelTitle || "";
+    const desc = btn.dataset.reelDesc || "";
+    if (!src) return;
+
+    const wasPlaying = !video.paused && !video.ended;
+    activeIndex = wrapped;
+
+    video.pause();
+    if (poster) video.poster = poster;
+    const sourceEl = video.querySelector("source");
+    if (sourceEl) {
+      sourceEl.src = src;
+      video.load();
+    } else {
+      video.src = src;
+    }
+
+    if (counterEl) {
+      counterEl.textContent = `${String(wrapped + 1).padStart(2, "0")} / ${String(reelButtons.length).padStart(2, "0")}`;
+    }
+    if (titleEl) titleEl.textContent = title;
+    if (descEl) descEl.textContent = desc;
+
+    for (let i = 0; i < reelButtons.length; i += 1) {
+      const active = i === wrapped;
+      reelButtons[i].classList.toggle("is-active", active);
+      reelButtons[i].setAttribute("aria-pressed", String(active));
+    }
+
+    if ((autoPlay || wasPlaying) && !reducedMotionQuery.matches) {
+      try {
+        await video.play();
+      } catch {
+        // Browser may require gesture; button state stays accurate.
+      }
+    }
+    syncPlayButton();
+  };
+
+  const togglePlayback = async () => {
+    if (video.paused || video.ended) {
+      try {
+        await video.play();
+      } catch {
+        // Ignore playback rejection.
+      }
+    } else {
+      video.pause();
+    }
+    syncPlayButton();
+  };
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => selectReel(activeIndex - 1));
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => selectReel(activeIndex + 1));
+  }
+  if (playBtn) {
+    playBtn.addEventListener("click", togglePlayback);
+  }
+
+  for (let i = 0; i < reelButtons.length; i += 1) {
+    reelButtons[i].addEventListener("click", () => selectReel(i, { autoPlay: true }));
+  }
+
+  stage.addEventListener("keydown", (event) => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+      return;
+    }
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      selectReel(activeIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      selectReel(activeIndex + 1);
+    }
+  });
+
+  video.addEventListener("play", syncPlayButton);
+  video.addEventListener("pause", syncPlayButton);
+  video.addEventListener("ended", syncPlayButton);
+
+  applyReducedMotion();
+  reducedMotionQuery.addEventListener("change", applyReducedMotion);
+}
+
+/* --------------------------------------------------------------------------
  * Pocket UI Preview Switcher
  * -------------------------------------------------------------------------- */
 function initUiSwitcher() {
@@ -176,61 +308,6 @@ function initUiSwitcher() {
       }
     });
   }
-}
-
-/* --------------------------------------------------------------------------
- * Reduced Motion Video Controller + Play/Pause Toggle Buttons
- * -------------------------------------------------------------------------- */
-function initVideoControls() {
-  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const cards = Array.from(document.querySelectorAll(".media-card"));
-
-  const syncButtonState = (video, btn) => {
-    if (!btn) return;
-    const isPlaying = !video.paused && !video.ended;
-    btn.textContent = isPlaying ? "Pause" : "Play";
-    btn.setAttribute("aria-pressed", String(isPlaying));
-  };
-
-  const applyReducedMotion = () => {
-    for (const card of cards) {
-      const video = card.querySelector("video.fx-video");
-      const btn = card.querySelector(".video-toggle-btn");
-      if (!video) continue;
-      if (reducedMotionQuery.matches) {
-        video.autoplay = false;
-        video.removeAttribute("autoplay");
-        video.pause();
-      }
-      syncButtonState(video, btn);
-    }
-  };
-
-  for (const card of cards) {
-    const video = card.querySelector("video.fx-video");
-    const btn = card.querySelector(".video-toggle-btn");
-    if (!video || !btn) continue;
-
-    btn.addEventListener("click", async () => {
-      if (video.paused || video.ended) {
-        try {
-          await video.play();
-        } catch {
-          // Ignore browser autoplay/playback rejection and keep state accurate.
-        }
-      } else {
-        video.pause();
-      }
-      syncButtonState(video, btn);
-    });
-
-    video.addEventListener("play", () => syncButtonState(video, btn));
-    video.addEventListener("pause", () => syncButtonState(video, btn));
-    video.addEventListener("ended", () => syncButtonState(video, btn));
-  }
-
-  applyReducedMotion();
-  reducedMotionQuery.addEventListener("change", applyReducedMotion);
 }
 
 /* --------------------------------------------------------------------------
@@ -287,7 +364,9 @@ async function initSiblingModules() {
           installerApi?.syncActionButtons();
         },
         onRequestInstallBundle: async (bundle) => {
-          document.getElementById("install")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          const scrollTarget =
+            document.getElementById("install") || document.getElementById("games-sd-panel");
+          scrollTarget?.scrollIntoView({ behavior: "smooth", block: "start" });
           if (!installerApi) return;
 
           let state = installerApi.getCardState();
@@ -328,6 +407,6 @@ async function initSiblingModules() {
 
 initLightbox();
 initTabs();
+initCinemaStage();
 initUiSwitcher();
-initVideoControls();
 initSiblingModules();

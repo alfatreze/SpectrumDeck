@@ -1,0 +1,21 @@
+{
+  "name": "SpectrumDeck",
+  "short_name": "SpectrumDeck",
+  "description": "Play ZX Spectrum 48K, 128K, +2A, +3 & Pentagon games on Analogue Pocket with a cover-art launcher, 16 CRT/LCD filters, 14 audio presets, and one-click SD install.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#4CC9F0",
+  "icons": [
+    {
+      "src": "./assets/images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./assets/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

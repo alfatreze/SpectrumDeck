@@ -4,37 +4,151 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SpectrumDeck — ZX Spectrum for Analogue Pocket</title>
-  <meta name="description" content="48K, 128K, +2A, +3 & Pentagon ZX Spectrum on Analogue Pocket. Cover-art launcher, 16 hardware DSP screen filters, 14 audio FX presets, and 4,813 prebuilt game control maps.">
-  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Play ZX Spectrum 48K, 128K, +2A, +3 & Pentagon games on Analogue Pocket with a cover-art launcher, 16 CRT/LCD filters, 14 audio presets, and one-click SD install.">
+  <link rel="canonical" href="https://spectrumdeck.tau-six2eight.com/">
+  <meta name="theme-color" content="#4CC9F0">
+
+  <!-- Open Graph / Discord / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SpectrumDeck">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://spectrumdeck.tau-six2eight.com/">
+  <meta property="og:title" content="SpectrumDeck — ZX Spectrum for Analogue Pocket">
+  <meta property="og:description" content="Play ZX Spectrum 48K, 128K, +2A, +3 & Pentagon games on Analogue Pocket with a cover-art launcher, 16 CRT/LCD filters, 14 audio presets, and one-click SD install.">
+  <meta property="og:image" content="https://spectrumdeck.tau-six2eight.com/assets/images/og-card.jpg">
+  <meta property="og:image:secure_url" content="https://spectrumdeck.tau-six2eight.com/assets/images/og-card.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Analogue Pocket Spectrum Edition with ZX Spectrum rainbow stripes running SpectrumDeck">
+
+  <!-- WhatsApp Schema.org microdata fallbacks -->
+  <meta itemprop="name" content="SpectrumDeck — ZX Spectrum for Analogue Pocket">
+  <meta itemprop="description" content="Play ZX Spectrum 48K, 128K, +2A, +3 & Pentagon games on Analogue Pocket with a cover-art launcher, 16 CRT/LCD filters, 14 audio presets, and one-click SD install.">
+  <meta itemprop="image" content="https://spectrumdeck.tau-six2eight.com/assets/images/og-card.jpg">
+
+  <!-- Twitter / Discord Rich Embed -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SpectrumDeck — ZX Spectrum for Analogue Pocket">
+  <meta name="twitter:description" content="Play ZX Spectrum 48K, 128K, +2A, +3 & Pentagon games on Analogue Pocket with a cover-art launcher, 16 CRT/LCD filters, 14 audio presets, and one-click SD install.">
+  <meta name="twitter:image" content="https://spectrumdeck.tau-six2eight.com/assets/images/og-card.jpg">
+  <meta name="twitter:image:alt" content="Analogue Pocket Spectrum Edition with ZX Spectrum rainbow stripes running SpectrumDeck">
+  <meta name="twitter:label1" content="Platform">
+  <meta name="twitter:data1" content="Analogue Pocket (openFPGA)">
+  <meta name="twitter:label2" content="Includes">
+  <meta name="twitter:data2" content="Free Core · 52 Homebrew Games · 16 CRT/LCD FX">
+
+  <!-- Discord oEmbed -->
+  <link rel="alternate" type="application/json+oembed" href="https://spectrumdeck.tau-six2eight.com/oembed.json" title="SpectrumDeck — ZX Spectrum for Analogue Pocket">
+
+  <!-- Icons, Manifest & Font Preload -->
+  <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/images/apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <link rel="preload" href="./assets/fonts/DepartureMono-Regular.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="./css/styles.css">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "SpectrumDeck",
+          "url": "https://spectrumdeck.tau-six2eight.com/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "SpectrumDeck",
+          "operatingSystem": "Analogue Pocket (openFPGA)",
+          "applicationCategory": "GameApplication",
+          "description": "Play ZX Spectrum 48K, 128K, +2A, +3 & Pentagon games on Analogue Pocket with a cover-art launcher, 16 hardware CRT & LCD screen filters, 14 studio audio presets, and one-click SD install.",
+          "url": "https://spectrumdeck.tau-six2eight.com/",
+          "image": "https://spectrumdeck.tau-six2eight.com/assets/images/og-card.jpg",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What Analogue Pocket setup do I need?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "You need an Analogue Pocket updated to recent official firmware with a microSD card formatted for openFPGA. SpectrumDeck works both in handheld mode and on the Analogue Dock over HDMI. You can install directly from Chrome, Edge, or Brave on desktop, or download the release ZIP and copy it to your SD card."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Which Spectrum game file formats work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "SpectrumDeck plays ZX Spectrum game files in .tap, .tzx, .z80, and .sna formats across 48K, 128K, +2A, +3, and Pentagon models. If you have zipped downloads, extract the game file first or pick from the 52 pre-verified free games in our gallery."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Are free games included or do I bring my own?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Both! You can install the SpectrumDeck core on its own, pick from 52 free original homebrew games with cover art and pre-mapped controls in the Free Games gallery, or drop in your own ZX Spectrum game files (.tap, .tzx, .z80, .sna) right in your browser."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do cover art and controller mappings work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "SpectrumDeck automatically matches your games against 4,813 pre-mapped Analogue Pocket controller layouts so you can jump straight in with the D-Pad and face buttons. You can also attach any cover artwork image—or look it up automatically—and customize button bindings on your Pocket anytime with your saved controller layout kept safe."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do Dock HDMI and Handheld screen filters differ?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "SpectrumDeck includes 16 hardware CRT & LCD screen filters that run with zero input lag. When you place your Pocket in the Analogue Dock, it switches automatically to full-color HDMI output for TVs and monitors, while handheld mode optimizes color gradients and pixel clarity for the Pocket's 1600x1440 screen."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="SpectrumDeck home">
+      <a class="brand" href="./" aria-label="SpectrumDeck home">
         <span class="zx-stripes" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </span>
         <span class="brand-text">
           <span class="brand-name">SpectrumDeck</span>
-          <span class="brand-tag">SPEC // 1982–2026</span>
+          <span class="brand-tag">ZX SPECTRUM FOR POCKET</span>
         </span>
       </a>
 
       <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#features">Features</a>
-        <a href="#fx-studio">FX Studio</a>
-        <a href="#games">Free Games</a>
-        <a href="#install">Install</a>
-        <a href="#sync">Library Sync</a>
-        <a href="#feedback">Feedback</a>
-        <a href="https://github.com/alfatreze/SpectrumDeck" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="./" aria-current="page">Home</a>
+        <a href="./games.html">Free Games</a>
+        <a href="./#features">Features</a>
+        <a href="./#install">Install</a>
+        <a href="./#faq">FAQ</a>
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-primary btn-sm" href="#install">Install to SD</a>
+        <button type="button" id="header-sd-pill" class="sd-header-pill" title="Connect your Analogue Pocket SD card">
+          <span class="sd-pill-dot" aria-hidden="true"></span>
+          <span class="sd-pill-text">Connect SD Card</span>
+        </button>
+        <a class="btn btn-primary btn-sm" href="./#install">Install to SD</a>
       </div>
     </div>
   </header>
@@ -45,35 +159,35 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <div class="manual-stamp">
-            <span>MANUAL 00 // OPENFPGA CORE</span>
+            <span>FREE OPENFPGA CORE</span>
             <span class="stamp-dot" aria-hidden="true"></span>
-            <span>CYCLONE V SILICON</span>
+            <span>HANDHELD &amp; ANALOGUE DOCK</span>
           </div>
 
-          <h1 class="hero-title">LOAD "" — NOW IN 1600×1440 SILICON.</h1>
+          <h1 class="hero-title">ZX Spectrum on Analogue Pocket, ready to play.</h1>
 
           <p class="hero-subhead">
-            48K, 128K, +2A, +3 &amp; Pentagon ZX Spectrum on Analogue Pocket. Cover-art launcher,
-            16 hardware DSP screen filters, 14 audio FX presets, and 4,813 prebuilt game control
-            maps. Rubber keys not included. Tape screeching completely optional.
+            Enjoy ZX Spectrum 48K, 128K, +2A, +3 &amp; Pentagon classics with a built-in cover-art launcher,
+            16 hardware CRT &amp; LCD screen filters, 14 studio audio presets including Pocket Speaker enhancement,
+            and 4,813 pre-mapped games.
           </p>
 
           <div class="hero-ctas">
             <a class="btn btn-primary" href="#install">
               <span class="btn-icon" aria-hidden="true">▸</span>
-              Install Directly to SD Card
+              Install to Pocket SD Card
             </a>
-            <a class="btn btn-secondary" href="#install">
-              Download Release ZIP
+            <a class="btn btn-secondary" href="./games.html">
+              Browse 52 Free Games
             </a>
           </div>
 
-          <ul class="stat-ribbon" aria-label="Hardware highlights">
-            <li><strong>48K–Pentagon</strong><span>+ ULA+ Palette</span></li>
-            <li><strong>16 Hardware</strong><span>Video FX Modes</span></li>
-            <li><strong>14 DSP Audio</strong><span>FX × 3 Tiers</span></li>
-            <li><strong>4,813 Pre-Mapped</strong><span>ZXDB Games</span></li>
-            <li><strong>Auto Dock</strong><span>0x00B2 RGB888</span></li>
+          <ul class="stat-ribbon" aria-label="Core highlights">
+            <li><strong>48K to +3</strong><span>&amp; Pentagon + ULA+</span></li>
+            <li><strong>16 Screen FX</strong><span>CRT, LCD &amp; Scalers</span></li>
+            <li><strong>14 Audio FX</strong><span>3 Intensity Levels</span></li>
+            <li><strong>4,813 Games</strong><span>Pre-Mapped Controls</span></li>
+            <li><strong>Auto Dock</strong><span>Crisp HDMI Output</span></li>
           </ul>
         </div>
 
@@ -89,8 +203,8 @@
             >
           </div>
           <figcaption class="hero-caption">
-            <span>FIG 1.0 // ANALOGUE POCKET 1600×1440 LCD</span>
-            <span>NO RUBBER KEYS HARMED</span>
+            <span>ANALOGUE POCKET 1600×1440 DISPLAY</span>
+            <span>NO RUBBER KEYS REQUIRED</span>
           </figcaption>
         </figure>
       </div>
@@ -100,27 +214,27 @@
     <section class="highlights-section reveal-on-scroll" aria-labelledby="highlights-heading">
       <div class="container">
         <div class="section-head">
-          <span class="manual-stamp">SECTION 01 // WHY SPECTRUMDECK</span>
-          <h2 id="highlights-heading">Built for thumbs, tuned for purists.</h2>
+          <span class="manual-stamp">WHY SPECTRUMDECK</span>
+          <h2 id="highlights-heading">Built for handheld thumbs, faithful to the original.</h2>
           <p class="section-lead">
-            Every annoyance of 8-bit tape computing solved in FPGA hardware and companion silicon—without sanding off the magic.
+            Skip the tricky keyboard commands and cassette guesswork—just pick a box cover and start playing.
           </p>
         </div>
 
         <div class="highlights-grid">
           <article class="highlight-card card-rainbow-corner">
             <div class="card-index">01 // LAUNCHER</div>
-            <h3>Cover-Art Launcher &amp; Hot Multi-Tape Swap</h3>
+            <h3>Cover-Art Game Browser &amp; Instant Launch</h3>
             <p>
-              Browse box art, title metadata, and screenshots in crisp 320×240 companion UI, then launch <code>.tap</code>, <code>.tzx</code>, <code>.z80</code>, or <code>.sna</code> directly. No more typing <code>LOAD ""</code> on a tiny d-pad—unless you genuinely miss the nostalgia.
+              Browse your game library with box art, release info, and multi-tape selection right on your Pocket. Launch ZX Spectrum game files (<code>.tap</code>, <code>.tzx</code>, <code>.z80</code>, <code>.sna</code>) in one press—no typing <code>LOAD ""</code> on a D-Pad.
             </p>
           </article>
 
           <article class="highlight-card">
             <div class="card-index">02 // CONTROLS</div>
-            <h3>4,813 Pre-Mapped Games + Live Overlays</h3>
+            <h3>4,813 Pre-Mapped Games + Live Quick Menu</h3>
             <p>
-              Shipped ZXDB-derived control profiles automatically map Kempston, Sinclair, Cursor, and custom keys per title. Summon the Live Action Tray (<code>Start + Select</code>), Quick Wheel (<code>L</code>), or 40-key Virtual Keyboard mid-game with 70% dark scrim.
+              Every supported title automatically maps Kempston, Sinclair, Cursor, or keyboard keys to your Pocket buttons. Open the Action Tray (<code>Start + Select</code>), Quick Wheel (<code>L</code>), or 40-key Virtual Keyboard mid-game anytime.
             </p>
           </article>
 
@@ -128,25 +242,25 @@
             <div class="dock-thumb-wrap">
               <img
                 src="./assets/images/dock-spectrum-edition.png"
-                alt="Analogue Dock Spectrum Edition outputting crisp RGB888 ZX Spectrum video"
+                alt="Analogue Dock Spectrum Edition outputting crisp ZX Spectrum video over HDMI"
                 width="1376"
                 height="768"
                 loading="lazy"
                 decoding="async"
               >
             </div>
-            <div class="card-index">03 // OUTPUT</div>
-            <h3>Auto Dock (0x00B2) RGB888 vs Handheld Bayer</h3>
+            <div class="card-index">03 // DISPLAY</div>
+            <h3>Automatic Dock HDMI &amp; Handheld Tuning</h3>
             <p>
-              Automatically senses Analogue Dock (<code>0x00B2</code>) to output pristine 24-bit RGB888 on HDMI, and applies mode-selective RGB565 Bayer dither only on smooth phosphor/CRT/PAL gradients in handheld mode—keeping flat/crisp pixels completely grain-free.
+              Detects the Analogue Dock automatically for full-color HDMI on your TV, while Handheld mode keeps pixels sharp and phosphor gradients smooth on the Pocket’s screen.
             </p>
           </article>
 
           <article class="highlight-card">
-            <div class="card-index">04 // MEMORY</div>
-            <h3>Hardware Save States &amp; Quick Snapshots</h3>
+            <div class="card-index">04 // SAVES</div>
+            <h3>Pocket Memories, Sleep &amp; Quick Saves</h3>
             <p>
-              Full Pocket <code>Memories</code> &amp; <code>Sleep</code> support alongside instant <code>.ss0</code> Quick Save snapshots that freeze the entire 128K RAM bank, ULA border, and AY-3-8912 audio state in one beat.
+              Full support for Analogue Pocket Memories and Sleep mode, plus instant Quick Save and Quick Load directly from the in-game menu so you never lose progress.
             </p>
           </article>
         </div>
@@ -158,10 +272,10 @@
       <span id="fx-studio" class="anchor-offset" aria-hidden="true"></span>
       <div class="container">
         <div class="section-head">
-          <span class="manual-stamp">SECTION 02 // HARDWARE SHOWCASE</span>
-          <h2 id="showcase-heading">Inside the Core &amp; FX Pipeline</h2>
+          <span class="manual-stamp">FEATURE SHOWCASE</span>
+          <h2 id="showcase-heading">Screen Filters, Studio Audio &amp; Launcher</h2>
           <p class="section-lead">
-            Inspect all 16 real-time video filters, the 14×3 DSP audio engine, the companion launcher screens, and the Cyclone V block architecture.
+            Preview all 16 hardware CRT &amp; LCD screen filters, 14 studio audio presets including Pocket Speaker enhancement, and every screen of the Pocket launcher.
           </p>
         </div>
 
@@ -176,7 +290,7 @@
               aria-controls="panel-screen-fx"
               tabindex="0"
             >
-              Screen FX Lab (16 Modes)
+              Screen Filters (16)
             </button>
             <button
               type="button"
@@ -187,7 +301,7 @@
               aria-controls="panel-audio-fx"
               tabindex="-1"
             >
-              Audio FX Studio (14 × 3)
+              Audio Studio (14 × 3)
             </button>
             <button
               type="button"
@@ -209,11 +323,11 @@
               aria-controls="panel-silicon"
               tabindex="-1"
             >
-              Under the Silicon
+              How It Works
             </button>
           </div>
 
-          <!-- TAB 1: SCREEN FX LAB -->
+          <!-- TAB 1: SCREEN FX LAB (SINGLE-SCREEN CINEMA STAGE) -->
           <div
             class="tab-panel"
             role="tabpanel"
@@ -221,122 +335,119 @@
             aria-labelledby="tab-screen-fx"
           >
             <div class="panel-intro">
-              <h3>16 Hardware-Accelerated Screen FX Modes</h3>
+              <h3>16 Hardware CRT &amp; LCD Screen Filters</h3>
               <p>
-                Real-time Cyclone V video post-processing at zero input lag—from raw integer pixel rounding and 2× adaptive scalers to 1980s PAL RF smear, GigaScreen 50/50 temporal blending, and authentic phosphor persistence trails.
+                Every display mode runs in real time with zero added lag—from razor-sharp pixels and smooth 2× artwork scalers to 1980s PAL TV color blending, flicker-free GigaScreen, and glowing monochrome CRT monitors.
               </p>
             </div>
 
-            <div class="video-grid">
-              <article class="media-card">
-                <div class="video-wrap">
-                  <video
-                    class="fx-video"
-                    width="1280"
-                    height="760"
-                    poster="./assets/media/poster_01.jpg"
-                    preload="metadata"
-                    loading="lazy"
-                    controls
-                    muted
-                    loop
-                    playsinline
-                  >
-                    <source src="./assets/media/video_01_rounding_scalers.mp4" type="video/mp4">
-                  </video>
-                </div>
-                <div class="media-card-body">
-                  <div class="media-card-head">
-                    <h4>01 // Pixel Rounding &amp; 2× Scalers</h4>
-                    <button type="button" class="btn btn-xs btn-ghost video-toggle-btn" aria-pressed="false">Play</button>
-                  </div>
-                  <p>Modes <code>13 MMPX 2×</code>, <code>14 SuperEagle 2×</code>, and <code>15 Adaptive CRT 2×</code> compare sharp stair-step edges against edge-aware 2× hardware interpolation.</p>
-                </div>
-              </article>
+            <!-- Single-Screen Cinema Stage Video Player -->
+            <div id="fx-cinema-stage" class="fx-cinema-stage" tabindex="0" aria-label="Screen filter showcase video player">
+              <div class="fx-stage-frame">
+                <video
+                  id="fx-stage-video"
+                  class="fx-stage-video"
+                  width="1280"
+                  height="760"
+                  poster="./assets/media/poster_01.jpg"
+                  preload="metadata"
+                  loading="lazy"
+                  controls
+                  muted
+                  loop
+                  playsinline
+                >
+                  <source src="./assets/media/video_01_rounding_scalers.mp4" type="video/mp4">
+                </video>
+              </div>
 
-              <article class="media-card">
-                <div class="video-wrap">
-                  <video
-                    class="fx-video"
-                    width="1280"
-                    height="760"
-                    poster="./assets/media/poster_02.jpg"
-                    preload="metadata"
-                    loading="lazy"
-                    controls
-                    muted
-                    loop
-                    playsinline
-                  >
-                    <source src="./assets/media/video_02_phosphor_and_vector.mp4" type="video/mp4">
-                  </video>
+              <div class="fx-stage-bar">
+                <div class="fx-stage-copy">
+                  <h4 id="fx-stage-title">Pixel Rounding &amp; 2× Smooth Scalers</h4>
+                  <p id="fx-stage-desc">
+                    Compare sharp nearest-neighbor pixels against edge-aware MMPX 2×, SuperEagle 2×, and Adaptive CRT 2× scaling.
+                  </p>
                 </div>
-                <div class="media-card-body">
-                  <div class="media-card-head">
-                    <h4>02 // Phosphor Glow &amp; Vector Persistence</h4>
-                    <button type="button" class="btn btn-xs btn-ghost video-toggle-btn" aria-pressed="false">Play</button>
-                  </div>
-                  <p>Modes <code>6 Color Bloom</code>, <code>7 P31 Green</code>, <code>8 P39 Trail</code>, <code>9 P3 Amber</code>, and <code>10 Vector/VFD Glow</code> with dual-decay phosphor persistence.</p>
-                </div>
-              </article>
 
-              <article class="media-card">
-                <div class="video-wrap">
-                  <video
-                    class="fx-video"
-                    width="1280"
-                    height="760"
-                    poster="./assets/media/poster_03.jpg"
-                    preload="metadata"
-                    loading="lazy"
-                    controls
-                    muted
-                    loop
-                    playsinline
-                  >
-                    <source src="./assets/media/video_03_dither_pal_crt.mp4" type="video/mp4">
-                  </video>
+                <div class="fx-stage-controls">
+                  <span id="fx-reel-counter" class="fx-reel-counter" aria-live="polite">01 / 04</span>
+                  <button type="button" id="fx-prev-btn" class="btn btn-sm btn-secondary" aria-label="Previous video reel">← Prev</button>
+                  <button type="button" id="fx-play-btn" class="btn btn-sm btn-accent" aria-pressed="false">Play</button>
+                  <button type="button" id="fx-next-btn" class="btn btn-sm btn-secondary" aria-label="Next video reel">Next →</button>
                 </div>
-                <div class="media-card-body">
-                  <div class="media-card-head">
-                    <h4>03 // Dedither, PAL RF &amp; CRT Masks</h4>
-                    <button type="button" class="btn btn-xs btn-ghost video-toggle-btn" aria-pressed="false">Play</button>
-                  </div>
-                  <p>Modes <code>1 Soft CRT</code>, <code>2 Calibrated PVM</code>, <code>3 1980s PAL RF</code>, and <code>4 Smart Dedither</code> blending classic Speccy checkerboards into smooth shading.</p>
-                </div>
-              </article>
+              </div>
 
-              <article class="media-card">
-                <div class="video-wrap">
-                  <video
-                    class="fx-video"
-                    width="1280"
-                    height="760"
-                    poster="./assets/media/poster_04.jpg"
-                    preload="metadata"
-                    loading="lazy"
-                    controls
-                    muted
-                    loop
-                    playsinline
-                  >
-                    <source src="./assets/media/video_04_temporal_gigascreen_lcd.mp4" type="video/mp4">
-                  </video>
-                </div>
-                <div class="media-card-body">
-                  <div class="media-card-head">
-                    <h4>04 // Temporal GigaScreen &amp; Handheld LCD</h4>
-                    <button type="button" class="btn btn-xs btn-ghost video-toggle-btn" aria-pressed="false">Play</button>
-                  </div>
-                  <p>Mode <code>5 GigaScreen 50/50</code> eliminates 50Hz attribute flicker into extra colors, alongside <code>11 Handheld LCD</code> and <code>12 Warm Sepia</code>.</p>
-                </div>
-              </article>
+              <div class="fx-reel-strip" role="group" aria-label="Choose video reel">
+                <button
+                  type="button"
+                  class="fx-reel-btn is-active"
+                  aria-pressed="true"
+                  data-reel-src="./assets/media/video_01_rounding_scalers.mp4"
+                  data-reel-poster="./assets/media/poster_01.jpg"
+                  data-reel-title="Pixel Rounding &amp; 2× Smooth Scalers"
+                  data-reel-desc="Compare sharp nearest-neighbor pixels against edge-aware MMPX 2×, SuperEagle 2×, and Adaptive CRT 2× scaling."
+                >
+                  <img src="./assets/media/poster_01.jpg" alt="" width="320" height="190" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">REEL 01</span>
+                    <span class="fx-reel-label">2× Smooth Scalers</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-src="./assets/media/video_02_phosphor_and_vector.mp4"
+                  data-reel-poster="./assets/media/poster_02.jpg"
+                  data-reel-title="Phosphor Glow &amp; Classic Monitors"
+                  data-reel-desc="Color Bloom, P31 Green, P39 Motion Trail, P3 Amber, and Vector/VFD Glow with authentic phosphor afterglow."
+                >
+                  <img src="./assets/media/poster_02.jpg" alt="" width="320" height="190" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">REEL 02</span>
+                    <span class="fx-reel-label">Phosphor &amp; Vector</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-src="./assets/media/video_03_dither_pal_crt.mp4"
+                  data-reel-poster="./assets/media/poster_03.jpg"
+                  data-reel-title="Dedither, PAL TV &amp; CRT Masks"
+                  data-reel-desc="Soft CRT, Calibrated PVM, 1980s PAL TV color blending, and Smart Dedither smoothing classic Speccy checkerboards."
+                >
+                  <img src="./assets/media/poster_03.jpg" alt="" width="320" height="190" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">REEL 03</span>
+                    <span class="fx-reel-label">PAL TV &amp; Dedither</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-src="./assets/media/video_04_temporal_gigascreen_lcd.mp4"
+                  data-reel-poster="./assets/media/poster_04.jpg"
+                  data-reel-title="GigaScreen 50/50 &amp; Handheld LCD"
+                  data-reel-desc="Smooth 50/50 GigaScreen blending turns 50Hz flicker into extra colors, alongside Handheld LCD and Warm Sepia."
+                >
+                  <img src="./assets/media/poster_04.jpg" alt="" width="320" height="190" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">REEL 04</span>
+                    <span class="fx-reel-label">GigaScreen &amp; LCD</span>
+                  </span>
+                </button>
+              </div>
             </div>
 
             <div class="stills-section">
               <div class="subhead-row">
                 <h4>Zoomable Filter Comparison Stills</h4>
-                <span class="hint-text">Click any still to inspect full resolution</span>
+                <span class="hint-text">Click any still to zoom in full screen</span>
               </div>
               <div class="stills-grid">
                 <button
@@ -345,7 +456,7 @@
                   commandfor="media-lightbox"
                   command="show-modal"
                   data-lightbox-src="./assets/media/deep_preview_scalers_2x.png"
-                  data-lightbox-caption="2× Hardware Scalers: Raw Nearest vs MMPX 2× vs SuperEagle 2× vs Adaptive CRT 2×"
+                  data-lightbox-caption="2× Smooth Scalers: Raw Pixels vs MMPX 2× vs SuperEagle 2× vs Adaptive CRT 2×"
                 >
                   <img
                     src="./assets/media/deep_preview_scalers_2x.png"
@@ -355,7 +466,7 @@
                     loading="lazy"
                     decoding="async"
                   >
-                  <span>2× Scalers Deep Preview</span>
+                  <span>2× Scalers Preview</span>
                 </button>
 
                 <button
@@ -364,17 +475,17 @@
                   commandfor="media-lightbox"
                   command="show-modal"
                   data-lightbox-src="./assets/media/deep_preview_spectrum_magic.png"
-                  data-lightbox-caption="Spectrum Magic: Smart Dedither, GigaScreen 50/50, and 1980s PAL RF Composite"
+                  data-lightbox-caption="Spectrum Magic: Smart Dedither, GigaScreen 50/50, and 1980s PAL TV"
                 >
                   <img
                     src="./assets/media/deep_preview_spectrum_magic.png"
-                    alt="Spectrum Magic filters: Smart Dedither, GigaScreen 50/50, and PAL RF"
+                    alt="Spectrum Magic filters: Smart Dedither, GigaScreen 50/50, and PAL TV"
                     width="2016"
                     height="1244"
                     loading="lazy"
                     decoding="async"
                   >
-                  <span>Spectrum Magic &amp; PAL RF</span>
+                  <span>Spectrum Magic &amp; PAL TV</span>
                 </button>
 
                 <button
@@ -402,11 +513,11 @@
                   commandfor="media-lightbox"
                   command="show-modal"
                   data-lightbox-src="./assets/media/preview_phosphor_glow.png"
-                  data-lightbox-caption="Phosphor Glow &amp; Bloom Pass Comparison"
+                  data-lightbox-caption="Phosphor Glow &amp; Color Bloom Comparison"
                 >
                   <img
                     src="./assets/media/preview_phosphor_glow.png"
-                    alt="Phosphor glow and color bloom hardware pass preview"
+                    alt="Phosphor glow and color bloom preview"
                     width="2678"
                     height="1242"
                     loading="lazy"
@@ -421,11 +532,11 @@
                   commandfor="media-lightbox"
                   command="show-modal"
                   data-lightbox-src="./assets/media/preview_pixel_rounding.png"
-                  data-lightbox-caption="Pixel Rounding &amp; Integer-Safe CRT Geometry"
+                  data-lightbox-caption="Sharp Pixel Rounding &amp; Clean CRT Geometry"
                 >
                   <img
                     src="./assets/media/preview_pixel_rounding.png"
-                    alt="Pixel rounding and CRT subpixel clarity preview"
+                    alt="Pixel rounding and CRT clarity preview"
                     width="3340"
                     height="1806"
                     loading="lazy"
@@ -437,12 +548,12 @@
             </div>
 
             <div class="mode-index">
-              <h4>Complete 16-Mode Hardware Filter Index</h4>
+              <h4>All 16 Built-In Screen Filters</h4>
               <ol class="mode-badges">
                 <li><span class="mode-num">0</span> Off (Raw Pixels)</li>
                 <li><span class="mode-num">1</span> Soft CRT</li>
                 <li><span class="mode-num">2</span> Calibrated PVM</li>
-                <li><span class="mode-num">3</span> 1980s PAL RF</li>
+                <li><span class="mode-num">3</span> 1980s PAL TV</li>
                 <li><span class="mode-num">4</span> Smart Dedither</li>
                 <li><span class="mode-num">5</span> GigaScreen 50/50</li>
                 <li><span class="mode-num">6</span> Color Bloom</li>
@@ -468,20 +579,20 @@
             hidden
           >
             <div class="panel-intro">
-              <h3>Single-DSP 27×27 MAC Audio FX Studio</h3>
+              <h3>14 Studio Audio Presets × 3 Intensity Levels</h3>
               <p>
-                All 14 acoustic presets execute inside a single time-multiplexed Cyclone V <code>27×27</code> multiplier-accumulator microcode engine—leaving plenty of DSP fabric untouched while transforming square-wave beeps and AY chiptunes in real time.
+                Give classic Spectrum beeper tunes and 128K chiptunes rich warmth, stereo width, or authentic living-room nostalgia—plus dedicated Pocket Speaker enhancement tuned specifically for the handheld’s built-in speaker.
               </p>
             </div>
 
             <div class="audio-grid">
               <article class="audio-card">
-                <div class="card-index">INTENSITY TIERS // LIVE SWAP</div>
+                <div class="card-index">INTENSITY LEVELS // LIVE SWAP</div>
                 <h4>Normal / Boost / Ultra</h4>
                 <p>
-                  Cycle all 14 presets across three calibrated gain/wet-mix intensities directly from the Action Tray using the <code>X</code> button without pausing gameplay.
+                  Cycle through all 14 presets and three calibrated strength levels right from the pause menu using the <code>X</code> button while you play.
                 </p>
-                <div class="tier-pills" aria-label="Intensity tiers">
+                <div class="tier-pills" aria-label="Intensity levels">
                   <span>Normal (Subtle)</span>
                   <span>Boost (Rich)</span>
                   <span>Ultra (Heavy)</span>
@@ -489,47 +600,47 @@
               </article>
 
               <article class="audio-card">
-                <div class="card-index">HANDHELD EXCITER</div>
-                <h4>Pocket Spk (240 Hz Bass Exciter)</h4>
+                <div class="card-index">HANDHELD TUNING</div>
+                <h4>Pocket Speaker Enhancement</h4>
                 <p>
-                  Psychoacoustic 240 Hz harmonic bass synthesis adds low-end punch to the Pocket’s tiny built-in speaker without rattling the chassis or clipping the DAC.
+                  Psychoacoustic bass enhancement brings out punchy low-end warmth on the Pocket’s compact speaker without distortion or rattling.
                 </p>
               </article>
 
               <article class="audio-card">
-                <div class="card-index">CHIPSET STEREO MATRIX</div>
-                <h4>YM2149 / AY-3-8910 ABC &amp; ACB</h4>
+                <div class="card-index">CLASSIC SOUND CHIPS</div>
+                <h4>YM2149 / AY-3-8910 Stereo</h4>
                 <p>
-                  Switch authentic <code>YM2149</code> and <code>AY8910</code> chip curves with configurable <code>ABC</code>, <code>ACB</code>, or mono stereo separation, cleanly mixed with 48K beeper and tape ear-port audio.
+                  Pick between authentic <code>YM2149</code> and <code>AY-3-8910</code> sound chip voices with ABC, ACB, or mono stereo separation, blended cleanly with beeper and tape sound.
                 </p>
               </article>
             </div>
 
             <div class="preset-matrix">
-              <h4>14 Hardware DSP Presets (× 3 Tiers = 42 Voicings)</h4>
+              <h4>All 14 Studio Audio Presets (42 Total Sound Profiles)</h4>
               <div class="preset-groups">
                 <div class="preset-group">
-                  <h5>Retro Character &amp; Lo-Fi</h5>
+                  <h5>Classic Hardware &amp; Lo-Fi</h5>
                   <ul>
-                    <li><strong>Pocket Spk</strong> — 240 Hz harmonic bass exciter</li>
-                    <li><strong>48K Speaker</strong> — Nasal internal Sinclair transducer</li>
-                    <li><strong>CRT TV</strong> — Warm mid-focused living-room box</li>
-                    <li><strong>Tape Deck</strong> — Analog saturation + gentle HF roll-off</li>
-                    <li><strong>8-Bit Crush</strong> — Crisp quantized crunchy edge</li>
+                    <li><strong>Pocket Spk</strong> — Built-in Pocket speaker bass enhancer</li>
+                    <li><strong>48K Speaker</strong> — Nostalgic internal Sinclair speaker tone</li>
+                    <li><strong>CRT TV</strong> — Warm, cozy living-room television sound</li>
+                    <li><strong>Tape Deck</strong> — Subtle analog cassette warmth</li>
+                    <li><strong>8-Bit Crush</strong> — Crisp, punchy retro grit</li>
                   </ul>
                 </div>
                 <div class="preset-group">
-                  <h5>Spatial &amp; Acoustic Rooms</h5>
+                  <h5>Rooms &amp; Stereo Space</h5>
                   <ul>
-                    <li><strong>Hall</strong> — Deep stereo concert reflections</li>
-                    <li><strong>Chorus</strong> — Lush detuned stereo widening</li>
-                    <li><strong>Arcade</strong> — Punchy cabinet cab-resonance + slap</li>
-                    <li><strong>Warm</strong> — Smooth low-mid analog shelf</li>
+                    <li><strong>Hall</strong> — Deep concert hall reflections</li>
+                    <li><strong>Chorus</strong> — Lush, wide stereo shimmer</li>
+                    <li><strong>Arcade</strong> — Punchy wooden cabinet resonance</li>
+                    <li><strong>Warm</strong> — Smooth, rounded low-mid warmth</li>
                     <li><strong>Lounge</strong> — Relaxed late-night room ambience</li>
-                    <li><strong>Room</strong> — Tight early-reflection bedroom feel</li>
-                    <li><strong>Wide</strong> — Mid/side stereo soundstage expansion</li>
+                    <li><strong>Room</strong> — Natural bedroom acoustics</li>
+                    <li><strong>Wide</strong> — Expanded stereo soundstage</li>
                     <li><strong>Slapback</strong> — Classic single-tap retro echo</li>
-                    <li><strong>Bypass</strong> — Bit-exact unprocessed dry path</li>
+                    <li><strong>Bypass</strong> — Clean, unprocessed original audio</li>
                   </ul>
                 </div>
               </div>
@@ -545,9 +656,9 @@
             hidden
           >
             <div class="panel-intro">
-              <h3>Hardware-Rendered 320×240 Companion UI</h3>
+              <h3>Built-In Cover-Art Launcher &amp; In-Game Overlays</h3>
               <p>
-                Rendered by an embedded <code>PicoRV32</code> RISC-V processor into dedicated async SRAM and blended with live ZX Spectrum video over a 70% dark scrim. Click any screen to switch or zoom.
+                Designed specifically for Analogue Pocket’s screen so box art, game notes, controller diagrams, and display/audio tweaks stay legible and fast to navigate. Click any thumbnail below to inspect it.
               </p>
             </div>
 
@@ -560,7 +671,7 @@
                   commandfor="media-lightbox"
                   command="show-modal"
                   data-lightbox-src="./assets/media/ui/library-preview.png"
-                  data-lightbox-caption="Cover-Art Game Library — Browse indexed ZXDB metadata and box art directly on Pocket"
+                  data-lightbox-caption="Cover-Art Game Library — Browse box art and launch games directly on your Pocket"
                 >
                   <img
                     id="ui-stage-img"
@@ -576,7 +687,7 @@
                   <div>
                     <span id="ui-stage-code" class="manual-stamp">SCREEN 02 // LIBRARY</span>
                     <h4 id="ui-stage-title">Cover-Art Library Browser</h4>
-                    <p id="ui-stage-desc">Smooth interlaced cover-art reveals, instant letter/title jumping, and hardware-accelerated scrolling across thousands of indexed titles.</p>
+                    <p id="ui-stage-desc">Smooth box-art previews, instant A–Z jumping, and fast scrolling across your entire game library.</p>
                   </div>
                   <button
                     type="button"
@@ -585,51 +696,51 @@
                     commandfor="media-lightbox"
                     command="show-modal"
                     data-lightbox-src="./assets/media/ui/library-preview.png"
-                    data-lightbox-caption="Cover-Art Game Library — Browse indexed ZXDB metadata and box art directly on Pocket"
+                    data-lightbox-caption="Cover-Art Game Library — Browse box art and launch games directly on your Pocket"
                   >
                     Zoom 1:1
                   </button>
                 </div>
               </div>
 
-              <div class="ui-switcher-list" role="group" aria-label="Companion UI screens">
-                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/boot_splash-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 01 // BOOT" data-ui-title="Boot Splash" data-ui-desc="Signature Sinclair rainbow boot identity presented while the catalog index and saved control profiles verify CRC32 integrity." aria-pressed="false">
+              <div class="ui-switcher-list" role="group" aria-label="Launcher screens">
+                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/boot_splash-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 01 // BOOT" data-ui-title="Boot Splash" data-ui-desc="Classic Sinclair rainbow boot screen while your game library and saved controller layouts finish loading." aria-pressed="false">
                   <img src="./assets/media/ui/boot_splash-preview.png" alt="" width="960" height="864" loading="lazy" decoding="async">
                   <span>Boot Splash</span>
                 </button>
-                <button type="button" class="ui-thumb-btn is-active" data-ui-src="./assets/media/ui/library-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 02 // LIBRARY" data-ui-title="Cover-Art Library Browser" data-ui-desc="Smooth interlaced cover-art reveals, instant letter/title jumping, and hardware-accelerated scrolling across thousands of indexed titles." aria-pressed="true">
+                <button type="button" class="ui-thumb-btn is-active" data-ui-src="./assets/media/ui/library-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 02 // LIBRARY" data-ui-title="Cover-Art Library Browser" data-ui-desc="Smooth box-art previews, instant A–Z jumping, and fast scrolling across your entire game library." aria-pressed="true">
                   <img src="./assets/media/ui/library-preview.png" alt="" width="960" height="864" loading="lazy" decoding="async">
                   <span>Library</span>
                 </button>
-                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/details-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 03 // DETAILS" data-ui-title="Game Details &amp; Multi-Release Picker" data-ui-desc="Inspect year, publisher, machine target, mapped controls, and launch specific tape/snapshot releases with per-game overrides (X)." aria-pressed="false">
+                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/details-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 03 // DETAILS" data-ui-title="Game Details &amp; Tape Picker" data-ui-desc="See release year, publisher, Spectrum model, mapped buttons, and pick between multiple tape or snapshot files." aria-pressed="false">
                   <img src="./assets/media/ui/details-preview.png" alt="" width="960" height="864" loading="lazy" decoding="async">
                   <span>Details</span>
                 </button>
-                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_action_tray-preview.png" data-ui-w="960" data-ui-h="720" data-ui-code="SCREEN 04 // OVERLAY" data-ui-title="Live Action Tray (Start + Select)" data-ui-desc="Single-press live FX swapping, quick save/load (.ss0), tape transport, and instant access to VKB and per-game bindings over a 70% dark scrim." aria-pressed="false">
+                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_action_tray-preview.png" data-ui-w="960" data-ui-h="720" data-ui-code="SCREEN 04 // OVERLAY" data-ui-title="Live Action Tray (Start + Select)" data-ui-desc="Swap screen filters or audio presets on the fly, trigger Quick Save/Load, control tape playback, or open the virtual keyboard." aria-pressed="false">
                   <img src="./assets/media/ui/m4_action_tray-preview.png" alt="" width="960" height="720" loading="lazy" decoding="async">
                   <span>Action Tray</span>
                 </button>
-                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_action_tray_input-preview.png" data-ui-w="960" data-ui-h="720" data-ui-code="SCREEN 05 // INPUT" data-ui-title="Action Tray — Input &amp; FX Controls" data-ui-desc="Swap joystick/keyboard presets or toggle Screen &amp; Audio FX intensity tiers live without leaving the active Z80 session." aria-pressed="false">
+                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_action_tray_input-preview.png" data-ui-w="960" data-ui-h="720" data-ui-code="SCREEN 05 // INPUT" data-ui-title="Action Tray — Controls &amp; FX" data-ui-desc="Switch joystick modes or adjust Screen &amp; Audio FX intensity levels without pausing your game." aria-pressed="false">
                   <img src="./assets/media/ui/m4_action_tray_input-preview.png" alt="" width="960" height="720" loading="lazy" decoding="async">
                   <span>Tray Input</span>
                 </button>
-                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_vkb-preview.png" data-ui-w="960" data-ui-h="720" data-ui-code="SCREEN 06 // KEYBOARD" data-ui-title="40-Key Virtual Keyboard" data-ui-desc="Full 4×10 rubber-key matrix with sticky Caps Shift / Symbol Shift support for typing cheat codes, filenames, or BASIC commands." aria-pressed="false">
+                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_vkb-preview.png" data-ui-w="960" data-ui-h="720" data-ui-code="SCREEN 06 // KEYBOARD" data-ui-title="40-Key Virtual Keyboard" data-ui-desc="Full Sinclair rubber-key layout with sticky Caps Shift and Symbol Shift for entering cheats, passwords, or BASIC commands." aria-pressed="false">
                   <img src="./assets/media/ui/m4_vkb-preview.png" alt="" width="960" height="720" loading="lazy" decoding="async">
-                  <span>40-Key VKB</span>
+                  <span>40-Key Keyboard</span>
                 </button>
-                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m6_radial_overlay-preview.png" data-ui-w="960" data-ui-h="720" data-ui-code="SCREEN 07 // QUICK WHEEL" data-ui-title="Quick Wheel Overlay (L Trigger)" data-ui-desc="Hold L for split-second access to Quick Save, Quick Load, VKB, Fast Tape, and Screen/Audio FX presets." aria-pressed="false">
+                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m6_radial_overlay-preview.png" data-ui-w="960" data-ui-h="720" data-ui-code="SCREEN 07 // QUICK WHEEL" data-ui-title="Quick Wheel Overlay (L Trigger)" data-ui-desc="Hold L for instant radial access to Quick Save, Quick Load, Virtual Keyboard, Fast Tape, and FX presets." aria-pressed="false">
                   <img src="./assets/media/ui/m6_radial_overlay-preview.png" alt="" width="960" height="720" loading="lazy" decoding="async">
                   <span>Quick Wheel</span>
                 </button>
-                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_controls-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 08 // BINDINGS" data-ui-title="Per-Game Controls Remapper" data-ui-desc="Rebind any Pocket button to any Spectrum key or joystick direction and persist changes safely in dual-bank CRC32 controls.sav." aria-pressed="false">
+                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_controls-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 08 // BINDINGS" data-ui-title="Per-Game Button Remapper" data-ui-desc="Map any Analogue Pocket button to any Spectrum key or joystick direction and keep your saved controller layout per game." aria-pressed="false">
                   <img src="./assets/media/ui/m4_controls-preview.png" alt="" width="960" height="864" loading="lazy" decoding="async">
                   <span>Controls</span>
                 </button>
-                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_core_settings-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 09 // GLOBAL" data-ui-title="Global Core Settings" data-ui-desc="Configure default machine model (48K/128K/+2A/+3/Pentagon), ULA+, AY chip variant, fast tape, and default audio/video FX." aria-pressed="false">
+                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m4_core_settings-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 09 // GLOBAL" data-ui-title="Global Core Settings" data-ui-desc="Choose your default Spectrum model (48K, 128K, +2A, +3, or Pentagon), fast tape loading, and favorite display/audio presets." aria-pressed="false">
                   <img src="./assets/media/ui/m4_core_settings-preview.png" alt="" width="960" height="864" loading="lazy" decoding="async">
                   <span>Core Settings</span>
                 </button>
-                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m6_game_settings-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 10 // OVERRIDE" data-ui-title="Per-Game Settings Override" data-ui-desc="Override model, audio/screen FX, or tape speed for a specific game—automatically restoring global defaults when you return to the Library." aria-pressed="false">
+                <button type="button" class="ui-thumb-btn" data-ui-src="./assets/media/ui/m6_game_settings-preview.png" data-ui-w="960" data-ui-h="864" data-ui-code="SCREEN 10 // OVERRIDE" data-ui-title="Per-Game Overrides" data-ui-desc="Save a custom Spectrum model, screen filter, or audio preset for an individual game while keeping global defaults intact." aria-pressed="false">
                   <img src="./assets/media/ui/m6_game_settings-preview.png" alt="" width="960" height="864" loading="lazy" decoding="async">
                   <span>Game Settings</span>
                 </button>
@@ -637,7 +748,7 @@
             </div>
           </div>
 
-          <!-- TAB 4: UNDER THE SILICON -->
+          <!-- TAB 4: HOW IT WORKS -->
           <div
             class="tab-panel"
             role="tabpanel"
@@ -646,9 +757,9 @@
             hidden
           >
             <div class="panel-intro">
-              <h3>Cyclone V Dual-Processor Architecture</h3>
+              <h3>Responsive Launcher Meets Cycle-Accurate Spectrum Hardware</h3>
               <p>
-                Cycle-accurate <code>T80pa</code> Z80 timing paired with an autonomous <code>PicoRV32</code> companion SoC, formal-verified clock-domain crossings, and a zero-wait shared FX pipeline.
+                SpectrumDeck pairs an accurate ZX Spectrum hardware core with a fast companion menu processor so browsing thousands of games feels effortless while gameplay stays authentic down to the border scanline.
               </p>
             </div>
 
@@ -659,11 +770,11 @@
                 commandfor="media-lightbox"
                 command="show-modal"
                 data-lightbox-src="./assets/media/sd_shared_fx_pipeline_diagram.png"
-                data-lightbox-caption="SpectrumDeck Shared Video &amp; Audio FX Pipeline Architecture"
+                data-lightbox-caption="SpectrumDeck Shared Video &amp; Audio FX Pipeline"
               >
                 <img
                   src="./assets/media/sd_shared_fx_pipeline_diagram.png"
-                  alt="SpectrumDeck shared video and audio FX hardware pipeline diagram"
+                  alt="SpectrumDeck video and audio filter pipeline overview"
                   width="2400"
                   height="1560"
                   loading="lazy"
@@ -674,20 +785,20 @@
 
               <dl class="silicon-specs">
                 <div>
-                  <dt>Z80 &amp; ULA Engine</dt>
-                  <dd><code>T80pa</code> clocked from 112 MHz SDRAM domain with accurate wait/contention, ULA+ 64-color palette, and +3 FDC / DivMMC hooks.</dd>
+                  <dt>Authentic Spectrum Timing</dt>
+                  <dd>Runs 48K, 128K, +2A, +3, and Pentagon software with faithful memory timing, ULA+ 64-color support, and fast-load tape acceleration.</dd>
                 </div>
                 <div>
-                  <dt>Companion UI SoC</dt>
-                  <dd><code>PicoRV32</code> RISC-V @ 14 MHz with 64 KiB ROM &amp; 32 KiB RAM driving <code>sd_gfx_subsystem</code> over async SRAM.</dd>
+                  <dt>Instant Cover-Art Browser</dt>
+                  <dd>A dedicated companion menu chip renders crisp box art, game descriptions, and overlays without slowing down the Spectrum core.</dd>
                 </div>
                 <div>
-                  <dt>Formal &amp; Persistence</dt>
-                  <dd>SymbiYosys-proved CDCs for every multicycle/false path; dual-bank CRC32 <code>SDEKSAV1</code> store in 16 KiB M10K BRAM (<code>controls.sav</code>).</dd>
+                  <dt>Safe Library &amp; Control Storage</dt>
+                  <dd>Your game library, cover artwork, and saved controller layouts live cleanly on your SD card and are preserved across core updates.</dd>
                 </div>
                 <div>
-                  <dt>Cyclone V Budget</dt>
-                  <dd>~84–85% ALMs, ~64–78% M10K blocks, ~29% DSPs with 16/16 4-corner Quartus STA checks GREEN.</dd>
+                  <dt>Zero-Lag Video &amp; Audio FX</dt>
+                  <dd>All 16 hardware CRT &amp; LCD screen filters and 14 studio audio presets process signals in real time with no added input delay.</dd>
                 </div>
               </dl>
             </div>
@@ -696,94 +807,29 @@
       </div>
     </section>
 
-    <!-- 4. FREE HOMEBREW GALLERY & CUSTOM TAPE WORKBENCH -->
+    <!-- 4. FREE GAME LIBRARY CALLOUT -->
     <section id="games" class="games-section reveal-on-scroll" aria-labelledby="games-heading">
       <div class="container">
         <div class="section-head">
-          <span class="manual-stamp">SECTION 03 // FREE HOMEBREW &amp; CUSTOM TAPES</span>
-          <h2 id="games-heading">Curated Free Games &amp; Tape Workbench</h2>
+          <span class="manual-stamp">FREE GAME LIBRARY</span>
+          <h2 id="games-heading">Start Playing in Seconds with 52 Free Games</h2>
           <p class="section-lead">
-            Pick from 14 freeware ZX Spectrum homebrew gems with pre-mapped Pocket controls and 80×104 box art—or drop your own <code>.tap</code>, <code>.tzx</code>, <code>.z80</code>, and <code>.sna</code> files to auto-match controls and quantize cover art directly in your browser.
+            Every game in our curated gallery comes with full creator permission, clean cover artwork, and pre-mapped Pocket controls—or bring your own ZX Spectrum game files (<code>.tap</code>, <code>.tzx</code>, <code>.z80</code>, <code>.sna</code>).
           </p>
         </div>
 
-        <!-- Part A: Curated Free Homebrew Gallery -->
-        <div class="gallery-toolbar" aria-label="Gallery filters and selection controls">
-          <div id="gallery-filter-chips" class="filter-chips" role="group" aria-label="Filter games by category"></div>
+        <div id="featured-games-grid" class="featured-games-grid"></div>
 
-          <div class="gallery-search-actions">
-            <label class="sr-only" for="gallery-search">Search curated homebrew games</label>
-            <input
-              id="gallery-search"
-              type="search"
-              class="gallery-search-input"
-              placeholder="Search title, creator, year, or controls…"
-            >
-            <div class="gallery-quick-btns">
-              <button type="button" id="gallery-select-starter" class="btn btn-sm btn-accent">
-                Select Starter Pack (5)
-              </button>
-              <button type="button" id="gallery-select-all" class="btn btn-sm btn-secondary">
-                Select All
-              </button>
-              <button type="button" id="gallery-clear-selection" class="btn btn-sm btn-ghost">
-                Clear
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <p id="gallery-results-count" class="gallery-results-count" aria-live="polite">
-          Loading curated free homebrew games…
-        </p>
-
-        <div id="gallery-grid" class="gallery-grid"></div>
-
-        <!-- Part B: Bring Your Own Tapes & Covers Workbench -->
-        <div id="custom-tape-workbench" class="custom-workbench card-rainbow-corner">
-          <div class="workbench-head">
-            <div>
-              <span class="manual-stamp">PART B // BRING YOUR OWN TAPES &amp; COVERS</span>
-              <h3>Stage Your Own Tapes, Snapshots &amp; Cover Art</h3>
-              <p class="workbench-lead">
-                Drop launchable <code>.tap</code>, <code>.tzx</code>, <code>.z80</code>, or <code>.sna</code> files alongside optional cover images (<code>.png</code>, <code>.jpg</code>, <code>.webp</code>, <code>.bmp</code>, or <code>.scr</code> with matching filenames). SpectrumDeck checks format integrity, matches against 4,813 ZXDB control maps, and quantizes covers to 80×104 hardware tiles.
-              </p>
-            </div>
-          </div>
-
-          <div id="custom-dropzone" class="dropzone custom-dropzone" tabindex="0">
-            <p>
-              <strong>Drop ZX Spectrum tapes/snapshots + cover images here</strong> (or select files below)
+        <div class="featured-games-cta-row">
+          <div>
+            <p id="featured-selection-note" class="featured-selection-note" hidden></p>
+            <p class="hint-text" style="margin: 0;">
+              Selected games stay synced automatically—pick titles in the gallery and install everything together to your SD card.
             </p>
-            <div class="dropzone-inputs">
-              <label class="file-pill">
-                <span>Choose Tapes &amp; Covers…</span>
-                <input
-                  type="file"
-                  id="custom-media-input"
-                  multiple
-                  accept=".tap,.tzx,.z80,.sna,.dsk,.trd,.vhd,.szx,.zip,.7z,.rar,.png,.jpg,.jpeg,.webp,.bmp,.gif,.scr"
-                >
-              </label>
-            </div>
           </div>
-
-          <div id="custom-errors-list" class="custom-errors-list"></div>
-          <div id="custom-staged-list" class="custom-staged-list"></div>
-        </div>
-
-        <!-- Sticky Selection Action Bar -->
-        <div id="gallery-action-bar" class="gallery-action-bar" role="region" aria-label="Selected games installer bar" hidden>
-          <div class="gallery-action-info">
-            <strong id="gallery-action-summary">0 games ready for Pocket SD</strong>
-            <span id="gallery-action-breakdown">0 curated · 0 your tapes</span>
-          </div>
-          <div class="gallery-action-btns">
-            <button type="button" id="gallery-bar-clear" class="btn btn-sm btn-ghost">Clear</button>
-            <button type="button" id="gallery-bar-install" class="btn btn-sm btn-accent">
-              Connect Pocket SD to Install (0)
-            </button>
-          </div>
+          <a class="btn btn-primary" href="./games.html">
+            Browse All 52 Free Games →
+          </a>
         </div>
       </div>
     </section>
@@ -792,10 +838,10 @@
     <section id="install" class="install-section reveal-on-scroll" aria-labelledby="install-heading">
       <div class="container">
         <div class="section-head">
-          <span class="manual-stamp">SECTION 04 // INSTALLER &amp; RELEASES</span>
+          <span class="manual-stamp">INSTALLER &amp; DOWNLOADS</span>
           <h2 id="install-heading">Get SpectrumDeck on Your Pocket</h2>
           <p class="section-lead">
-            Flash straight to your Analogue Pocket SD card in Chromium browsers—or grab the release ZIP to extract manually.
+            Install straight to your Analogue Pocket SD card from Chrome, Edge, or Brave—or download the release ZIP to copy it yourself.
           </p>
         </div>
 
@@ -808,7 +854,7 @@
             </div>
 
             <h3>Release Package &amp; Manual Setup</h3>
-            <p id="release-meta" class="release-meta">Fetching latest GitHub release metadata…</p>
+            <p id="release-meta" class="release-meta">Checking latest release…</p>
 
             <div class="release-actions">
               <a
@@ -832,20 +878,19 @@
             </div>
 
             <div class="preserve-callout">
-              <strong>Safe Non-Destructive Upgrades</strong>
+              <strong>Safe, Non-Destructive Updates</strong>
               <p>
-                Direct SD install updates core bitstream &amp; metadata while explicitly preserving your existing
-                <code>Assets/spectrumdeck/common/</code> games, <code>index.bin</code>, <code>artwork.bin</code>,
-                <code>controls.sav</code>, and <code>boot.rom</code>.
+                Updating SpectrumDeck only refreshes the core itself. Your existing game library, cover artwork,
+                saved controller layouts, and ZX Spectrum system ROM (<code>boot.rom</code>) are always kept intact.
               </p>
             </div>
 
             <div class="manual-steps">
-              <h4>Manual ZIP Extract Checklist</h4>
+              <h4>Manual ZIP Setup</h4>
               <ol>
-                <li>Extract the release ZIP directly to the root of your Pocket SD card.</li>
-                <li>Optionally supply your own Sinclair <code>boot.rom</code> in <code>Assets/spectrumdeck/common/</code> (SpectrumDeck bundles a clean fallback ROM when omitted).</li>
-                <li>Copy <code>.tap</code>, <code>.tzx</code>, <code>.z80</code>, or <code>.sna</code> files into <code>Assets/spectrumdeck/common/</code> or sync a rich catalog with Pocket Sync.</li>
+                <li>Extract the downloaded ZIP directly onto the root of your Pocket SD card.</li>
+                <li>Optionally add your own ZX Spectrum system ROM (<code>boot.rom</code>)—a clean built-in fallback ROM is included if you skip this step.</li>
+                <li>Copy your ZX Spectrum game files (<code>.tap</code>, <code>.tzx</code>, <code>.z80</code>, <code>.sna</code>) onto the card or add games through the <a href="./games.html">Free Games &amp; Tape Workbench</a>.</li>
               </ol>
             </div>
           </article>
@@ -853,19 +898,19 @@
           <!-- Right: Browser Direct SD Installer -->
           <article class="install-card">
             <div class="card-top-row">
-              <span class="manual-stamp">WEB FILE SYSTEM ACCESS</span>
-              <span class="badge badge-green">Zero Desktop App</span>
+              <span class="manual-stamp">DIRECT SD INSTALLER</span>
+              <span class="badge badge-green">No App Needed</span>
             </div>
 
-            <h3>Direct Browser SD Card Installer</h3>
+            <h3>One-Click Browser SD Card Installer</h3>
 
             <div id="sd-browser-warning" class="alert-banner alert-warn" role="alert" hidden>
-              Your browser does not support the File System Access API (<code>showDirectoryPicker</code>). Use Chrome, Edge, or Brave on desktop, or download the Release ZIP on the left.
+              Direct SD card installation requires Chrome, Edge, or Brave on desktop. You can still download the Release ZIP on the left and copy it manually.
             </div>
 
             <div class="sd-connect-row">
               <button type="button" id="sd-connect-btn" class="btn btn-primary">
-                Select Pocket SD Root…
+                Select Pocket SD Card…
               </button>
               <div id="sd-card-status" class="sd-status-text" aria-live="polite">
                 No SD card selected.
@@ -876,7 +921,7 @@
 
             <div class="sd-controls-grid">
               <div class="field-group">
-                <label for="sd-connection-select">How is the SD card connected?</label>
+                <label for="sd-connection-select">How is your SD card connected?</label>
                 <select id="sd-connection-select">
                   <option value="reader">USB / Built-in SD Card Reader (Fast)</option>
                   <option value="direct">Analogue Pocket USB-C Direct Mode</option>
@@ -886,13 +931,13 @@
 
               <div class="sd-install-cta-wrap">
                 <button type="button" id="sd-install-latest-btn" class="btn btn-accent" disabled>
-                  Install Latest Release to SD
+                  Install Latest SpectrumDeck to SD
                 </button>
               </div>
             </div>
 
             <div id="sd-zip-dropzone" class="dropzone" tabindex="0">
-              <p><strong>Or drop a local Release ZIP here</strong> to install an offline / custom build</p>
+              <p><strong>Or drop a local Release ZIP here</strong> to install an offline or custom build</p>
               <div class="dropzone-inputs">
                 <label class="file-pill">
                   <span>Choose Release .ZIP</span>
@@ -913,8 +958,8 @@
             </div>
 
             <div class="log-shell">
-              <div class="log-header">INSTALLER CONSOLE</div>
-              <pre id="sd-install-log" class="install-log" aria-live="polite">Ready. Connect your Pocket SD card root to inspect existing SpectrumDeck assets.</pre>
+              <div class="log-header">INSTALLER ACTIVITY</div>
+              <pre id="sd-install-log" class="install-log" aria-live="polite">Ready. Select your Pocket SD card to check your current SpectrumDeck setup.</pre>
             </div>
           </article>
         </div>
@@ -925,10 +970,10 @@
     <section id="sync" class="sync-section reveal-on-scroll" aria-labelledby="sync-heading">
       <div class="container">
         <div class="section-head">
-          <span class="manual-stamp">SECTION 05 // LIBRARY &amp; COVER ART SYNC</span>
-          <h2 id="sync-heading">Populate Box Art, Controls &amp; Metadata</h2>
+          <span class="manual-stamp">DESKTOP LIBRARY SYNC</span>
+          <h2 id="sync-heading">Manage Large Game Libraries &amp; Cover Art</h2>
           <p class="section-lead">
-            SpectrumDeck’s cover-art browser reads <code>index.bin</code> (<code>SDEKIDX1</code>) and <code>artwork.bin</code> (<code>SDEKART1</code>) right off your SD card.
+            Have hundreds of ZX Spectrum tapes on your computer? Use our browser workbench for quick batches, or sync your whole collection with a desktop updater.
           </p>
         </div>
 
@@ -940,13 +985,13 @@
             </div>
             <h3>Pocket Sync Integration</h3>
             <p>
-              Official SpectrumDeck extension scripts for Pocket Sync inspect your SD library, match titles against the 4,813-game ZXDB controls pack, and build hardware-ready cover art cleanly.
+              Official SpectrumDeck scripts for Pocket Sync scan your SD card, match games against our 4,813-game controller database, and prepare pocket-sized cover artwork automatically.
             </p>
             <ol class="sync-steps">
-              <li><strong>Sync card games (shows plan first)</strong> — Dry-run diff of new tapes/snapshots before touching your SD card.</li>
-              <li><strong>Resync game controls (from ZXDB library)</strong> — Pulls pre-mapped joystick &amp; keyboard profiles across 4,813 titles.</li>
-              <li><strong>Rebuild covers from card images</strong> — Quantizes &amp; packs <code>artwork.bin</code> sprites for the Pocket’s 320×240 SRAM UI.</li>
-              <li><strong>Check the card</strong> — Verifies path lengths (227/234-byte cap), CRC integrity, and protected files.</li>
+              <li><strong>Preview changes first</strong> — See which new games will be added before writing anything to your SD card.</li>
+              <li><strong>Auto-match controller layouts</strong> — Pulls ready-to-play Pocket bindings across 4,813 ZX Spectrum titles.</li>
+              <li><strong>Build crisp cover artwork</strong> — Converts your box art images into fast-loading Pocket thumbnails.</li>
+              <li><strong>Verify SD card health</strong> — Checks filenames and keeps your saved controller layouts safe.</li>
             </ol>
             <a
               class="btn btn-secondary"
@@ -965,11 +1010,11 @@
             </div>
             <h3>Tau Omega Native Sync</h3>
             <p>
-              <strong>Coming Soon:</strong> Upcoming native SpectrumDeck catalog &amp; artwork sync directly inside Tau Omega, implementing the locked <code>SD_CATALOG_CONTRACT.md</code> (<code>SDEKIDX1</code> / <code>SDEKART1</code>) binary spec with automatic <code>controls.sav</code> preservation.
+              <strong>Coming Soon:</strong> Built-in SpectrumDeck game library, cover artwork, and controller mapping sync inside Tau Omega—preserving your saved controller layouts and custom settings automatically.
             </p>
             <div class="contract-box">
-              <span>CONTRACT STATUS // BILATERAL M5 LOCK</span>
-              <code>sd-catalog-contract.v1.json · UUIDv5 game_id · Zero cache wipe</code>
+              <span>INTEGRATION STATUS // IN PROGRESS</span>
+              <code>One-click library sync · Cover artwork matching · Safe updates</code>
             </div>
             <a
               class="btn btn-secondary"
@@ -984,14 +1029,64 @@
       </div>
     </section>
 
-    <!-- 7. CATEGORIZED FEEDBACK -> GITHUB ISSUES -->
+    <!-- 7. FAQ ACCORDION -->
+    <section id="faq" class="faq-section reveal-on-scroll" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="manual-stamp">FREQUENTLY ASKED QUESTIONS</span>
+          <h2 id="faq-heading">Quick Answers Before You Play</h2>
+          <p class="section-lead">
+            Everything you need to know about setting up SpectrumDeck, loading games, and choosing display filters.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>What Analogue Pocket setup do I need?</summary>
+            <div class="faq-answer">
+              <p>You need an Analogue Pocket updated to recent official firmware with a microSD card formatted for openFPGA. SpectrumDeck works both in handheld mode and on the Analogue Dock over HDMI. You can install directly from Chrome, Edge, or Brave on desktop, or download the release ZIP and copy it to your SD card.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Which Spectrum game file formats work?</summary>
+            <div class="faq-answer">
+              <p>SpectrumDeck plays ZX Spectrum game files in .tap, .tzx, .z80, and .sna formats across 48K, 128K, +2A, +3, and Pentagon models. If you have zipped downloads, extract the game file first or pick from the 52 pre-verified free games in our gallery.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Are free games included or do I bring my own?</summary>
+            <div class="faq-answer">
+              <p>Both! You can install the SpectrumDeck core on its own, pick from 52 free original homebrew games with cover art and pre-mapped controls in the Free Games gallery, or drop in your own ZX Spectrum game files (.tap, .tzx, .z80, .sna) right in your browser.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do cover art and controller mappings work?</summary>
+            <div class="faq-answer">
+              <p>SpectrumDeck automatically matches your games against 4,813 pre-mapped Analogue Pocket controller layouts so you can jump straight in with the D-Pad and face buttons. You can also attach any cover artwork image—or look it up automatically—and customize button bindings on your Pocket anytime with your saved controller layout kept safe.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do Dock HDMI and Handheld screen filters differ?</summary>
+            <div class="faq-answer">
+              <p>SpectrumDeck includes 16 hardware CRT &amp; LCD screen filters that run with zero input lag. When you place your Pocket in the Analogue Dock, it switches automatically to full-color HDMI output for TVs and monitors, while handheld mode optimizes color gradients and pixel clarity for the Pocket's 1600x1440 screen.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CATEGORIZED FEEDBACK -> GITHUB ISSUES -->
     <section id="feedback" class="feedback-section reveal-on-scroll" aria-labelledby="feedback-heading">
       <div class="container">
         <div class="section-head">
-          <span class="manual-stamp">SECTION 06 // ISSUE DISPATCH</span>
-          <h2 id="feedback-heading">Report a Bug, Request FX, or Log Compatibility</h2>
+          <span class="manual-stamp">COMMUNITY FEEDBACK</span>
+          <h2 id="feedback-heading">Report a Bug, Request a Filter, or Share a Game Note</h2>
           <p class="section-lead">
-            Structured reports automatically generate clean labels and formatted Markdown ready to open straight on GitHub.
+            Pick a category below to build a clean report ready to open straight on GitHub.
           </p>
         </div>
 
@@ -1003,7 +1098,7 @@
                 <input type="radio" name="issue-category" value="bug" checked>
                 <span class="cat-body">
                   <strong>Bug Report</strong>
-                  <small>Crash, load error, or UI glitch</small>
+                  <small>Crash, load error, or menu glitch</small>
                 </span>
               </label>
 
@@ -1011,7 +1106,7 @@
                 <input type="radio" name="issue-category" value="feature">
                 <span class="cat-body">
                   <strong>Feature Idea</strong>
-                  <small>Launcher, UX, or core enhancement</small>
+                  <small>Launcher, controls, or usability idea</small>
                 </span>
               </label>
 
@@ -1019,7 +1114,7 @@
                 <input type="radio" name="issue-category" value="controls">
                 <span class="cat-body">
                   <strong>Controls Map</strong>
-                  <small>Missing or wrong game bindings</small>
+                  <small>Missing or wrong game buttons</small>
                 </span>
               </label>
 
@@ -1027,7 +1122,7 @@
                 <input type="radio" name="issue-category" value="fx">
                 <span class="cat-body">
                   <strong>Screen / Audio FX</strong>
-                  <small>Filter tuning or DSP preset note</small>
+                  <small>Filter tuning or sound preset note</small>
                 </span>
               </label>
 
@@ -1035,7 +1130,7 @@
                 <input type="radio" name="issue-category" value="compat">
                 <span class="cat-body">
                   <strong>Game Compat</strong>
-                  <small>TZX, TAP, Z80, or SNA behavior</small>
+                  <small>Game loading or timing issue</small>
                 </span>
               </label>
             </div>
@@ -1043,7 +1138,7 @@
 
           <div class="form-field">
             <label for="fb-title">2. Issue Title</label>
-            <p class="field-hint">Format: concise summary including game or feature name (minimum 6 characters).</p>
+            <p class="field-hint">Short summary including the game or feature name (at least 6 characters).</p>
             <input
               id="fb-title"
               name="title"
@@ -1051,7 +1146,7 @@
               required
               minlength="6"
               data-error="fb-title-error"
-              placeholder="e.g. [TZX] Chase H.Q. turbo loader pauses on block 4"
+              placeholder="e.g. [TZX] Chase H.Q. turbo loader pauses midway"
             >
             <div id="fb-title-error" class="field-error" aria-live="polite"></div>
           </div>
@@ -1059,8 +1154,8 @@
           <div id="fb-category-fields" class="dynamic-fields"></div>
 
           <div class="form-field">
-            <label for="fb-details">3. Detailed Notes &amp; Reproduction Steps</label>
-            <p class="field-hint">Include machine model (48K/128K/+3), file extension, Dock vs Handheld, and exact steps to reproduce (minimum 15 characters).</p>
+            <label for="fb-details">3. Detailed Notes &amp; Steps to Reproduce</label>
+            <p class="field-hint">Include Spectrum model (48K/128K/+3), game file type, Dock vs Handheld, and what happened (at least 15 characters).</p>
             <textarea
               id="fb-details"
               name="details"
@@ -1068,7 +1163,7 @@
               required
               minlength="15"
               data-error="fb-details-error"
-              placeholder="Describe what happened, what you expected, and any firmware/core version info..."
+              placeholder="Describe what happened, what you expected, and your SpectrumDeck version..."
             ></textarea>
             <div id="fb-details-error" class="field-error" aria-live="polite"></div>
           </div>
@@ -1108,22 +1203,21 @@
           <span class="brand-name">SpectrumDeck</span>
         </div>
         <p class="footer-copy">
-          Split-license open-source release: FPGA core licensed under <strong>GPL-3.0-or-later</strong>; companion firmware, host tools, Pocket Sync scripts, and this website licensed under <strong>MIT</strong>.
+          Open-source release: hardware core licensed under <strong>GPL-3.0-or-later</strong>; launcher firmware, tools, and this website licensed under <strong>MIT</strong>.
         </p>
       </div>
 
       <div class="footer-credits">
-        <h4>Built Upon</h4>
+        <h4>Built Upon &amp; Links</h4>
         <p>
+          <a href="./games.html">Free Games Gallery</a> ·
+          <a href="https://github.com/alfatreze/SpectrumDeck" target="_blank" rel="noopener noreferrer">GitHub</a> ·
           <a href="https://github.com/dave18" target="_blank" rel="noopener noreferrer">dave18</a> ·
           <a href="https://github.com/MiSTer-devel/ZXSpectrum_MISTER" target="_blank" rel="noopener noreferrer">MiSTer-devel</a> ·
-          <span>T80</span> ·
-          <span>PicoRV32</span> ·
-          <span>Tamzen</span> ·
           <span>Departure Mono</span>
         </p>
         <p class="disclaimer">
-          SpectrumDeck is an independent openFPGA project and is not affiliated with Analogue Inc., Sinclair Research Ltd., or Amstrad. No copyrighted ZX Spectrum ROMs or commercial games are included or distributed on this site.
+          SpectrumDeck is an independent openFPGA project and is not affiliated with Analogue Inc., Sinclair Research Ltd., or Amstrad. No copyrighted ZX Spectrum ROMs or commercial games are hosted or distributed on this site.
         </p>
       </div>
     </div>
@@ -1157,7 +1251,7 @@
   <dialog id="empty-library-dialog" class="empty-library-dialog" closedby="any" aria-labelledby="empty-library-title">
     <div class="empty-dialog-surface">
       <div class="empty-dialog-bar">
-        <span class="manual-stamp">POCKET SD // EMPTY LIBRARY DETECTED</span>
+        <span class="manual-stamp">POCKET SD // NO GAMES SELECTED</span>
         <form method="dialog">
           <button type="submit" value="cancel" class="btn btn-xs btn-ghost" aria-label="Close dialog">✕</button>
         </form>
@@ -1165,7 +1259,7 @@
       <div class="empty-dialog-body">
         <h1 id="empty-library-title">Your Pocket SD card has no ZX Spectrum games yet.</h1>
         <p>
-          Installing the core alone works, but SpectrumDeck’s cover-art launcher will open to an empty library. Add our 5-game freeware Starter Pack in one click—or pick your own games first.
+          Installing the core alone works, but your cover-art launcher will open empty. Add our 5-game free Starter Pack in one click—or browse all 52 free games first.
         </p>
         <form method="dialog" class="empty-dialog-actions">
           <button type="submit" value="starter" class="btn btn-accent" autofocus>

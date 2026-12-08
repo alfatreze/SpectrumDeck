@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedNote": "Curated original-IP freeware ZX Spectrum homebrew gallery with CTL1 v1.2 controls and SDEKART1 v1.1 cover tiles.",
+  "generatedNote": "52 curated free ZX Spectrum homebrew games with verified SHA-256 hashes, 80x104 cover tiles, and pre-mapped Pocket controls.",
   "games": [
     {
       "slug": "alter-ego",
@@ -2737,6 +2737,7366 @@
               "kind": "zx",
               "code": 35,
               "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "cheril-perils",
+      "title": "Cheril Perils",
+      "author": "The Mojon Twins",
+      "year": 2010,
+      "license": "Freeware (source code included)",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Platformer",
+      "model": "48k",
+      "format": "tzx",
+      "blurb": "Guide Cheril through monster-filled caverns collecting keys and dodging spikes in an energetic 48K platform adventure.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/c/CherilPerils.tzx.zip",
+      "zipMember": "Mojon-Twins--Cheril-Perils.tzx",
+      "filename": "Cheril_Perils.tzx",
+      "downloadSha256": "6fa1e8a41345d57d75a395db557a5657d705bd9813b7658e86aedf4f8e8a2c87",
+      "mediaSha256": "6568b6bf053168e07b44d23f1c71e602894474b09b02e681d29cb5d863d0173f",
+      "mediaBytes": 43031,
+      "coverImage": "assets/covers/cheril-perils.png",
+      "coverTile": "assets/covers/cheril-perils.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · A: Jump · B: Start (Enter) · X/Y: 1/2",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move Left / Right / Climb (QAOP or Kempston)"
+        },
+        {
+          "button": "A",
+          "action": "Jump (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "sir-ababol",
+      "title": "Sir Ababol",
+      "author": "The Mojon Twins",
+      "year": 2010,
+      "license": "Freeware (source code included)",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Platformer",
+      "model": "48k",
+      "format": "tzx",
+      "blurb": "Traverse haunted fields and castle ruins as Sir Ababol to gather 24 magical flowers while outsmarting patrolling beasts.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/s/SirAbabol.tzx.zip",
+      "zipMember": "Mojon-Twins--Sir-Ababol.tzx",
+      "filename": "Sir_Ababol.tzx",
+      "downloadSha256": "3a9edbb724f26c93d2417101a7a36bd1404d9810c5bc2552b1151949b06508b8",
+      "mediaSha256": "99734c6d10f3d2fc71d51ca3c4883dd45dd16b8051b200127c607affa315bf0e",
+      "mediaBytes": 37320,
+      "coverImage": "assets/covers/sir-ababol.png",
+      "coverTile": "assets/covers/sir-ababol.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · A: Jump · B: Start (Enter) · X/Y: 1/2",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move Left / Right / Dive (QAOP or Kempston)"
+        },
+        {
+          "button": "A",
+          "action": "Jump (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ninjajar",
+      "title": "Ninjajar!",
+      "author": "The Mojon Twins",
+      "year": 2014,
+      "license": "Freeware",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Platformer",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Sprint, swim, and smash blocks across vibrant 128K stages as a pocket-sized ninja on a quest to rescue his master.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030110/Ninjajar!_V1.1(128K)(en).tap.zip",
+      "zipMember": "Ninjajar!_V1.1(128K)(en).tap",
+      "filename": "Ninjajar_128K.tap",
+      "downloadSha256": "6c4e3b3d079d36f2cc9300941ccc3b8bedb64c49430cf9093c8b8d85be9c0bda",
+      "mediaSha256": "ee8cdca157ed8870fd183d863bb8ded3e81276993aa7915be6c00327bb8cca2a",
+      "mediaBytes": 122675,
+      "coverImage": "assets/covers/ninjajar.png",
+      "coverTile": "assets/covers/ninjajar.tile.bin",
+      "controlsSummary": "Kempston / ADSN+M · A: Jump · B: Punch (M) · X: Pause (H)",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move / Duck / Swim (Kempston or A/D/S/N)"
+        },
+        {
+          "button": "A",
+          "action": "Jump (Fire / N)"
+        },
+        {
+          "button": "B",
+          "action": "Punch / Attack (M)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Pause (H) / Start (Space)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 37,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 34,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "ADSN+M",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 38
+              },
+              {
+                "kind": "zx",
+                "code": 6
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 7
+              },
+              {
+                "kind": "zx",
+                "code": 38
+              },
+              {
+                "kind": "zx",
+                "code": 37,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 34,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 29,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "PUNCH",
+            "bind": {
+              "kind": "zx",
+              "code": 37,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 34,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ABORT",
+            "bind": {
+              "kind": "zx",
+              "code": 29,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "nanako-descends-to-hell",
+      "title": "Nanako Descends to Hell",
+      "author": "The Mojon Twins",
+      "year": 2009,
+      "license": "Freeware (source code included)",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Puzzle / Adventure",
+      "model": "128k",
+      "format": "tzx",
+      "blurb": "Venture into an eerie 2.5D underworld maze as Nanako to recover four lost artifact shards to an upbeat 128K AY score.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/n/NanakoDescendsToHell.tzx.zip",
+      "zipMember": "Nanako Descends To Hell.tzx",
+      "filename": "Nanako_Descends_to_Hell_128K.tzx",
+      "downloadSha256": "7da03460b27d215858849475c0785fe3211e52a2aa30c634060d27c6b7b74fd8",
+      "mediaSha256": "714142ec46380267ee5da1d452fc6e3d33525ae1fbe70db26c2419eb81e09d53",
+      "mediaBytes": 56044,
+      "coverImage": "assets/covers/nanako-descends-to-hell.png",
+      "coverTile": "assets/covers/nanako-descends-to-hell.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · A: Action · B: Start · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move (QAOP or Kempston; Left/Right selects mode)"
+        },
+        {
+          "button": "A",
+          "action": "Action / Start (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Menu Toggle (G / Space)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 9,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 9,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 26,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 25,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 30,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ENTER",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEY G",
+            "bind": {
+              "kind": "zx",
+              "code": 9,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "LEFT",
+            "bind": {
+              "kind": "zx",
+              "code": 26,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ramiro-el-vampiro",
+      "title": "Ramiro el Vampiro",
+      "author": "The Mojon Twins",
+      "year": 2013,
+      "license": "Freeware",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Platformer",
+      "model": "48k",
+      "format": "tap",
+      "blurb": "Help sleepy vampire Ramiro gather sacred crystals across a quirky Gothic castle before sunrise in this charming 48K caper.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0028044/RamiroElVampiro(EN)(2016).tap.zip",
+      "zipMember": "ramiro1re.tap",
+      "filename": "Ramiro_el_Vampiro.tap",
+      "downloadSha256": "772ab51de103b64dc54cc4e8112efbcfcb09b3fe6cf4d8124f50828cdbc2d0e1",
+      "mediaSha256": "a1600b639a00cb1f5154449aba401511cc25e0d5ce226b559b01633b7fa40747",
+      "mediaBytes": 44159,
+      "coverImage": "assets/covers/ramiro-el-vampiro.png",
+      "coverTile": "assets/covers/ramiro-el-vampiro.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · A: Jump/Act · B: Start · X/Y: 1/2",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move / Activate Altar (QAOP or Kempston)"
+        },
+        {
+          "button": "A",
+          "action": "Jump / Action (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "cheril-of-the-bosque",
+      "title": "Cheril of the Bosque",
+      "author": "The Mojon Twins",
+      "year": 2010,
+      "license": "Freeware (source code included)",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Action",
+      "model": "48k",
+      "format": "tzx",
+      "blurb": "Explore a dense overhead forest maze as Cheril, gathering sparkling orbs and unlocking hidden clearings while dodging woodland foes.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/c/CherilOfTheBosque.tzx.zip",
+      "zipMember": "Cheril Of The Bosque.tzx",
+      "filename": "Cheril_of_the_Bosque.tzx",
+      "downloadSha256": "0a01302c5535f6e9d24dbbb094a78a61a5f7549ddd22dda00270f1030d1622ec",
+      "mediaSha256": "0766c6d602444d7d3f89d9fe6ba4e7359e8d42480737afea47847c9185881b38",
+      "mediaBytes": 37565,
+      "coverImage": "assets/covers/cheril-of-the-bosque.png",
+      "coverTile": "assets/covers/cheril-of-the-bosque.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · A: Action · B: Start · X/Y: 1/2",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move 4 Directions (QAOP or Kempston)"
+        },
+        {
+          "button": "A",
+          "action": "Action / Start (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "cheril-the-goddess",
+      "title": "Cheril the Goddess",
+      "author": "The Mojon Twins",
+      "year": 2012,
+      "license": "Freeware (source code included)",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Platformer",
+      "model": "48k",
+      "format": "tap",
+      "blurb": "Send Cheril into ancient temples armed with magic bolts and sacred relics in an expansive, action-packed 48K platform quest.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/c/CherilTheGoddessV2.0.tap.zip",
+      "zipMember": "Mojon-Twins--Cheril-The-Goddess--V2.tap",
+      "filename": "Cheril_the_Goddess.tap",
+      "downloadSha256": "66431ef729fba905247e71815a9ceafa708f1937d0f9837e84ea2dc9867cecfa",
+      "mediaSha256": "7323fc313e90b71f553d66e7066e5fb3f8efc3e7d5562cf424d8850a0d43d811",
+      "mediaBytes": 43545,
+      "coverImage": "assets/covers/cheril-the-goddess.png",
+      "coverTile": "assets/covers/cheril-the-goddess.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · A: Shoot · Down: Interact · X/Y: 1/2",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move / Jump (Up) / Interact (Down)"
+        },
+        {
+          "button": "A",
+          "action": "Shoot Magic (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "cadaverion",
+      "title": "Cadaverion",
+      "author": "The Mojon Twins",
+      "year": 2013,
+      "license": "Freeware",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Puzzle / Adventure",
+      "model": "48k",
+      "format": "tap",
+      "blurb": "Solve room-by-room statue and item puzzles inside a spooky manor to awaken every sleeping soul in this atmospheric 48K adventure.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030044/Cadaverion(EN).tap.zip",
+      "zipMember": "Mojon-Twins--cadaverion--eng.tap",
+      "filename": "Cadaverion.tap",
+      "downloadSha256": "fe0f7504c84ab5cfa1839a5bfb33a43106cfbdbeb837d06c9bcdb722409fb37c",
+      "mediaSha256": "ddec576c76d1c5dc8fa77d2236d9e7dab6b4ed84250a3e917d521c38a09493cc",
+      "mediaBytes": 40573,
+      "coverImage": "assets/covers/cadaverion.png",
+      "coverTile": "assets/covers/cadaverion.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · A: Interact · B: Start · X/Y: 1/2",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Explore Rooms (QAOP or Kempston)"
+        },
+        {
+          "button": "A",
+          "action": "Interact / Use Item (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "zombie-calavera-prologue",
+      "title": "Zombie Calavera Prologue",
+      "author": "The Mojon Twins",
+      "year": 2010,
+      "license": "Freeware (source code included)",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Action",
+      "model": "48k",
+      "format": "tzx",
+      "blurb": "Blast undead hordes and leap across haunted platforms as an unlikely skeletal hero in this fast-paced 48K run-and-gun prologue.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/z/ZombieCalaveraPrologue.tzx.zip",
+      "zipMember": "Mojon-Twins--Zombie-Calavera-Prologue.tzx",
+      "filename": "Zombie_Calavera_Prologue.tzx",
+      "downloadSha256": "0794d2f4b070a19b85209d347fc8a7a7a62b0795c5c37e8d393feb02325bca86",
+      "mediaSha256": "c8f2d431965b13c8c094c95f400e92dc58d654a6ae972b865fefaa482f54ead1",
+      "mediaBytes": 38000,
+      "coverImage": "assets/covers/zombie-calavera-prologue.png",
+      "coverTile": "assets/covers/zombie-calavera-prologue.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · Up: Jump · A: Shoot · X/Y: 1/2",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move Left / Right & Jump (Up)"
+        },
+        {
+          "button": "A",
+          "action": "Shoot (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "jet-paco",
+      "title": "Jet Paco",
+      "author": "The Mojon Twins",
+      "year": 2013,
+      "license": "Freeware",
+      "creatorUrl": "https://www.mojontwins.com/",
+      "genre": "Arcade",
+      "model": "48k",
+      "format": "tap",
+      "blurb": "Fire up your rocket boots to haul fuel pods, zap alien critters, and rebuild your stranded starship across single-screen 48K planets.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030327/JetPaco.tap.zip",
+      "zipMember": "JetPaco.tap",
+      "filename": "Jet_Paco.tap",
+      "downloadSha256": "ea908319143829326bb2b7fdc72cf01b4cc4be2481243d2cf06cc681bed074c2",
+      "mediaSha256": "e56b2b75b6cefc52d3aeb1c4726df63e7f2eaa9a3248f0f6e539c44bbc9d1b85",
+      "mediaBytes": 39655,
+      "coverImage": "assets/covers/jet-paco.png",
+      "coverTile": "assets/covers/jet-paco.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · Up: Jetpack · A: Shoot · X/Y: 1/2",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Fly Left / Right / Thrust (Up)"
+        },
+        {
+          "button": "A",
+          "action": "Laser Fire (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "dreamwalker",
+      "title": "DreamWalker: Alter Ego 2",
+      "author": "RetroSouls (Denis Grachev, MmcM)",
+      "year": 2014,
+      "license": "Freeware",
+      "creatorUrl": "https://retrosouls.itch.io/dreamwalker",
+      "genre": "Puzzle / Adventure",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Swap between your explorer and mirrored dream twin in this vivid Nirvana-engine sequel packed with new hazards and chiptunes.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030084/Dreamwalker(128K).tap.zip",
+      "zipMember": "dreamwalker128.tap",
+      "filename": "DreamWalker_128K.tap",
+      "downloadSha256": "7453f89c053fac2a03ec999884677e3a5d0cb2149e97877f7e211ca55cb089c3",
+      "mediaSha256": "7c8c92da905ee4118775e76cb79d65d1dd50df356193e94c2a496297c7d4331d",
+      "mediaBytes": 92060,
+      "coverImage": "assets/covers/dreamwalker.png",
+      "coverTile": "assets/covers/dreamwalker.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Swap Twin · B: Restart (R) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move Explorer & Mirrored Twin"
+        },
+        {
+          "button": "A",
+          "action": "Swap Twin / Start (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Restart Stage (R)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Enter / Menu (1 / 2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 13,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 13,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 37,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 18,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "SWAP",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "RESTART",
+            "bind": {
+              "kind": "zx",
+              "code": 13,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ENTER",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEY 1",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "multidude",
+      "title": "MultiDude",
+      "author": "RetroSouls (Denis Grachev, MmcM)",
+      "year": 2014,
+      "license": "Freeware",
+      "creatorUrl": "https://retrosouls.itch.io/multidude",
+      "genre": "Puzzle / Adventure",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Coordinate a team of quirky pixel-art pals with unique abilities across multicolor Nirvana-engine brainteasers to reach every exit.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030156/MultiDude(SpectrumAY).tap.zip",
+      "zipMember": "MultiDude(SpectrumAY).tap",
+      "filename": "MultiDude_128K.tap",
+      "downloadSha256": "526e0562937fb4ab2a623f732ad26c2af2203b57f552a06d9f8d666891fd26b2",
+      "mediaSha256": "a8c5fc052adb03838bc373985022d5f3aacea8100f0db288c03136d881b86da8",
+      "mediaBytes": 47634,
+      "coverImage": "assets/covers/multidude.png",
+      "coverTile": "assets/covers/multidude.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Switch Dude · B: Restart (R) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move Active Character"
+        },
+        {
+          "button": "A",
+          "action": "Switch Character / Ability (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Restart Level (R)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Start / Menu (1 / 2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 13,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 13,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 37,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 18,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "SWITCH",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "RESTART",
+            "bind": {
+              "kind": "zx",
+              "code": 13,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ENTER",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEY 1",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "tourmaline",
+      "title": "Tourmaline",
+      "author": "RetroSouls (Denis Grachev, Vasily Kostin)",
+      "year": 2016,
+      "license": "Freeware",
+      "creatorUrl": "https://retrosouls.itch.io/tourmaline",
+      "genre": "Arcade",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Dig through subterranean caverns collecting sparkling gems while outrunning falling boulders and sneaky monsters in crisp 128K arcade action.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030290/Tourmaline.tap.zip",
+      "zipMember": "trmline.tap",
+      "filename": "Tourmaline_128K.tap",
+      "downloadSha256": "b88f5f3cc07e57e910c66be18948ae0a214fd3325c66649c2fe9e3b635f90cbd",
+      "mediaSha256": "25bc2a1454fe968ba6832e171d0cbf2e424bb0ea2d68c78180e6a8ee5568e96d",
+      "mediaBytes": 46613,
+      "coverImage": "assets/covers/tourmaline.png",
+      "coverTile": "assets/covers/tourmaline.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Dig/Grab · B: Pause (H) · X: Music (Enter)",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Dig & Move (Kempston or QAOP)"
+        },
+        {
+          "button": "A",
+          "action": "Action / Start (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Pause & Stats (H)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Toggle Music (Enter) / Alt Fire (M)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 34,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 37,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 34,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 37,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 18,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 34,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "MUSIC",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEY M",
+            "bind": {
+              "kind": "zx",
+              "code": 37,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "los-amores-de-brunilda",
+      "title": "Los Amores de Brunilda",
+      "author": "RetroWorks",
+      "year": 2013,
+      "license": "GPLv3",
+      "creatorUrl": "https://www.retroworks.es/",
+      "genre": "128K Showcase",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Explore enchanted isometric woodlands in an open-source 128K RPG quest blending fairy-tale humor, puzzle items, and lush AY music.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030064/LosAmoresDeBrunilda(128K)(EN).tap.zip",
+      "zipMember": "OABEA_ENG.tap",
+      "filename": "Los_Amores_de_Brunilda_128K.tap",
+      "downloadSha256": "ba2eaebb05b2c1389e41bc088a4ee7faa2ae0bd95260ff97fa33a7a2bc2b7212",
+      "mediaSha256": "c7ea346304ae1eb0bbdf1f446a852ffab34920bc066a88d8ec5d95612d8eb96e",
+      "mediaBytes": 85072,
+      "coverImage": "assets/covers/los-amores-de-brunilda.png",
+      "coverTile": "assets/covers/los-amores-de-brunilda.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Interact · B: Pause (G) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Walk & Explore (Kempston or QAOP)"
+        },
+        {
+          "button": "A",
+          "action": "Interact / Fire (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Pause / Reset Menu (G)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Confirm Yes (Y) / Cancel No (N)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 9,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 29,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 38,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 9,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 29,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 38,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 9,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 29,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 38,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 9,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "YES",
+            "bind": {
+              "kind": "zx",
+              "code": 29,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "NO",
+            "bind": {
+              "kind": "zx",
+              "code": 38,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "gommy-medieval-defender",
+      "title": "Gommy, Medieval Defender",
+      "author": "RetroWorks",
+      "year": 2009,
+      "license": "Freeware",
+      "creatorUrl": "https://www.retroworks.es/",
+      "genre": "Action",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Patrol multi-lane medieval streets as knightly hero Gommy, swapping inventory items and leaping past foes in an English-translated 128K caper.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/g/GommyDefensorMedieval_2.tap.zip",
+      "zipMember": "Gommy Defensor Medieval (English).tap",
+      "filename": "Gommy_Medieval_Defender_128K.tap",
+      "downloadSha256": "2a0a5ce0b45256167b95d53986663d4164edddc4f6ed1b701bcb678745a100c9",
+      "mediaSha256": "7910cd77ba5574a24a7e07615069468befc4e6dfa67065904db1dc8fcb7fad1a",
+      "mediaBytes": 43940,
+      "coverImage": "assets/covers/gommy-medieval-defender.png",
+      "coverTile": "assets/covers/gommy-medieval-defender.tile.bin",
+      "controlsSummary": "QAOP+Z/M · A: Use Item (M) · B: Select Item (Z) · X: Start (Space)",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move (O/P) & Jump / Switch Lane (Q/A)"
+        },
+        {
+          "button": "A",
+          "action": "Use / Pick Up Item (M)"
+        },
+        {
+          "button": "B",
+          "action": "Cycle Inventory Item (Z)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Start / Pause (Space) / Enter"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Z/M",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 37
+              },
+              {
+                "kind": "zx",
+                "code": 1,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 37,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 1,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 30,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "USE (M)",
+            "bind": {
+              "kind": "zx",
+              "code": 37,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ITEM(Z)",
+            "bind": {
+              "kind": "zx",
+              "code": 1,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ENTER",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "genesis-dawn-of-a-new-day",
+      "title": "Genesis: Dawn of a New Day",
+      "author": "RetroWorks",
+      "year": 2010,
+      "license": "Freeware (source code included)",
+      "creatorUrl": "https://www.retroworks.es/",
+      "genre": "128K Showcase",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Pilot your starfighter across five alien worlds to assemble the Genesis superweapon in a blistering 128K horizontal shoot-'em-up.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/g/Genesis-DawnOfANewDay.tap.zip",
+      "zipMember": "genesis.tap",
+      "filename": "Genesis_128K.tap",
+      "downloadSha256": "6218eb7b8a97ecee39e73350626c3b644b137c8a340022840ae4a745b3072415",
+      "mediaSha256": "40609268169d5abe6f5f94ab68f9430757e7f064ff8c4ab6fbbb0ffed664a5b8",
+      "mediaBytes": 63025,
+      "coverImage": "assets/covers/genesis-dawn-of-a-new-day.png",
+      "coverTile": "assets/covers/genesis-dawn-of-a-new-day.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Fire (Hold Megablast) · X: Inertia (I) · Y: Sound (S)",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Steer Starfighter (Kempston or QAOP)"
+        },
+        {
+          "button": "A",
+          "action": "Fire Laser (Hold for Megablast)"
+        },
+        {
+          "button": "B",
+          "action": "Auto-Detect / Start (Space)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Menu Inertia (I) / Sound Mode (S)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 27,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 6,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 27,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 6,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 27,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 6,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 30,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "INERTIA",
+            "bind": {
+              "kind": "zx",
+              "code": 27,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SOUND",
+            "bind": {
+              "kind": "zx",
+              "code": 6,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ENTER",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "teodoro-no-sabe-volar",
+      "title": "Teodoro no Sabe Volar",
+      "author": "RetroWorks",
+      "year": 2010,
+      "license": "Freeware (source code included)",
+      "creatorUrl": "https://www.retroworks.es/",
+      "genre": "Puzzle / Adventure",
+      "model": "48k",
+      "format": "tap",
+      "blurb": "Guide flightless hero Teodoro through tower rooms using grappling leaps, colored keys, and punch combos to sound the alarm.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/t/TeodoroNoSabeVolar.tap.zip",
+      "zipMember": "TeodoroNSVen.tap",
+      "filename": "Teodoro_no_Sabe_Volar.tap",
+      "downloadSha256": "e49d2448ba7500dcb6d715cb0b8beaf3077a4744197362f256fb301ff68b60ad",
+      "mediaSha256": "83aba35e3b8c49e990695028ee62a15758cb9e065a14677007bbf917a91f0363",
+      "mediaBytes": 45440,
+      "coverImage": "assets/covers/teodoro-no-sabe-volar.png",
+      "coverTile": "assets/covers/teodoro-no-sabe-volar.tile.bin",
+      "controlsSummary": "QAOP+Space · A: Punch/Begin · B: Retry Room (G) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move (O/P) & Jump (Q)"
+        },
+        {
+          "button": "A",
+          "action": "Punch / Special Jump / Begin (Space)"
+        },
+        {
+          "button": "B",
+          "action": "Retry Room (G)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Confirm (Enter) / Alt (M)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 9,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 37,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 9,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 30,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 37,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "ACTION",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "RETRY",
+            "bind": {
+              "kind": "zx",
+              "code": 9,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ENTER",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEY M",
+            "bind": {
+              "kind": "zx",
+              "code": 37,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "just-a-gal",
+      "title": "Just a Gal",
+      "author": "ZOSYA Entertainment",
+      "year": 2019,
+      "license": "Freeware",
+      "creatorUrl": "https://www.zosya.net/",
+      "genre": "Arcade",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Lean into high-speed MotoGP turns across scrolling tracks in ZOSYA's punchy 128K motorbike racer with crisp AY sound.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0035160/JustAGal.tap.zip",
+      "zipMember": "justagal.tap",
+      "filename": "Just_a_Gal_128K.tap",
+      "downloadSha256": "a09134ce8ad873a254468032b091cc0a5e539599fec809c84dd8bee0b90b34d6",
+      "mediaSha256": "241896b998836b083f033d50f0071b19349d1348798fb24b77c88387c4a47a4b",
+      "mediaBytes": 47039,
+      "coverImage": "assets/covers/just-a-gal.png",
+      "coverTile": "assets/covers/just-a-gal.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · A: Throttle/Start · B: Pause · X/Y: 1/3",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Steer Left/Right & Accelerate/Brake"
+        },
+        {
+          "button": "A",
+          "action": "Boost / Start / Pause (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Pause / Confirm (Space / Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (3)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Control Menu (1-4)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 17,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 17,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 18,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "travel-through-time",
+      "title": "Travel Through Time Vol.1: Northern Lights",
+      "author": "ZOSYA Entertainment",
+      "year": 2021,
+      "license": "Freeware",
+      "creatorUrl": "https://www.zosya.net/",
+      "genre": "128K Showcase",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Steer classic cars across four decades of perspective 3D highways, shifting manual gears and soaking in an unforgettable 128K AY soundtrack.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0037956/TravelThroughTimeVol1-NorthernLights.tap.zip",
+      "zipMember": "TravelThroughTimeVol1-NorthernLights.tap",
+      "filename": "Travel_Through_Time_Vol1_128K.tap",
+      "downloadSha256": "39346aa8dfa1ec96e5755cf0fd3e54328596d0d0fb29860e4552449b8ea51896",
+      "mediaSha256": "d6a1a4cfba6c884399535514f8b3bc8600d5502f4172f3fadc786bac1b4ecc60",
+      "mediaBytes": 126588,
+      "coverImage": "assets/covers/travel-through-time.png",
+      "coverTile": "assets/covers/travel-through-time.tile.bin",
+      "controlsSummary": "QAOP+Space / Kempston · Up/Down: Gear/Brake · A: Gas/Action · X/Y: 1/3",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Steer Left/Right & Shift Gears (Up/Down)"
+        },
+        {
+          "button": "A",
+          "action": "Accelerate / Start (Space / Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Confirm / Pause (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (3)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Control Menu (1-4)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 17,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 17,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 18,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "egghead-in-space",
+      "title": "Egghead in Space",
+      "author": "Jonathan Cauldwell, Tommy Barreira Pereira",
+      "year": 2003,
+      "license": "Freeware",
+      "creatorUrl": "https://jonathan-cauldwell.itch.io/",
+      "genre": "Platformer",
+      "model": "48k",
+      "format": "tap",
+      "blurb": "Join Egghead aboard an alien ship to planet Zog, leaping past green slime and collecting gadgets to rescue his stolen games.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/e/EggheadInSpace.tap.zip",
+      "zipMember": "egghead3.tap",
+      "filename": "Egghead_in_Space.tap",
+      "downloadSha256": "d769547b53dc02c290c80401586511a41b7f7aeb341bd85f1b7b0c44fbdd089d",
+      "mediaSha256": "a790135414f71122629a54c1b3eb80cfc627075bdd22f425f184fe4d9ec0047b",
+      "mediaBytes": 44595,
+      "coverImage": "assets/covers/egghead-in-space.png",
+      "coverTile": "assets/covers/egghead-in-space.tile.bin",
+      "controlsSummary": "Q/W + Space · A: Jump (Space) · B: Pause/Start (Enter) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move Left / Right (Q / W) · Up Jumps"
+        },
+        {
+          "button": "A",
+          "action": "Jump (Space)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Pause (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Jump Alt (M) / Pause (H)"
+        },
+        {
+          "button": "L",
+          "action": "Quick Wheel (Start, Jump, Pause)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Q/W+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "none"
+              },
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 11
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 37
+              },
+              {
+                "kind": "zx",
+                "code": 34,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 37
+              },
+              {
+                "kind": "zx",
+                "code": 34,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              }
+            ]
+          }
+        ],
+        "radial": [
+          {
+            "label": "JUMP",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "START",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 33,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "egghead-4",
+      "title": "Egghead 4: Egghead Entertains",
+      "author": "Jonathan Cauldwell, Yerzmyey, Graz",
+      "year": 2006,
+      "license": "Freeware",
+      "creatorUrl": "https://jonathan-cauldwell.itch.io/",
+      "genre": "Platformer",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Help Egghead prepare a three-o’clock tea party while tracking down a runaway sentient oven across lively AY-scored platform stages.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0015866/Egghead4-EggheadEntertains(BUGFIX).tap.zip",
+      "zipMember": "Egghead 4 (ULA snow fixed by Ast A. Moore).tap",
+      "filename": "Egghead_4_128K.tap",
+      "downloadSha256": "91129b2c2502fa97fd9f38173691ef1c01ee02a998ebca17c3b02f81ae506708",
+      "mediaSha256": "8d13fafda0f8d9086d9cdc629ae98457baffc0b7e93f44de43ad404970a80ec8",
+      "mediaBytes": 47432,
+      "coverImage": "assets/covers/egghead-4.png",
+      "coverTile": "assets/covers/egghead-4.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Jump/Use · B: Confirm (Space) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Walk / Climb / Jump"
+        },
+        {
+          "button": "A",
+          "action": "Pick Up / Drop / Jump (Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ACTION",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 34,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "egghead-5",
+      "title": "Egghead 5: Egghead Round the Med",
+      "author": "Jonathan Cauldwell, Yerzmyey, Graz",
+      "year": 2007,
+      "license": "Freeware",
+      "creatorUrl": "https://jonathan-cauldwell.itch.io/",
+      "genre": "Platformer",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Embark on a sunny Mediterranean cruise aboard the RMS Eggspress in this 128K platform caper packed with puzzles and AY tunes.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/e/Egghead5-EggheadRoundTheMed.tap.zip",
+      "zipMember": "Egghead5.tap",
+      "filename": "Egghead_5_128K.tap",
+      "downloadSha256": "2725f8dc9915484f6f525cd42d5f3f964b6a543f2b20a0c16de1609424f4f5e1",
+      "mediaSha256": "45026054b07aa94501221cb6f5c56f29f1eacf9428a4c62cda54acec6cf744e2",
+      "mediaBytes": 64228,
+      "coverImage": "assets/covers/egghead-5.png",
+      "coverTile": "assets/covers/egghead-5.tile.bin",
+      "controlsSummary": "Kempston / Sinclair 1 · A: Pick Up/Jump · B: Start · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Walk / Jump"
+        },
+        {
+          "button": "A",
+          "action": "Pick Up / Drop / Action (Fire)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Kempston (2) / Sinclair (3)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 17,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Sinclair 1",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 21
+              },
+              {
+                "kind": "zx",
+                "code": 22
+              },
+              {
+                "kind": "zx",
+                "code": 24
+              },
+              {
+                "kind": "zx",
+                "code": 23
+              },
+              {
+                "kind": "zx",
+                "code": 20
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 17,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 34,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "jubbles",
+      "title": "Jubbles",
+      "author": "Jonathan Cauldwell",
+      "year": 2017,
+      "license": "Freeware",
+      "creatorUrl": "https://jonathan-cauldwell.itch.io/",
+      "genre": "Action",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Pilot your ship across fast single-screen waves, popping bouncing bubbles while dodging drifting cosmic hazards to a catchy AY beat.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030391/jubbles.tap.zip",
+      "zipMember": "Jubbles.tap",
+      "filename": "Jubbles_128K.tap",
+      "downloadSha256": "0efd6e4c24bd7f888785cb9b8ddeb308a53b807f7f91fe4202fd1e885c3c9e2b",
+      "mediaSha256": "bd6533b4fd8ba2ac91782a55c062da34b85a994e063140536a313fdc63564f09",
+      "mediaBytes": 33886,
+      "coverImage": "assets/covers/jubbles.png",
+      "coverTile": "assets/covers/jubbles.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Fire · B: Confirm · L: Quick Wheel (1-3, Space)",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move (Kempston or QAOP)"
+        },
+        {
+          "button": "A",
+          "action": "Fire (Joystick Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "albatrossity",
+      "title": "Albatrossity",
+      "author": "Jonathan Cauldwell, Matthew Westcott",
+      "year": 2008,
+      "license": "Freeware",
+      "creatorUrl": "https://jonathan-cauldwell.itch.io/",
+      "genre": "Puzzle / Adventure",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Line up tricky angled shots across quirky miniature golf courses packed with hazards, bridges, and upbeat AY chiptunes.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/a/Albatrossity.tap.zip",
+      "zipMember": "Albatros.tap",
+      "filename": "Albatrossity_128K.tap",
+      "downloadSha256": "df10df1bf64ebc325cd4d628bc6424aeb8f293141a1e491e42508b7a760d3759",
+      "mediaSha256": "80dc09d9387b6eaed3a9590829282daef5a62dcd63815fedc89804990091aada",
+      "mediaBytes": 75072,
+      "coverImage": "assets/covers/albatrossity.png",
+      "coverTile": "assets/covers/albatrossity.tile.bin",
+      "controlsSummary": "Kempston / Sinclair 1 · A: Aim & Putt · B: Confirm · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Aim Shot & Adjust Power"
+        },
+        {
+          "button": "A",
+          "action": "Swing / Confirm (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Enter / Next Hole"
+        },
+        {
+          "button": "X / Y",
+          "action": "Select Control (1 / 2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Sinclair 1",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 21
+              },
+              {
+                "kind": "zx",
+                "code": 22
+              },
+              {
+                "kind": "zx",
+                "code": 24
+              },
+              {
+                "kind": "zx",
+                "code": 23
+              },
+              {
+                "kind": "zx",
+                "code": 20
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "farmer-jack-and-the-hedge-monkeys",
+      "title": "Farmer Jack and the Hedge Monkeys!",
+      "author": "Bob Smith, Lee du-Caine",
+      "year": 2008,
+      "license": "Freeware",
+      "creatorUrl": "https://spectrumcomputing.co.uk/entry/18873/ZX-Spectrum/Farmer_Jack_and_the_Hedge_Monkeys",
+      "genre": "Arcade",
+      "model": "128k",
+      "format": "tzx",
+      "blurb": "Zip your tractor across Somerset fields to harvest seeds and swing pasture gates shut against cheeky hedge-monkeys, hippies, and skulls.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/f/FarmerJackAndTheHedgeMonkeys.tzx.zip",
+      "zipMember": "Farmer Jack And The Hedge Monkeys!.tzx",
+      "filename": "Farmer_Jack_Hedge_Monkeys.tzx",
+      "downloadSha256": "bb615a73f519031e45a9795fbe47d74cd29f76c91676efb5f9020e723f98bc83",
+      "mediaSha256": "d6525a6df84e007066c408eacb5895d4c060483d3d567c88fc93b27cd94dfc92",
+      "mediaBytes": 48469,
+      "coverImage": "assets/covers/farmer-jack-and-the-hedge-monkeys.png",
+      "coverTile": "assets/covers/farmer-jack-and-the-hedge-monkeys.tile.bin",
+      "controlsSummary": "Kempston / ZXKML · A: Action (Fire/L) · B: Start (0) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Drive Tractor (Kempston or Z/X/K/M)"
+        },
+        {
+          "button": "A",
+          "action": "Advance / Action (Fire / L)"
+        },
+        {
+          "button": "B",
+          "action": "Start Game (0)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Cycle Input (1) / Redefine (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (0, 1, 2, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 20,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Keys ZXKML",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 32
+              },
+              {
+                "kind": "zx",
+                "code": 37
+              },
+              {
+                "kind": "zx",
+                "code": 1
+              },
+              {
+                "kind": "zx",
+                "code": 2
+              },
+              {
+                "kind": "zx",
+                "code": 31
+              },
+              {
+                "kind": "zx",
+                "code": 20,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 20,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "START 0",
+            "bind": {
+              "kind": "zx",
+              "code": 20,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "MODE 1",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "REDEF 2",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ooze-the-escape",
+      "title": "Ooze: The Escape",
+      "author": "Bubblesoft (Andy Johns, David Saphier)",
+      "year": 2017,
+      "license": "Freeware",
+      "creatorUrl": "https://bubblesoft.itch.io/",
+      "genre": "Platformer",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Flip gravity at will as a nimble lab slime, sliding across floors and ceilings to escape a hazard-filled machine complex.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030377/Ooze.tap.zip",
+      "zipMember": "Ooze.tap",
+      "filename": "Ooze_The_Escape_128K.tap",
+      "downloadSha256": "dbb6fb8d70a9bf0b551adfa35d8f55aab966d00b0eb15aad0671cd9769f449aa",
+      "mediaSha256": "c6495fbf5c8cd1fbef19700f681ebac4ad776f854b4825f2dc7e174545bf35ce",
+      "mediaBytes": 49810,
+      "coverImage": "assets/covers/ooze-the-escape.png",
+      "coverTile": "assets/covers/ooze-the-escape.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Flip Gravity · B: Confirm · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Slide Left / Right"
+        },
+        {
+          "button": "A",
+          "action": "Flip Gravity (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "FLIP",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "nixy-and-the-seeds-of-doom",
+      "title": "Nixy and the Seeds of Doom",
+      "author": "Bubblesoft (Andy Johns, Guy Black, MmcM)",
+      "year": 2019,
+      "license": "Freeware",
+      "creatorUrl": "https://www.bubblesoftgames.com/nixy-and-the-seeds-of-doom",
+      "genre": "Puzzle / Adventure",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Return as forest sprite Nixy in this lush ULAplus woodland sequel to purge spreading corruption and unlock enchanted shrines.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0035113/NixyAndTheSeedsOfDoom.tap.zip",
+      "zipMember": "NixyAndTheSeedsOfDoom.tap",
+      "filename": "Nixy_Seeds_of_Doom_128K.tap",
+      "downloadSha256": "ad56b16d276211b15e428fd36e08c25e04f13883882c977c1452e602fa81b79d",
+      "mediaSha256": "ba89e03952fb67b49bb1271d21a2924e3ec9bcc787fe7f015d0cb5e15cf89f68",
+      "mediaBytes": 48619,
+      "coverImage": "assets/covers/nixy-and-the-seeds-of-doom.png",
+      "coverTile": "assets/covers/nixy-and-the-seeds-of-doom.tile.bin",
+      "controlsSummary": "Kempston / Sinclair 1 · A: Jump · B: Start (6) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move / Climb"
+        },
+        {
+          "button": "A",
+          "action": "Jump / Use Magic (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Start Game (6 / Space)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, 6)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 24,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Sinclair 1",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 21
+              },
+              {
+                "kind": "zx",
+                "code": 22
+              },
+              {
+                "kind": "zx",
+                "code": 24
+              },
+              {
+                "kind": "zx",
+                "code": 23
+              },
+              {
+                "kind": "zx",
+                "code": 20
+              },
+              {
+                "kind": "zx",
+                "code": 24,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 24,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "START",
+            "bind": {
+              "kind": "zx",
+              "code": 24,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "el-stompo",
+      "title": "El Stompo",
+      "author": "Stonechat Productions (Dave Hughes)",
+      "year": 2014,
+      "license": "Freeware",
+      "creatorUrl": "https://spectrumcomputing.co.uk/entry/30103/ZX-Spectrum/El_Stompo",
+      "genre": "Arcade",
+      "model": "48k",
+      "format": "tap",
+      "blurb": "Stomp rogue televisions back into tune across 35 vibrant multicolor Nirvana-engine planets before time runs out.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030103/ElStompo.tap.zip",
+      "zipMember": "ElStompo.tap",
+      "filename": "El_Stompo.tap",
+      "downloadSha256": "5988fac4e2ddd3494cf9c6560e1d1e4475d9754b9771a47ab3d2ad654e041cfa",
+      "mediaSha256": "16ba3757c45fd34162a5904b395a67bb245d9e134170e313120836b3f63279c0",
+      "mediaBytes": 44449,
+      "coverImage": "assets/covers/el-stompo.png",
+      "coverTile": "assets/covers/el-stompo.tile.bin",
+      "controlsSummary": "QAOP+Space · A: Stomp (Space) · B: Pause (H) · X: Restart (R)",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move (Q / A / O / P)"
+        },
+        {
+          "button": "A",
+          "action": "Stomp TV (Space)"
+        },
+        {
+          "button": "B",
+          "action": "Pause (H)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Restart Level (R) / Quit (T)"
+        },
+        {
+          "button": "L",
+          "action": "Quick Wheel (Stomp, Pause, Restart, Quit)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 34,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 13,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 14,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 34,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 13,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 14,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              }
+            ]
+          }
+        ],
+        "radial": [
+          {
+            "label": "STOMP",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 34,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "RESTART",
+            "bind": {
+              "kind": "zx",
+              "code": 13,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "QUIT",
+            "bind": {
+              "kind": "zx",
+              "code": 14,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "castle-capers",
+      "title": "Castle Capers",
+      "author": "Monument Microgames (Gabriele Amore, David Saphier, Sophie Fretter)",
+      "year": 2017,
+      "license": "Freeware",
+      "creatorUrl": "https://spectrumcomputing.co.uk/entry/30368/ZX-Spectrum/Castle_Capers",
+      "genre": "Platformer",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Conjure and smash stair blocks inside a haunted fortress to rescue captured dream fairies and confront the wicked mouse-king.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030368/CastleCapers.tap.zip",
+      "zipMember": "CastleCapersv2_M.tap",
+      "filename": "Castle_Capers_128K.tap",
+      "downloadSha256": "a9700eab016f80efffc6147232fdc614981441ea5a742431f33d2f5545c47139",
+      "mediaSha256": "919192d800cf8f7138c385883abaf8fbbac314dd9879aae36cb11b47785d5bfd",
+      "mediaBytes": 36751,
+      "coverImage": "assets/covers/castle-capers.png",
+      "coverTile": "assets/covers/castle-capers.tile.bin",
+      "controlsSummary": "Kempston / OP+M · A: Lay/Break Block · B: Start · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move Left / Right / Climb"
+        },
+        {
+          "button": "A",
+          "action": "Lay or Remove Stair Block (Fire / M)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Space)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "OP+M",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 37
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "BLOCK",
+            "bind": {
+              "kind": "zx",
+              "code": 37,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "biscuits-in-hell",
+      "title": "Biscuits in Hell",
+      "author": "Monument Microgames (Dave Hughes, Yerzmyey)",
+      "year": 2017,
+      "license": "Freeware",
+      "creatorUrl": "https://spectrumcomputing.co.uk/entry/30446/ZX-Spectrum/Biscuits_in_Hell",
+      "genre": "Platformer",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Dash across glowing border-FX platforms to recover stolen biscuits in Dave Hughes’s spirited sequel scored by Yerzmyey.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030446/BiscuitsInHell.tap.zip",
+      "zipMember": "BiscuitsInHell_0.tap",
+      "filename": "Biscuits_in_Hell_128K.tap",
+      "downloadSha256": "61471d9d277b26c366dad95643f9b746e68e715c7507ec7f8b74e1b85aac1c21",
+      "mediaSha256": "c9d87d4ac43971f3a12765cd945ab46b804d280a612d0907e2c2962ea89aa699",
+      "mediaBytes": 36588,
+      "coverImage": "assets/covers/biscuits-in-hell.png",
+      "coverTile": "assets/covers/biscuits-in-hell.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Jump (Fire/Space) · B: Pause · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Run & Climb"
+        },
+        {
+          "button": "A",
+          "action": "Jump (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Pause / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Control Mode (2) / AY Music (4)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-4)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 18,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 18,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 18,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "MODE 2",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "MUSIC 4",
+            "bind": {
+              "kind": "zx",
+              "code": 18,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "START",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 34,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "code-zero",
+      "title": "Code Zero",
+      "author": "Paul Jenkinson",
+      "year": 2017,
+      "license": "Freeware",
+      "creatorUrl": "https://spectrumcomputing.co.uk/entry/30380/ZX-Spectrum/Code_Zero",
+      "genre": "Action",
+      "model": "48k",
+      "format": "tap",
+      "blurb": "Infiltrate a failing nuclear research station to gather keycards and upload the shutdown virus before the reactor implodes.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030380/CodeZero.tap.zip",
+      "zipMember": "CodeZero.tap",
+      "filename": "Code_Zero.tap",
+      "downloadSha256": "a15cc6dc0a15cdedf191be7c4e9c94d808451e479b98d24f8a98675aff988261",
+      "mediaSha256": "7b4e87e0514038402988a3a03bdcf49888099a10a8675799d5b3eb569feeea46",
+      "mediaBytes": 39361,
+      "coverImage": "assets/covers/code-zero.png",
+      "coverTile": "assets/covers/code-zero.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Exit Lift / Action · B: Start · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Walk / Ride Lifts"
+        },
+        {
+          "button": "A",
+          "action": "Exit Lift / Action (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ACTION",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ENTER",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "pixel-quest-2000",
+      "title": "Pixel Quest 2000",
+      "author": "Einar Saukas, MmcM, PheeL",
+      "year": 2017,
+      "license": "Freeware",
+      "creatorUrl": "https://spectrumcomputing.co.uk/entry/31490/ZX-Spectrum/Pixel_Quest_2000",
+      "genre": "Puzzle / Adventure",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Navigate a cyberpunk maze by flipping your pixel ship into solid walls to paint your trail across clever brain-teasing stages.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0031490/PixelQuest2000.tap.zip",
+      "zipMember": "PixQuest2K.tap",
+      "filename": "Pixel_Quest_2000_128K.tap",
+      "downloadSha256": "c7ac4732a1ff7fc7dda918c5bbd91fa26b84cc1ab1e21075d2a50d037a7d2c59",
+      "mediaSha256": "3e919d4ad423a1e96a5b9d626aecdc51200956d35a5c63f3a9220b945a256335",
+      "mediaBytes": 37621,
+      "coverImage": "assets/covers/pixel-quest-2000.png",
+      "coverTile": "assets/covers/pixel-quest-2000.tile.bin",
+      "controlsSummary": "Kempston / Sinclair 1 · A: Fire/Flip · B: Confirm · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Steer / Navigate Grid"
+        },
+        {
+          "button": "A",
+          "action": "Action / Confirm (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Enter / Continue"
+        },
+        {
+          "button": "X / Y",
+          "action": "Kempston (4) / Sinclair (5)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1, 4, 5, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 18,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 19,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Sinclair 1",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 21
+              },
+              {
+                "kind": "zx",
+                "code": 22
+              },
+              {
+                "kind": "zx",
+                "code": 24
+              },
+              {
+                "kind": "zx",
+                "code": 23
+              },
+              {
+                "kind": "zx",
+                "code": 20
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 18,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 19,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 18,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 19,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 18,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SINCLR",
+            "bind": {
+              "kind": "zx",
+              "code": 19,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "MUTE",
+            "bind": {
+              "kind": "zx",
+              "code": 29,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "request-in-peace",
+      "title": "Request in' Peace",
+      "author": "Climacus, Radastan, Karl McNeil",
+      "year": 2013,
+      "license": "Freeware",
+      "creatorUrl": "https://spectrumcomputing.co.uk/entry/28166/ZX-Spectrum/Request_in_Peace",
+      "genre": "Action",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Dash through a haunted midnight graveyard delivering bizarre offerings to restless graves before demons and specters overwhelm you.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/pub/sinclair/games/r/RequestInPeace.tap.zip",
+      "zipMember": "RIP_TAP.tap",
+      "filename": "Request_in_Peace_128K.tap",
+      "downloadSha256": "0338cc81e7a3222266f12bea77d272b53955e228da80cb30927556cc22521c31",
+      "mediaSha256": "03918cd0b315dd2f7520c0cfbcb2d18371f13fb191487954c7aed7f2bd828055",
+      "mediaBytes": 42115,
+      "coverImage": "assets/covers/request-in-peace.png",
+      "coverTile": "assets/covers/request-in-peace.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Grab/Offer · B: Play (1) · X: Restart (2)",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Walk / Dodge Ghosts"
+        },
+        {
+          "button": "A",
+          "action": "Pick Up / Deliver Item (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Play (1)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Restart Level (2) / Menu (3)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, Pause)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 17,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 17,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 30,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "PLAY 1",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "RETRY 2",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "MENU 3",
+            "bind": {
+              "kind": "zx",
+              "code": 17,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 34,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "retroforce",
+      "title": "RetroForce",
+      "author": "Climacus, Karl McNeil",
+      "year": 2017,
+      "license": "Freeware",
+      "creatorUrl": "https://spectrumcomputing.co.uk/entry/31491/ZX-Spectrum/RetroForce",
+      "genre": "128K Showcase",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Vertical arcade shoot-em-up blasting alien fleets across smooth-scrolling starfields with digitized AY speech and punchy synth.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0031491/RetroForce(128K).tap.zip",
+      "zipMember": "RetroForce(128K).tap",
+      "filename": "RetroForce_128K.tap",
+      "downloadSha256": "c713e6ec8490ced053bcb78d488a33292e80d97fcff174b3cde13af19d9da36c",
+      "mediaSha256": "895e946980877a522ae42274039015366d2006c544ca0c16b5f479485ace4c73",
+      "mediaBytes": 64323,
+      "coverImage": "assets/covers/retroforce.png",
+      "coverTile": "assets/covers/retroforce.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Fire · B: Start · X/Y: Input (1/2) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Pilot Starfighter"
+        },
+        {
+          "button": "A",
+          "action": "Fire Lasers (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Start / Confirm (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Keyboard (1) / Kempston (2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (1-3, Space)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 34,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "order-of-sleeping-dragon",
+      "title": "The Order of Sleeping Dragon",
+      "author": "Evgeniya Zapolnova, Nikolay Zapolnov",
+      "year": 2019,
+      "license": "Freeware",
+      "creatorUrl": "https://drunkfly.itch.io/",
+      "genre": "128K Showcase",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Story-rich 128K action RPG where a young swordsman uncovers a demonic invasion across interconnected medieval realms.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0035163/OrderOfSleepingDragon.tap.zip",
+      "zipMember": "rpg.tap",
+      "filename": "Order_Sleeping_Dragon_128K.tap",
+      "downloadSha256": "2fc8d365bc7f1018a771f4a5eb2ba3ddb16da984be6fbeaa2e83f70a82739c62",
+      "mediaSha256": "59f822def946a590ec773a8ed036519d1930d59c27a64114615ec9e5bbbd78e0",
+      "mediaBytes": 125004,
+      "coverImage": "assets/covers/order-of-sleeping-dragon.png",
+      "coverTile": "assets/covers/order-of-sleeping-dragon.tile.bin",
+      "controlsSummary": "WASD+Space · A: Attack (Space) · B: Interact (E) · X/Y: Bag/Quest · L: Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move Hero (W / S / A / D)"
+        },
+        {
+          "button": "A",
+          "action": "Melee Attack (Space)"
+        },
+        {
+          "button": "B",
+          "action": "Interact / Talk (E)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Inventory (I) / Quests (Q)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu & Hotkeys"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "WASD+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 11
+              },
+              {
+                "kind": "zx",
+                "code": 6
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 7
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 12,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 27,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 10,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 12,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 27,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 10,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 2,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 30,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "INTERCT",
+            "bind": {
+              "kind": "zx",
+              "code": 12,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "INVENT",
+            "bind": {
+              "kind": "zx",
+              "code": 27,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "QUESTS",
+            "bind": {
+              "kind": "zx",
+              "code": 10,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "MENU X",
+            "bind": {
+              "kind": "zx",
+              "code": 2,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "POTION",
+            "bind": {
+              "kind": "zx",
+              "code": 33,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "marsmare-alienation",
+      "title": "Marsmare: Alienation",
+      "author": "Drunk Fly (Nikolay & Evgeniya Zapolnov)",
+      "year": 2020,
+      "license": "Freeware",
+      "creatorUrl": "https://drunkfly.eu/",
+      "genre": "128K Showcase",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "First-place YRGB 2020 sci-fi adventure packed with crisp pixel art, sprawling Martian corridors, and atmospheric AY music.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0036516/Marsmare-Alienation.tap.zip",
+      "zipMember": "Marsmare-Alienation.tap",
+      "filename": "Marsmare_Alienation_128K.tap",
+      "downloadSha256": "b1a8af3fabe8f795e245dbab153cb558cb529f3feb57e35214c6f5cc8c951673",
+      "mediaSha256": "f017be6860418a865daef081f697b8e27514ae2141c46114eb69cc6ed63ccee4",
+      "mediaBytes": 115080,
+      "coverImage": "assets/covers/marsmare-alienation.png",
+      "coverTile": "assets/covers/marsmare-alienation.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Action / Fire · B: Confirm · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Run / Jump / Climb"
+        },
+        {
+          "button": "A",
+          "action": "Fire / Action (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Confirm / Menu (Enter)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Menu Keys (1 / 2)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 30,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 15,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 16,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 15,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 16,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 17,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEYBRD",
+            "bind": {
+              "kind": "zx",
+              "code": 15,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 16,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "SPACE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ENTER",
+            "bind": {
+              "kind": "zx",
+              "code": 30,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "coinz-are-mine",
+      "title": "COINZ are Mine!",
+      "author": "Drunk Fly",
+      "year": 2023,
+      "license": "Freeware",
+      "creatorUrl": "https://drunkfly.itch.io/",
+      "genre": "Puzzle / Adventure",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Grab the heavy gold coin and haul it back to your gate across trap-filled puzzle stages where coins double as throwable weapons.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0039505/COINZAreMine.tap.zip",
+      "zipMember": "COINZAreMine.tap",
+      "filename": "COINZ_are_Mine_128K.tap",
+      "downloadSha256": "d0b592a5fb6600d8f1dceae22eb0a6f1418b3dba596830e800f71d0cd3188ecd",
+      "mediaSha256": "7f9233e86a761246bb0184a559f24add8190ad79cf148dbd4fc1bdafb662a40d",
+      "mediaBytes": 31418,
+      "coverImage": "assets/covers/coinz-are-mine.png",
+      "coverTile": "assets/covers/coinz-are-mine.tile.bin",
+      "controlsSummary": "Kempston / S-D-W-A · A: Throw/Fire · B: Restart (R) · L: Quick Wheel",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Move & Jump (Kempston or S/D/W/A)"
+        },
+        {
+          "button": "A",
+          "action": "Throw Coin / Fire (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Restart Level (R)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Kempston (K) / Pause Menu (Caps+Space)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 13,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 32,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse",
+                "flags": 1
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "SDWA+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 6
+              },
+              {
+                "kind": "zx",
+                "code": 7
+              },
+              {
+                "kind": "zx",
+                "code": 11
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 13,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 32,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 35,
+                "behavior": "pulse",
+                "flags": 1
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 32,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 13,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 10,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 35,
+            "behavior": "pulse"
+          }
+        ],
+        "radial": [
+          {
+            "label": "KEMPSTN",
+            "bind": {
+              "kind": "zx",
+              "code": 32,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "RESTART",
+            "bind": {
+              "kind": "zx",
+              "code": 13,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "PAUSE",
+            "bind": {
+              "kind": "zx",
+              "code": 35,
+              "behavior": "pulse",
+              "flags": 1
+            }
+          },
+          {
+            "label": "QUIT",
+            "bind": {
+              "kind": "zx",
+              "code": 10,
+              "behavior": "pulse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "shadow-fields",
+      "title": "Shadow Fields",
+      "author": "Gandulf (Manuel Ferreira Moreno, Federico J. Alvarez Valero)",
+      "year": 2026,
+      "license": "Freeware",
+      "creatorUrl": "https://spectrumcomputing.co.uk/entry/45452/ZX-Spectrum/Shadow_Fields",
+      "genre": "128K Showcase",
+      "model": "128k",
+      "format": "tap",
+      "blurb": "Silky 128K page-flipped horizontal shooter where entire destructible terrain walls crumble under your weapons before boss battles.",
+      "starterPack": false,
+      "downloadUrl": "https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0045452/ShadowFields.tap.zip",
+      "zipMember": "ShadowFields.tap",
+      "filename": "Shadow_Fields_128K.tap",
+      "downloadSha256": "0ccca401f771c56ce166c0b93466daf9f125e007f63b975ef833a91bac45366a",
+      "mediaSha256": "e215189dff776b554af7c0348eae40b0aba7b71613091c75bbf84a6ae89ff391",
+      "mediaBytes": 92232,
+      "coverImage": "assets/covers/shadow-fields.png",
+      "coverTile": "assets/covers/shadow-fields.tile.bin",
+      "controlsSummary": "Kempston / QAOP · A: Fire · B: Start (S) · X/Y: Keys (K) / Joy (J)",
+      "controlsGuide": [
+        {
+          "button": "D-Pad",
+          "action": "Fly Fighter"
+        },
+        {
+          "button": "A",
+          "action": "Fire Weapons (Fire / Space)"
+        },
+        {
+          "button": "B",
+          "action": "Start Mission (S)"
+        },
+        {
+          "button": "X / Y",
+          "action": "Cycle Keys (K) / Cycle Joystick (J)"
+        },
+        {
+          "button": "L / R",
+          "action": "Quick Wheel / Menu Layer (S, K, J, Abort)"
+        }
+      ],
+      "controls": {
+        "defaultScheme": 0,
+        "schemes": [
+          {
+            "name": "Kempston",
+            "bindings": [
+              {
+                "kind": "kempston",
+                "code": 3
+              },
+              {
+                "kind": "kempston",
+                "code": 2
+              },
+              {
+                "kind": "kempston",
+                "code": 1
+              },
+              {
+                "kind": "kempston",
+                "code": 0
+              },
+              {
+                "kind": "kempston",
+                "code": 4
+              },
+              {
+                "kind": "zx",
+                "code": 6,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 32,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 33,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          },
+          {
+            "name": "QAOP+Space",
+            "bindings": [
+              {
+                "kind": "zx",
+                "code": 10
+              },
+              {
+                "kind": "zx",
+                "code": 5
+              },
+              {
+                "kind": "zx",
+                "code": 26
+              },
+              {
+                "kind": "zx",
+                "code": 25
+              },
+              {
+                "kind": "zx",
+                "code": 35
+              },
+              {
+                "kind": "zx",
+                "code": 6,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 32,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "zx",
+                "code": 33,
+                "behavior": "pulse"
+              },
+              {
+                "kind": "radial"
+              },
+              {
+                "kind": "layer"
+              }
+            ]
+          }
+        ],
+        "layerBinds": [
+          {
+            "kind": "zx",
+            "code": 6,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 32,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 33,
+            "behavior": "pulse"
+          },
+          {
+            "kind": "zx",
+            "code": 2,
+            "behavior": "pulse",
+            "flags": 1
+          }
+        ],
+        "radial": [
+          {
+            "label": "START S",
+            "bind": {
+              "kind": "zx",
+              "code": 6,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "KEYS K",
+            "bind": {
+              "kind": "zx",
+              "code": 32,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "JOY J",
+            "bind": {
+              "kind": "zx",
+              "code": 33,
+              "behavior": "pulse"
+            }
+          },
+          {
+            "label": "ABORT",
+            "bind": {
+              "kind": "zx",
+              "code": 2,
+              "behavior": "pulse",
+              "flags": 1
             }
           }
         ]

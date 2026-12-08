@@ -132,7 +132,7 @@ function findZipMember(archive, memberName) {
 
 export async function vetSpectrumDeckZip(zipBytes) {
   if (!(zipBytes instanceof Uint8Array)) {
-    throw new Error('Expected ZIP bytes as Uint8Array.');
+    throw new Error('Expected ZIP bytes.');
   }
   if (zipBytes.byteLength === 0) {
     throw new Error('The ZIP file is empty.');
@@ -184,7 +184,7 @@ export async function vetSpectrumDeckZip(zipBytes) {
     }
 
     if (!isAllowedInstallPath(rawPath)) {
-      throw new Error(`Unexpected path outside SpectrumDeck layout: ${rawPath}`);
+      throw new Error(`Unexpected file outside SpectrumDeck folder layout: ${rawPath}`);
     }
 
     writtenEntries.push([rawPath, data]);
@@ -192,7 +192,7 @@ export async function vetSpectrumDeckZip(zipBytes) {
 
   const coreEntry = writtenEntries.find(([p]) => p === CORE_JSON_PATH);
   if (!coreEntry) {
-    throw new Error(`Invalid SpectrumDeck archive: missing ${CORE_JSON_PATH}.`);
+    throw new Error('This does not appear to be a SpectrumDeck release ZIP.');
   }
 
   let version = '';
@@ -202,11 +202,11 @@ export async function vetSpectrumDeckZip(zipBytes) {
     version = String(parsed?.core?.metadata?.version || '').trim();
     dateRelease = String(parsed?.core?.metadata?.date_release || '').trim();
   } catch {
-    throw new Error(`Could not parse ${CORE_JSON_PATH}.`);
+    throw new Error('Could not read SpectrumDeck core metadata from this ZIP.');
   }
 
   if (!version) {
-    throw new Error(`Missing core.metadata.version in ${CORE_JSON_PATH}.`);
+    throw new Error('Missing SpectrumDeck version inside this ZIP.');
   }
 
   return {
@@ -239,6 +239,7 @@ export function initInstaller({
     connectBtn: document.getElementById('sd-connect-btn'),
     recentList: document.getElementById('sd-recent-list'),
     cardStatus: document.getElementById('sd-card-status'),
+    headerSdPill: document.getElementById('header-sd-pill'),
     connectionSelect: document.getElementById('sd-connection-select'),
     installLatestBtn: document.getElementById('sd-install-latest-btn'),
     dropzone: document.getElementById('sd-zip-dropzone'),
@@ -297,6 +298,31 @@ export function initInstaller({
     el.progressText.textContent = text || '';
   }
 
+  function updateHeaderSdPill() {
+    if (!el.headerSdPill) return;
+    const textEl = el.headerSdPill.querySelector('.sd-pill-text') || el.headerSdPill;
+    if (!fsSupported) {
+      el.headerSdPill.classList.remove('is-connected');
+      textEl.textContent = 'SD: Desktop Chrome/Edge';
+      el.headerSdPill.title = 'Direct SD install requires Chrome, Edge, or Brave on desktop';
+      return;
+    }
+    if (cardState.identified && !cardState.disconnected) {
+      el.headerSdPill.classList.add('is-connected');
+      const noun = cardState.onCardGamesCount === 1 ? 'game' : 'games';
+      textEl.textContent = `SD: ${cardState.name} (${cardState.onCardGamesCount} ${noun})`;
+      el.headerSdPill.title = `Connected to ${cardState.name}`;
+    } else if (cardState.disconnected) {
+      el.headerSdPill.classList.remove('is-connected');
+      textEl.textContent = 'SD: Reconnect';
+      el.headerSdPill.title = 'Click to reconnect your Analogue Pocket SD card';
+    } else {
+      el.headerSdPill.classList.remove('is-connected');
+      textEl.textContent = 'Connect SD Card';
+      el.headerSdPill.title = 'Select your Analogue Pocket SD card folder';
+    }
+  }
+
   function syncActionButtons() {
     const cardReady = C.isIdentified() && !C.cardInfo()?.disconnected && !busy;
     if (el.installLatestBtn) {
@@ -304,13 +330,14 @@ export function initInstaller({
       const selCount = typeof getSelectedGames === 'function' ? getSelectedGames()?.totalCount || 0 : 0;
       el.installLatestBtn.textContent =
         selCount > 0
-          ? `Install Latest Core + ${selCount} ${selCount === 1 ? 'Game' : 'Games'} to SD`
-          : 'Install Latest Release to SD';
+          ? `Install Core + ${selCount} ${selCount === 1 ? 'Game' : 'Games'} to SD`
+          : 'Install Latest SpectrumDeck to SD';
     }
     if (el.bootRomInput) el.bootRomInput.disabled = !cardReady;
     if (el.zipInput) el.zipInput.disabled = busy;
     if (el.connectBtn) el.connectBtn.disabled = !fsSupported || busy;
     if (el.connectionSelect) el.connectionSelect.disabled = !C.isIdentified() || busy;
+    updateHeaderSdPill();
   }
 
   async function renderRecentCards() {
@@ -414,7 +441,7 @@ export function initInstaller({
         onCardGames: emptyOnCard,
       };
       if (el.cardStatus) {
-        el.cardStatus.textContent = `${info.name}: not a Pocket SD root (${C.MESSAGES.notPocket})`;
+        el.cardStatus.textContent = `${info.name}: not an Analogue Pocket SD root (${C.MESSAGES.notPocket})`;
       }
       syncActionButtons();
       await renderRecentCards();
@@ -470,7 +497,7 @@ export function initInstaller({
           }
         }
       } catch {
-        // Ignore corrupt/unrecognized index.bin cleanly.
+        // Ignore corrupt/unrecognized catalog cleanly.
       }
     }
 
@@ -505,8 +532,8 @@ export function initInstaller({
 
     if (el.cardStatus) {
       const gameNoun = onCardGamesCount === 1 ? 'game' : 'games';
-      el.cardStatus.textContent = `${info.name} · Core: ${installedVer} · ${onCardGamesCount} ${gameNoun} · boot.rom: ${
-        hasBootRom ? 'present' : 'fallback ROM'
+      el.cardStatus.textContent = `${info.name} · Core: ${installedVer} · ${onCardGamesCount} ${gameNoun} · System ROM: ${
+        hasBootRom ? 'custom boot.rom' : 'built-in ROM'
       }`;
     }
 
@@ -537,7 +564,7 @@ export function initInstaller({
     const zipUrl = currentRelease.zipUrl;
     const isDirectZipAsset = /\.zip($|\?)/i.test(zipUrl) || zipUrl.includes('/releases/download/');
     if (!isDirectZipAsset && !CONFIG.proxyUrl) {
-      throw new Error('MANUAL_ZIP_FALLBACK: No direct release .zip asset URL was returned by the GitHub API.');
+      throw new Error('MANUAL_ZIP_FALLBACK: No direct release .zip asset URL was returned by GitHub.');
     }
 
     let res = null;
@@ -559,7 +586,7 @@ export function initInstaller({
         }
       }
     } catch (err) {
-      throw new Error(`MANUAL_ZIP_FALLBACK: Direct fetch unavailable (${err?.message || 'CORS blocked'}).`);
+      throw new Error(`MANUAL_ZIP_FALLBACK: Direct download unavailable (${err?.message || 'connection blocked'}).`);
     }
 
     if (!res || !res.ok) {
@@ -574,13 +601,13 @@ export function initInstaller({
       setProgress(progressBase + (localPct / 100) * progressSpan, text);
     };
 
-    report(2, `Inspecting ${sourceLabel}…`);
-    appendLog(`Verifying ${sourceLabel}…`);
+    report(2, `Checking ${sourceLabel}…`);
+    appendLog(`Checking ${sourceLabel}…`);
 
     const vetted = await vetSpectrumDeckZip(zipBytes);
     const total = vetted.writtenEntries.length;
     appendLog(
-      `Verified ${CONFIG.coreId} v${vetted.version}${
+      `Ready: SpectrumDeck v${vetted.version}${
         vetted.dateRelease ? ` (${vetted.dateRelease})` : ''
       } — ${total} files (${fmtBytes(vetted.totalUncompressed)}).`,
     );
@@ -593,21 +620,20 @@ export function initInstaller({
 
     for (let i = 0; i < total; i += 1) {
       const [path, bytes] = vetted.writtenEntries[i];
-      report(5 + ((i + 1) / total) * 88, `Core ${i + 1}/${total}: ${path.split('/').pop()}`);
+      report(5 + ((i + 1) / total) * 88, `Installing ${i + 1}/${total}: ${path.split('/').pop()}`);
       await C.writeFile(path, bytes);
     }
 
-    report(96, 'Clearing Pocket catalog caches…');
+    report(96, 'Refreshing Pocket launcher cache…');
     const clearedCaches = await clearCatalogCaches();
 
     if (vetted.preservedSkipped.length > 0) {
-      appendLog(`Preserved user data (${vetted.preservedSkipped.length} entries untouched).`);
-    }
-    if (vetted.topLevelDocsSkipped.length > 0) {
-      appendLog(`Skipped top-level release docs (${vetted.topLevelDocsSkipped.join(', ')}).`);
+      appendLog(
+        `Preserved your existing games, cover artwork, and saved controller layouts (${vetted.preservedSkipped.length} files kept safe).`,
+      );
     }
     if (clearedCaches > 0) {
-      appendLog(`Cleared ${clearedCaches} Pocket catalog cache file(s) under System/.`);
+      appendLog(`Refreshed ${clearedCaches} Pocket menu cache file(s).`);
     }
 
     return vetted;
@@ -624,7 +650,7 @@ export function initInstaller({
     }
     if (!res || !res.ok) {
       throw new Error(
-        `Could not download "${game.title}" (${res ? `HTTP ${res.status}` : 'network/CORS blocked'}). Download it manually from ${game.downloadUrl} and drop the tape into Bring Your Own Tapes.`,
+        `Could not download "${game.title}" (${res ? `HTTP ${res.status}` : 'network blocked'}). Download it manually from ${game.downloadUrl} and drop the game file into Bring Your Own Games.`,
       );
     }
     return new Uint8Array(await res.arrayBuffer());
@@ -654,7 +680,7 @@ export function initInstaller({
     const gameList = Array.isArray(games) ? games : [];
     const hasCore = Boolean(coreMode);
     if (!hasCore && gameList.length === 0) {
-      notify('Select at least one game or core archive to install.');
+      notify('Select at least one game or release archive to install.');
       return;
     }
 
@@ -674,7 +700,7 @@ export function initInstaller({
         let sourceLabel = 'release.zip';
         if (coreMode === 'latest') {
           reportProgress(2, `Downloading ${currentRelease.tag}…`);
-          appendLog(`Fetching ${currentRelease.tag} release archive…`);
+          appendLog(`Downloading SpectrumDeck ${currentRelease.tag}…`);
           zipBytes = await fetchLatestReleaseZipBytes();
           sourceLabel = `${currentRelease.tag}.zip`;
         } else if (coreMode === 'zip' && zipBytes) {
@@ -694,14 +720,14 @@ export function initInstaller({
           const basePct = startPct + i * perGameSpan;
 
           if (g.kind === 'curated') {
-            reportProgress(basePct, `Fetching ${g.title} (${i + 1}/${gameList.length})…`);
+            reportProgress(basePct, `Downloading ${g.title} (${i + 1}/${gameList.length})…`);
             appendLog(`Downloading ${g.title}…`);
             const downloadBytes = await fetchCuratedGameArchive(g);
 
             if (g.downloadSha256) {
               const dlHash = await sha256Hex(downloadBytes);
               if (dlHash !== g.downloadSha256.toLowerCase()) {
-                throw new Error(`Checksum mismatch on downloaded archive for "${g.title}".`);
+                throw new Error(`Downloaded file verification failed for "${g.title}".`);
               }
             }
 
@@ -716,18 +742,18 @@ export function initInstaller({
               const archive = unzipSync(downloadBytes);
               const extracted = findZipMember(archive, g.zipMember);
               if (!extracted) {
-                throw new Error(`Could not find "${g.zipMember || g.filename}" inside ${g.title} ZIP.`);
+                throw new Error(`Could not find "${g.zipMember || g.filename}" inside ${g.title} archive.`);
               }
               mediaBytes = extracted;
             }
 
             const mediaHash = await sha256Hex(mediaBytes);
             if (g.mediaSha256 && mediaHash !== g.mediaSha256.toLowerCase()) {
-              throw new Error(`Extracted tape SHA-256 mismatch for "${g.title}".`);
+              throw new Error(`Game file verification failed for "${g.title}".`);
             }
 
             const targetPath = `${COMMON_ROOT_PATH}/Games/${g.filename}`;
-            reportProgress(basePct + perGameSpan * 0.65, `Writing ${g.filename}…`);
+            reportProgress(basePct + perGameSpan * 0.65, `Copying ${g.filename}…`);
             await C.writeFile(targetPath, mediaBytes);
 
             const tileBytes = await fetchCuratedTileBytes(g);
@@ -746,7 +772,7 @@ export function initInstaller({
             });
           } else {
             const targetPath = `${COMMON_ROOT_PATH}/${g.relPath}`;
-            reportProgress(basePct + perGameSpan * 0.4, `Writing ${g.filename}…`);
+            reportProgress(basePct + perGameSpan * 0.4, `Copying ${g.filename}…`);
             await C.writeFile(targetPath, g.bytes);
 
             incomingGames.push({
@@ -764,8 +790,8 @@ export function initInstaller({
           }
         }
 
-        reportProgress(92, 'Updating index.bin & artwork.bin…');
-        appendLog('Merging catalog (index.bin + artwork.bin) while preserving existing library…');
+        reportProgress(92, 'Updating your game library and cover artwork…');
+        appendLog('Saving your game library, cover artwork, and controller layouts (keeping existing games safe)…');
 
         let existingIndexBytes = await readBytesIfExists(INDEX_BIN_PATH);
         let existingArtworkBytes = await readBytesIfExists(ARTWORK_BIN_PATH);
@@ -774,7 +800,7 @@ export function initInstaller({
           try {
             decodeIndex(existingIndexBytes);
           } catch {
-            appendLog('Warning: existing index.bin was unreadable; rebuilding clean catalog from installed games.');
+            appendLog('Note: Existing game library could not be read; rebuilding cleanly.');
             existingIndexBytes = null;
           }
         }
@@ -782,7 +808,7 @@ export function initInstaller({
           try {
             decodeArtwork(existingArtworkBytes);
           } catch {
-            appendLog('Warning: existing artwork.bin was unreadable; rebuilding clean artwork container.');
+            appendLog('Note: Existing cover artwork cache could not be read; rebuilding cleanly.');
             existingArtworkBytes = null;
           }
         }
@@ -799,15 +825,15 @@ export function initInstaller({
         }
 
         appendLog(
-          `Catalog updated (gen ${merged.generation}): +${merged.addedCount} added, ${merged.updatedCount} updated, ${merged.totalGames} total indexed.`,
+          `Your game library is updated: +${merged.addedCount} added, ${merged.updatedCount} updated (${merged.totalGames} total games).`,
         );
       }
 
-      reportProgress(97, 'Cleaning macOS dotfiles…');
+      reportProgress(97, 'Cleaning temporary macOS files…');
       await C.sweepNow();
 
       const summaryParts = [];
-      if (vettedCore) summaryParts.push(`Core v${vettedCore.version}`);
+      if (vettedCore) summaryParts.push(`SpectrumDeck v${vettedCore.version}`);
       if (gameList.length > 0) summaryParts.push(`${gameList.length} ${gameList.length === 1 ? 'game' : 'games'}`);
       const doneLabel = `Installed ${summaryParts.join(' + ')}`;
 
@@ -815,7 +841,7 @@ export function initInstaller({
       const hasBootRom = await C.exists(BOOT_ROM_PATH);
       if (vettedCore && !hasBootRom) {
         appendLog(
-          `Tip: ${BOOT_ROM_PATH} is not present. SpectrumDeck includes a clean fallback ROM, or you can add your own 48K ROM via "Optional boot.rom".`,
+          'Tip: No custom boot.rom found. SpectrumDeck includes a clean built-in system ROM, or you can add your own ZX Spectrum system ROM (boot.rom) anytime.',
         );
       }
       appendLog(`Done! ${C.MESSAGES.eject}`);
@@ -824,7 +850,7 @@ export function initInstaller({
       if (gameList.length > 0 && typeof onInstallComplete === 'function') {
         onInstallComplete();
       }
-      notify(`${doneLabel} to Pocket SD!`);
+      notify(`${doneLabel} to your Pocket SD card!`);
     } catch (err) {
       setProgress(null);
       const msg = String(err?.message || err || '');
@@ -897,7 +923,7 @@ export function initInstaller({
       el.dropzone.classList.add('is-dragover');
       setTimeout(() => el.dropzone.classList.remove('is-dragover'), 2200);
     }
-    notify('Static host cannot proxy GitHub redirects — download the ZIP and drop it here.');
+    notify('Download the Release ZIP on the left and drop it here to install.');
   }
 
   async function runCoreInstallTrigger(trigger) {
@@ -920,7 +946,7 @@ export function initInstaller({
 
   async function handleInstallLatest() {
     if (!C.isIdentified()) {
-      notify('Select your Pocket SD card root first.');
+      notify('Select your Analogue Pocket SD card first.');
       return;
     }
     await runCoreInstallTrigger({ type: 'latest' });
@@ -929,7 +955,7 @@ export function initInstaller({
   async function handleZipFile(file) {
     if (!file) return;
     if (!C.isIdentified()) {
-      notify('Select your Pocket SD card root before dropping a ZIP.');
+      notify('Select your Analogue Pocket SD card before dropping a ZIP.');
       return;
     }
     if (!/\.zip$/i.test(file.name)) {
@@ -952,26 +978,26 @@ export function initInstaller({
   async function handleBootRomFile(file) {
     if (!file) return;
     if (!C.isIdentified()) {
-      notify('Select your Pocket SD card root first.');
+      notify('Select your Analogue Pocket SD card first.');
       return;
     }
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (bytes.byteLength < 16384 || bytes.byteLength > 65536) {
         appendLog(
-          `Warning: "${file.name}" is ${bytes.byteLength} bytes (standard Sinclair 48K ROM is 16,384 bytes; 16K–64K expected).`,
+          `Note: "${file.name}" is ${bytes.byteLength} bytes (standard 48K system ROM is 16,384 bytes; 16 KB–64 KB expected).`,
         );
       } else if (bytes.byteLength !== 16384) {
         appendLog(
-          `Note: "${file.name}" is ${bytes.byteLength} bytes (standard 48K ROM is 16,384 bytes). Writing anyway.`,
+          `Note: "${file.name}" is ${bytes.byteLength} bytes (standard 48K ROM is 16,384 bytes). Saving anyway.`,
         );
       }
 
       await C.writeFile(BOOT_ROM_PATH, bytes);
       await C.sweepNow();
-      appendLog(`Copied "${file.name}" (${bytes.byteLength} bytes) to ${BOOT_ROM_PATH}.`);
+      appendLog(`Saved ZX Spectrum system ROM "${file.name}" (${bytes.byteLength} bytes) to your Pocket SD card.`);
       await inspectCardStatus();
-      notify('boot.rom installed to Pocket SD.');
+      notify('ZX Spectrum system ROM (boot.rom) installed to your SD card.');
     } catch (err) {
       const msg = C.friendlyError(err);
       if (msg) {
@@ -983,13 +1009,13 @@ export function initInstaller({
 
   async function connectCard() {
     if (!fsSupported) {
-      notify('Your browser does not support File System Access API. Use Chrome, Edge, or Brave on desktop.');
+      notify('Direct SD card installation requires Chrome, Edge, or Brave on desktop.');
       return null;
     }
     try {
       const info = await C.chooseCard();
       if (info?.identified) {
-        appendLog(`Connected SD card "${info.name}".`);
+        appendLog(`Connected to Pocket SD card "${info.name}".`);
         return await inspectCardStatus();
       }
       appendLog(`Selected "${info?.name || 'folder'}", but ${C.MESSAGES.notPocket}`);
@@ -1031,7 +1057,11 @@ export function initInstaller({
       if (!pending || !choice || choice === 'cancel') return;
 
       if (choice === 'browse') {
-        document.getElementById('games')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (document.getElementById('gallery-grid')) {
+          document.getElementById('gallery-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.location.href = './games.html';
+        }
         return;
       }
       if (choice === 'starter') {
@@ -1058,13 +1088,25 @@ export function initInstaller({
   if (el.browserWarning) {
     el.browserWarning.hidden = fsSupported;
     if (!fsSupported) {
-      el.browserWarning.innerHTML =
-        'Your browser does not support the File System Access API (<code>showDirectoryPicker</code>). Use Chrome, Edge, or Brave on desktop for direct SD card writing — manual Release ZIP download on the left always works.';
+      el.browserWarning.textContent =
+        'Direct SD card installation requires Chrome, Edge, or Brave on desktop. You can still download the Release ZIP on the left and copy it to your SD card manually.';
     }
   }
 
   if (el.connectBtn) {
     el.connectBtn.addEventListener('click', connectCard);
+  }
+
+  if (el.headerSdPill) {
+    el.headerSdPill.addEventListener('click', async () => {
+      if (!cardState.identified || cardState.disconnected) {
+        await connectCard();
+      } else {
+        const target =
+          document.getElementById('install') || document.getElementById('games-sd-panel');
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
   }
 
   if (el.connectionSelect) {
@@ -1073,7 +1115,7 @@ export function initInstaller({
       await C.setPrefs({ connection });
       if (connection === 'direct') {
         appendLog(C.MESSAGES.slowDirect);
-        notify('Direct USB-C mode selected (card reader recommended for faster writes).');
+        notify('Direct USB-C mode selected (a card reader is much faster).');
       }
     });
   }

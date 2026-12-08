@@ -1,6 +1,6 @@
 // Cloudflare Worker for SpectrumDeck marketing site + strict allowlisted download CORS proxy.
-// Locks `/proxy` strictly to SpectrumDeck GitHub release downloads and the 14 curated homebrew game URLs,
-// and delegates static routes to ASSETS.
+// Locks `/proxy` strictly to SpectrumDeck GitHub release downloads and the 52 curated homebrew game URLs,
+// routes HTML/oEmbed/metadata endpoints cleanly for browsers and social crawlers, and delegates static assets to ASSETS.
 
 const MAX_BYTES = 200 * 1024 * 1024;
 const MAX_HOPS = 5;
@@ -25,6 +25,44 @@ const ALLOWED_GAME_URLS = new Set([
   'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0034314/NixyTheGladeSprite.tap.zip',
   'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0031994/Twinlight(128K).tap.zip',
   'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0032158/Egghead6-EggheadGoesToTown.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/c/CherilPerils.tzx.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/s/SirAbabol.tzx.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030110/Ninjajar!_V1.1(128K)(en).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/n/NanakoDescendsToHell.tzx.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0028044/RamiroElVampiro(EN)(2016).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/c/CherilOfTheBosque.tzx.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/c/CherilTheGoddessV2.0.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030044/Cadaverion(EN).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/z/ZombieCalaveraPrologue.tzx.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030327/JetPaco.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030084/Dreamwalker(128K).tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030156/MultiDude(SpectrumAY).tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030290/Tourmaline.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030064/LosAmoresDeBrunilda(128K)(EN).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/g/GommyDefensorMedieval_2.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/g/Genesis-DawnOfANewDay.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/t/TeodoroNoSabeVolar.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0035160/JustAGal.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0037956/TravelThroughTimeVol1-NorthernLights.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/e/EggheadInSpace.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0015866/Egghead4-EggheadEntertains(BUGFIX).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/e/Egghead5-EggheadRoundTheMed.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030391/jubbles.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/a/Albatrossity.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/f/FarmerJackAndTheHedgeMonkeys.tzx.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030377/Ooze.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0035113/NixyAndTheSeedsOfDoom.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030103/ElStompo.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030368/CastleCapers.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030446/BiscuitsInHell.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030380/CodeZero.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0031490/PixelQuest2000.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/r/RequestInPeace.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0031491/RetroForce(128K).tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0035163/OrderOfSleepingDragon.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0036516/Marsmare-Alienation.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0039505/COINZAreMine.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0045452/ShadowFields.tap.zip',
 ]);
 
 const GAME_REDIRECT_HOSTS = new Set([
@@ -169,12 +207,55 @@ async function handleProxy(request, env) {
   });
 }
 
+function resolveAssetPath(pathname) {
+  if (pathname === '/') return '/index.html';
+  if (pathname === '/games' || pathname === '/games/') return '/games.html';
+  return pathname;
+}
+
+async function handleAsset(request, url, env) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405 });
+  }
+
+  const assetUrl = new URL(url.href);
+  assetUrl.pathname = resolveAssetPath(url.pathname);
+
+  const assetRequest =
+    request.method === 'HEAD'
+      ? new Request(assetUrl.toString(), { method: 'GET', headers: request.headers })
+      : new Request(assetUrl.toString(), request);
+
+  const upstream = await env.ASSETS.fetch(assetRequest);
+  const headers = new Headers(upstream.headers);
+
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  if (assetUrl.pathname === '/oembed.json' || assetUrl.pathname === '/oembed-games.json') {
+    headers.set('Content-Type', 'application/json; charset=utf-8');
+    headers.set('Cache-Control', 'public, max-age=3600');
+  } else if (assetUrl.pathname === '/site.webmanifest') {
+    headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
+  }
+
+  if (url.hostname.endsWith('.workers.dev')) {
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+
+  return new Response(request.method === 'HEAD' ? null : upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/proxy') {
       return handleProxy(request, env);
     }
-    return env.ASSETS.fetch(request);
+    return handleAsset(request, url, env);
   },
 };

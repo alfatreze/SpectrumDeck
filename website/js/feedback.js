@@ -45,7 +45,7 @@ const CATEGORIES = {
         label: 'Area',
         type: 'select',
         required: true,
-        options: ['Companion UI', 'FPGA Core', 'Screen or Audio FX', 'Pocket Sync', 'Controls'],
+        options: ['Launcher & Menus', 'Core & Compatibility', 'Screen or Audio FX', 'Pocket Sync', 'Controls'],
       },
       {
         id: 'fb-dyn-problem',
@@ -94,7 +94,7 @@ const CATEGORIES = {
         label: 'FX Pipeline',
         type: 'select',
         required: true,
-        options: ['Video FX', 'Audio FX', 'Dock & Display'],
+        options: ['Screen Filters', 'Audio Presets', 'Dock & Display'],
       },
       {
         id: 'fb-dyn-preset',

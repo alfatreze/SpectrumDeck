@@ -1,6 +1,7 @@
 // Local dev server for SpectrumDeck website:
 // - Serves static files under website/ with HTTP Range (206) support for MP4 videos
-// - Provides GET /proxy?url=... strictly allowlisted to SpectrumDeck GitHub releases & 14 pinned homebrew games
+// - Maps / and /games (and /games/) cleanly to index.html and games.html
+// - Provides GET /proxy?url=... strictly allowlisted to SpectrumDeck GitHub releases & 52 pinned homebrew games
 
 import { createReadStream, readFileSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
@@ -36,6 +37,44 @@ const PINNED_GAME_URLS = [
   'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0034314/NixyTheGladeSprite.tap.zip',
   'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0031994/Twinlight(128K).tap.zip',
   'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0032158/Egghead6-EggheadGoesToTown.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/c/CherilPerils.tzx.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/s/SirAbabol.tzx.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030110/Ninjajar!_V1.1(128K)(en).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/n/NanakoDescendsToHell.tzx.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0028044/RamiroElVampiro(EN)(2016).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/c/CherilOfTheBosque.tzx.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/c/CherilTheGoddessV2.0.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030044/Cadaverion(EN).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/z/ZombieCalaveraPrologue.tzx.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030327/JetPaco.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030084/Dreamwalker(128K).tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030156/MultiDude(SpectrumAY).tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030290/Tourmaline.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030064/LosAmoresDeBrunilda(128K)(EN).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/g/GommyDefensorMedieval_2.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/g/Genesis-DawnOfANewDay.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/t/TeodoroNoSabeVolar.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0035160/JustAGal.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0037956/TravelThroughTimeVol1-NorthernLights.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/e/EggheadInSpace.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0015866/Egghead4-EggheadEntertains(BUGFIX).tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/e/Egghead5-EggheadRoundTheMed.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030391/jubbles.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/a/Albatrossity.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/f/FarmerJackAndTheHedgeMonkeys.tzx.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030377/Ooze.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0035113/NixyAndTheSeedsOfDoom.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030103/ElStompo.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030368/CastleCapers.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030446/BiscuitsInHell.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0030380/CodeZero.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0031490/PixelQuest2000.tap.zip',
+  'https://spectrumcomputing.co.uk/pub/sinclair/games/r/RequestInPeace.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0031491/RetroForce(128K).tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0035163/OrderOfSleepingDragon.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0036516/Marsmare-Alienation.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0039505/COINZAreMine.tap.zip',
+  'https://spectrumcomputing.co.uk/zxdb/sinclair/entries/0045452/ShadowFields.tap.zip',
 ];
 
 function loadAllowedGameUrls() {
@@ -77,6 +116,8 @@ const MIME_TYPES = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.tsv': 'text/tab-separated-values; charset=utf-8',
   '.bin': 'application/octet-stream',
   '.svg': 'image/svg+xml',
@@ -237,6 +278,8 @@ async function handleStatic(req, res, reqUrl) {
   }
 
   if (pathname === '/') pathname = '/index.html';
+  if (pathname === '/games' || pathname === '/games/') pathname = '/games.html';
+
   const relPath = pathname.replace(/^\/+/, '');
   const fullPath = resolve(ROOT, relPath);
 
@@ -294,6 +337,7 @@ async function handleStatic(req, res, reqUrl) {
       'Content-Range': `bytes ${start}-${end}/${size}`,
       'Accept-Ranges': 'bytes',
       'Content-Length': String(chunkSize),
+      'X-Content-Type-Options': 'nosniff',
     });
 
     if (req.method === 'HEAD') {
@@ -308,6 +352,7 @@ async function handleStatic(req, res, reqUrl) {
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
     'Content-Length': String(size),
+    'X-Content-Type-Options': 'nosniff',
   });
 
   if (req.method === 'HEAD') {

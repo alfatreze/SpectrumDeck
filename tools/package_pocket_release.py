@@ -297,6 +297,20 @@ def main(argv: list[str] | None = None) -> int:
     decode_pocket_bin(banner_bytes, BANNER_W, BANNER_H).save(preview_dir / "platform_spectrumdeck_banner.png")
     decode_pocket_bin(icon_bytes, ICON_SIZE, ICON_SIZE).save(preview_dir / "author_icon_alfatreze.png")
 
+    # Verify required compliance files exist before writing the release ZIP
+    licenses_dir = ROOT / "LICENSES"
+    required_compliance = [
+        ROOT / "LICENSE",
+        ROOT / "NOTICE.md",
+        licenses_dir / "GPL-3.0.txt",
+        licenses_dir / "MIT.txt",
+    ]
+    missing_compliance = [p for p in required_compliance if not p.is_file()]
+    if missing_compliance:
+        missing_str = ", ".join(str(p.relative_to(ROOT)) for p in missing_compliance)
+        print(f"FAIL: missing required compliance file(s): {missing_str}")
+        return 1
+
     # SD-root release zip (Cores/, Platforms/, Assets/ only)
     rel_dir = ROOT / "build" / "releases"
     rel_dir.mkdir(parents=True, exist_ok=True)
@@ -305,6 +319,11 @@ def main(argv: list[str] | None = None) -> int:
         for file_path in sorted(core_out.iterdir()):
             if file_path.is_file() and not file_path.name.startswith("."):
                 zf.write(file_path, f"Cores/{CORE_DIR_NAME}/{file_path.name}")
+        zf.write(ROOT / "LICENSE", f"Cores/{CORE_DIR_NAME}/LICENSE")
+        zf.write(ROOT / "NOTICE.md", f"Cores/{CORE_DIR_NAME}/NOTICE.md")
+        for lic_path in sorted(licenses_dir.iterdir()):
+            if lic_path.is_file() and not lic_path.name.startswith("."):
+                zf.write(lic_path, f"Cores/{CORE_DIR_NAME}/LICENSES/{lic_path.name}")
         zf.write(plat_dir / f"{PLATFORM_ID}.json", f"Platforms/{PLATFORM_ID}.json")
         zf.write(plat_img_dir / f"{PLATFORM_ID}.bin", f"Platforms/_images/{PLATFORM_ID}.bin")
         for file_path in sorted(assets_common.iterdir()):

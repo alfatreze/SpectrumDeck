@@ -2,11 +2,14 @@
 
 Audit date: 7 December 2026 (updated for SpectrumDeck `1.0.0` release readiness from the initial 11 October 2026 inventory). The checked-in file headers and accompanying license files are the evidence for the classifications below. A repository's current license must not be substituted for the terms of an older imported file. Unspecified terms are recorded rather than guessed.
 
-## SpectrumDeck's original work — MIT
+## Split license model — GPL-3.0-or-later core + MIT reusable framework
 
-The root [LICENSE](LICENSE) covers original SpectrumDeck material: `src/companion/` catalog/control/save/UI readers (`sd_shell.*`, `sd_m4_views.c`, `sd_save_store.*`, `sd_input_router.*`, `sd_gfx.*`); independently authored companion modules (`companion_native_integration_island`, `sd_gfx_subsystem`, `sd_sram_ctrl`, `m4_save_bram`, `sd_jtag_debug`, reset/mailbox/MMIO logic); host tools (`verdict.py`, `catalog.py`, `package_pocket_release.py`, `install_pocket_core.py`, `jtag_pocket.py`); original synthetic fixtures/artwork; design implementation; and specifications (including `docs/specs/sd-catalog-contract.v1.json`). Copied reference implementations, derived fonts, inherited core modifications and third-party notices are exceptions.
+SpectrumDeck uses a **split license**:
 
-SpectrumDeck `1.0.0` (`alfatreze.SpectrumDeck`) is hardware-qualified across M0–M6 on Analogue Pocket silicon with 4-corner Static Timing Analysis closure and distributed strictly under the preserved mixed-license terms in [NOTICE.md](NOTICE.md).
+- **Combined FPGA core & bitstreams (`GPL-3.0-or-later`):** The root [LICENSE](LICENSE) (`LICENSES/GPL-3.0.txt`) governs the combined FPGA core repository and compiled bitstreams (`alfatreze.SpectrumDeck`), aligned with the inherited GPLv3/GPLv2+ Spectrum hardware core.
+- **SpectrumDeck's original reusable framework (`MIT`):** Original SpectrumDeck material is independently licensed under [LICENSES/MIT.txt](LICENSES/MIT.txt) (with per-directory `LICENSE` files in `src/companion/LICENSE`, `tools/LICENSE`, `docs/specs/LICENSE`, and `integrations/pocketsync/LICENSE`): `src/companion/` catalog/control/save/UI readers (`sd_shell.*`, `sd_m4_views.c`, `sd_save_store.*`, `sd_input_router.*`, `sd_gfx.*`); independently authored companion modules (`companion_native_integration_island`, `sd_gfx_subsystem`, `sd_sram_ctrl`, `m4_save_bram`, `sd_jtag_debug`, reset/mailbox/MMIO logic); host tools (`verdict.py`, `catalog.py`, `package_pocket_release.py`, `install_pocket_core.py`, `jtag_pocket.py`); Pocket Sync integration (`integrations/pocketsync/`); original synthetic fixtures/artwork; design implementation; and specifications (including `docs/specs/sd-catalog-contract.v1.json`). Copied reference implementations, derived fonts, inherited core modifications and third-party notices remain under their respective terms.
+
+SpectrumDeck (`alfatreze.SpectrumDeck`) is hardware-qualified across M0–M6 on Analogue Pocket silicon with 4-corner Static Timing Analysis closure and distributed under the split-license and preserved mixed-license terms in [NOTICE.md](NOTICE.md).
 
 ## Spectrum hardware ancestry
 
@@ -22,17 +25,16 @@ SpectrumDeck `1.0.0` (`alfatreze.SpectrumDeck`) is hardware-qualified across M0�
 
 - Source: [Spectrum core](https://github.com/MiSTer-devel/ZX-Spectrum_MISTer), named by the Pocket port as its origin. Exact per-module MiSTer revisions are not reconstructed; immediate imported versions are pinned by the Pocket commit and file hashes.
 - Used: Spectrum ULA/machine hardware, snapshot and tape paths, floppy controllers, memory controllers and sound expansion integration.
-- Observed **GPL-2.0-or-later** headers: `u765.sv` (Gyorgy Szombathelyi), `wd1793.sv` (Viacheslav Slavinsky / Sorgelig), `saa1099.sv`, `snap_loader.sv`, `turbosound.sv`, `mouse.v` and supporting files where stated.
+- Observed **GPL-2.0-or-later** headers: `u765.sv` (Gyorgy Szombathelyi), `wd1793.sv` (Viacheslav Slavinsky / Sorgelig), `saa1099.sv`, `snap_loader.sv`, `turbosound.sv`, and supporting files where stated (`mouse.v` was unused and removed from the tree).
 - Observed **GPL-3.0-or-later** headers: `ula.sv`, `sdram.sv`, `ddram.sv`, `tape.sv`, and the JT12 family. Changes to these files retain their upstream terms. Full GPL texts are in `LICENSES/`.
 - `tzxplayer.vhd` (**György Szombathelyi**, based on `c1530` by `darfpga`): inherited from `ZX-Spectrum_MISTer` without an inline license header (`LicenseRef-Upstream-Unspecified`); modified in SpectrumDeck M6 (`docs/issues/006`) for unhandled TZX blocks (`0x18`, `0x19`, `0x23`, `0x26`, `0x28`, `0x2B`) and zero-length underflow guards. `divmmc.v` and `gs.v` (`gs105b.mif`, disabled via `ENABLE_GENERAL_SOUND = 0`) also carry `LicenseRef-Upstream-Unspecified`.
 - `sd_card.sv` (Till Harbaum / Sorgelig) states **LGPL-3.0-or-later**, rather than GPL; the LGPL and underlying GPLv3 texts are included.
 - `ym2149.sv` (MikeJ / Sorgelig) contains a permissive notice with source/synthesized redistribution and non-endorsement conditions. Its exact notice is retained in the file and `LICENSES/YM2149-notice.txt`; do not assume it shares the keyboard restriction.
 
-### Mike Stirling / Sorgelig keyboard
+### Removed legacy PS/2 keyboard & mouse modules
 
-- Source lineage: the Spectrum core's PS/2-to-Spectrum matrix implementation, inherited through the Pocket port.
-- Used: `src/fpga/core/keyboard.sv` for guest keyboard conversion/ghosting behavior.
-- License: a custom BSD-like notice **with a non-commercial-only condition** and no-fee redistribution condition. It is not standard BSD or MIT. Preserve [the exact notice](LICENSES/Keyboard-noncommercial-notice.txt). This inherited restriction is an explicit open issue for any commercial/unrestricted combined-core release.
+- Unused `src/fpga/core/keyboard.sv` (Mike Stirling / Sorgelig PS/2-to-Spectrum matrix, which carried a custom non-commercial / no-fee notice) and `src/fpga/core/mouse.v` (plus `LICENSES/Keyboard-noncommercial-notice.txt`) were removed from the repository.
+- SpectrumDeck handles input exclusively through its MIT-licensed companion input router (`sd_input_router`) and 40-key Virtual Keyboard, eliminating the inherited non-commercial keyboard clause.
 
 ### T80 Z80 processor
 
@@ -109,7 +111,6 @@ Original cover fixtures are illustrative, non-playable demonstration assets. Gam
 ## Unresolved and release-specific work
 
 1. Clarify upstream files without identifiable licenses, including firmware/integration glue and lookup/packaging data.
-2. Resolve the inherited non-commercial keyboard condition for any proposed commercial/unrestricted release; do not claim the combined core is MIT-only.
-3. Review APF/vendor terms and combined-core obligations before publishing a synthesized bitstream.
-4. Audit pinned/transitive dependency notices when packaging the plugin/desktop app.
-5. Keep matching source, notices (`LICENSES/Tamzen-LICENSE.txt`, `NOTICE.md`, `LICENSE`), and exact verified `.rbf_r` hashes with every release. Check [docs/AUDIT_TRAIL.md](docs/AUDIT_TRAIL.md) and [SOURCE_LICENSE_INVENTORY.json](SOURCE_LICENSE_INVENTORY.json) for historical baseline hashes.
+2. Review APF/vendor terms and combined-core obligations when distributing or adapting a synthesized bitstream.
+3. Audit pinned/transitive dependency notices when packaging the plugin/desktop app.
+4. Keep matching source, bundled compliance notices (`LICENSE`, `NOTICE.md`, `LICENSES/`, and `LICENSES/Tamzen-LICENSE.txt`, all bundled automatically in release ZIPs and SD card installs by `tools/package_pocket_release.py` and `tools/install_pocket_core.py`), and exact verified `.rbf_r` hashes with every release. Check [docs/AUDIT_TRAIL.md](docs/AUDIT_TRAIL.md) and [SOURCE_LICENSE_INVENTORY.json](SOURCE_LICENSE_INVENTORY.json) for historical baseline hashes.

@@ -84,6 +84,14 @@ def gather_copy_ops(
         if item.is_file() and not should_skip(item.name):
             ops.append((item, card / "Cores" / core_name / item.name))
 
+    ops.append((ROOT / "LICENSE", card / "Cores" / core_name / "LICENSE"))
+    ops.append((ROOT / "NOTICE.md", card / "Cores" / core_name / "NOTICE.md"))
+    licenses_dir = ROOT / "LICENSES"
+    if licenses_dir.is_dir():
+        for lic_file in sorted(licenses_dir.iterdir()):
+            if lic_file.is_file() and not lic_file.name.startswith(".") and not should_skip(lic_file.name):
+                ops.append((lic_file, card / "Cores" / core_name / "LICENSES" / lic_file.name))
+
     ops.append((local_plat_json, card / "Platforms" / f"{platform}.json"))
     ops.append((local_plat_img, card / "Platforms" / "_images" / f"{platform}.bin"))
 
@@ -112,6 +120,7 @@ def gather_copy_ops(
 
     touched_dirs = [
         card / "Cores" / core_name,
+        card / "Cores" / core_name / "LICENSES",
         card / "Cores" / f"._{core_name}",
         card / "Platforms" / f"._{platform}.json",
         card / "Platforms" / "_images" / f"._{platform}.bin",

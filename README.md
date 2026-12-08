@@ -84,14 +84,13 @@ SpectrumDeck's library is designed for external desktop/plugin publishers — in
 
 ## Sources, Licensing & Attribution
 
-SpectrumDeck (`alfatreze.SpectrumDeck`) is a **mixed-license repository**. Original SpectrumDeck companion C/RTL modules, host tools, UI artwork, and specifications are licensed under the [MIT License](LICENSE). Inherited upstream FPGA modules, vendor IP, and font assets retain their respective licenses and restrictions; **the combined core is not unrestricted MIT** and excludes boot ROMs and commercial game media.
+SpectrumDeck (`alfatreze.SpectrumDeck`) uses a **split license**: the combined FPGA core repository and compiled bitstreams are licensed under **GPL-3.0-or-later** ([LICENSE](LICENSE)), while SpectrumDeck's original reusable companion UI, catalog contract, host tools, Pocket Sync integration, and standalone companion RTL are independently licensed under the **MIT License** ([LICENSES/MIT.txt](LICENSES/MIT.txt), with matching `LICENSE` files in `src/companion/`, `tools/`, `docs/specs/`, and `integrations/pocketsync/`). Inherited upstream FPGA modules, vendor IP, and font assets retain their respective licenses and restrictions; boot ROMs and commercial game media are excluded.
 
 | Component / Project | Scope in SpectrumDeck | License / Terms |
 |---|---|---|
-| **SpectrumDeck Original Work** | `src/companion/`, companion RTL (`sd_gfx_subsystem`, `sd_sram_ctrl`, `m4_save_bram`, `sd_savestate_engine`), host tools, specs & original artwork | [MIT](LICENSE) |
+| **SpectrumDeck Original Work** | `src/companion/`, companion RTL (`sd_gfx_subsystem`, `sd_sram_ctrl`, `m4_save_bram`, `sd_savestate_engine`), host tools, specs, Pocket Sync plugin & original artwork | [MIT](LICENSES/MIT.txt) |
 | **[dave18/OpenFPGA_ZX-Spectrum](https://github.com/dave18/OpenFPGA_ZX-Spectrum)** | Pocket port (`e1c5b611` v0.7.0), pin assignments, supervisor base & core integration | `LicenseRef-Upstream-Unspecified` |
 | **[MiSTer-devel/ZX-Spectrum_MISTer](https://github.com/MiSTer-devel/ZX-Spectrum_MISTer)** | ULA/machine hardware, snapshot/tape loaders, AY/YM2149/Turbosound, filters (`tzxplayer.vhd` upstream-unspecified) | `GPL-2.0-or-later`, `GPL-3.0-or-later`, `LGPL-3.0-or-later`, [YM2149 Notice](LICENSES/YM2149-notice.txt) |
-| **Mike Stirling / Sorgelig Keyboard** | `src/fpga/core/keyboard.sv` PS/2-to-Spectrum matrix | [Non-commercial & no-fee notice](LICENSES/Keyboard-noncommercial-notice.txt) |
 | **[T80](https://github.com/mist-devel/T80)** | `src/fpga/core/T80/` Z80 CPU (`T80pa`) | [T80 BSD-style notice](LICENSES/T80-notice.txt) |
 | **[PicoRV32](https://github.com/YosysHQ/picorv32)** | `src/fpga/core/picovr32/picorv32.v` RV32IMC supervisor CPU | [ISC](LICENSES/PicoRV32-ISC-notice.txt) |
 | **[JT12](https://github.com/jotego/jt12)** | `src/fpga/core/jt12/` FM/sound hardware | [GPL-3.0-or-later](LICENSES/GPL-3.0.txt) |
@@ -102,4 +101,4 @@ SpectrumDeck (`alfatreze.SpectrumDeck`) is a **mixed-license repository**. Origi
 | **[Tamzen](https://github.com/sunaku/tamzen-font)** | UI bitmap fonts (`tamzen-*.bin`) | [Tamzen License](LICENSES/Tamzen-LICENSE.txt) |
 | **[Departure Mono](https://departuremono.com/)** | SpectrumDeck wordmark | [SIL OFL 1.1](LICENSES/OFL-1.1.txt) |
 
-**Important distribution note:** `src/fpga/core/keyboard.sv` carries an inherited **non-commercial-only** and no-fee redistribution condition. Review [SOURCE_PROJECTS.md](SOURCE_PROJECTS.md), [NOTICE.md](NOTICE.md), [LICENSE](LICENSE), and [LICENSES/](LICENSES/) in full before distributing compiled bitstreams or packages.
+Review [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), [SOURCE_PROJECTS.md](SOURCE_PROJECTS.md), and [LICENSES/](LICENSES/) for complete component-level provenance, split-license boundaries, and distribution notices (bundled automatically in release packages).

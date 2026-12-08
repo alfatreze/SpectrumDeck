@@ -141,11 +141,14 @@ function initCinemaStage() {
   const descEl = document.getElementById("fx-stage-desc");
   const categoryButtons = Array.from(stage?.querySelectorAll(".fx-category-pills [data-fx-cat]") || []);
   const reelButtons = Array.from(stage?.querySelectorAll(".fx-reel-btn") || []);
+  const scaleButtons = Array.from(stage?.querySelectorAll(".fx-scale-btn") || []);
 
   if (!stage || !video || reelButtons.length === 0) return;
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   const offButton = reelButtons.find((btn) => btn.dataset.reelSlug === "01-off") || reelButtons[0];
+  const validScales = new Set(["1", "2", "4"]);
+  let userSelectedScale = false;
   let activeButton =
     reelButtons.find((btn) => btn.classList.contains("is-active") || btn.getAttribute("aria-pressed") === "true") ||
     reelButtons[0];
@@ -351,6 +354,25 @@ function initCinemaStage() {
     syncPlayButton();
   };
 
+  const getResponsiveScale = () => {
+    if (window.innerWidth >= 1040) return "4";
+    if (window.innerWidth >= 540) return "2";
+    return "1";
+  };
+
+  const applyScale = (scale, { fromUser = false } = {}) => {
+    const normalized = validScales.has(String(scale)) ? String(scale) : "4";
+    if (fromUser) {
+      userSelectedScale = true;
+    }
+    video.dataset.scale = normalized;
+    for (const btn of scaleButtons) {
+      const isActive = btn.dataset.fxScale === normalized;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    }
+  };
+
   if (prevBtn) {
     prevBtn.addEventListener("click", () => stepVisibleFilter(-1));
   }
@@ -362,6 +384,10 @@ function initCinemaStage() {
   }
   if (compareOffBtn) {
     compareOffBtn.addEventListener("click", toggleCompareOriginal);
+  }
+
+  for (const btn of scaleButtons) {
+    btn.addEventListener("click", () => applyScale(btn.dataset.fxScale || "4", { fromUser: true }));
   }
 
   for (const pill of categoryButtons) {
@@ -389,6 +415,12 @@ function initCinemaStage() {
   video.addEventListener("pause", syncPlayButton);
   video.addEventListener("ended", syncPlayButton);
 
+  applyScale(getResponsiveScale());
+  window.addEventListener("resize", () => {
+    if (!userSelectedScale) {
+      applyScale(getResponsiveScale());
+    }
+  });
   applyCategoryFilter(activeCategory);
   syncCounter();
   syncCompareButton();

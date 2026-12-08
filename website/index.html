@@ -347,6 +347,7 @@
                 <video
                   id="fx-stage-video"
                   class="fx-stage-video"
+                  data-scale="4"
                   width="960"
                   height="576"
                   poster="./assets/media/fx/02-mmpx-2x.jpg"
@@ -371,6 +372,11 @@
 
                 <div class="fx-stage-controls">
                   <span id="fx-reel-counter" class="fx-reel-counter" aria-live="polite">02 / 16</span>
+                  <div class="fx-scale-group" role="group" aria-label="Video display scale">
+                    <button type="button" class="btn btn-sm fx-scale-btn" data-fx-scale="1" aria-pressed="false" title="1x native resolution (240x144)">1×</button>
+                    <button type="button" class="btn btn-sm fx-scale-btn" data-fx-scale="2" aria-pressed="false" title="2x integer scale (480x288)">2×</button>
+                    <button type="button" class="btn btn-sm fx-scale-btn is-active" data-fx-scale="4" aria-pressed="true" title="4x integer scale (960x576)">4×</button>
+                  </div>
                   <button type="button" id="fx-compare-off-btn" class="btn btn-sm btn-secondary" aria-pressed="false">Compare Original</button>
                   <button type="button" id="fx-prev-btn" class="btn btn-sm btn-secondary" aria-label="Previous filter">← Prev</button>
                   <button type="button" id="fx-play-btn" class="btn btn-sm btn-accent" aria-pressed="false">Play</button>

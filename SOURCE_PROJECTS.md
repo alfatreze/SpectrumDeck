@@ -15,7 +15,7 @@ SpectrumDeck (`alfatreze.SpectrumDeck`) is hardware-qualified across M0–M6 on 
 
 ### dave18 / OpenFPGA_ZX-Spectrum
 
-- Source: [Pocket port](https://github.com/dave18/OpenFPGA_ZX-Spectrum), imported commit `e1c5b61163b1cc8e4bc75421dc0a64921548ec5b` (v0.7.0).
+- Source: [Pocket port](https://github.com/dave18/OpenFPGA_ZX-Spectrum), imported commit `e1c5b61163b1cc8e4bc75421dc0a64921548ec5b` (v0.7.0). SpectrumDeck operates as an independent hard fork from this imported commit and no longer tracks `dave18`'s upstream remote.
 - Used: FPGA project/pin assignments, `core_top.sv`, supervisor firmware and menu/file services, Pocket packaging definitions, and the integrated Spectrum hardware tree.
 - SpectrumDeck changes: corrected firmware startup/ROM initialization, generated-clock constraints, acknowledged bridge/controller transactions, guest input/reset handoff, registered download/audio/header routes, MMIO response pipeline and sector ownership.
 - License evidence: no top-level license file at the imported commit. Included modules have separate notices. Integration glue, firmware, lookup data and packaging files without notices are classified **LicenseRef-Upstream-Unspecified**, not MIT. Preserve provenance and seek clarification before claiming unrestricted distribution/commercial rights for the complete core.

@@ -84,6 +84,8 @@ SpectrumDeck's library is designed for external desktop/plugin publishers — in
 
 ## Sources, Licensing & Attribution
 
+SpectrumDeck is an independent hard fork originally derived from `dave18/OpenFPGA_ZX-Spectrum` (`v0.7.0`) and `MiSTer-devel/ZX-Spectrum_MISTer`, preserving all upstream copyright and license notices.
+
 SpectrumDeck (`alfatreze.SpectrumDeck`) uses a **split license**: the combined FPGA core repository and compiled bitstreams are licensed under **GPL-3.0-or-later** ([LICENSE](LICENSE)), while SpectrumDeck's original reusable companion UI, catalog contract, host tools, Pocket Sync integration, and standalone companion RTL are independently licensed under the **MIT License** ([LICENSES/MIT.txt](LICENSES/MIT.txt), with matching `LICENSE` files in `src/companion/`, `tools/`, `docs/specs/`, and `integrations/pocketsync/`). Inherited upstream FPGA modules, vendor IP, and font assets retain their respective licenses and restrictions; boot ROMs and commercial game media are excluded.
 
 | Component / Project | Scope in SpectrumDeck | License / Terms |

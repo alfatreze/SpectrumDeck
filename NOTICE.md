@@ -13,6 +13,6 @@ All file-level copyright and license notices are retained. GNU license texts, cu
 
 **Legacy keyboard & mouse removal:** The unused upstream `src/fpga/core/keyboard.sv` and `src/fpga/core/mouse.v` modules (along with `LICENSES/Keyboard-noncommercial-notice.txt`) were removed from the tree. SpectrumDeck uses its MIT-licensed companion input router (`sd_input_router`) and 40-key Virtual Keyboard, eliminating the inherited non-commercial keyboard restriction. APF and vendor IP retain their own terms (`LICENSES/Analogue-APF-notice.txt`, `LICENSES/Intel-IP-notice.txt`), and release packages (`alfatreze.SpectrumDeck`) bundle `LICENSE`, `NOTICE.md`, and `LICENSES/` automatically.
 
-User game files, boot ROM collections, and manual scans are excluded from the repository and release packages. Historical upstream commits remain in Git history for provenance and are distinct from SpectrumDeck releases.
+User game files, boot ROM collections, and manual scans are excluded from the repository and release packages. Historical upstream commits remain in Git history for provenance and are distinct from SpectrumDeck releases. SpectrumDeck is maintained as an independent hard fork derived from `dave18/OpenFPGA_ZX-Spectrum` (`v0.7.0`, commit `e1c5b61`) while preserving all upstream notices and provenance.
 
 SpectrumDeck is an independent project and is not affiliated with or endorsed by Analogue, Valve, Sinclair, Vercel, or the cited upstream authors. SteamDeck usability and Spectrum manual layouts are design references, not copied product assets.

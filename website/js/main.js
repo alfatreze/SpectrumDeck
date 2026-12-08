@@ -355,13 +355,12 @@ function initCinemaStage() {
   };
 
   const getResponsiveScale = () => {
-    if (window.innerWidth >= 1040) return "4";
     if (window.innerWidth >= 540) return "2";
     return "1";
   };
 
   const applyScale = (scale, { fromUser = false } = {}) => {
-    const normalized = validScales.has(String(scale)) ? String(scale) : "4";
+    const normalized = validScales.has(String(scale)) ? String(scale) : "2";
     if (fromUser) {
       userSelectedScale = true;
     }
@@ -387,7 +386,7 @@ function initCinemaStage() {
   }
 
   for (const btn of scaleButtons) {
-    btn.addEventListener("click", () => applyScale(btn.dataset.fxScale || "4", { fromUser: true }));
+    btn.addEventListener("click", () => applyScale(btn.dataset.fxScale || "2", { fromUser: true }));
   }
 
   for (const pill of categoryButtons) {

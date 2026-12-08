@@ -81,7 +81,8 @@ module ULA
 	output reg    PVBlank,		//Pocket specific blanking signals
 	output [8:0]  VOut,
 	output [8:0]  HOut,
-	output        I,R,G,B
+	output        I,R,G,B,
+	output wire   ula_paper
 );
 
 assign vram_addr = vaddr;
@@ -96,6 +97,7 @@ reg  [8:0] hc_next;
 
 wire       Border_next = ((vc_next[7] & vc_next[6]) | vc_next[8] | hc_next[8]);
 reg        Border;
+assign     ula_paper = ~Border;
 reg  [4:0] FlashCnt_next;
 reg  [4:0] FlashCnt;
 

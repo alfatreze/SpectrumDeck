@@ -45,6 +45,7 @@ module audio_mixer #(
     input  wire  [   3:0] vol_att,     //! Volume ([0] Max | [7] Min)
     input  wire  [   1:0] mix,         //! [0] No Mix | [1] 25% | [2] 50% | [3] 100% (mono)
     input  logic [   3:0] audio_fx,    //! [0] Off | [1..12] 12 FX modes
+    input  logic [   1:0] audio_fx_level, //! [0] Normal | [1] Boost | [2] Ultra
     // input  logic          pause_core,  //! Mute Audio
     // Audio From Core
     input  logic          is_signed,   //! Signed Audio
@@ -65,13 +66,13 @@ module audio_mixer #(
   wire audio_locked;
   wire audio_reset_n, controls_valid;
   wire sample_reset_n;
-  wire [10:0] audio_controls;
+  wire [12:0] audio_controls;
   wire audio_async_reset_n = !reset && audio_locked;
   reset_release sample_release(clk_audio, audio_async_reset_n, sample_reset_n);
-  audio_control_cdc #(.WIDTH(11)) control_crossing (
+  audio_control_cdc #(.WIDTH(13)) control_crossing (
       .control_clk(control_clk), .audio_clk(audio_mclk),
       .async_reset_n(audio_async_reset_n),
-      .controls({audio_fx, is_signed, vol_att, mix}),
+      .controls({audio_fx_level, audio_fx, is_signed, vol_att, mix}),
       .audio_controls(audio_controls), .controls_valid(controls_valid),
       .audio_reset_n(audio_reset_n)
   );
@@ -194,13 +195,14 @@ module audio_mixer #(
   );
 
   sd_audio_fx u_audio_fx (
-      .clk     (audio_mclk),
-      .reset   (!audio_reset_n),
-      .fx_mode (audio_controls[10:7]),
-      .in_l    (filt_l),
-      .in_r    (filt_r),
-      .out_l   (audio_l),
-      .out_r   (audio_r)
+      .clk         (audio_mclk),
+      .reset       (!audio_reset_n),
+      .fx_mode     (audio_controls[10:7]),
+      .fx_strength (audio_controls[12:11]),
+      .in_l        (filt_l),
+      .in_r        (filt_r),
+      .out_l       (audio_l),
+      .out_r       (audio_r)
   );
 
   //! ------------------------------------------------------------------------

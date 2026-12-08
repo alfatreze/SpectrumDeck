@@ -127,6 +127,11 @@ SAVESTATE_RTL_FILES = [
     'tests/sim/tb_sd_savestate.sv',
 ]
 
+VIDEO_FX_RTL_FILES = [
+    'src/fpga/core/sd_video_fx.sv',
+    'tests/sim/tb_sd_video_fx.sv',
+]
+
 
 def stage_dir(work, mutations=None, rtl_files=RTL_FILES):
     mutations = mutations or {}
@@ -411,7 +416,27 @@ def main():
             print('FAIL: sd_savestate_engine corrupt header mutant survived in Verilator!')
             return 1
 
-    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line} | {m3_line} | {m4_line} | {afx_line} | {ss_line}); 8/8 mutants killed')
+    # Video FX (16-mode Shared DSP + 2x Scandoubler + KB-014/KB-239 + Bayer RGB565)
+    with tempfile.TemporaryDirectory(prefix='sd_video_fx_verilator_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=VIDEO_FX_RTL_FILES)
+        rc, out = run_verilator(w, staged, top='tb_sd_video_fx')
+        if rc != 0 or 'VIDEO_FX_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Verilator sd_video_fx simulation failed')
+            return 1
+        vfx_line = next(l for l in out.splitlines() if 'VIDEO_FX_SIM PASS:' in l)
+
+    with tempfile.TemporaryDirectory(prefix='sd_video_fx_icarus_') as td:
+        w = Path(td)
+        staged = stage_dir(w, rtl_files=VIDEO_FX_RTL_FILES)
+        rc, out = run_icarus(w, staged, top='tb_sd_video_fx')
+        if rc != 0 or 'VIDEO_FX_SIM PASS:' not in out:
+            print(out)
+            print('FAIL: Icarus 4-state sd_video_fx simulation failed')
+            return 1
+
+    print(f'OK: Verilator + Icarus 4-state passed ({verilator_line} | {gfx_line} | {m3_line} | {m4_line} | {afx_line} | {ss_line} | {vfx_line}); 8/8 mutants killed')
     return 0
 
 

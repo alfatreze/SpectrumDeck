@@ -87,6 +87,7 @@ module tb_m3_tier2_accuracy;
         .rtc_epoch_seconds(), .rtc_date_bcd(), .rtc_time_bcd(), .rtc_valid(),
         .savestate_supported(1'b0), .savestate_addr(32'd0), .savestate_size(32'd0), .savestate_maxloadsize(32'd0),
         .osnotify_inmenu(),
+        .osnotify_docked(),
         .savestate_start(), .savestate_start_ack(1'b0), .savestate_start_busy(1'b0), .savestate_start_ok(1'b0), .savestate_start_err(1'b0),
         .savestate_load(), .savestate_load_ack(1'b0), .savestate_load_busy(1'b0), .savestate_load_ok(1'b0), .savestate_load_err(1'b0),
         .target_dataslot_read_s(1'b0), .target_dataslot_read_48_s(1'b0),

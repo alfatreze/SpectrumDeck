@@ -343,7 +343,7 @@ localparam CONF_PLUS3 = "(+3) ";
 wire    pll_core_locked;
 wire    pll_core_locked_s;
 wire	  locked=pll_core_locked;
-wire	  clk_sys, clk_56, clk_pico;
+wire	  clk_sys, clk_56, clk_pico, clk_28, clk_28_90;
 wire	  clk_aud = clk_56;
 synch_3 s01(pll_core_locked, pll_core_locked_s, clk_74a);
 
@@ -354,6 +354,8 @@ spectrumdeck_main_pll mp1 (
     .outclk_0       ( clk_sys ),
     .outclk_1       ( clk_56 ),
     .outclk_2       ( clk_pico ),
+    .outclk_3       ( clk_28 ),
+    .outclk_4       ( clk_28_90 ),
     
     .locked         ( pll_core_locked )
 );
@@ -361,8 +363,6 @@ spectrumdeck_main_pll mp1 (
 
 reg  ce_7mp;
 reg  ce_7mn;
-reg  pix_clk;
-reg  pix_clk_90;
 
 reg  pause;
 reg  cpu_en = 1;
@@ -386,12 +386,6 @@ always @(posedge clk_sys) begin
 
 	ce_7mp    <= !counter[3] & !counter[2:0];
 	ce_7mn    <=  counter[3] & !counter[2:0];
-	
-	if (!counter[3] & !counter[2:0]) pix_clk<=1;
-	if (counter[3] & !counter[2:0]) pix_clk<=0;
-	
-	if (!counter[3] & counter[2] & !counter[1:0]) pix_clk_90<=1;
-	if (counter[3] & counter[2] & !counter[1:0]) pix_clk_90<=0;
 
 	// split ce for relaxed fitting
 	ce_cpu_tp <= !(counter & turbo);
@@ -1169,14 +1163,14 @@ wire       ulap_ena, ulap_mono, mode512;
 wire       ulap_avail = ~status[14] & ~trdos_en;
 wire       tmx_avail = ~status[13] & ~trdos_en;
 wire       snow_ena = status[25] & &turbo & ~plus3;
-wire       I,R,G,B;
+wire       I,R,G,B, ula_paper;
 wire [7:0] ulap_color;
 	
 reg [1:0] gfx_mode_sys;
 always @(posedge clk_sys) gfx_mode_sys <= gfx_committed_mode;
 
 //ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]));
-ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]), .HOut(ULA_HC), .VOut(ULA_VC), .borderon((gfx_mode_sys == 2'd1) ? 1'b1 : ~status[4]), .lib_mode(gfx_mode_sys == 2'd1));
+ULA ULA(.*, .din(cpu_dout), .page_ram(page_ram[2:0]), .HOut(ULA_HC), .VOut(ULA_VC), .borderon((gfx_mode_sys == 2'd1) ? 1'b1 : ~status[4]), .lib_mode(gfx_mode_sys == 2'd1), .ula_paper(ula_paper));
 
 reg ce_7mp_s1, ce_7mn_s1;
 always @(posedge clk_sys) begin
@@ -1198,7 +1192,7 @@ always @(posedge CLK_VIDEO) begin
 	ce_pix_sub <= n1;
 end
 
-reg       I_q, R_q, G_q, B_q, ulap_ena_q, ulap_mono_q, mode512_d1;
+reg       I_q, R_q, G_q, B_q, ulap_ena_q, ulap_mono_q, mode512_d1, ula_paper_q;
 reg [7:0] ulap_color_q;
 always @(posedge clk_sys) begin
 	I_q          <= I;
@@ -1209,6 +1203,7 @@ always @(posedge clk_sys) begin
 	ulap_mono_q  <= ulap_mono;
 	ulap_color_q <= ulap_color;
 	mode512_d1   <= mode512;
+	ula_paper_q  <= ula_paper;
 end
 
 wire [7:0] ula_r_raw, ula_g_raw, ula_b_raw;
@@ -1218,12 +1213,13 @@ assign {ula_g_raw, ula_r_raw, ula_b_raw} =
 	{3{ulap_color_q}};
 
 reg [7:0] ula_r_q, ula_g_q, ula_b_q;
-reg       mode512_q;
+reg       mode512_q, ula_paper_q2;
 always @(posedge clk_sys) begin
-	ula_r_q   <= ula_r_raw;
-	ula_g_q   <= ula_g_raw;
-	ula_b_q   <= ula_b_raw;
-	mode512_q <= mode512_d1;
+	ula_r_q      <= ula_r_raw;
+	ula_g_q      <= ula_g_raw;
+	ula_b_q      <= ula_b_raw;
+	mode512_q    <= mode512_d1;
+	ula_paper_q2 <= ula_paper_q;
 end
 
 reg [7:0] r_sub, g_sub, b_sub;
@@ -1232,7 +1228,7 @@ wire [8:0] g_avg = {1'b0, g_sub} + {1'b0, ula_g_q};
 wire [8:0] b_avg = {1'b0, b_sub} + {1'b0, ula_b_q};
 
 reg [7:0] Rx, Gx, Bx;
-reg       hs,vs,hbl,vbl;
+reg       hs,vs,hbl,vbl, in_paper_px;
 always @(posedge CLK_VIDEO) begin
 	if (ce_pix_sub) begin
 		r_sub <= ula_r_q;
@@ -1245,6 +1241,7 @@ always @(posedge CLK_VIDEO) begin
 
 		hbl <= PHBlank;
 		vbl <= PVBlank;
+		in_paper_px <= ula_paper_q2;
 
 		Rx <= mode512_q ? r_avg[8:1] : ula_r_q;
 		Gx <= mode512_q ? g_avg[8:1] : ula_g_q;
@@ -1275,8 +1272,8 @@ wire vcrop_en = en1080p ? |status[29:28] : status[28];
 
 //wire de=~(HBlank | VBlank);
 wire de=~(hbl | vbl);
-assign video_rgb_clock=pix_clk;
-assign video_rgb_clock_90=pix_clk_90;
+assign video_rgb_clock=clk_28;
+assign video_rgb_clock_90=clk_28_90;
 assign video_skip=1'b0;
 
 /*assign video_vs=vs;
@@ -1289,7 +1286,7 @@ assign video_de=de;*/
   reg [23:0] video_rgb_reg;
 
 video_handoff video_output_stage(
-    .pixel_clk(pix_clk), .rgb(video_rgb_reg),
+    .pixel_clk(clk_28), .rgb(video_rgb_reg),
     .de(video_de_reg), .hs(video_hs_reg), .vs(video_vs_reg),
     .out_rgb(video_rgb), .out_de(video_de), .out_hs(video_hs), .out_vs(video_vs)
 );
@@ -1321,45 +1318,48 @@ wire [23:0] comp_rgb;
 // APF RGB and sync are presented by video_output_stage.
 
 
-//need to inform pocket to change scaler
- reg hs_prev;
-  reg [2:0] hs_delay;
-  reg vs_prev;
-  reg de_prev;
-wire [10:0] video_slot_idx = (gfx_mode_sys == 2'd1) ? 11'd2 : {10'b0, status[4]};
-wire [23:0] video_slot_rgb = {video_slot_idx, 10'b0, 3'b0};
+// Phase-locked 28 MHz enable in clk_56 (negedge clk_56 midpoint avoids coincident clk_28/clk_56 edge)
+reg tog_28 = 1'b0;
+always @(posedge clk_28) begin
+    tog_28 <= ~tog_28;
+end
+reg tog_28_n = 1'b0;
+reg ce_28 = 1'b0;
+always @(negedge clk_56) begin
+    tog_28_n <= tog_28;
+    ce_28    <= (tog_28 != tog_28_n);
+end
 
-  always @(posedge ce_7mp) begin//pix_clk) begin
-    video_hs_reg  <= 0;
-    video_de_reg  <= 0;
+wire [23:0] fx_rgb;
+wire        fx_de, fx_hs, fx_vs, fx_vbl, fx_ce_pix, fx_scale_2x;
+wire [10:0] fx_slot_idx;
+
+reg        fx_de_p0 = 1'b0, fx_de_p1 = 1'b0, fx_de_p2 = 1'b0;
+reg        fx_hs_p0 = 1'b0, fx_hs_p1 = 1'b0;
+reg        fx_vs_p0 = 1'b0, fx_vs_p1 = 1'b0;
+reg [10:0] fx_slot_p0 = 11'd0, fx_slot_p1 = 11'd0;
+
+  always @(posedge clk_28) begin
+    fx_de_p0   <= fx_de;
+    fx_de_p1   <= fx_de_p0;
+    fx_de_p2   <= fx_de_p1;
+    fx_hs_p0   <= fx_hs;
+    fx_hs_p1   <= fx_hs_p0;
+    fx_vs_p0   <= fx_vs;
+    fx_vs_p1   <= fx_vs_p0;
+    fx_slot_p0 <= fx_slot_idx;
+    fx_slot_p1 <= fx_slot_p0;
+
+    video_hs_reg  <= fx_hs_p1;
+    video_vs_reg  <= fx_vs_p1;
+    video_de_reg  <= fx_de_p1;
     video_rgb_reg <= 24'h0;
 
-    if (de) begin
-      video_de_reg  <= 1;
-
+    if (fx_de_p1) begin
       video_rgb_reg <= comp_rgb;
-    end else if (de_prev && ~de) begin
-      video_rgb_reg <= video_slot_rgb;
+    end else if (fx_de_p2 && !fx_de_p1) begin
+      video_rgb_reg <= {fx_slot_p1, 10'b0, 3'b0};
     end
-
-    if (hs_delay > 0) begin
-      hs_delay <= hs_delay - 1;
-    end
-
-    if (hs_delay == 1) begin
-      video_hs_reg <= 1;
-    end
-
-    if (~hs_prev && hs) begin
-      // HSync went high. Delay by 3 cycles to prevent overlapping with VSync
-      hs_delay <= 7;
-    end
-
-    // Set VSync to be high for a single cycle on the rising edge of the VSync coming out of the core
-    video_vs_reg <= ~vs_prev && vs;
-    hs_prev <= hs;
-    vs_prev <= vs;
-    de_prev <= de;
   end
 
 /*reg new_vmode = 0;
@@ -1401,16 +1401,108 @@ reset_release gfx_56_release(.clk(clk_56), .async_reset_n(reset_n), .reset_n(gfx
 wire        gfx_selected = pico_mem_valid && (pico_address[31:28] == 4'h7);
 wire        gfx_ready;
 wire [31:0] gfx_rdata;
-wire [23:0] guest_rgb_fx;
+
+reg        vfx_sent_pico = 1'b0;
+reg  [3:0] vfx_last_pico = 4'd0;
+wire       vfx_cdc_ready;
+wire       vfx_cdc_valid;
+wire [3:0] vfx_cdc_data;
+wire       vfx_changed = !vfx_sent_pico || (status[55:52] != vfx_last_pico);
+
+always @(posedge clk_pico or negedge pico_reset_n) begin
+    if (!pico_reset_n) begin
+        vfx_sent_pico <= 1'b0;
+        vfx_last_pico <= 4'd0;
+    end else if (vfx_changed && vfx_cdc_ready) begin
+        vfx_sent_pico <= 1'b1;
+        vfx_last_pico <= status[55:52];
+    end
+end
+
+cdc_mailbox #(.WIDTH(4)) u_video_fx_cdc (
+    .src_clk     (clk_pico),
+    .src_reset_n (pico_reset_n),
+    .src_valid   (vfx_changed),
+    .src_ready   (vfx_cdc_ready),
+    .src_data    (status[55:52]),
+    .dst_clk     (clk_56),
+    .dst_reset_n (gfx_56_reset_n),
+    .dst_valid   (vfx_cdc_valid),
+    .dst_ready   (1'b1),
+    .dst_data    (vfx_cdc_data)
+);
+
+reg [3:0] video_fx_mode_56 = 4'd0;
+always @(posedge clk_56 or negedge gfx_56_reset_n) begin
+    if (!gfx_56_reset_n) begin
+        video_fx_mode_56 <= 4'd0;
+    end else if (vfx_cdc_valid) begin
+        video_fx_mode_56 <= vfx_cdc_data;
+    end
+end
+
+reg  docked_sent_74a = 1'b0;
+reg  docked_last_74a = 1'b0;
+wire docked_cdc_ready;
+wire docked_cdc_valid;
+wire docked_cdc_data;
+wire docked_changed_74a = !docked_sent_74a || (osnotify_docked != docked_last_74a);
+
+always @(posedge clk_74a or negedge icb_bridge_reset_n) begin
+    if (!icb_bridge_reset_n) begin
+        docked_sent_74a <= 1'b0;
+        docked_last_74a <= 1'b0;
+    end else if (docked_changed_74a && docked_cdc_ready) begin
+        docked_sent_74a <= 1'b1;
+        docked_last_74a <= osnotify_docked;
+    end
+end
+
+cdc_mailbox #(.WIDTH(1)) u_docked_cdc (
+    .src_clk     (clk_74a),
+    .src_reset_n (icb_bridge_reset_n),
+    .src_valid   (docked_changed_74a),
+    .src_ready   (docked_cdc_ready),
+    .src_data    (osnotify_docked),
+    .dst_clk     (clk_56),
+    .dst_reset_n (gfx_56_reset_n),
+    .dst_valid   (docked_cdc_valid),
+    .dst_ready   (1'b1),
+    .dst_data    (docked_cdc_data)
+);
+
+reg docked_56 = 1'b0;
+always @(posedge clk_56 or negedge gfx_56_reset_n) begin
+    if (!gfx_56_reset_n) begin
+        docked_56 <= 1'b0;
+    end else if (docked_cdc_valid) begin
+        docked_56 <= docked_cdc_data;
+    end
+end
 
 sd_video_fx u_video_fx (
-    .clk_56    (clk_56),
-    .ce_pix_7m (ce_pix_7m),
-    .de        (de),
-    .vbl       (vbl),
-    .mode      (status[49:47]),
-    .rgb_in    (video_pre_led),
-    .rgb_out   (guest_rgb_fx)
+    .clk_56       (clk_56),
+    .reset_n      (gfx_56_reset_n),
+    .ce_pix_7m    (ce_pix_7m),
+    .ce_28        (ce_28),
+    .in_de        (de),
+    .in_hs        (hs),
+    .in_vs        (vs),
+    .in_vbl       (vbl),
+    .in_paper     (status[4] || in_paper_px),
+    .border_off   (status[4]),
+    .lib_mode     (gfx_committed_mode == 2'd1),
+    .dither_en    (~docked_56),
+    .mode_in      (video_fx_mode_56),
+    .out_rgb      (fx_rgb),
+    .out_de       (fx_de),
+    .out_hs       (fx_hs),
+    .out_vs       (fx_vs),
+    .out_vbl      (fx_vbl),
+    .out_ce_pix   (fx_ce_pix),
+    .out_scale_2x (fx_scale_2x),
+    .out_slot_idx (fx_slot_idx),
+    .rgb_in       (video_pre_led)
 );
 
 sd_gfx_subsystem u_gfx (
@@ -1424,10 +1516,11 @@ sd_gfx_subsystem u_gfx (
     .wstrb           (pico_mem_wstrb),
     .ready           (gfx_ready),
     .rdata           (gfx_rdata),
-    .de              (de),
-    .vbl             (vbl),
-    .ce_pix_7m       (ce_pix_7m),
-    .guest_rgb       (guest_rgb_fx),
+    .de              (fx_de),
+    .vbl             (fx_vbl),
+    .ce_pix_7m       (fx_ce_pix),
+    .scale_2x        (fx_scale_2x),
+    .guest_rgb       (fx_rgb),
     .comp_rgb        (comp_rgb),
     .committed_mode  (gfx_committed_mode),
     .sram_a          (gfx_sram_a),
@@ -1547,7 +1640,7 @@ osdram osdram (
 	.wren_a(osd_ram_we),
 	
 	//Port B - Video read 1 bit data bus (13 bit address bus)
-	.clock_b(pix_clk),
+	.clock_b(clk_56),
 	.address_b(osd_address),
 	.wren_b(1'b0),
 	.q_b(osd_out)
@@ -2805,6 +2898,7 @@ end
     wire            savestate_load_err;
     
     wire            osnotify_inmenu;
+    wire            osnotify_docked;
 
 // bridge target commands
 // synchronous to clk_74a
@@ -3203,6 +3297,7 @@ core_bridge_cmd #(.DIRECT_BRIDGE_CMD(1)) icb (
     .savestate_load_err     ( savestate_load_err ),
 
     .osnotify_inmenu        ( osnotify_inmenu ),
+    .osnotify_docked        ( osnotify_docked ),
     
     .target_dataslot_read_s       ( bridge_target_read ),
     .target_dataslot_write_s      ( bridge_target_write ),
@@ -3341,6 +3436,7 @@ end*/
       .vol_att(0),
       .mix(status[3:2]),
       .audio_fx(status[46:43]),
+      .audio_fx_level(status[51:50]),
 
       .is_signed(1),
       .core_l(audio_buffer_l),

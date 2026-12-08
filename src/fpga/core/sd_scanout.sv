@@ -9,6 +9,7 @@ module sd_scanout (
     input  wire        de,
     input  wire        vbl,
     input  wire        ce_pix_7m,
+    input  wire        scale_2x,
     input  wire        front_buf_sel,
     input  wire [1:0]  committed_mode,
 
@@ -51,8 +52,11 @@ module sd_scanout (
 
     reg        vbl_d, de_d;
     reg        vblank_start_d1;
+    reg        ce_pix_d1;
     reg [8:0]  ui_x;
     reg [8:0]  ui_y;
+    reg        sub_x;
+    reg        sub_y;
     reg        line_underflow;
 
     wire vblank_start = vbl && !vbl_d;
@@ -102,8 +106,11 @@ module sd_scanout (
             vbl_d           <= 1'b0;
             vblank_start_d1 <= 1'b0;
             de_d            <= 1'b0;
+            ce_pix_d1       <= 1'b0;
             ui_x            <= 9'd0;
             ui_y            <= 9'd0;
+            sub_x           <= 1'b0;
+            sub_y           <= 1'b0;
             line_underflow  <= 1'b0;
             underflow_count <= 32'd0;
             line_ready      <= 2'b00;
@@ -127,6 +134,7 @@ module sd_scanout (
             vbl_d           <= vbl;
             vblank_start_d1 <= vblank_start;
             de_d            <= de;
+            ce_pix_d1       <= ce_pix_7m && de;
             pix_we          <= 1'b0;
             mask_we         <= 1'b0;
 
@@ -138,15 +146,19 @@ module sd_scanout (
             bit_sel_d1 <= ui_x[2:0];
             valid_d1   <= ui_enabled && de && !line_underflow && line_ready[ui_y[0]];
 
-            // Raster coordinate tracking aligned with core_top ce_pix_7m -> ce_7mp sampling
+            // Raster coordinate tracking: advance ui_x/sub_x 1 clk_56 cycle after ce_pix_7m
+            // so ungated M10K pix_q_r/mask_q_r stay phase-locked with sd_compositor guest_rgb_pre.
             if (vblank_start) begin
                 ui_x           <= 9'd0;
                 ui_y           <= 9'd0;
+                sub_x          <= 1'b0;
+                sub_y          <= 1'b0;
                 line_underflow <= 1'b0;
                 line_ready     <= 2'b00;
             end else begin
                 if (de_rise) begin
-                    ui_x <= 9'd0;
+                    sub_x <= 1'b0;
+                    ui_x  <= 9'd0;
                     if (ui_enabled && !line_ready[ui_y[0]]) begin
                         line_underflow <= 1'b1;
                         if (underflow_count != 32'hFFFF_FFFF) begin
@@ -158,11 +170,25 @@ module sd_scanout (
                 end else if (de_fall) begin
                     line_underflow <= 1'b0;
                     ui_x           <= 9'd0;
-                    if (ui_y < active_max_y) begin
-                        ui_y <= ui_y + 9'd1;
+                    sub_x          <= 1'b0;
+                    if (scale_2x) begin
+                        sub_y <= ~sub_y;
+                        if (sub_y && ui_y < active_max_y) begin
+                            ui_y <= ui_y + 9'd1;
+                        end
+                    end else begin
+                        sub_y <= 1'b0;
+                        if (ui_y < active_max_y) begin
+                            ui_y <= ui_y + 9'd1;
+                        end
                     end
-                end else if (ce_pix_7m && de) begin
-                    if (ui_x < 9'd319) begin
+                end else if (ce_pix_d1 && de) begin
+                    if (scale_2x) begin
+                        sub_x <= ~sub_x;
+                        if (sub_x && ui_x < 9'd319) begin
+                            ui_x <= ui_x + 9'd1;
+                        end
+                    end else if (ui_x < 9'd319) begin
                         ui_x <= ui_x + 9'd1;
                     end
                 end
@@ -184,7 +210,7 @@ module sd_scanout (
             end else begin
                 case (pf_state)
                     PF_IDLE: begin
-                        if (de_rise && ui_y < active_max_y) begin : blk_next_line
+                        if (de_rise && (!scale_2x || !sub_y) && ui_y < active_max_y) begin : blk_next_line
                             reg [8:0] next_l;
                             next_l       = ui_y + 9'd1;
                             line_ready[next_l[0]] <= 1'b0;

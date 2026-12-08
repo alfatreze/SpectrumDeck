@@ -49,6 +49,7 @@ module tb_sd_gfx_subsystem;
     wire      de  = ~(hbl | vbl);
 
     reg [23:0] guest_rgb = 24'h112233;
+    reg        scale_2x  = 1'b0;
     wire [1:0] committed_mode;
 
     always @(posedge clk_sys) begin
@@ -150,6 +151,18 @@ module tb_sd_gfx_subsystem;
         end
     end
 
+    // Optional 28 MHz 2x mux inputs for scale_2x == 1 check
+    reg        use_2x_drv  = 1'b0;
+    reg        de_2x       = 1'b0;
+    reg        vbl_2x      = 1'b0;
+    reg        ce_pix_2x   = 1'b0;
+    reg [23:0] guest_2x    = 24'd0;
+
+    wire       dut_de      = use_2x_drv ? de_2x     : de;
+    wire       dut_vbl     = use_2x_drv ? vbl_2x    : vbl;
+    wire       dut_ce_pix  = use_2x_drv ? ce_pix_2x : ce_pix_7m;
+    wire [23:0] dut_guest  = use_2x_drv ? guest_2x  : guest_rgb;
+
     sd_gfx_subsystem dut (
         .clk_pico       (clk_pico),
         .pico_reset_n   (pico_reset_n),
@@ -161,10 +174,11 @@ module tb_sd_gfx_subsystem;
         .wstrb          (mmio_wstrb),
         .ready          (mmio_ready),
         .rdata          (mmio_rdata),
-        .de             (de),
-        .vbl            (vbl),
-        .ce_pix_7m      (ce_pix_7m),
-        .guest_rgb      (guest_rgb),
+        .de             (dut_de),
+        .vbl            (dut_vbl),
+        .ce_pix_7m      (dut_ce_pix),
+        .scale_2x       (scale_2x),
+        .guest_rgb      (dut_guest),
         .comp_rgb       (comp_rgb),
         .committed_mode (committed_mode),
         .sram_a         (sram_a),
@@ -561,7 +575,75 @@ module tb_sd_gfx_subsystem;
         mmio_read(32'h7000_0030, rval);
         if (rval !== 32'd0) $fatal(1, "Overlay scanout underflow: %0d", rval);
 
-        $display("GFX_SIM PASS: mode=1/2 pixels=%0d underflows=0 front_buf_protected=1", checked_pixels);
+        // 10. Verify scale_2x == 1 pixel-doubling (640 px wide x 2 sub-rows per UI line, 0 underflows)
+        begin : blk_scale_2x_chk
+            integer sy, suby, sx;
+            reg [23:0] exp2x;
+            reg [23:0] pipe_exp [0:1];
+            reg        pipe_de  [0:1];
+            scale_2x   = 1'b1;
+            use_2x_drv = 1'b1;
+            de_2x      = 1'b0;
+            vbl_2x     = 1'b1;
+            ce_pix_2x  = 1'b0;
+            guest_2x   = 24'd0;
+            repeat (1200) @(posedge clk_56); // Allow line 0 prefetch during vbl (1080 cycles)
+            vbl_2x     = 1'b0;
+            repeat (40) @(posedge clk_56);
+
+            for (sy = 0; sy < 3; sy = sy + 1) begin
+                for (suby = 0; suby < 2; suby = suby + 1) begin
+                    pipe_de[0]  = 1'b0; pipe_de[1]  = 1'b0;
+                    pipe_exp[0] = 24'd0; pipe_exp[1] = 24'd0;
+                    for (sx = 0; sx < 644; sx = sx + 1) begin
+                        @(posedge clk_56);
+                        if (sx < 640) begin
+                            de_2x     <= 1'b1;
+                            ce_pix_2x <= 1'b1;
+                            guest_2x  <= {sx[7:0], sy[7:0], 8'h5A};
+                            if (golden_mask[sy * 320 + (sx >> 1)]) begin
+                                if (golden_pix[sy * 320 + (sx >> 1)] == 8'd12) begin
+                                    exp2x = {
+                                        {2'b00, sx[7:2]}  + {4'b0000, sx[7:4]},
+                                        {2'b00, sy[7:2]}  + {4'b0000, sy[7:4]},
+                                        {2'b00, 6'h16}    + {4'b0000, 4'h5}
+                                    };
+                                end else begin
+                                    exp2x = golden_pal[golden_pix[sy * 320 + (sx >> 1)]];
+                                end
+                            end else begin
+                                exp2x = {sx[7:0], sy[7:0], 8'h5A};
+                            end
+                        end else begin
+                            de_2x     <= 1'b0;
+                            ce_pix_2x <= 1'b0;
+                            guest_2x  <= 24'd0;
+                            exp2x     = 24'd0;
+                        end
+                        // Check comp_rgb 2x pixel aligned 2 28MHz cycles after de_2x/ce_pix_2x
+                        @(posedge clk_56);
+                        ce_pix_2x <= 1'b0;
+                        if (pipe_de[1] && (comp_rgb !== pipe_exp[1])) begin
+                            $fatal(1, "SCALE_2X MISMATCH at (sx=%0d, sy=%0d, suby=%0d): got=%h exp=%h",
+                                   sx - 2, sy, suby, comp_rgb, pipe_exp[1]);
+                        end
+                        pipe_de[1]  = pipe_de[0];
+                        pipe_exp[1] = pipe_exp[0];
+                        pipe_de[0]  = (sx < 640);
+                        pipe_exp[0] = exp2x;
+                    end
+                    // HBlank >= 600 clk_56 cycles (2x line period ~1880 clk_56 cycles)
+                    repeat (600) @(posedge clk_56);
+                end
+            end
+            use_2x_drv = 1'b0;
+            scale_2x   = 1'b0;
+        end
+
+        mmio_read(32'h7000_0030, rval);
+        if (rval !== 32'd0) $fatal(1, "Scale-2x scanout underflow: %0d", rval);
+
+        $display("GFX_SIM PASS: mode=1/2+scale2x pixels=%0d underflows=0 front_buf_protected=1", checked_pixels);
         $finish;
     end
 endmodule

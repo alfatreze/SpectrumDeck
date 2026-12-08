@@ -167,6 +167,7 @@ void sd_save_defaults(sd_persist_data *data) {
     data->global.cpu_speed = 0u;
     data->global.default_preset = SD_PRESET_KEMPSTON;
     data->global.audio_fx = 0u;
+    data->global.audio_fx_level = SD_AUDIO_FX_LVL_BOOST;
     data->global.ula_plus = 0u;
     data->global.video_fx = 0u;
     data->global.vkb_shortcut = SD_VKB_SELECT_HOLD;
@@ -222,6 +223,7 @@ static bool load_payload_stream(sd_save_store *st, uint8_t slot, uint32_t plen) 
     if (st->data.global.cpu_speed > 4u) st->data.global.cpu_speed = 0u;
     if (st->data.global.stereo_mix > 3u) st->data.global.stereo_mix = 0u;
     if (st->data.global.audio_fx >= SD_AUDIO_FX_COUNT) st->data.global.audio_fx = 0u;
+    if (st->data.global.audio_fx_level >= SD_AUDIO_FX_LVL_COUNT) st->data.global.audio_fx_level = SD_AUDIO_FX_LVL_NORMAL;
     st->data.global.ula_plus &= 1u;
     if (st->data.global.video_fx >= SD_VIDEO_FX_COUNT) st->data.global.video_fx = 0u;
     uint8_t cnt = phdr[16];
@@ -496,6 +498,7 @@ sd_global_settings sd_save_resolve_settings(const sd_persist_data *data, const u
     if (!data) return eff;
     eff = data->global;
     if (eff.audio_fx >= SD_AUDIO_FX_COUNT) eff.audio_fx = 0u;
+    if (eff.audio_fx_level >= SD_AUDIO_FX_LVL_COUNT) eff.audio_fx_level = SD_AUDIO_FX_LVL_NORMAL;
     eff.ula_plus &= 1u;
     if (eff.video_fx >= SD_VIDEO_FX_COUNT) eff.video_fx = 0u;
     if (eff.vkb_shortcut > SD_VKB_OFF) eff.vkb_shortcut = 0u;

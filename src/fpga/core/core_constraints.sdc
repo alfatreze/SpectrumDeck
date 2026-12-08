@@ -3,17 +3,6 @@
 #
 # put your clock groups in here as well as any net assignments
 # APF derives the PLL clocks before reading this file.
-# Divider register pins were matched in the candidate post-map TimeQuest netlist.
-create_generated_clock -name {core_top:ic|ce_7mp} \
- -source [get_pins {ic|ce_7mp|clk}] -edges {1 3 33} \
- [get_pins {ic|ce_7mp|q}]
-create_generated_clock -name {core_top:ic|pix_clk} \
- -source [get_pins {ic|pix_clk|clk}] -edges {1 17 33} \
- [get_pins {ic|pix_clk|q}]
-create_generated_clock -name {core_top:ic|pix_clk_90} \
- -source [get_pins {ic|pix_clk_90|clk}] -edges {9 25 41} \
- [get_pins {ic|pix_clk_90|q}]
-
 # The fixed SDRAM DDIO launches high=0/low=1 from this same system clock.
 # Exact source/output identities verified in the immutable SDRAM map probe.
 set sdram_clock_source [get_pins {ic|ram|read_data[0]|clk}]
@@ -26,7 +15,7 @@ create_generated_clock -name spectrumdeck_sdram -source $sdram_clock_source -inv
 # Quartus Lite SDC 1.5 requires explicit generated-clock family patterns.
 set_clock_groups -asynchronous \
  -group {bridge_spiclk} \
- -group {clk_74a ic|mp1|* core_top:ic|ce_7mp core_top:ic|pix_clk core_top:ic|pix_clk_90 spectrumdeck_sdram} \
+ -group {clk_74a ic|mp1|* spectrumdeck_sdram} \
  -group {clk_74b ic|audio_mixer|audio_pll|*}
 derive_clock_uncertainty
 
@@ -109,7 +98,7 @@ set_false_path -from {core_top:ic|ULA:ULA|*} -to {core_top:ic|osdram:osdram|*}
 # is immutable until acknowledgement returns through three source-clock edges.
 # 20 ns max delay (including TimeQuest clock latency terms) is conservative
 # against the >=5 receiving-edge window. Review actual skew at fitted sign-off.
-foreach prefix {ic|integration|transport|command_link|request_box ic|integration|transport|command_link|receipt_box ic|integration|transport|result_link|completed ic|integration|transport|result_link|release_command ic|integration|transport|drain_link ic|integration|pad|transfer ic|integration_updates|updates ic|audio_mixer|control_crossing|settings ic|u_savestate|u_wr_box ic|u_savestate|u_rd_box} {
+foreach prefix {ic|integration|transport|command_link|request_box ic|integration|transport|command_link|receipt_box ic|integration|transport|result_link|completed ic|integration|transport|result_link|release_command ic|integration|transport|drain_link ic|integration|pad|transfer ic|integration_updates|updates ic|audio_mixer|control_crossing|settings ic|u_savestate|u_wr_box ic|u_savestate|u_rd_box ic|u_video_fx_cdc ic|u_docked_cdc} {
     set held [get_registers "$prefix|held_data*" ]
     set captured [get_registers "$prefix|dst_data*" ]
     set req [get_registers "$prefix|request_toggle" ]

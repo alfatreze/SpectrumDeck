@@ -26,6 +26,7 @@ module tb_supervisor_apf_system;
 
     wire        dataslot_allcomplete;
     wire        osnotify_inmenu;
+    wire        osnotify_docked;
 
     reg  [31:0] cont1_key = 32'h0000_0000;
     wire [15:0] cont1_key_s;
@@ -518,6 +519,7 @@ module tb_supervisor_apf_system;
         .savestate_size(32'h0),
         .savestate_maxloadsize(32'h0),
         .osnotify_inmenu(osnotify_inmenu),
+        .osnotify_docked(osnotify_docked),
         .savestate_start(),
         .savestate_start_ack(1'b0),
         .savestate_start_busy(1'b0),

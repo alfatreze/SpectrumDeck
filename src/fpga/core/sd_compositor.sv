@@ -38,8 +38,8 @@ module sd_compositor (
     reg        scan_mask_d1, scan_valid_d1;
     reg [7:0]  scan_pix_idx_d1;
     reg [1:0]  mode_d1;
-    reg        de_d1;
-    reg [23:0] guest_rgb_d1;
+    reg        de_pre, de_d1;
+    reg [23:0] guest_rgb_pre, guest_rgb_d1;
 
     wire [7:0]  scrim_r   = {2'b00, guest_rgb_d1[23:18]} + {4'b0000, guest_rgb_d1[23:20]};
     wire [7:0]  scrim_g   = {2'b00, guest_rgb_d1[15:10]} + {4'b0000, guest_rgb_d1[15:12]};
@@ -52,17 +52,21 @@ module sd_compositor (
             scan_valid_d1   <= 1'b0;
             scan_pix_idx_d1 <= 8'd0;
             mode_d1         <= 2'd0;
+            de_pre          <= 1'b0;
             de_d1           <= 1'b0;
+            guest_rgb_pre   <= 24'd0;
             guest_rgb_d1    <= 24'd0;
             comp_rgb        <= 24'd0;
         end else begin
-            // Match the 1-cycle synchronous M10K read of pal_rgb_r
+            // Match the 2-cycle latency of scanout (1 cycle) + pal_rgb_r M10K lookup (1 cycle)
             scan_mask_d1    <= scan_mask;
             scan_valid_d1   <= scan_valid;
             scan_pix_idx_d1 <= scan_pix_idx;
             mode_d1         <= committed_mode;
-            de_d1           <= de;
-            guest_rgb_d1    <= guest_rgb;
+            de_pre          <= de;
+            de_d1           <= de_pre;
+            guest_rgb_pre   <= guest_rgb;
+            guest_rgb_d1    <= guest_rgb_pre;
 
             if (!de_d1) begin
                 comp_rgb <= 24'd0;

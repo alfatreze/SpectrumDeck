@@ -557,18 +557,43 @@ int main(int argc, char **argv) {
     assert(!sd_shell_step_live(&sh, 0u, 4475u, &gout));
     assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 4480u, &gout));
     assert(sh.save.data.global.video_fx == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4482u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 4483u, &gout));
+    assert(sh.save.data.global.video_fx == 15u && sh.pending_settings_apply);
+    assert(!sd_shell_step_live(&sh, 0u, 4484u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4484u, &gout));
+    assert(sh.save.data.global.video_fx == 0u);
     assert(!sd_shell_step_live(&sh, 0u, 4485u, &gout));
 
-    /* Live Audio FX cycling from GAME tab (row 4) */
+    /* Live Audio FX cycling from GAME tab (row 4) + X cycles Audio FX Level (Boost -> Ultra -> Normal -> Boost) */
     assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4490u, &gout));
     assert(sh.tray_sel == 4u);
+    assert(sh.save.data.global.audio_fx_level == SD_AUDIO_FX_LVL_BOOST);
     assert(!sd_shell_step_live(&sh, 0u, 4495u, &gout));
     assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4500u, &gout));
     assert(sh.save.data.global.audio_fx == 1u && sh.pending_settings_apply);
-    assert(!sd_shell_step_live(&sh, 0u, 4505u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 4510u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4502u, &gout));
+    sh.pending_settings_apply = false;
+    assert(!sd_shell_step_live(&sh, SD_BTN_X, 4504u, &gout));
+    assert(sh.save.data.global.audio_fx_level == SD_AUDIO_FX_LVL_ULTRA && sh.pending_settings_apply);
+    assert(!sd_shell_step_live(&sh, 0u, 4506u, &gout));
+    sh.pending_settings_apply = false;
+    assert(!sd_shell_step_live(&sh, SD_BTN_X, 4508u, &gout));
+    assert(sh.save.data.global.audio_fx_level == SD_AUDIO_FX_LVL_NORMAL && sh.pending_settings_apply);
+    assert(!sd_shell_step_live(&sh, 0u, 4510u, &gout));
+    sh.pending_settings_apply = false;
+    assert(!sd_shell_step_live(&sh, SD_BTN_X, 4512u, &gout));
+    assert(sh.save.data.global.audio_fx_level == SD_AUDIO_FX_LVL_BOOST && sh.pending_settings_apply);
+    assert(!sd_shell_step_live(&sh, 0u, 4514u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 4516u, &gout));
     assert(sh.save.data.global.audio_fx == 0u);
-    assert(!sd_shell_step_live(&sh, 0u, 4515u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4517u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 4517u, &gout));
+    assert(sh.save.data.global.audio_fx == 13u && sh.pending_settings_apply);
+    assert(!sd_shell_step_live(&sh, 0u, 4518u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4518u, &gout));
+    assert(sh.save.data.global.audio_fx == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4519u, &gout));
 
     /* Open Core Settings (row 5) -> toggle Border Mode -> verify pending_settings_apply -> Return to Tray */
     assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4520u, &gout));
@@ -754,24 +779,42 @@ int main(int argc, char **argv) {
         assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN));
         assert(!sd_shell_step_buttons(&sh2, 0u));
     }
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_LEFT)); /* Row 7: Audio FX wraps 0 -> Pocket Spk (13) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.save.data.global.audio_fx == 13u);
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 7: Audio FX wraps 13 -> Off (0) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.save.data.global.audio_fx == 0u);
     assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 7: Audio FX -> Warm (1) */
     assert(!sd_shell_step_buttons(&sh2, 0u));
     assert(sh2.save.data.global.audio_fx == 1u);
-    assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN)); /* Row 8: ULA+ Palette */
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN)); /* Row 8: Audio FX Level */
     assert(!sd_shell_step_buttons(&sh2, 0u));
-    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 8: ULA+ Palette -> Off (1) */
+    assert(sh2.save.data.global.audio_fx_level == SD_AUDIO_FX_LVL_BOOST);
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 8: Audio FX Level -> Ultra (2) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.save.data.global.audio_fx_level == SD_AUDIO_FX_LVL_ULTRA);
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN)); /* Row 9: ULA+ Palette */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 9: ULA+ Palette -> Off (1) */
     assert(!sd_shell_step_buttons(&sh2, 0u));
     assert(sh2.save.data.global.ula_plus == 1u);
-    assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN)); /* Row 9: Screen FX */
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN)); /* Row 10: Screen FX */
     assert(!sd_shell_step_buttons(&sh2, 0u));
-    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 9: Screen FX -> Soft (1) */
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_LEFT)); /* Row 10: Screen FX wraps 0 -> Adaptive CRT 2x (15) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.save.data.global.video_fx == 15u);
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 10: Screen FX wraps 15 -> Off (0) */
+    assert(!sd_shell_step_buttons(&sh2, 0u));
+    assert(sh2.save.data.global.video_fx == 0u);
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 10: Screen FX -> Soft CRT (1) */
     assert(!sd_shell_step_buttons(&sh2, 0u));
     assert(sh2.save.data.global.video_fx == 1u);
     for (int i = 0; i < 2; i++) {
         assert(!sd_shell_step_buttons(&sh2, SD_BTN_DOWN));
         assert(!sd_shell_step_buttons(&sh2, 0u));
     }
-    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 11: default_preset -> Sinclair 1 */
+    assert(!sd_shell_step_buttons(&sh2, SD_BTN_RIGHT)); /* Row 12: default_preset -> Sinclair 1 */
     assert(!sd_shell_step_buttons(&sh2, 0u));
     assert(sh2.save.data.global.default_preset == SD_PRESET_SINCLAIR_1);
     assert(!sd_shell_step_buttons(&sh2, SD_BTN_B));
@@ -815,10 +858,12 @@ int main(int argc, char **argv) {
     assert(sd_shell_init(&sh3, &ops, &hw, &plat, 0u));
     assert(sh3.save.last_status == SD_SAVE_OK && sh3.save.data.global.default_preset == SD_PRESET_SINCLAIR_1);
     assert(sh3.save.data.global.audio_fx == 1u);
+    assert(sh3.save.data.global.audio_fx_level == 2u);
     assert(sh3.save.data.global.ula_plus == 1u);
     assert(sh3.save.data.global.video_fx == 1u);
     assert(sd_shell_effective_settings(&sh3, NULL).fast_tape == 0u);
     assert(sd_shell_effective_settings(&sh3, NULL).audio_fx == 1u);
+    assert(sd_shell_effective_settings(&sh3, NULL).audio_fx_level == 2u);
     assert(sd_shell_effective_settings(&sh3, NULL).ula_plus == 1u);
     assert(sd_shell_effective_settings(&sh3, NULL).video_fx == 1u);
     sh3.sel_release.format = SD_FMT_TZX;
@@ -867,23 +912,26 @@ int main(int argc, char **argv) {
     assert(!sd_shell_step_live(&sh4, SD_BTN_L, 8192u, &gout));
     assert(sh4.vm.current == SD_VIEW_NONE && hw.committed_mode == SD_GFX_MODE_GUEST);
 
-    /* Verify high audio_fx modes (e.g. 12 = 8-Bit Crush) persist in global & ovr_bits2[7:4] */
+    /* Verify max audio_fx (13 = Pocket Spk) & max video_fx (15 = Adaptive CRT 2x) persist in global & ovr_bits2[7:4] */
     sd_shell sh5;
     memset(&hw, 0, sizeof(hw));
     assert(sd_shell_init(&sh5, &ops, &hw, &plat, 0u));
-    sh5.save.data.global.audio_fx = 11u; /* Slapback */
+    sh5.save.data.global.audio_fx = 13u; /* Pocket Spk */
+    sh5.save.data.global.video_fx = 15u; /* Adaptive CRT 2x */
     sd_release_profile *p5 = sd_save_find_or_create_profile(&sh5.save.data, sh5.active_game_id);
     assert(p5 != NULL);
-    sd_save_set_audio_fx_ovr(p5, true, 12u); /* 8-Bit Crush */
+    sd_save_set_audio_fx_ovr(p5, true, 13u); /* Pocket Spk */
     assert(sd_save_commit(&sh5.save) == SD_SAVE_OK);
     sd_shell sh6;
     memset(&hw, 0, sizeof(hw));
     assert(sd_shell_init(&sh6, &ops, &hw, &plat, 0u));
-    assert(sh6.save.data.global.audio_fx == 11u);
-    assert(sd_shell_effective_settings(&sh6, NULL).audio_fx == 11u);
+    assert(sh6.save.data.global.audio_fx == 13u);
+    assert(sh6.save.data.global.video_fx == 15u);
+    assert(sd_shell_effective_settings(&sh6, NULL).audio_fx == 13u);
+    assert(sd_shell_effective_settings(&sh6, NULL).video_fx == 15u);
     uint8_t ovr_fx = 0u;
     assert(sd_save_get_audio_fx_ovr(sd_save_find_profile(&sh6.save.data, sh5.active_game_id), &ovr_fx));
-    assert(ovr_fx == 12u);
+    assert(ovr_fx == 13u);
 
     /* Controls X Reset to Default with per-game CTL1 scheme & radial actions */
     memset(g_mock_bram, 0, sizeof(g_mock_bram));

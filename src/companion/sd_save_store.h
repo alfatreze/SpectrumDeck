@@ -54,8 +54,15 @@ enum {
     SD_ESC_START_SELECT_ONLY = 1u,
     SD_ESC_SELECT_600 = 1u,
     SD_ESC_L_START_300 = 2u,
-    SD_AUDIO_FX_COUNT = 13u,
-    SD_VIDEO_FX_COUNT = 8u
+    SD_AUDIO_FX_COUNT = 14u,
+    SD_VIDEO_FX_COUNT = 16u
+};
+
+enum {
+    SD_AUDIO_FX_LVL_NORMAL = 0u,
+    SD_AUDIO_FX_LVL_BOOST  = 1u,
+    SD_AUDIO_FX_LVL_ULTRA  = 2u,
+    SD_AUDIO_FX_LVL_COUNT  = 3u
 };
 
 enum {
@@ -92,7 +99,8 @@ typedef struct {
     uint8_t video_fx;
     uint8_t vkb_shortcut;
     uint8_t wheel_shortcut;
-    uint8_t reserved[2];
+    uint8_t audio_fx_level;
+    uint8_t reserved[1];
 } sd_global_settings;
 
 typedef struct {

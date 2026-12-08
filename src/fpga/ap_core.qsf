@@ -838,7 +838,6 @@ set_global_assignment -name SYSTEMVERILOG_FILE core/snap_loader.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/sdram.sv
 set_global_assignment -name SYSTEMVERILOG_FILE core/saa1099.sv
 set_global_assignment -name VERILOG_FILE core/gs.v
-set_global_assignment -name QIP_FILE core/jt12/jt03.qip
 set_global_assignment -name QIP_FILE core/T80/T80.qip
 set_global_assignment -name QIP_FILE apf/apf.qip
 set_global_assignment -name SYSTEMVERILOG_FILE core/core_top.sv

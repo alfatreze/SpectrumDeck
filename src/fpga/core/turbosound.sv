@@ -63,10 +63,17 @@ always_ff @(posedge CLK) begin
 end
 
 
-// AY1 selected by default
+reg ce_div = 1'b0;
+wire ce_psg = CE & ce_div;
+always_ff @(posedge CLK) begin
+	if (RESET_s)
+		ce_div <= 1'b0;
+	else if (CE)
+		ce_div <= ~ce_div;
+end
+
+// AY1 selected by default (standard dual-AY/YM2149 TurboSound; 2x YM2149 @ CE/2 = 1.75 MHz)
 reg ay_select = 1;
-reg stat_sel  = 1;
-reg fm_ena    = 0;
 reg ym_wr     = 0;
 reg ym_bc     = 0;
 reg [7:0] ym_di;
@@ -77,8 +84,6 @@ always_ff @(posedge CLK or posedge RESET_s) begin
 
 	if (RESET_s) begin
 		ay_select <= 1;
-		stat_sel  <= 1;
-		fm_ena    <= 0;
 		ym_acc    <= 0;
 		ym_wr     <= 0;
 		ym_bc     <= 0;
@@ -88,15 +93,13 @@ always_ff @(posedge CLK or posedge RESET_s) begin
 		ym_wr <= 0;
 		old_BDIR <= BDIR_s;
 		if (~old_BDIR & BDIR_s) begin
-			if(BC_s & &DI_s[7:3]) begin
-				ay_select <=  DI_s[0];
-				stat_sel  <=  DI_s[1];
-				fm_ena    <= ~DI_s[2];
+			if (BC_s & &DI_s[7:3]) begin
+				ay_select <= DI_s[0];
 				ym_acc    <= 0;
 			end
-			else if(BC_s) begin
-				ym_acc <= !DI_s[7:4] || fm_ena;
-				ym_wr  <= !DI_s[7:4] || fm_ena;
+			else if (BC_s) begin
+				ym_acc <= !DI_s[7:4];
+				ym_wr  <= !DI_s[7:4];
 			end
 			else begin
 				ym_wr <= ym_acc;
@@ -107,65 +110,66 @@ always_ff @(posedge CLK or posedge RESET_s) begin
 	end
 end
 
-wire  [7:0] psg_ch_a_0;
-wire  [7:0] psg_ch_b_0;
-wire  [7:0] psg_ch_c_0;
-wire [15:0] opn_0;
-wire  [7:0] DO_0;
+wire [7:0] psg_ch_a_0;
+wire [7:0] psg_ch_b_0;
+wire [7:0] psg_ch_c_0;
+wire [7:0] DO_0;
 
-jt03 ym2203_0
+YM2149 ym2149_0
 (
-	.rst(RESET_s),
-	.clk(CLK),
-	.cen(CE),
-	.din(ym_di),
-	.addr(ym_wr ? ~ym_bc : (BDIR_s ? ~BC_s : stat_sel)),
-	.cs_n(ay_select),
-	.wr_n(~ym_wr),
-	.dout(DO_0),
-
-	.psg_type(PSG_TYPE),
-	.psg_A(psg_ch_a_0),
-	.psg_B(psg_ch_b_0),
-	.psg_C(psg_ch_c_0),
-
-	.fm_snd(opn_0)
+	.CLK(CLK),
+	.CE(ce_psg),
+	.RESET(RESET_s),
+	.BDIR(ym_wr & ~ay_select),
+	.BC(ym_wr ? ym_bc : 1'b1),
+	.DI(ym_di),
+	.DO(DO_0),
+	.CHANNEL_A(psg_ch_a_0),
+	.CHANNEL_B(psg_ch_b_0),
+	.CHANNEL_C(psg_ch_c_0),
+	.SEL(1'b0),
+	.MODE(PSG_TYPE),
+	.ACTIVE(),
+	.IOA_in(8'hFF),
+	.IOA_out(),
+	.IOB_in(8'hFF),
+	.IOB_out()
 );
 
-wire  [7:0] psg_ch_a_1;
-wire  [7:0] psg_ch_b_1;
-wire  [7:0] psg_ch_c_1;
-wire [15:0] opn_1;
-wire  [7:0] DO_1;
+wire [7:0] psg_ch_a_1;
+wire [7:0] psg_ch_b_1;
+wire [7:0] psg_ch_c_1;
+wire [7:0] DO_1;
 
-jt03 ym2203_1
+YM2149 ym2149_1
 (
-	.rst(RESET_s),
-	.clk(CLK),
-	.cen(CE),
-	.din(ym_di),
-	.addr(ym_wr ? ~ym_bc : (BDIR_s ? ~BC_s : stat_sel)),
-	.cs_n(~ay_select),
-	.wr_n(~ym_wr),
-	.dout(DO_1),
-
-	.psg_type(PSG_TYPE),
-	.psg_A(psg_ch_a_1),
-	.psg_B(psg_ch_b_1),
-	.psg_C(psg_ch_c_1),
-
-	.fm_snd(opn_1)
+	.CLK(CLK),
+	.CE(ce_psg),
+	.RESET(RESET_s),
+	.BDIR(ym_wr & ay_select),
+	.BC(ym_wr ? ym_bc : 1'b1),
+	.DI(ym_di),
+	.DO(DO_1),
+	.CHANNEL_A(psg_ch_a_1),
+	.CHANNEL_B(psg_ch_b_1),
+	.CHANNEL_C(psg_ch_c_1),
+	.SEL(1'b0),
+	.MODE(PSG_TYPE),
+	.ACTIVE(),
+	.IOA_in(8'hFF),
+	.IOA_out(),
+	.IOB_in(8'hFF),
+	.IOB_out()
 );
 
 assign DO = ay_select ? DO_1 : DO_0;
 
 reg  [8:0] sum_ch_a,sum_ch_b,sum_ch_c;
 reg [10:0] psg_l,psg_r;
-reg signed [11:0] opn_s;
 reg [11:0] ch_l, ch_r;
 
-wire signed [12:0] mix_l = fm_ena ? ($signed({opn_s[11], opn_s}) + $signed({2'b00, psg_l})) : $signed({2'b00, psg_l});
-wire signed [12:0] mix_r = fm_ena ? ($signed({opn_s[11], opn_s}) + $signed({2'b00, psg_r})) : $signed({2'b00, psg_r});
+wire signed [12:0] mix_l = $signed({2'b00, psg_l});
+wire signed [12:0] mix_r = $signed({2'b00, psg_r});
 
 always @(posedge CLK) begin
 
@@ -175,7 +179,6 @@ always @(posedge CLK) begin
 
 	psg_l <= {1'b0, sum_ch_a, 1'd0} + {2'b00, PSG_MIX ? sum_ch_c : sum_ch_b};
 	psg_r <= {1'b0, PSG_MIX ? sum_ch_b : sum_ch_c, 1'd0} + {2'b00, PSG_MIX ? sum_ch_c : sum_ch_b};
-	opn_s <= {{2{opn_0[15]}}, opn_0[15:6]} + {{2{opn_1[15]}}, opn_1[15:6]};
 
 	ch_l <= ~ENABLE ? 12'd0 :
 	        (!mix_l[12] & mix_l[11])  ? 12'h7FF :

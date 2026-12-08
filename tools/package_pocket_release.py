@@ -38,7 +38,7 @@ SHORTNAME = "SpectrumDeck"
 CORE_DIR_NAME = f"{AUTHOR}.{SHORTNAME}"
 PLATFORM_ID = "spectrumdeck"
 DEFAULT_VERSION = "1.0.0"
-DEFAULT_DATE = "2026-12-07"
+DEFAULT_DATE = "2026-12-08"
 
 
 def load_font(path: str, size: int, index: int = 0) -> ImageFont.FreeTypeFont:
@@ -283,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
         "",
         "* 320x288 Cover-Art Library, Action Tray, Virtual Keyboard & Per-Game Settings",
         "* Multi-Tape Swap, Hardware Save States / Memories & Sleep/Wake support",
-        "* 13-Mode Audio FX (Stereo/TurboSound/PSG), ULA+ 64-color palette & 48K/128K/+2A/+3/Pentagon",
+        "* 16 Screen FX (2x Scalers/CRT/PAL/Phosphor) & 14 Audio FX (x3 Strengths, Pocket Spk), ULA+ & 48K/128K/+2A/+3/Pentagon",
         "* Supports TAP / TZX / Z80 / SNA with non-blocking boot.rom recovery",
         "* Durable dual-gen A/B controls & per-game overrides saved to controls.sav",
     ]

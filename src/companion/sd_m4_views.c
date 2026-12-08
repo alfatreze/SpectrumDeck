@@ -427,7 +427,7 @@ static void tray_render(void *ctx, uint32_t dirty) {
     const char *hint = "A Select   L/R Tab   B Resume";
     if (sh->tray_tab == 0u) {
         if (has_swap && sh->tray_sel == 2u) {
-            hint = "A Swap  Left/Right Side  L/R Tab";
+            hint = "A Swap  X Play/Pause  L/R Tab";
         } else if (sh->tray_sel == fx_base || sh->tray_sel == (uint8_t)(fx_base + 1u)) {
             hint = "Left/Right Change  L/R Tab  B Back";
         }
@@ -495,6 +495,13 @@ static bool tray_input(void *ctx, uint32_t btn) {
         }
     }
     if (btn & SD_BTN_B) {
+        sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
+        sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
+        sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);
+        return true;
+    }
+    if (sh->tray_tab == 0u && has_swap && sh->tray_sel == 2u && (btn & SD_BTN_X)) {
+        sh->pending_fkey = 0x00001u;
         sd_router_set_owner(&sh->router, SD_OWNER_GUEST);
         sd_vw_switch(&sh->vm, SD_VIEW_NONE, sh, false);
         sd_gfx_set_mode(&sh->gfx, SD_GFX_MODE_GUEST, 50000u);

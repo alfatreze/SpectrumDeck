@@ -697,19 +697,33 @@ int main(int argc, char **argv) {
     assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.tray_tab == 1u);
     assert(!sd_shell_step_live(&sh, 0u, 5395u, &gout));
 
-    /* Switch back to GAME tab -> Return to Library (row 6) -> Confirm Stop -> Library */
+    /* Switch back to GAME tab -> X on Swap Tape (row 2) sends Play/Pause -> re-open -> Return to Library (row 6) */
     assert(!sd_shell_step_live(&sh, SD_BTN_R, 5400u, &gout));
     assert(sh.tray_tab == 0u && sh.tray_sel == 0u);
     assert(!sd_shell_step_live(&sh, 0u, 5405u, &gout));
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 2; i++) {
         assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5410u + (uint32_t)(i * 20), &gout));
         assert(!sd_shell_step_live(&sh, 0u, 5420u + (uint32_t)(i * 20), &gout));
     }
+    assert(sh.tray_sel == 2u);
+    assert(!sd_shell_step_live(&sh, SD_BTN_X, 5450u, &gout));
+    assert(sh.pending_fkey == 0x00001u && sh.vm.current == SD_VIEW_NONE &&
+           sh.router.owner == SD_OWNER_GUEST && hw.committed_mode == SD_GFX_MODE_GUEST);
+    sh.pending_fkey = 0u;
+    assert(!sd_shell_step_live(&sh, 0u, 5455u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_START | SD_BTN_SELECT, 5460u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_START | SD_BTN_SELECT, 5780u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.tray_tab == 0u && sh.tray_sel == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 5790u, &gout));
+    for (int i = 0; i < 6; i++) {
+        assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5800u + (uint32_t)(i * 20), &gout));
+        assert(!sd_shell_step_live(&sh, 0u, 5810u + (uint32_t)(i * 20), &gout));
+    }
     assert(sh.tray_sel == 6u);
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 5530u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 5920u, &gout));
     assert(sh.vm.current == SD_VIEW_CONFIRM_STOP);
-    assert(!sd_shell_step_live(&sh, 0u, 5535u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 5540u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 5925u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 5930u, &gout));
     assert(sh.pending_stop_to_library && !sh.guest_running && sh.vm.current == SD_VIEW_LIBRARY);
     assert(hw.err == 0u && hw.front_write_fault == 0u);
 

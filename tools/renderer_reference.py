@@ -76,7 +76,7 @@ UI_FIXED_STRINGS = [
     ('tamzen-12-regular.bin', 'Return to Library', 210),
     ('tamzen-12-regular.bin', 'A Select   B Resume', 212),
     ('tamzen-12-regular.bin', 'A Select   L/R Tab   B Resume', 236),
-    ('tamzen-12-regular.bin', 'A Swap  Left/Right Side  L/R Tab', 236),
+    ('tamzen-12-regular.bin', 'A Swap  X Play/Pause  L/R Tab', 236),
     ('tamzen-12-regular.bin', 'Left/Right Change  L/R Tab  B Back', 236),
     ('tamzen-12-bold.bin', 'ZX KEYBOARD', 96),
     ('tamzen-12-regular.bin', 'A Key   X Caps   Y Sym   B Tray', 236),

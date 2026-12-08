@@ -159,6 +159,7 @@ module sd_video_fx (
     (* ramstyle = "M10K, no_rw_check" *) reg [24:0] ring3 [0:511];
 
 `ifndef SYNTHESIS
+// synthesis translate_off
     integer ring_i;
     initial begin
         for (ring_i = 0; ring_i < 512; ring_i = ring_i + 1) begin
@@ -168,6 +169,7 @@ module sd_video_fx (
             ring3[ring_i] = 25'd0;
         end
     end
+// synthesis translate_on
 `endif
 
     /* verilator lint_off PROCASSINIT */
@@ -385,6 +387,7 @@ module sd_video_fx (
     reg [23:0] vb_tap [0:6];
 
 `ifndef SYNTHESIS
+// synthesis translate_off
     integer si;
     initial begin
         for (si = 0; si < 7; si = si + 1) begin
@@ -394,6 +397,7 @@ module sd_video_fx (
             vb_tap[si] = 24'd0;
         end
     end
+// synthesis translate_on
 `endif
 
     wire [1:0] row_mid_bank = out_row_idx[1:0];
@@ -675,6 +679,7 @@ module sd_video_fx (
     (* ramstyle = "M10K, no_rw_check" *) reg [9:0] tfb_b2 [0:16383];
 
 `ifndef SYNTHESIS
+// synthesis translate_off
     integer tfb_i;
     initial begin
         for (tfb_i = 0; tfb_i < 16384; tfb_i = tfb_i + 1) begin
@@ -683,6 +688,7 @@ module sd_video_fx (
             tfb_b2[tfb_i] = 10'd0;
         end
     end
+// synthesis translate_on
 `endif
 
     /* verilator lint_off PROCASSINIT */
@@ -787,12 +793,14 @@ module sd_video_fx (
     // 1-line PAL Chroma Delay RAM (512 x 16b M10K)
     (* ramstyle = "M10K, no_rw_check" *) reg [15:0] pal_uv_ram [0:511];
 `ifndef SYNTHESIS
+// synthesis translate_off
     integer pali;
     initial begin
         for (pali = 0; pali < 512; pali = pali + 1) begin
             pal_uv_ram[pali] = 16'd0;
         end
     end
+// synthesis translate_on
 `endif
 
     /* verilator lint_off PROCASSINIT */

@@ -63,12 +63,14 @@ module sd_audio_fx (
     reg signed [15:0] ram_rdata;
 
 `ifndef SYNTHESIS
+// synthesis translate_off
     integer init_i;
     initial begin
         for (init_i = 0; init_i < 4096; init_i = init_i + 1) begin
             delay_ram[init_i] = 16'sd0;
         end
     end
+// synthesis translate_on
 `endif
 
     always @(posedge clk) begin

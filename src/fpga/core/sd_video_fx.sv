@@ -194,10 +194,11 @@ module sd_video_fx (
     reg [11:0] meas_line_28   = 12'd1824;
     /* verilator lint_on PROCASSINIT */
 
-    wire vbl_rise_in = in_vbl_s && !in_vbl_s_prev;
-    wire vs_rise_in  = in_vs_s  && !in_vs_s_prev;
-    wire hs_rise_in  = in_hs_s  && !in_hs_s_prev;
-    wire de_fall_in  = !in_de_s && in_de_s_prev;
+    wire vbl_rise_in    = in_vbl_s && !in_vbl_s_prev;
+    wire vs_rise_in     = in_vs_s  && !in_vs_s_prev;
+    wire hs_rise_in     = in_hs_s  && !in_hs_s_prev;
+    wire de_fall_in     = !in_de_s && in_de_s_prev;
+    wire [8:0] lines_done_now = in_lines_done + {8'd0, de_fall_in};
 
     always @(posedge clk_56) begin
         if (ring_we) begin
@@ -308,8 +309,8 @@ module sd_video_fx (
             if (vbl_rise_in) begin
                 wr_row <= 2'd0;
                 wr_x   <= 9'd0;
-                if (in_lines_done >= 9'd16) begin
-                    active_h_in <= in_lines_done;
+                if (lines_done_now >= 9'd16) begin
+                    active_h_in <= lines_done_now;
                     have_meas_h <= 1'b1;
                 end else if (!have_meas_h) begin
                     active_h_in <= lib_mode ? 9'd288 : (border_off ? 9'd192 : 9'd240);
@@ -319,7 +320,7 @@ module sd_video_fx (
                 if (geom_prev != {lib_mode_frame, border_off_frame}) begin
                     geom_prev   <= {lib_mode_frame, border_off_frame};
                     have_meas_h <= 1'b0;
-                    active_w_in <= border_off_frame ? 9'd256 : 9'd320;
+                    active_w_in <= (!lib_mode_frame && border_off_frame) ? 9'd256 : 9'd320;
                     active_h_in <= lib_mode_frame ? 9'd288 : (border_off_frame ? 9'd192 : 9'd240);
                 end
             end

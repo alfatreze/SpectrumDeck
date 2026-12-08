@@ -258,6 +258,9 @@ module tb_sd_video_fx;
         end
     endfunction
 
+    reg coincident_vbl = 1'b0;
+    reg vbl_on_de_fall = 1'b0;
+
     task drive_line(input integer w, input integer total_px, input integer y, input integer pid, input integer is_active);
         integer px;
         reg [24:0] px_pair;
@@ -274,6 +277,9 @@ module tb_sd_video_fx;
                     in_de    <= 1'b0;
                     rgb_in   <= 24'd0;
                     in_paper <= 1'b0;
+                    if (vbl_on_de_fall && px == w) begin
+                        in_vbl <= 1'b1;
+                    end
                 end
                 in_hs <= (px >= (w + 38) && px < (w + 70));
             end
@@ -303,8 +309,10 @@ module tb_sd_video_fx;
             end
 
             for (y = 0; y < h; y = y + 1) begin
+                vbl_on_de_fall = coincident_vbl && (y == (h - 1));
                 drive_line(w, total_px, y, pid, 1);
             end
+            vbl_on_de_fall = 1'b0;
 
             // Tail lines for 2-line pipeline drain before next frame vbl
             in_vbl <= 1'b1;
@@ -562,6 +570,16 @@ module tb_sd_video_fx;
         end
         if (cap_fb[0] !== 24'h123456) begin
             $fatal(1, "LIB_MODE BYPASS FAIL: got %h != 123456", cap_fb[0]);
+        end
+
+        // Exact ULA condition: in_vbl rises on the same pixel tick in_de falls on the last line
+        coincident_vbl = 1'b1;
+        drive_frame(320, h_sim, 0, 0);
+        drive_frame(320, h_sim, 0, 1);
+        coincident_vbl = 1'b0;
+        if (cap_y !== h_sim || out_slot_idx !== 11'd2 || out_scale_2x !== 1'b0) begin
+            $fatal(1, "COINCIDENT VBL LINE COUNT FAIL: cap_y=%0d expect=%0d slot=%0d 2x=%b",
+                   cap_y, h_sim, out_slot_idx, out_scale_2x);
         end
 
         $display("VIDEO_FX_SIM PASS: modes=0..15 lines=%0d kb014=ok kb239=ok bayer_rgb565=ok", total_checked_lines);

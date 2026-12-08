@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BITSTREAM = ROOT / "build" / "core.rbf_r"
 DEFAULT_TEMPLATE_CORE = ROOT / "dist" / "Cores" / "dave18.ZXSpectrum"
 DEFAULT_TAU_ICON = ROOT / "dist" / "Cores" / "alfatreze.SpectrumDeck" / "icon.bin"
+DEFAULT_PLATFORM_ARTWORK = ROOT / "assets" / "platform-artwork.png"
 
 BANNER_W = 521
 BANNER_H = 165
@@ -55,6 +56,22 @@ def encode_pocket_bin(img: Image.Image) -> bytes:
         for y in range(h):
             out[(row_out * h + y) * 2] = px[x, y]
     return bytes(out)
+
+
+def load_platform_banner(artwork_path: Path = DEFAULT_PLATFORM_ARTWORK) -> Image.Image:
+    """Load custom 521x165 monochrome platform artwork when present, falling back to procedural banner."""
+    if not artwork_path.is_file():
+        return render_platform_banner()
+    with Image.open(artwork_path) as src:
+        if "A" in src.getbands():
+            rgba = src.convert("RGBA")
+            bg = Image.new("RGBA", rgba.size, (0, 0, 0, 255))
+            img = Image.alpha_composite(bg, rgba).convert("RGB")
+        else:
+            img = src.convert("RGB")
+        if img.size != (BANNER_W, BANNER_H):
+            img = img.resize((BANNER_W, BANNER_H), Image.Resampling.LANCZOS)
+        return img.convert("L")
 
 
 def decode_pocket_bin(raw: bytes, width: int, height: int) -> Image.Image:
@@ -283,7 +300,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     (plat_dir / f"{PLATFORM_ID}.json").write_text(json.dumps(platform_json, indent=4) + "\n")
 
-    banner_img = render_platform_banner()
+    banner_img = load_platform_banner()
     banner_bytes = encode_pocket_bin(banner_img)
     (plat_img_dir / f"{PLATFORM_ID}.bin").write_bytes(banner_bytes)
 

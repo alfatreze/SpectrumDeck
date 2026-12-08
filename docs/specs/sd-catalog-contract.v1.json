@@ -76,8 +76,8 @@
     "index": {
       "magic": "SDEKIDX1",
       "major": 1,
-      "acceptedMinors": [0, 1],
-      "recommendedMinor": 1,
+      "acceptedMinors": [0, 1, 2],
+      "recommendedMinor": 2,
       "futureMinorForwardCompat": true,
       "headerBytes": 64,
       "gameRecordMinStride": 64,
@@ -89,6 +89,71 @@
         "requiredMinMinor": 1,
         "azJumpEntries": 27,
         "collectionNameEntries": 32
+      },
+      "ctlTrailer": {
+        "magic": "CTL1",
+        "headerBytes": 16,
+        "entryBytes": 256,
+        "version": 1,
+        "headerFlagBit": 2,
+        "requiredMinMinor": 2,
+        "maxSchemes": 2,
+        "schemeNameBytes": 12,
+        "schemeButtons": 10,
+        "layerBinds": 4,
+        "macroMaxSteps": 4,
+        "radialMaxSlots": 8,
+        "radialLabelBytes": 8,
+        "bindingBytes": 4,
+        "reservedTailBytes": 16,
+        "layout": {
+          "gameIndex": { "offset": 0, "type": "u32" },
+          "schemeCount": { "offset": 4, "type": "u8", "range": [1, 2] },
+          "defaultScheme": { "offset": 5, "type": "u8" },
+          "radialCount": { "offset": 6, "type": "u8", "range": [0, 8] },
+          "macroLen": { "offset": 7, "type": "u8", "range": [0, 4] },
+          "schemes": {
+            "offset": 8,
+            "count": 2,
+            "entryBytes": 52,
+            "fields": ["12B label", "10 x 4B bindings"]
+          },
+          "layerBinds": { "offset": 112, "count": 4, "entryBytes": 4 },
+          "macro": {
+            "offset": 128,
+            "count": 4,
+            "entryBytes": 4,
+            "fields": ["code u8 (<40)", "flags u8 (0..3)", "hold_10ms u8", "gap_10ms u8"]
+          },
+          "radial": {
+            "offset": 144,
+            "count": 8,
+            "entryBytes": 12,
+            "fields": ["4B binding", "8B label"]
+          },
+          "reserved": { "offset": 240, "bytes": 16 }
+        },
+        "bindingKinds": {
+          "none": 0,
+          "zx_key": 1,
+          "kempston": 2,
+          "layer": 3,
+          "radial": 4,
+          "macro": 5,
+          "vkb": 6
+        },
+        "presetIds": {
+          "kempston": 0,
+          "sinclair_1": 1,
+          "sinclair_2": 2,
+          "cursor": 3,
+          "qaop_space": 4
+        },
+        "controlLibrary": {
+          "dir": "assets/controls",
+          "files": ["curated-overrides.json", "zxdb-controls.v1.tsv"],
+          "role": "canonical prebuilt control library for sync tools"
+        }
       },
       "maxFileBytes": 67108864,
       "maxGames": 100000,

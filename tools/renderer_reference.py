@@ -91,7 +91,8 @@ UI_FIXED_STRINGS = [
     ('tamzen-12-bold.bin', '< L + Select >', 182),
     ('tamzen-12-bold.bin', '< R + Select >', 182),
     ('tamzen-12-bold.bin', '< Per-Button >', 182),
-    ('tamzen-12-regular.bin', 'A Edit   Y Save   B Back', 292),
+    ('tamzen-12-regular.bin', 'A Edit  X Reset  Y Save  B Back', 292),
+    ('tamzen-12-bold.bin', 'Reset to Default', 142),
     ('tamzen-14-bold.bin', 'BIND POCKET: A', 290),
     ('tamzen-12-bold.bin', '< Virtual Keyboard >', 170),
     ('tamzen-12-bold.bin', '< Quick Wheel >', 170),
@@ -612,7 +613,7 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
         r.submit('text', x=120, baseline=ry + 14, text=fit_text(a12b if sel else a12r, v, 182),
                  font=f12b if sel else f12r, color=4 if sel else 11)
     r.submit('fill', x=14, y=260, w=292, h=1, color=10)
-    r.submit('text', x=14, baseline=276, text='A Edit   Y Save   B Back', font=f12r, color=0)
+    r.submit('text', x=14, baseline=276, text='A Edit  X Reset  Y Save  B Back', font=f12r, color=0)
     screens['m4_controls'] = _commit(r, out_dir, 'm4_controls')
 
     # 9. M4 SINGLE-BUTTON BINDING EDITOR (320x288)

@@ -95,7 +95,7 @@ fn scan_filters_formats_paths_and_protects_core_files() {
     let plan = ingest::plan_sync(&p, &h, "48k", None, false, |_| {}).unwrap();
     assert_eq!(plan.added.len(), 4);
     let done = ingest::execute_sync(&p, &h, &plan, &mut |_| {}).unwrap();
-    assert_eq!(done.index_minor, 1);
+    assert_eq!(done.index_minor, 2);
     assert_eq!(done.total_games, 4);
 
     let idx = library::decode_index(&fs::read(p.join(INDEX_REL)).unwrap()).unwrap();
@@ -389,8 +389,9 @@ fn cross_verify_rust_index_and_artwork_with_python_catalog_py() {
         String::from_utf8_lossy(&out.stderr)
     );
     let parsed: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(parsed["version"], serde_json::json!([1, 1]));
+    assert_eq!(parsed["version"], serde_json::json!([1, 2]));
     assert_eq!(parsed["games"].as_array().unwrap().len(), 3);
+    assert_eq!(parsed["controls"].as_array().unwrap().len(), 1);
     assert_eq!(parsed["artwork"]["version"], serde_json::json!([1, 1]));
     assert_eq!(parsed["artwork"]["tiles"], 3);
     assert_eq!(parsed["artwork"]["tileStride"], 9008);

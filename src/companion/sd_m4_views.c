@@ -785,6 +785,38 @@ static bool vkb_input(void *ctx, uint32_t btn) {
     return false;
 }
 
+static void apply_ctl_scheme(sd_shell *sh, sd_release_profile *prof, uint8_t si) {
+    if (!sh || !prof || !sh->has_game_ctl || sh->game_ctl.scheme_count == 0u) return;
+    if (si >= sh->game_ctl.scheme_count) si = 0u;
+    sd_save_fill_preset(0u, prof->bindings, prof->actions);
+    for (uint32_t bi = 0u; bi < SD_SAVE_MAX_BUTTONS; bi++) {
+        const sd_ctl_bind *cb = &sh->game_ctl.schemes[si].bindings[bi];
+        if (cb->kind != SD_BIND_NONE) {
+            prof->bindings[bi].kind = cb->kind;
+            prof->bindings[bi].behavior = cb->behavior;
+            prof->bindings[bi].code = cb->code;
+            prof->bindings[bi].flags = cb->flags;
+        }
+    }
+    for (uint32_t ri = 0u; ri < SD_SAVE_MAX_ACTIONS; ri++) {
+        if (ri < sh->game_ctl.radial_count && sh->game_ctl.radial[ri].bind.kind != SD_BIND_NONE) {
+            prof->actions[ri].bind.kind = sh->game_ctl.radial[ri].bind.kind;
+            prof->actions[ri].bind.behavior = sh->game_ctl.radial[ri].bind.behavior;
+            prof->actions[ri].bind.code = sh->game_ctl.radial[ri].bind.code;
+            prof->actions[ri].bind.flags = sh->game_ctl.radial[ri].bind.flags;
+            if (sh->game_ctl.radial[ri].label[0] != '\0') {
+                copy_str(prof->actions[ri].label, sizeof(prof->actions[ri].label),
+                         sh->game_ctl.radial[ri].label);
+            } else {
+                fmt_binding_text(&prof->actions[ri].bind, prof->actions[ri].label,
+                                 sizeof(prof->actions[ri].label));
+            }
+        }
+    }
+    prof->preset_id = SD_PRESET_CUSTOM;
+    sh->active_ctl_scheme = si;
+}
+
 /* ---- 4. CONTROLS & PRESETS VIEW ---- */
 static void controls_render(void *ctx, uint32_t dirty) {
     sd_shell *sh = (sd_shell *)ctx;
@@ -859,7 +891,7 @@ static void controls_render(void *ctx, uint32_t dirty) {
 
     sd_gfx_fill_rect(&sh->gfx, 14u, 260u, 292u, 1u, SD_COL_LIGHT_LINE);
     sd_font_draw_text(&sh->fonts, &sh->gfx, SD_FONT_12R, 14, 276, 292u, SD_COL_INK,
-                      "A Edit   Y Save   B Back");
+                      "A Edit  X Reset  Y Save  B Back");
 }
 
 static bool controls_input(void *ctx, uint32_t btn) {
@@ -895,19 +927,7 @@ static bool controls_input(void *ctx, uint32_t btn) {
                 prof->preset_id = (uint8_t)cur;
                 sd_save_fill_preset(prof->preset_id, prof->bindings, prof->actions);
             } else {
-                uint8_t si = (uint8_t)(cur - 5);
-                sd_save_fill_preset(0u, prof->bindings, prof->actions);
-                for (uint32_t bi = 0u; bi < SD_SAVE_MAX_BUTTONS; bi++) {
-                    const sd_ctl_bind *cb = &sh->game_ctl.schemes[si].bindings[bi];
-                    if (cb->kind != SD_BIND_NONE) {
-                        prof->bindings[bi].kind = cb->kind;
-                        prof->bindings[bi].behavior = cb->behavior;
-                        prof->bindings[bi].code = cb->code;
-                        prof->bindings[bi].flags = cb->flags;
-                    }
-                }
-                prof->preset_id = SD_PRESET_CUSTOM;
-                sh->active_ctl_scheme = si;
+                apply_ctl_scheme(sh, prof, (uint8_t)(cur - 5));
             }
             sync_profile_to_router(sh, prof);
             sh->save_banner[0] = '\0';
@@ -941,6 +961,23 @@ static bool controls_input(void *ctx, uint32_t btn) {
             sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
             return true;
         }
+    }
+    if (btn & SD_BTN_X) {
+        if (prof) {
+            if (sh->has_game_ctl && sh->game_ctl.scheme_count > 0u) {
+                uint8_t ds = (sh->game_ctl.default_scheme < sh->game_ctl.scheme_count)
+                                 ? sh->game_ctl.default_scheme : 0u;
+                apply_ctl_scheme(sh, prof, ds);
+            } else {
+                prof->preset_id = sh->save.data.global.default_preset;
+                sd_save_fill_preset(prof->preset_id, prof->bindings, prof->actions);
+            }
+            sync_profile_to_router(sh, prof);
+        }
+        (void)sd_save_commit(&sh->save);
+        copy_str(sh->save_banner, sizeof(sh->save_banner), "Reset to Default");
+        sd_vw_invalidate(&sh->vm, SD_DIRTY_ALL);
+        return true;
     }
     if (btn & SD_BTN_Y) {
         commit_with_banner(sh);

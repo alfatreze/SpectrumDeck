@@ -1,3 +1,4 @@
+pub mod controls_db;
 pub mod covers;
 pub mod ingest;
 pub mod library;

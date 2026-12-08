@@ -543,9 +543,9 @@ pub fn decode_index(data: &[u8]) -> Result<DecodedIndex> {
     if has_ctl {
         need(&data[ctl_off..ctl_off + 4] == b"CTL1", "invalid CTL1 magic")?;
         let ccount = u32at(data, ctl_off + 4);
-        let cstride = u32at(data, ctl_off + 8);
-        let cver = u16at(data, ctl_off + 12);
-        let cres = u16at(data, ctl_off + 14);
+        let cstride = u16at(data, ctl_off + 8);
+        let cver = u16at(data, ctl_off + 10);
+        let cres = u32at(data, ctl_off + 12);
         need(
             cver == 1 && cres == 0 && cstride >= CTL_ENTRY_BYTES && ccount <= ng,
             "invalid CTL1 header",
@@ -719,8 +719,9 @@ pub fn encode_index(
         ctl_blob.resize(CTL_HEADER_BYTES, 0);
         ctl_blob[..4].copy_from_slice(b"CTL1");
         put32(&mut ctl_blob, 4, ctl_entries.len() as u32);
-        put32(&mut ctl_blob, 8, CTL_ENTRY_BYTES as u32);
-        put16(&mut ctl_blob, 12, 1);
+        put16(&mut ctl_blob, 8, CTL_ENTRY_BYTES as u16);
+        put16(&mut ctl_blob, 10, 1);
+        put32(&mut ctl_blob, 12, 0);
         for entry in &ctl_entries {
             ctl_blob.extend_from_slice(entry);
         }

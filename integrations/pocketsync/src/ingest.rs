@@ -2,6 +2,7 @@
 //! and safe incremental `index.bin` (`SDEKIDX1` v1.1/v1.2) + `artwork.bin` (`SDEKART1` v1.1) sync.
 
 use crate::{
+    controls_db::{self, ControlSource},
     covers::{self, CoverTile},
     library::{
         self, ART_GLOBAL_PAL_BYTES, ART_HEADER_BYTES, ARTWORK_REL, CORE_ASSETS_DIR, CORE_JSON_REL,
@@ -757,6 +758,8 @@ pub struct SyncPlan {
     pub non_launchable: BTreeMap<String, usize>,
     pub excluded: Vec<String>,
     pub include_only: Option<Vec<String>>,
+    #[serde(default)]
+    pub controls_matched: usize,
     pub fingerprint: String,
 }
 
@@ -775,6 +778,7 @@ pub struct SyncDone {
     pub total_games: usize,
     pub total_releases: usize,
     pub added_games: usize,
+    pub controls_matched: usize,
     pub removed_ignored: usize,
     pub covers_written: usize,
     pub covers_total: usize,
@@ -929,6 +933,7 @@ pub fn plan_sync(
 
     let mut added = Vec::new();
     let mut ignored_skipped = 0usize;
+    let mut controls_matched = 0usize;
     for item in scan.launchables {
         if is_path_ignored(&ignore_list, &item.path) {
             ignored_skipped += 1;
@@ -943,6 +948,9 @@ pub fn plan_sync(
             && !keys.contains(&item.path.to_ascii_lowercase())
         {
             continue;
+        }
+        if controls_db::lookup_ctl(&item.title).is_some() {
+            controls_matched += 1;
         }
         let gid = derive_new_game_id(&item.title, &item.path, &used_ids);
         used_ids.insert(gid.clone());
@@ -971,6 +979,7 @@ pub fn plan_sync(
         non_launchable: scan.non_launchable,
         excluded: scan.excluded,
         include_only: include_only.map(|s| s.iter().cloned().collect()),
+        controls_matched,
         fingerprint: String::new(),
     };
     plan.fingerprint = format!(
@@ -1001,6 +1010,11 @@ pub fn render_sync_plan(p: &SyncPlan) -> String {
         if p.added.len() > 5 {
             lines.push(format!("            ... and {} more", p.added.len() - 5));
         }
+        lines.push(format!(
+            "Controls  {} of {} new game(s) auto-mapped from ZXDB/curated DB",
+            p.controls_matched,
+            p.added.len()
+        ));
     }
     if p.removed_ignored_games > 0 {
         lines.push(format!(
@@ -1042,6 +1056,21 @@ pub fn render_sync_plan(p: &SyncPlan) -> String {
     out
 }
 
+fn collections_from_index(idx: &DecodedIndex) -> Vec<String> {
+    let mut collections = Vec::new();
+    if !idx.collections.is_empty() {
+        let max_bit = *idx.collections.keys().max().unwrap_or(&0);
+        collections.resize(max_bit + 1, String::new());
+        for (&bit, name) in &idx.collections {
+            collections[bit] = name.clone();
+        }
+        if collections.iter().any(|s| s.is_empty()) {
+            collections.retain(|s| !s.is_empty());
+        }
+    }
+    collections
+}
+
 pub fn execute_sync(
     pocket: &Path,
     host: &Path,
@@ -1069,20 +1098,10 @@ pub fn execute_sync(
     let existing_art = read_existing_artwork(pocket)?;
     let ignore_list = load_ignore_list(host)?;
 
-    let mut collections: Vec<String> = Vec::new();
-    if let Some(idx) = &existing
-        && !idx.collections.is_empty()
-    {
-        let max_bit = *idx.collections.keys().max().unwrap_or(&0);
-        collections.resize(max_bit + 1, String::new());
-        for (&bit, name) in &idx.collections {
-            collections[bit] = name.clone();
-        }
-        // Only dense collections can be encoded; drop trailing empty if sparse didn't occur.
-        if collections.iter().any(|s| s.is_empty()) {
-            collections.retain(|s| !s.is_empty());
-        }
-    }
+    let collections = existing
+        .as_ref()
+        .map(collections_from_index)
+        .unwrap_or_default();
 
     let mut merged_games: Vec<(IndexGame, Option<CoverTile>)> = Vec::new();
     let mut used_ids = BTreeSet::new();
@@ -1129,9 +1148,15 @@ pub fn execute_sync(
         }
     }
 
+    let mut controls_matched = 0usize;
     for item in &plan.added {
         let gid = derive_new_game_id(&item.title, &item.path, &used_ids);
         used_ids.insert(gid.clone());
+        let ctl_raw = controls_db::lookup_ctl_raw(&item.title);
+        if ctl_raw.is_some() {
+            controls_matched += 1;
+            has_any_ctl = true;
+        }
         let game = IndexGame {
             id: gid,
             title: item.title.clone(),
@@ -1153,7 +1178,7 @@ pub fn execute_sync(
             collection_mask: 0,
             art_offset: 0,
             art_length: 0,
-            ctl_raw: None,
+            ctl_raw,
         };
         merged_games.push((game, None));
     }
@@ -1256,9 +1281,339 @@ pub fn execute_sync(
         total_games: final_games.len(),
         total_releases,
         added_games: plan.added.len(),
+        controls_matched,
         removed_ignored: plan.removed_ignored_games,
         covers_written,
         covers_total: tiles.len(),
         cover_failures,
     })
+}
+
+// ---------------------------------------------------------------------------
+// Controls DB resync for existing `index.bin`
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ControlsResyncPlan {
+    pub total_games: usize,
+    pub matched_in_db: usize,
+    pub curated_matches: usize,
+    pub zxdb_matches: usize,
+    pub missing_to_fill: usize,
+    pub existing_to_overwrite: usize,
+    pub unmatched: usize,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ControlsResyncDone {
+    pub generation: u32,
+    pub index_minor: u16,
+    pub total_games: usize,
+    pub filled: usize,
+    pub overwritten: usize,
+    pub preserved: usize,
+    pub unmatched: usize,
+}
+
+pub fn plan_resync_controls(pocket: &Path, _host: &Path) -> Result<ControlsResyncPlan> {
+    let idx = read_existing_index(pocket)?
+        .ok_or_else(|| "index.bin not found on card (sync games first)".to_string())?;
+
+    let mut plan = ControlsResyncPlan {
+        total_games: idx.games.len(),
+        matched_in_db: 0,
+        curated_matches: 0,
+        zxdb_matches: 0,
+        missing_to_fill: 0,
+        existing_to_overwrite: 0,
+        unmatched: 0,
+    };
+
+    for g in &idx.games {
+        match controls_db::lookup_ctl(&g.title) {
+            Some(m) => {
+                plan.matched_in_db += 1;
+                match m.source {
+                    ControlSource::Curated => plan.curated_matches += 1,
+                    ControlSource::Zxdb => plan.zxdb_matches += 1,
+                }
+                if g.ctl_raw.is_none() {
+                    plan.missing_to_fill += 1;
+                } else {
+                    plan.existing_to_overwrite += 1;
+                }
+            }
+            None => {
+                plan.unmatched += 1;
+            }
+        }
+    }
+
+    Ok(plan)
+}
+
+pub fn execute_resync_controls(
+    pocket: &Path,
+    _host: &Path,
+    overwrite_existing: bool,
+) -> Result<ControlsResyncDone> {
+    let idx = read_existing_index(pocket)?
+        .ok_or_else(|| "index.bin not found on card (sync games first)".to_string())?;
+    let existing_art = read_existing_artwork(pocket)?;
+    let collections = collections_from_index(&idx);
+
+    let mut games = idx.games.clone();
+    let mut filled = 0usize;
+    let mut overwritten = 0usize;
+    let mut preserved = 0usize;
+    let mut unmatched = 0usize;
+
+    for g in &mut games {
+        match controls_db::lookup_ctl(&g.title) {
+            Some(m) => {
+                if g.ctl_raw.is_none() {
+                    g.ctl_raw = Some(m.ctl_raw);
+                    filled += 1;
+                } else if overwrite_existing {
+                    g.ctl_raw = Some(m.ctl_raw);
+                    overwritten += 1;
+                } else {
+                    preserved += 1;
+                }
+            }
+            None => {
+                unmatched += 1;
+                if g.ctl_raw.is_some() {
+                    preserved += 1;
+                }
+            }
+        }
+    }
+
+    let has_any_ctl = games.iter().any(|g| g.ctl_raw.is_some());
+    let next_generation = idx.generation.saturating_add(1).max(1);
+    let minor = if has_any_ctl || idx.minor >= 2 { 2 } else { 1 };
+
+    let index_bytes = encode_index(&games, &collections, next_generation, minor)?;
+    let decoded_check = decode_index(&index_bytes)?;
+    need(
+        decoded_check.games.len() == games.len(),
+        "controls resync game count mismatch",
+    )?;
+    for (orig, dec) in games.iter().zip(decoded_check.games.iter()) {
+        need(
+            orig.id == dec.id
+                && orig.art_offset == dec.art_offset
+                && orig.art_length == dec.art_length
+                && orig.ctl_raw.is_some() == dec.ctl_raw.is_some(),
+            "controls resync round-trip mismatch",
+        )?;
+        if dec.art_length > 0
+            && let Some(art) = &existing_art
+        {
+            let stride = if dec.art_length as usize == library::TILE_V10_BYTES {
+                library::TILE_V10_BYTES
+            } else {
+                TILE_V11_BYTES
+            };
+            let tile_idx = (dec.art_offset as usize - ART_HEADER_BYTES - ART_GLOBAL_PAL_BYTES) / stride;
+            need(tile_idx < art.tiles.len(), "artwork tile index out of bounds")?;
+        }
+    }
+
+    atomic_write_verified(pocket, INDEX_REL, &index_bytes, |b| {
+        decode_index(b).map(|_| ())
+    })?;
+
+    Ok(ControlsResyncDone {
+        generation: next_generation,
+        index_minor: minor,
+        total_games: games.len(),
+        filled,
+        overwritten,
+        preserved,
+        unmatched,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::library::CTL_ENTRY_BYTES;
+    use std::path::PathBuf;
+
+    struct TempDir(PathBuf);
+    impl TempDir {
+        fn new(name: &str) -> Self {
+            let p = std::env::temp_dir().join(format!("sd-ingest-unit-{name}-{}", std::process::id()));
+            let _ = fs::remove_dir_all(&p);
+            fs::create_dir_all(p.join("pocket").join(MEDIA_ROOT).join("Games")).unwrap();
+            fs::create_dir_all(p.join("pocket").join(CORE_ASSETS_DIR)).unwrap();
+            fs::create_dir_all(p.join("host")).unwrap();
+            Self(fs::canonicalize(p).unwrap())
+        }
+    }
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn sync_new_game_auto_populates_v12_ctl1() {
+        let t = TempDir::new("auto-ctl1");
+        let p = t.0.join("pocket");
+        let h = t.0.join("host");
+        let games = p.join(MEDIA_ROOT).join("Games");
+        fs::write(games.join("Dynamite_Dan_-_Side_1_[7faf1ac2].tzx"), b"dd-bytes").unwrap();
+        fs::write(games.join("Unknown_Homebrew_999.tap"), b"unk-bytes").unwrap();
+
+        let plan = plan_sync(&p, &h, "48k", None, false, |_| {}).unwrap();
+        assert_eq!(plan.added.len(), 2);
+        assert_eq!(plan.controls_matched, 1);
+
+        let done = execute_sync(&p, &h, &plan, &mut |_| {}).unwrap();
+        assert_eq!(done.index_minor, 2);
+        assert_eq!(done.controls_matched, 1);
+
+        let idx = decode_index(&fs::read(p.join(INDEX_REL)).unwrap()).unwrap();
+        assert_eq!(idx.minor, 2);
+        assert!(idx.has_ctl);
+        let dd = idx.games.iter().find(|g| g.title.contains("Dynamite")).unwrap();
+        let unk = idx.games.iter().find(|g| g.title.contains("Unknown")).unwrap();
+        assert!(dd.ctl_raw.is_some());
+        assert!(unk.ctl_raw.is_none());
+    }
+
+    #[test]
+    fn resync_controls_fill_only_and_overwrite_preserve_id_and_controls_sav() {
+        let t = TempDir::new("resync-modes");
+        let p = t.0.join("pocket");
+        let h = t.0.join("host");
+        let games_dir = p.join(MEDIA_ROOT).join("Games");
+        fs::write(games_dir.join("Manic_Miner.tzx"), b"mm-bytes").unwrap();
+        fs::write(games_dir.join("10th_Frame.tap"), b"10th-bytes").unwrap();
+        fs::write(games_dir.join("Unknown_Game.z80"), b"unk-bytes").unwrap();
+
+        let controls_sav = p.join(CONTROLS_SAV_REL);
+        fs::write(&controls_sav, b"user-controls-sav-untouched").unwrap();
+
+        let (sha_mm, sz_mm) = library::hash(&games_dir.join("Manic_Miner.tzx")).unwrap();
+        let (sha_10, sz_10) = library::hash(&games_dir.join("10th_Frame.tap")).unwrap();
+        let (sha_un, sz_un) = library::hash(&games_dir.join("Unknown_Game.z80")).unwrap();
+
+        // Build an initial v1.2 index where:
+        // - 10th Frame has NO ctl_raw (missing_to_fill = 1)
+        // - Manic Miner has a custom sentinel ctl_raw (existing_to_overwrite = 1)
+        // - Unknown Game has NO ctl_raw (unmatched = 1)
+        let mut custom_ctl = [0u8; CTL_ENTRY_BYTES];
+        custom_ctl[4] = 1;
+        custom_ctl[5] = 0;
+        custom_ctl[8..18].copy_from_slice(b"CustomTest");
+
+        let g0 = IndexGame {
+            id: "11111111-1111-4111-8111-111111111111".into(),
+            title: "10th Frame".into(),
+            sort: sort_alias("10th Frame"),
+            details: "d0".into(),
+            releases: vec![IndexRelease {
+                sha256: sha_10,
+                path: "Games/10th_Frame.tap".into(),
+                bytes: sz_10 as u32,
+                format: "tap".into(),
+                model: "48k".into(),
+                label: "10th".into(),
+            }],
+            default_release: 0,
+            collection_mask: 0,
+            art_offset: 0,
+            art_length: 0,
+            ctl_raw: None,
+        };
+        let g1 = IndexGame {
+            id: "22222222-2222-4222-8222-222222222222".into(),
+            title: "Manic Miner".into(),
+            sort: sort_alias("Manic Miner"),
+            details: "d1".into(),
+            releases: vec![IndexRelease {
+                sha256: sha_mm,
+                path: "Games/Manic_Miner.tzx".into(),
+                bytes: sz_mm as u32,
+                format: "tzx".into(),
+                model: "48k".into(),
+                label: "MM".into(),
+            }],
+            default_release: 0,
+            collection_mask: 0,
+            art_offset: 0,
+            art_length: 0,
+            ctl_raw: Some(custom_ctl),
+        };
+        let g2 = IndexGame {
+            id: "33333333-3333-4333-8333-333333333333".into(),
+            title: "Unknown Game".into(),
+            sort: sort_alias("Unknown Game"),
+            details: "d2".into(),
+            releases: vec![IndexRelease {
+                sha256: sha_un,
+                path: "Games/Unknown_Game.z80".into(),
+                bytes: sz_un as u32,
+                format: "z80".into(),
+                model: "48k".into(),
+                label: "UNK".into(),
+            }],
+            default_release: 0,
+            collection_mask: 0,
+            art_offset: 0,
+            art_length: 0,
+            ctl_raw: None,
+        };
+        let init_bytes = encode_index(&[g0.clone(), g1.clone(), g2.clone()], &[], 1, 2).unwrap();
+        fs::write(p.join(INDEX_REL), init_bytes).unwrap();
+
+        let rplan = plan_resync_controls(&p, &h).unwrap();
+        assert_eq!(rplan.total_games, 3);
+        assert_eq!(rplan.matched_in_db, 2);
+        assert_eq!(rplan.curated_matches, 1);
+        assert_eq!(rplan.zxdb_matches, 1);
+        assert_eq!(rplan.missing_to_fill, 1);
+        assert_eq!(rplan.existing_to_overwrite, 1);
+        assert_eq!(rplan.unmatched, 1);
+
+        // Mode 1: Fill missing only (overwrite_existing = false)
+        let done_fill = execute_resync_controls(&p, &h, false).unwrap();
+        assert_eq!(done_fill.filled, 1);
+        assert_eq!(done_fill.overwritten, 0);
+        assert_eq!(done_fill.preserved, 1);
+        assert_eq!(done_fill.unmatched, 1);
+
+        let idx_fill = decode_index(&fs::read(p.join(INDEX_REL)).unwrap()).unwrap();
+        assert_eq!(idx_fill.games[0].id, g0.id);
+        assert!(idx_fill.games[0].ctl_raw.is_some());
+        assert_eq!(idx_fill.games[1].id, g1.id);
+        assert_eq!(
+            &idx_fill.games[1].ctl_raw.unwrap()[8..18],
+            b"CustomTest",
+            "existing ctl_raw must stay untouched when overwrite_existing=false"
+        );
+        assert!(idx_fill.games[2].ctl_raw.is_none());
+
+        // Mode 2: Overwrite all matched (overwrite_existing = true)
+        let done_over = execute_resync_controls(&p, &h, true).unwrap();
+        assert_eq!(done_over.filled, 0);
+        assert_eq!(done_over.overwritten, 2);
+        assert_eq!(done_over.preserved, 0);
+        assert_eq!(done_over.unmatched, 1);
+
+        let idx_over = decode_index(&fs::read(p.join(INDEX_REL)).unwrap()).unwrap();
+        assert_eq!(idx_over.games[1].id, g1.id);
+        assert!(
+            idx_over.games[1].ctl_raw.unwrap()[8..16].starts_with(b"Kempston"),
+            "overwrite_existing=true must replace custom ctl_raw from DB"
+        );
+        assert_eq!(
+            fs::read(&controls_sav).unwrap(),
+            b"user-controls-sav-untouched"
+        );
+    }
 }

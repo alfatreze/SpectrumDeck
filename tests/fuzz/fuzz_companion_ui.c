@@ -681,7 +681,7 @@ int main(int argc, char **argv) {
     assert(sh.save.data.global.wheel_shortcut == 0u);
     assert(!sd_shell_step_live(&sh, 0u, 5265u, &gout));
 
-    /* Row 8 (A) -> Binding editor -> Apply -> Persist to BRAM -> Return to Tray */
+    /* Row 8 (A) -> Binding editor -> Customize -> Apply -> X Reset to Default -> Return to Tray */
     for (int i = 0; i < 5; i++) {
         assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5270u + (uint32_t)(i * 20), &gout));
         assert(!sd_shell_step_live(&sh, 0u, 5280u + (uint32_t)(i * 20), &gout));
@@ -690,9 +690,22 @@ int main(int argc, char **argv) {
     assert(!sd_shell_step_live(&sh, SD_BTN_A, 5370u, &gout));
     assert(sh.vm.current == SD_VIEW_BINDING && sh.bind_btn_idx == 4u);
     assert(!sd_shell_step_live(&sh, 0u, 5375u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5376u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 5377u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 5378u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 5379u, &gout));
     assert(!sd_shell_step_live(&sh, SD_BTN_A, 5380u, &gout));
     assert(sh.vm.current == SD_VIEW_CONTROLS && sh.save.last_status == SD_SAVE_OK);
+    const sd_release_profile *p_custom = sd_save_find_profile(&sh.save.data, sh.active_game_id);
+    assert(p_custom != NULL && p_custom->preset_id == SD_PRESET_CUSTOM && p_custom->bindings[4].code == 5u);
     assert(!sd_shell_step_live(&sh, 0u, 5385u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_X, 5387u, &gout));
+    assert(sh.vm.current == SD_VIEW_CONTROLS && sh.save.last_status == SD_SAVE_OK);
+    assert(strcmp(sh.save_banner, "Reset to Default") == 0);
+    const sd_release_profile *p_reset = sd_save_find_profile(&sh.save.data, sh.active_game_id);
+    assert(p_reset != NULL && p_reset->preset_id == sh.save.data.global.default_preset &&
+           p_reset->bindings[4].kind == SD_BIND_KEMPSTON && p_reset->bindings[4].code == 4u);
+    assert(!sd_shell_step_live(&sh, 0u, 5388u, &gout));
     assert(!sd_shell_step_live(&sh, SD_BTN_B, 5390u, &gout));
     assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.tray_tab == 1u);
     assert(!sd_shell_step_live(&sh, 0u, 5395u, &gout));
@@ -871,6 +884,41 @@ int main(int argc, char **argv) {
     uint8_t ovr_fx = 0u;
     assert(sd_save_get_audio_fx_ovr(sd_save_find_profile(&sh6.save.data, sh5.active_game_id), &ovr_fx));
     assert(ovr_fx == 12u);
+
+    /* Controls X Reset to Default with per-game CTL1 scheme & radial actions */
+    memset(g_mock_bram, 0, sizeof(g_mock_bram));
+    g_mock_bram_ready = true;
+    sd_shell sh7;
+    memset(&hw, 0, sizeof(hw));
+    assert(sd_shell_init(&sh7, &ops, &hw, &plat, 0u));
+    assert(!sd_shell_step_buttons(&sh7, SD_BTN_X)); /* Enter Details */
+    assert(!sd_shell_step_buttons(&sh7, 0u));
+    assert(sh7.vm.current == SD_VIEW_DETAILS);
+    assert(!sd_shell_step_buttons(&sh7, SD_BTN_Y)); /* Details -> Controls */
+    assert(!sd_shell_step_buttons(&sh7, 0u));
+    assert(sh7.vm.current == SD_VIEW_CONTROLS);
+    sh7.has_game_ctl = true;
+    memset(&sh7.game_ctl, 0, sizeof(sh7.game_ctl));
+    sh7.game_ctl.scheme_count = 2u;
+    sh7.game_ctl.default_scheme = 1u;
+    sh7.game_ctl.radial_count = 2u;
+    snprintf(sh7.game_ctl.schemes[0].name, sizeof(sh7.game_ctl.schemes[0].name), "Alt");
+    snprintf(sh7.game_ctl.schemes[1].name, sizeof(sh7.game_ctl.schemes[1].name), "Default");
+    sh7.game_ctl.schemes[1].bindings[4] = (sd_ctl_bind){SD_BIND_ZX_KEY, SD_BEHAV_HOLD, 35u, 0u}; /* SPACE */
+    sh7.game_ctl.radial[0].bind = (sd_ctl_bind){SD_BIND_ZX_KEY, SD_BEHAV_PULSE, 18u, 0u};
+    snprintf(sh7.game_ctl.radial[0].label, sizeof(sh7.game_ctl.radial[0].label), "FIRE");
+    sh7.active_ctl_scheme = 0u;
+    sd_release_profile *p7 = sd_save_find_or_create_profile(&sh7.save.data, sh7.active_game_id);
+    assert(p7 != NULL);
+    p7->bindings[4] = (sd_btn_binding){SD_BIND_NONE, 0u, 0u, 0u};
+    p7->preset_id = SD_PRESET_CUSTOM;
+    assert(!sd_shell_step_buttons(&sh7, SD_BTN_X));
+    assert(sh7.vm.current == SD_VIEW_CONTROLS && sh7.active_ctl_scheme == 1u);
+    assert(strcmp(sh7.save_banner, "Reset to Default") == 0);
+    assert(p7->preset_id == SD_PRESET_CUSTOM && p7->bindings[4].kind == SD_BIND_ZX_KEY &&
+           p7->bindings[4].code == 35u);
+    assert(p7->actions[0].bind.kind == SD_BIND_ZX_KEY && p7->actions[0].bind.code == 18u &&
+           strcmp(p7->actions[0].label, "FIRE") == 0);
 
     /* 8. Randomized pad fuzzing under ASan+UBSan */
     plat.slot_ctx = &sd;

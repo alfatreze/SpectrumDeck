@@ -6,6 +6,7 @@ Firmware must port the bounds checks before use. Paths are relative to one calle
 import argparse
 import hashlib
 import json
+import re
 import struct
 import unicodedata
 import uuid
@@ -95,6 +96,131 @@ def keys(value, required, optional=()):
 def sort_alias(title):
     return ''.join(c for c in unicodedata.normalize('NFKD', title)
                    if not unicodedata.combining(c)).casefold()
+
+
+_SUFFIX_PARENS_RE = re.compile(r'(?:\s*[\(\[][^\)\]]*[\)\]])+\s*$')
+_SUFFIX_SIDE_PART_RE = re.compile(r'\s*[-–:]?\s*\b(?:side\s+[a-z0-9]+|part\s+\d+)\s*$', re.IGNORECASE)
+_NON_ALNUM_RE = re.compile(r'[^a-z0-9]')
+
+PRESET_SCHEMES = {
+    0: ('Kempston', [
+        {'kind': 'kempston', 'code': 3}, {'kind': 'kempston', 'code': 2},
+        {'kind': 'kempston', 'code': 1}, {'kind': 'kempston', 'code': 0},
+        {'kind': 'kempston', 'code': 4}, {'kind': 'kempston', 'code': 5},
+        {'kind': 'zx', 'code': 20}, {'kind': 'zx', 'code': 36},
+        {'kind': 'radial'}, {'kind': 'zx', 'code': 35},
+    ]),
+    1: ('Sinclair 1', [
+        {'kind': 'zx', 'code': 21}, {'kind': 'zx', 'code': 22},
+        {'kind': 'zx', 'code': 24}, {'kind': 'zx', 'code': 23},
+        {'kind': 'zx', 'code': 20}, {'kind': 'zx', 'code': 30},
+        {'kind': 'zx', 'code': 15}, {'kind': 'zx', 'code': 16},
+        {'kind': 'radial'}, {'kind': 'zx', 'code': 35},
+    ]),
+    2: ('Sinclair 2', [
+        {'kind': 'zx', 'code': 18}, {'kind': 'zx', 'code': 17},
+        {'kind': 'zx', 'code': 15}, {'kind': 'zx', 'code': 16},
+        {'kind': 'zx', 'code': 19}, {'kind': 'zx', 'code': 30},
+        {'kind': 'zx', 'code': 24}, {'kind': 'zx', 'code': 23},
+        {'kind': 'radial'}, {'kind': 'zx', 'code': 35},
+    ]),
+    3: ('Cursor', [
+        {'kind': 'zx', 'code': 23}, {'kind': 'zx', 'code': 24},
+        {'kind': 'zx', 'code': 19}, {'kind': 'zx', 'code': 22},
+        {'kind': 'zx', 'code': 20}, {'kind': 'zx', 'code': 30},
+        {'kind': 'zx', 'code': 15}, {'kind': 'zx', 'code': 16},
+        {'kind': 'radial'}, {'kind': 'zx', 'code': 35},
+    ]),
+    4: ('QAOP+Space', [
+        {'kind': 'zx', 'code': 10}, {'kind': 'zx', 'code': 5},
+        {'kind': 'zx', 'code': 26}, {'kind': 'zx', 'code': 25},
+        {'kind': 'zx', 'code': 35}, {'kind': 'zx', 'code': 30},
+        {'kind': 'zx', 'code': 20}, {'kind': 'zx', 'code': 37},
+        {'kind': 'radial'}, {'kind': 'zx', 'code': 35},
+    ]),
+}
+
+_DEFAULT_PRESET_RADIAL = [
+    {'label': 'KEY 1', 'bind': {'kind': 'zx', 'behavior': 'pulse', 'code': 15}},
+    {'label': 'KEY 2', 'bind': {'kind': 'zx', 'behavior': 'pulse', 'code': 16}},
+    {'label': 'SPACE', 'bind': {'kind': 'zx', 'behavior': 'pulse', 'code': 35}},
+    {'label': 'ENTER', 'bind': {'kind': 'zx', 'behavior': 'pulse', 'code': 30}},
+]
+
+
+def normalize_title(title):
+    """Deterministic title normalization shared by ZXDB import and catalog lookup."""
+    s = ''.join(c for c in unicodedata.normalize('NFKD', title)
+                if not unicodedata.combining(c)).lower().strip()
+    while True:
+        prev = s
+        s = _SUFFIX_PARENS_RE.sub('', s).strip()
+        s = _SUFFIX_SIDE_PART_RE.sub('', s).strip()
+        if s == prev:
+            break
+    if s.startswith('the '):
+        s = s[4:].strip()
+    elif s.startswith('a '):
+        s = s[2:].strip()
+    return _NON_ALNUM_RE.sub('', s)
+
+
+def _preset_ctl_entry(primary_preset, secondary_preset=255):
+    require(primary_preset in PRESET_SCHEMES, f'invalid primary preset: {primary_preset}')
+    schemes = [{'name': PRESET_SCHEMES[primary_preset][0],
+                'bindings': PRESET_SCHEMES[primary_preset][1]}]
+    if secondary_preset != 255 and secondary_preset != primary_preset and secondary_preset in PRESET_SCHEMES:
+        schemes.append({'name': PRESET_SCHEMES[secondary_preset][0],
+                        'bindings': PRESET_SCHEMES[secondary_preset][1]})
+    return {'defaultScheme': 0, 'schemes': schemes, 'radial': _DEFAULT_PRESET_RADIAL}
+
+
+def load_controls_db(path):
+    """Load curated-overrides.json and/or zxdb-controls.v1.tsv from a file, directory, or 'auto'."""
+    if isinstance(path, tuple) and len(path) == 2:
+        return path
+    p = (Path(__file__).resolve().parents[1] / 'assets/controls') if str(path) == 'auto' else Path(path)
+    require(p.exists(), f'controls db not found: {p}')
+    curated, zxdb = {}, {}
+    json_path = p / 'curated-overrides.json' if p.is_dir() else (p if p.suffix == '.json' else None)
+    tsv_path = p / 'zxdb-controls.v1.tsv' if p.is_dir() else (p if p.suffix == '.tsv' else None)
+    if json_path and json_path.is_file():
+        doc = json.loads(json_path.read_text(encoding='utf-8'))
+        for key, entry in doc.get('games', {}).items():
+            ctl = entry.get('controls')
+            if ctl is None:
+                continue
+            for candidate in [key, entry.get('title', ''), *entry.get('aliases', [])]:
+                norm = normalize_title(candidate) if candidate else ''
+                if norm and norm not in curated:
+                    curated[norm] = ctl
+    if tsv_path and tsv_path.is_file():
+        for raw in tsv_path.read_text(encoding='utf-8').splitlines():
+            line = raw.strip()
+            if not line or line.startswith('#') or line.startswith('norm_title\t'):
+                continue
+            parts = line.split('\t')
+            if len(parts) < 3:
+                continue
+            norm, p1, p2 = parts[0], int(parts[1]), int(parts[2])
+            if norm and norm not in zxdb:
+                zxdb[norm] = (p1, p2)
+    return curated, zxdb
+
+
+def resolve_controls_for_title(title, controls_db):
+    """Resolve CTL1 controls for a game title from (curated, zxdb) DB."""
+    if controls_db is None:
+        return None
+    curated, zxdb = load_controls_db(controls_db)
+    norm = normalize_title(title)
+    if not norm:
+        return None
+    if norm in curated:
+        return curated[norm]
+    if norm in zxdb:
+        return _preset_ctl_entry(*zxdb[norm])
+    return None
 
 
 def _az_bucket(title):
@@ -209,7 +335,8 @@ def _unpack_ctl_entry(buf, ng):
             'layerBinds': layer, 'macro': macro, 'radial': radial}
 
 
-def compile_catalog(manifest, root, allow_fixtures=False, artwork=None, minor=1):
+def compile_catalog(manifest, root, allow_fixtures=False, artwork=None, minor=1, controls_db=None):
+    loaded_controls_db = load_controls_db(controls_db) if controls_db is not None else None
     keys(manifest, ('schemaVersion', 'generation', 'games'), ('collections',))
     require(type(manifest['schemaVersion']) is int and manifest['schemaVersion'] == 1,
             'unsupported authoring version')
@@ -245,9 +372,12 @@ def compile_catalog(manifest, root, allow_fixtures=False, artwork=None, minor=1)
     for idx, game in enumerate(games):
         keys(game, ('id', 'title', 'details', 'releases'),
              ('defaultRelease', 'collectionMask', 'coverTile', 'controls'))
-        if game.get('controls') is not None:
+        ctl = game.get('controls')
+        if ctl is None and loaded_controls_db is not None:
+            ctl = resolve_controls_for_title(game['title'], loaded_controls_db)
+        if ctl is not None:
             require(minor >= 2, 'controls metadata requires v1.2 (minor=2)')
-            ctl_entries.append(_pack_ctl_entry(idx, game['controls']))
+            ctl_entries.append(_pack_ctl_entry(idx, ctl))
         identity = uuid.UUID(game['id']).bytes
         require(identity not in seen_games, 'duplicate game ID')
         seen_games.add(identity)
@@ -487,14 +617,18 @@ def main():
     build.add_argument('--output', required=True, type=Path)
     build.add_argument('--artwork', type=Path)
     build.add_argument('--allow-fixtures', action='store_true')
-    build.add_argument('--minor', type=int, choices=(0, 1, 2), default=1)
+    build.add_argument('--minor', type=int, choices=(0, 1, 2), default=None)
+    build.add_argument('--controls-db', default=None,
+                       help="Optional path to controls DB dir/file or 'auto' for assets/controls")
     inspect = sub.add_parser('inspect')
     inspect.add_argument('index', type=Path)
     inspect.add_argument('--artwork', type=Path)
     args = parser.parse_args()
     if args.command == 'compile':
+        minor = args.minor if args.minor is not None else (2 if args.controls_db else 1)
         data = compile_catalog(json.loads(args.manifest.read_text()), args.assets_root, args.allow_fixtures,
-                               args.artwork.read_bytes() if args.artwork else None, minor=args.minor)
+                               args.artwork.read_bytes() if args.artwork else None,
+                               minor=minor, controls_db=args.controls_db)
         decode_catalog(data)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(data)

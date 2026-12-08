@@ -56,6 +56,7 @@ const CHECK: &str = "Check the card (read only)";
 const SYNC: &str = "Sync card games (shows plan first)";
 const IGNORE_MENU: &str = "Manage ignored titles";
 const COVERS: &str = "Rebuild covers from card images";
+const RESYNC_CONTROLS: &str = "Resync game controls (from ZXDB library)";
 const ADVANCED: &str = "Advanced & help";
 
 fn clear_vars() -> FnResult<()> {
@@ -81,6 +82,7 @@ fn menu(query: &str) -> PluginMessage {
             SYNC.into(),
             IGNORE_MENU.into(),
             COVERS.into(),
+            RESYNC_CONTROLS.into(),
             ADVANCED.into(),
         ],
     }
@@ -249,6 +251,12 @@ fn run_sync_confirm(choice: &str) -> FnResult<PluginMessage> {
                 "  Synced    +{} added, {} hidden by ignore list",
                 done.added_games, done.removed_ignored
             ));
+            if done.added_games > 0 {
+                say(&format!(
+                    "  Controls  {} of {} new game(s) auto-mapped (controls.sav preserved)",
+                    done.controls_matched, done.added_games
+                ));
+            }
             say(&format!(
                 "  Artwork   {} cover(s) converted ({} total tiles in artwork.bin)",
                 done.covers_written, done.covers_total
@@ -361,6 +369,77 @@ fn start_unignore_pick() -> FnResult<PluginMessage> {
     })
 }
 
+fn start_resync_controls_flow() -> FnResult<PluginMessage> {
+    clear_vars()?;
+    say("Scanning index.bin against built-in ZXDB & curated controls...");
+    let plan = match ingest::plan_resync_controls(Path::new(CARD), Path::new(HOST)) {
+        Ok(p) => p,
+        Err(e) => {
+            say(&format!("Cannot resync controls: {e}"));
+            return Ok(menu("Anything else?"));
+        }
+    };
+
+    say(&ingest::render_header("CONTROLS RESYNC"));
+    say(&format!("  Total games      {}", plan.total_games));
+    say(&format!(
+        "  Matched in DB    {} ({} curated, {} ZXDB)",
+        plan.matched_in_db, plan.curated_matches, plan.zxdb_matches
+    ));
+    say(&format!("  Missing controls {}", plan.missing_to_fill));
+    say(&format!(
+        "  Already mapped   {} (would be overwritten if overwrite chosen)",
+        plan.existing_to_overwrite
+    ));
+    say(&format!("  Unmatched        {}", plan.unmatched));
+
+    if plan.matched_in_db == 0 {
+        say("No games in index.bin matched the built-in controls library.");
+        return Ok(menu("Anything else?"));
+    }
+
+    Ok(PluginMessage::Choice {
+        name: "resync-confirm".into(),
+        query: "Choose how to update index.bin controls (controls.sav is never touched; press X Reset in Pocket Controls to revert per-game overrides):".into(),
+        choices: vec![
+            "Fill missing controls only (safe)".into(),
+            "Overwrite ALL matched controls from DB (confirm)".into(),
+            "Cancel".into(),
+        ],
+    })
+}
+
+fn run_resync_controls_confirm(choice: &str) -> FnResult<PluginMessage> {
+    let overwrite = match choice {
+        "Fill missing controls only (safe)" => false,
+        "Overwrite ALL matched controls from DB (confirm)" => true,
+        "Cancel" => {
+            say("Nothing written.");
+            return Ok(menu("Anything else?"));
+        }
+        _ => return Ok(menu("What do you want to do?")),
+    };
+
+    say("Updating index.bin controls...");
+    match ingest::execute_resync_controls(Path::new(CARD), Path::new(HOST), overwrite) {
+        Ok(done) => {
+            say(&ingest::render_header("CONTROLS DONE"));
+            say(&format!(
+                "  Index     SDEKIDX1 v1.{} gen {} ({} games)",
+                done.index_minor, done.generation, done.total_games
+            ));
+            say(&format!(
+                "  Controls  {} filled, {} overwritten, {} preserved, {} unmatched",
+                done.filled, done.overwritten, done.preserved, done.unmatched
+            ));
+            say("  Note      controls.sav untouched (press X Reset in Pocket Controls to revert).");
+            say("Eject the SD card safely before removing it.");
+        }
+        Err(e) => say(&format!("Controls resync failed: {e}")),
+    }
+    Ok(menu("Anything else?"))
+}
+
 #[plugin_fn]
 pub fn handle_response(Json(msg): Json<serde_json::Value>) -> FnResult<PluginMessage> {
     if msg.as_str() == Some("Kill") || msg.get("Kill").is_some() {
@@ -383,6 +462,7 @@ pub fn handle_response(Json(msg): Json<serde_json::Value>) -> FnResult<PluginMes
         ("menu", SYNC) => start_sync_flow(),
         ("menu", IGNORE_MENU) => manage_ignores_menu(),
         ("menu", COVERS) => show_sync_plan("48k", true),
+        ("menu", RESYNC_CONTROLS) => start_resync_controls_flow(),
         ("menu", ADVANCED) => Ok(PluginMessage::Choice {
             name: "advanced".into(),
             query: "Advanced & help".into(),
@@ -408,6 +488,7 @@ pub fn handle_response(Json(msg): Json<serde_json::Value>) -> FnResult<PluginMes
         }
         ("sync-model", model @ ("48k" | "128k" | "pentagon")) => show_sync_plan(model, false),
         ("sync-confirm", choice) => run_sync_confirm(choice),
+        ("resync-confirm", choice) => run_resync_controls_confirm(choice),
         ("sync-ignore-pick", "Back to plan") => {
             let model = var::get::<String>("sync-model")?.unwrap_or_else(|| "48k".into());
             show_sync_plan(&model, false)

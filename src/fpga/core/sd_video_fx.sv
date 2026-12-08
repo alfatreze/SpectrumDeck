@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Zero-latency 8-mode video FX processor on clk_56 (0 DSPs, pure shift/add).
+// 1-cycle clk_56 input-pipelined 8-mode video FX processor (0 DSPs, pure shift/add).
+// Input stage registers rgb_in/de/ce_pix_7m on clk_56 to split clk_sys -> clk_56 from FX math.
 // Mode is latched on vbl so mid-frame mode changes never tear.
 module sd_video_fx (
     input  wire        clk_56,
@@ -11,24 +12,30 @@ module sd_video_fx (
     output reg  [23:0] rgb_out
 );
     /* verilator lint_off PROCASSINIT */
-    reg [2:0]  mode_frame = 3'd0;
-    reg        de_d1      = 1'b0;
-    reg [23:0] prev_rgb   = 24'd0;
+    reg [2:0]  mode_frame  = 3'd0;
+    reg [23:0] cur_rgb_q   = 24'd0;
+    reg        de_q        = 1'b0;
+    reg        ce_pix_7m_q = 1'b0;
+    reg        de_d1       = 1'b0;
+    reg [23:0] prev_rgb    = 24'd0;
     /* verilator lint_on PROCASSINIT */
 
     always @(posedge clk_56) begin
         if (vbl) begin
             mode_frame <= mode;
         end
-        if (ce_pix_7m) begin
-            de_d1    <= de;
-            prev_rgb <= de ? rgb_in : 24'd0;
+        cur_rgb_q   <= rgb_in;
+        de_q        <= de;
+        ce_pix_7m_q <= ce_pix_7m;
+        if (ce_pix_7m_q) begin
+            de_d1    <= de_q;
+            prev_rgb <= de_q ? cur_rgb_q : 24'd0;
         end
     end
 
-    wire [7:0] c_r = rgb_in[23:16];
-    wire [7:0] c_g = rgb_in[15:8];
-    wire [7:0] c_b = rgb_in[7:0];
+    wire [7:0] c_r = cur_rgb_q[23:16];
+    wire [7:0] c_g = cur_rgb_q[15:8];
+    wire [7:0] c_b = cur_rgb_q[7:0];
 
     // Use current pixel on pixel 0 of each active line to prevent left-edge dark bleed.
     wire [7:0] p_r = de_d1 ? prev_rgb[23:16] : c_r;
@@ -65,7 +72,7 @@ module sd_video_fx (
 
     always_comb begin
         case (mode_frame)
-            3'd0:    rgb_out = rgb_in;
+            3'd0:    rgb_out = cur_rgb_q;
             3'd1:    rgb_out = {s_r, s_g, s_b};
             3'd2:    rgb_out = {sat8({2'b0, s_r} + {2'b0, (s_r >> 4)}), s_g, (s_b - (s_b >> 3))};
             3'd3:    rgb_out = {(ys >> 4), ys, (ys >> 3)};
@@ -73,7 +80,7 @@ module sd_video_fx (
             3'd5:    rgb_out = {ys, ys, ys};
             3'd6:    rgb_out = {sc_boost(s_r), sc_boost(s_g), sc_boost(s_b)};
             3'd7:    rgb_out = {((s_r >> 1) + (s_r >> 2)), ((s_g >> 1) + (s_g >> 3)), (s_b >> 1)};
-            default: rgb_out = rgb_in;
+            default: rgb_out = cur_rgb_q;
         endcase
     end
 endmodule

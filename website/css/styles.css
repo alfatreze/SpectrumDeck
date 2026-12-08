@@ -1575,6 +1575,68 @@ textarea:focus-visible {
   color: var(--zx-yellow);
 }
 
+.tau-subscribe-form {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: auto;
+}
+
+.tau-subscribe-label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-paper);
+}
+
+.tau-subscribe-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: stretch;
+}
+
+.tau-subscribe-input {
+  flex: 1 1 210px;
+  min-width: 0;
+  min-height: 44px;
+  background: var(--bg-canvas);
+  color: var(--text-paper);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.8rem;
+  font-family: var(--font-sans);
+  font-size: max(1rem, 0.95rem);
+  transition: border-color 140ms ease;
+}
+
+.tau-subscribe-input:focus-visible {
+  border-color: var(--zx-cyan);
+}
+
+.tau-subscribe-input.is-invalid {
+  border-color: var(--zx-red);
+}
+
+.sync-card .tau-subscribe-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.sync-card .subscribe-status {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.sync-card .subscribe-status.is-success {
+  color: var(--zx-green);
+}
+
+.sync-card .subscribe-status.is-error {
+  color: var(--zx-red);
+}
+
 /* 6. Feedback Form */
 .feedback-card {
   background: var(--bg-surface);

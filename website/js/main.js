@@ -1,3 +1,5 @@
+import { CONFIG } from "../config.js";
+
 const lightboxDialog = document.getElementById("media-lightbox");
 const lightboxImg = document.getElementById("lightbox-img");
 const lightboxCaption = document.getElementById("lightbox-caption");
@@ -574,8 +576,120 @@ async function initSiblingModules() {
   }
 }
 
+/* --------------------------------------------------------------------------
+ * Tau Omega Launch Email Subscription
+ * -------------------------------------------------------------------------- */
+function initTauOmegaSubscribe() {
+  const form = document.getElementById("tau-omega-subscribe-form");
+  const emailInput = document.getElementById("tau-omega-email");
+  const statusEl = document.getElementById("tau-omega-subscribe-status");
+  const submitBtn = document.getElementById("tau-omega-submit");
+  if (!form || !emailInput || !statusEl || !submitBtn) return;
+
+  const companyInput = form.querySelector('input[name="company"]');
+  const defaultBtnText = submitBtn.textContent || "Notify Me";
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  const setStatus = (message = "", kind = "") => {
+    statusEl.classList.remove("is-success", "is-error");
+    if (!message) {
+      statusEl.textContent = "";
+      statusEl.hidden = true;
+      return;
+    }
+    statusEl.textContent = message;
+    if (kind === "success") statusEl.classList.add("is-success");
+    if (kind === "error") statusEl.classList.add("is-error");
+    statusEl.hidden = false;
+  };
+
+  const setInvalid = (invalid) => {
+    emailInput.classList.toggle("is-invalid", invalid);
+    emailInput.setAttribute("aria-invalid", invalid ? "true" : "false");
+    const statusId = statusEl.id;
+    const describedBy = (emailInput.getAttribute("aria-describedby") || "")
+      .split(/\s+/)
+      .filter((id) => id && id !== statusId);
+    if (invalid && statusId) {
+      describedBy.push(statusId);
+    }
+    if (describedBy.length) {
+      emailInput.setAttribute("aria-describedby", describedBy.join(" "));
+    } else {
+      emailInput.removeAttribute("aria-describedby");
+    }
+  };
+
+  emailInput.addEventListener("input", () => {
+    setInvalid(false);
+    if (statusEl.classList.contains("is-error")) {
+      setStatus();
+    }
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = emailInput.value.trim().toLowerCase();
+    if (!email || email.length > 254 || !emailRe.test(email)) {
+      const msg = "Please enter a valid email address.";
+      setStatus(msg, "error");
+      setInvalid(true);
+      emailInput.focus();
+      return;
+    }
+
+    const company = companyInput ? companyInput.value : "";
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+    setInvalid(false);
+
+    try {
+      const res = await fetch(CONFIG.subscribeUrl || "/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, company }),
+      });
+
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok || !data?.ok) {
+        const errMsg = data?.error || "Could not subscribe right now. Please try again.";
+        setStatus(errMsg, "error");
+        if (res.status === 400) {
+          setInvalid(true);
+          emailInput.focus();
+        }
+        toast(errMsg);
+        return;
+      }
+
+      const okMsg = data.message || "You're on the list!";
+      setInvalid(false);
+      setStatus(okMsg, "success");
+      toast(okMsg);
+      if (!data.alreadySubscribed) {
+        emailInput.value = "";
+      }
+    } catch {
+      const netMsg = "Network error while subscribing. Please try again.";
+      setStatus(netMsg, "error");
+      toast(netMsg);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = defaultBtnText;
+    }
+  });
+}
+
 initLightbox();
 initTabs();
 initCinemaStage();
 initUiSwitcher();
+initTauOmegaSubscribe();
 initSiblingModules();

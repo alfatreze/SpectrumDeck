@@ -16,7 +16,7 @@ export const CONFIG = {
   githubApiLatest: 'https://api.github.com/repos/alfatreze/SpectrumDeck/releases/latest',
   githubReleasesUrl: 'https://github.com/alfatreze/SpectrumDeck/releases',
   githubNewIssueUrl: 'https://github.com/alfatreze/SpectrumDeck/issues/new',
-  tauOmegaIssueUrl: 'https://github.com/alfatreze/Tau-Omega/issues/7',
+  subscribeUrl: '/api/subscribe',
   proxyUrl: customProxy || (isHostedProxy ? '/proxy' : ''),
   fallbackRelease: {
     tag: 'v1.0.0',

@@ -1247,22 +1247,42 @@
               <span class="manual-stamp">TOOL 02 // TAU OMEGA</span>
               <span class="badge badge-yellow">Coming Soon</span>
             </div>
-            <h3>Tau Omega Native Sync</h3>
+            <h3>Tau Omega</h3>
             <p>
-              <strong>Coming Soon:</strong> Built-in SpectrumDeck game library, cover artwork, and controller mapping sync inside Tau Omega—preserving your saved controller layouts and custom settings automatically.
+              A dedicated desktop companion app for Analogue Pocket that keeps your cores, game libraries, box art, and controller layouts organized in one place. When it launches, Tau Omega will sync your SpectrumDeck games, cover artwork, and saved controls to your SD card automatically.
             </p>
             <div class="contract-box">
-              <span>INTEGRATION STATUS // IN PROGRESS</span>
-              <code>One-click library sync · Cover artwork matching · Safe updates</code>
+              <span>WHAT TAU OMEGA DOES</span>
+              <code>Manage Pocket cores &amp; libraries · Auto-match covers &amp; controls · One-click SD card sync</code>
             </div>
-            <a
-              class="btn btn-secondary"
-              href="https://github.com/alfatreze/Tau-Omega/issues/7"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Track Tau Omega Integration (#7) ↗
-            </a>
+            <form id="tau-omega-subscribe-form" class="tau-subscribe-form" action="/api/subscribe" method="POST" novalidate>
+              <label class="tau-subscribe-label" for="tau-omega-email">Get an email when Tau Omega launches</label>
+              <div class="sr-only" aria-hidden="true">
+                <label for="tau-omega-company">Company</label>
+                <input id="tau-omega-company" name="company" type="text" tabindex="-1" autocomplete="off">
+              </div>
+              <div class="tau-subscribe-row">
+                <input
+                  id="tau-omega-email"
+                  class="tau-subscribe-input"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  inputmode="email"
+                  autocapitalize="none"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="send"
+                  aria-invalid="false"
+                  aria-describedby="tau-omega-subscribe-note"
+                  required
+                  placeholder="you@example.com"
+                >
+                <button type="submit" id="tau-omega-submit" class="btn btn-accent">Notify Me</button>
+              </div>
+              <p id="tau-omega-subscribe-note" class="tau-subscribe-note">One launch email only. No spam, no newsletter.</p>
+              <p id="tau-omega-subscribe-status" class="subscribe-status" role="status" aria-live="polite" hidden></p>
+            </form>
           </article>
         </div>
       </div>

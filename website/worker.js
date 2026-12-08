@@ -250,9 +250,152 @@ async function handleAsset(request, url, env) {
   });
 }
 
+const MAX_SUBSCRIBE_BYTES = 4096;
+const SUBSCRIBE_RATE_LIMIT_MAX = 8;
+const SUBSCRIBE_RATE_LIMIT_TTL = 600;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function jsonResponse(status, payload, headers = {}) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...headers,
+    },
+  });
+}
+
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function handleSubscribe(request, env) {
+  const c = corsHeaders(request, env);
+  const baseHeaders = {
+    ...c.headers,
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  };
+
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        ...baseHeaders,
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Max-Age': '86400',
+      },
+    });
+  }
+
+  if (!c.ok) {
+    return jsonResponse(403, { ok: false, error: 'Origin not allowed.' }, c.headers);
+  }
+  if (request.method !== 'POST') {
+    return jsonResponse(405, { ok: false, error: 'Method not allowed.' }, c.headers);
+  }
+
+  const contentLength = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(contentLength) && contentLength > MAX_SUBSCRIBE_BYTES) {
+    return jsonResponse(413, { ok: false, error: 'Request body too large.' }, c.headers);
+  }
+
+  let raw;
+  try {
+    raw = await request.text();
+  } catch {
+    return jsonResponse(400, { ok: false, error: 'Could not read request body.' }, c.headers);
+  }
+
+  if (new TextEncoder().encode(raw).byteLength > MAX_SUBSCRIBE_BYTES) {
+    return jsonResponse(413, { ok: false, error: 'Request body too large.' }, c.headers);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return jsonResponse(400, { ok: false, error: 'Invalid JSON body.' }, c.headers);
+  }
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return jsonResponse(400, { ok: false, error: 'Invalid JSON body.' }, c.headers);
+  }
+
+  const honeypot = String(body.company || body.website || '').trim();
+  if (honeypot) {
+    return jsonResponse(200, { ok: true, message: "Thanks — you're on the list!" }, c.headers);
+  }
+
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+    return jsonResponse(400, { ok: false, error: 'Please enter a valid email address.' }, c.headers);
+  }
+
+  if (!env?.TAU_OMEGA_SUBSCRIBERS) {
+    return jsonResponse(503, { ok: false, error: 'Subscription service is unavailable.' }, c.headers);
+  }
+
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const rlKey = `rl:${await sha256Hex(ip)}`;
+  const attempts = Number(await env.TAU_OMEGA_SUBSCRIBERS.get(rlKey)) || 0;
+  if (attempts >= SUBSCRIBE_RATE_LIMIT_MAX) {
+    return jsonResponse(
+      429,
+      { ok: false, error: 'Too many requests. Please try again in a few minutes.' },
+      c.headers,
+    );
+  }
+  await env.TAU_OMEGA_SUBSCRIBERS.put(rlKey, String(attempts + 1), {
+    expirationTtl: SUBSCRIBE_RATE_LIMIT_TTL,
+  });
+
+  const key = `sub:${email}`;
+  const existing = await env.TAU_OMEGA_SUBSCRIBERS.get(key);
+  if (existing) {
+    return jsonResponse(
+      200,
+      {
+        ok: true,
+        alreadySubscribed: true,
+        message: "You're already on the list — we'll email you when Tau Omega launches.",
+      },
+      c.headers,
+    );
+  }
+
+  await env.TAU_OMEGA_SUBSCRIBERS.put(
+    key,
+    JSON.stringify({
+      email,
+      source: 'spectrumdeck-tau-omega',
+      subscribedAt: new Date().toISOString(),
+      country: request.cf?.country || '',
+    }),
+  );
+
+  return jsonResponse(
+    200,
+    {
+      ok: true,
+      alreadySubscribed: false,
+      message: "You're on the list! We'll send one email when Tau Omega is ready.",
+    },
+    c.headers,
+  );
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/subscribe') {
+      return handleSubscribe(request, env);
+    }
     if (url.pathname === '/proxy') {
       return handleProxy(request, env);
     }

@@ -10,6 +10,13 @@
   "vars": {
     "ALLOWED_ORIGINS": "https://spectrumdeck.tau-six2eight.com,http://127.0.0.1:4173,http://localhost:4173"
   },
+  "kv_namespaces": [
+    { "binding": "TAU_OMEGA_SUBSCRIBERS", "id": "f6865137370c43c8ba8ab79926308bce" }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
@@ -25,7 +32,8 @@
       "/robots.txt",
       "/sitemap.xml",
       "/site.webmanifest",
-      "/proxy"
+      "/proxy",
+      "/api/subscribe"
     ]
   }
 }

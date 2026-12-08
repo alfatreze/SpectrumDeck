@@ -362,9 +362,134 @@ async function handleStatic(req, res, reqUrl) {
   createReadStream(fullPath).pipe(res);
 }
 
+const MAX_SUBSCRIBE_BYTES = 4096;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function sendJson(res, status, payload, extraHeaders = {}) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    ...extraHeaders,
+  });
+  res.end(JSON.stringify(payload));
+}
+
+function readLimitedBody(req, maxBytes) {
+  return new Promise((resolveBody, rejectBody) => {
+    const chunks = [];
+    let total = 0;
+    let settled = false;
+
+    req.on('data', (chunk) => {
+      if (settled) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        settled = true;
+        req.destroy();
+        rejectBody(Object.assign(new Error('Body too large'), { code: 'PAYLOAD_TOO_LARGE' }));
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    req.on('end', () => {
+      if (settled) return;
+      settled = true;
+      resolveBody(Buffer.concat(chunks).toString('utf8'));
+    });
+
+    req.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      rejectBody(err);
+    });
+  });
+}
+
+async function handleSubscribe(req, res) {
+  const cors = corsHeaders(req);
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      ...cors,
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Max-Age': '86400',
+    });
+    res.end();
+    return;
+  }
+
+  if (req.method !== 'POST') {
+    sendJson(res, 405, { ok: false, error: 'Method not allowed.' }, cors);
+    return;
+  }
+
+  const contentLength = Number(req.headers['content-length']);
+  if (Number.isFinite(contentLength) && contentLength >= MAX_SUBSCRIBE_BYTES) {
+    sendJson(res, 413, { ok: false, error: 'Request body too large.' }, cors);
+    return;
+  }
+
+  let raw;
+  try {
+    raw = await readLimitedBody(req, MAX_SUBSCRIBE_BYTES - 1);
+  } catch (err) {
+    if (err?.code === 'PAYLOAD_TOO_LARGE') {
+      sendJson(res, 413, { ok: false, error: 'Request body too large.' }, cors);
+      return;
+    }
+    sendJson(res, 400, { ok: false, error: 'Could not read request body.' }, cors);
+    return;
+  }
+
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' }, cors);
+    return;
+  }
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    sendJson(res, 400, { ok: false, error: 'Invalid JSON body.' }, cors);
+    return;
+  }
+
+  const honeypot = String(body.company || body.website || '').trim();
+  if (honeypot) {
+    sendJson(res, 200, { ok: true, message: "Thanks — you're on the list!" }, cors);
+    return;
+  }
+
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!email || email.length > 254 || !EMAIL_RE.test(email)) {
+    sendJson(res, 400, { ok: false, error: 'Please enter a valid email address.' }, cors);
+    return;
+  }
+
+  sendJson(
+    res,
+    200,
+    {
+      ok: true,
+      localPreview: true,
+      message: 'Preview mode: your email looks valid! Subscriptions save on the live site.',
+    },
+    cors,
+  );
+}
+
 const server = createServer(async (req, res) => {
   try {
     const reqUrl = new URL(req.url || '/', `http://${req.headers.host || `${HOST}:${PORT}`}`);
+    if (reqUrl.pathname === '/api/subscribe') {
+      await handleSubscribe(req, res);
+      return;
+    }
     if (reqUrl.pathname === '/proxy') {
       await handleProxy(req, res, reqUrl);
       return;

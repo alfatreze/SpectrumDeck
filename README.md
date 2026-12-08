@@ -6,6 +6,8 @@ A game-first ZX Spectrum (`48K`, `128K`, `+2A`, `+3`, `Pentagon`) openFPGA core 
   <img src="docs/media/boot-splash.png" alt="SpectrumDeck Boot Splash" width="240" />
   <img src="docs/media/library.png" alt="SpectrumDeck Cover-Art Library" width="240" />
   <img src="docs/media/action-tray.png" alt="SpectrumDeck Live Action Tray" width="240" />
+  <img src="https://github.com/user-attachments/assets/2bf23234-21e2-46a1-8b6d-26013b519c33" alt="20261202_204732"  width="240" />
+
 </p>
 
 ---

@@ -21,7 +21,7 @@ Then open the URL printed by `server.mjs` (or serve `website/` with any static H
 - `js/main.js` — Tabs keyboard navigation, `<dialog>` lightbox + conditional `invokers-polyfill`, Pocket UI preview switcher, `prefers-reduced-motion` video controller, and module bootstrap for `installer.js` / `feedback.js`.
 - `config.js`, `js/card.js`, `js/installer.js`, `js/feedback.js`, `server.mjs` — Shared release/SD-card/issue logic and local dev server.
 - `assets/fonts/` — Self-hosted `DepartureMono-Regular.otf` (`LICENSE` included).
-- `assets/media/` — 50fps Screen FX MP4 demos, `poster_01.jpg`..`poster_04.jpg`, comparison stills, `sd_shared_fx_pipeline_diagram.png`, and `ui/` Pocket `320×240` previews.
+- `assets/media/` — 50fps Screen FX MP4 demos & poster frames in `fx/` (`01-off`..`16-handheld-lcd`), comparison stills, `sd_shared_fx_pipeline_diagram.png`, and `ui/` Pocket `320×240` previews.
 - `assets/images/` — Hero and Dock hardware renders (`hero-pocket-spectrum-edition.png`, `dock-spectrum-edition.png`).
 
 ## Deployment

@@ -135,24 +135,59 @@ function initCinemaStage() {
   const prevBtn = document.getElementById("fx-prev-btn");
   const nextBtn = document.getElementById("fx-next-btn");
   const playBtn = document.getElementById("fx-play-btn");
+  const compareOffBtn = document.getElementById("fx-compare-off-btn");
   const counterEl = document.getElementById("fx-reel-counter");
   const titleEl = document.getElementById("fx-stage-title");
   const descEl = document.getElementById("fx-stage-desc");
-  const reelButtons = Array.from(document.querySelectorAll(".fx-reel-btn"));
+  const categoryButtons = Array.from(stage?.querySelectorAll(".fx-category-pills [data-fx-cat]") || []);
+  const reelButtons = Array.from(stage?.querySelectorAll(".fx-reel-btn") || []);
 
   if (!stage || !video || reelButtons.length === 0) return;
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let activeIndex = Math.max(
-    0,
-    reelButtons.findIndex((b) => b.classList.contains("is-active") || b.getAttribute("aria-pressed") === "true"),
-  );
+  const offButton = reelButtons.find((btn) => btn.dataset.reelSlug === "01-off") || reelButtons[0];
+  let activeButton =
+    reelButtons.find((btn) => btn.classList.contains("is-active") || btn.getAttribute("aria-pressed") === "true") ||
+    reelButtons[0];
+  let lastNonOffButton =
+    activeButton !== offButton
+      ? activeButton
+      : reelButtons.find((btn) => btn !== offButton) || offButton;
+  let activeCategory =
+    categoryButtons.find((btn) => btn.classList.contains("is-active") || btn.getAttribute("aria-pressed") === "true")
+      ?.dataset.fxCat || "all";
+  let loadToken = 0;
+  let pendingMetadataHandler = null;
+
+  const getVisibleButtons = () => reelButtons.filter((btn) => !btn.hidden);
 
   const syncPlayButton = () => {
     if (!playBtn) return;
     const isPlaying = !video.paused && !video.ended;
     playBtn.textContent = isPlaying ? "Pause" : "Play";
     playBtn.setAttribute("aria-pressed", String(isPlaying));
+  };
+
+  const syncCompareButton = () => {
+    if (!compareOffBtn) return;
+    const isComparingOff = activeButton === offButton;
+    compareOffBtn.setAttribute("aria-pressed", String(isComparingOff));
+    compareOffBtn.classList.toggle("is-active", isComparingOff);
+    compareOffBtn.textContent = isComparingOff ? "Back to Filter" : "Compare Original";
+  };
+
+  const syncCounter = () => {
+    if (!counterEl) return;
+    const visible = getVisibleButtons();
+    const visibleIndex = visible.indexOf(activeButton);
+    const total = String(visible.length || reelButtons.length).padStart(2, "0");
+    if (visibleIndex !== -1) {
+      counterEl.textContent = `${String(visibleIndex + 1).padStart(2, "0")} / ${total}`;
+    } else if (activeButton === offButton) {
+      counterEl.textContent = `OFF / ${total}`;
+    } else {
+      counterEl.textContent = `01 / ${total}`;
+    }
   };
 
   const applyReducedMotion = () => {
@@ -164,22 +199,84 @@ function initCinemaStage() {
     syncPlayButton();
   };
 
-  const selectReel = async (nextIndex, { autoPlay = false } = {}) => {
-    const wrapped = (nextIndex + reelButtons.length) % reelButtons.length;
-    const btn = reelButtons[wrapped];
-    if (!btn) return;
+  const clearPendingMetadata = () => {
+    if (pendingMetadataHandler) {
+      video.removeEventListener("loadedmetadata", pendingMetadataHandler);
+      pendingMetadataHandler = null;
+    }
+  };
 
-    const src = btn.dataset.reelSrc;
-    const poster = btn.dataset.reelPoster || "";
-    const title = btn.dataset.reelTitle || "";
-    const desc = btn.dataset.reelDesc || "";
+  const selectFilter = async (targetBtn, { autoPlay = false } = {}) => {
+    if (!targetBtn) return;
+    const src = targetBtn.dataset.reelSrc;
+    const poster = targetBtn.dataset.reelPoster || "";
+    const title = targetBtn.dataset.reelTitle || "";
+    const desc = targetBtn.dataset.reelDesc || "";
     if (!src) return;
 
+    if (targetBtn === activeButton) {
+      if (autoPlay && (video.paused || video.ended) && !reducedMotionQuery.matches) {
+        try {
+          await video.play();
+        } catch {
+          // Ignore playback rejection.
+        }
+        syncPlayButton();
+      }
+      return;
+    }
+
     const wasPlaying = !video.paused && !video.ended;
-    activeIndex = wrapped;
+    const shouldPlay = (autoPlay || wasPlaying) && !reducedMotionQuery.matches;
+    const resumeTime = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+
+    if (targetBtn !== offButton) {
+      lastNonOffButton = targetBtn;
+    }
+    activeButton = targetBtn;
+
+    for (const btn of reelButtons) {
+      const isActive = btn === targetBtn;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    }
+
+    if (titleEl) titleEl.textContent = title;
+    if (descEl) descEl.textContent = desc;
+    syncCounter();
+    syncCompareButton();
+
+    loadToken += 1;
+    const token = loadToken;
+    clearPendingMetadata();
 
     video.pause();
     if (poster) video.poster = poster;
+
+    const onLoadedMetadata = async () => {
+      video.removeEventListener("loadedmetadata", onLoadedMetadata);
+      if (pendingMetadataHandler === onLoadedMetadata) {
+        pendingMetadataHandler = null;
+      }
+      if (token !== loadToken) return;
+
+      if (resumeTime > 0 && Number.isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = resumeTime % video.duration;
+      }
+
+      if (shouldPlay && !reducedMotionQuery.matches) {
+        try {
+          await video.play();
+        } catch {
+          // Browser may require gesture; button state stays accurate.
+        }
+      }
+      syncPlayButton();
+    };
+
+    pendingMetadataHandler = onLoadedMetadata;
+    video.addEventListener("loadedmetadata", onLoadedMetadata);
+
     const sourceEl = video.querySelector("source");
     if (sourceEl) {
       sourceEl.src = src;
@@ -188,26 +285,57 @@ function initCinemaStage() {
       video.src = src;
     }
 
-    if (counterEl) {
-      counterEl.textContent = `${String(wrapped + 1).padStart(2, "0")} / ${String(reelButtons.length).padStart(2, "0")}`;
-    }
-    if (titleEl) titleEl.textContent = title;
-    if (descEl) descEl.textContent = desc;
-
-    for (let i = 0; i < reelButtons.length; i += 1) {
-      const active = i === wrapped;
-      reelButtons[i].classList.toggle("is-active", active);
-      reelButtons[i].setAttribute("aria-pressed", String(active));
-    }
-
-    if ((autoPlay || wasPlaying) && !reducedMotionQuery.matches) {
-      try {
-        await video.play();
-      } catch {
-        // Browser may require gesture; button state stays accurate.
-      }
-    }
     syncPlayButton();
+  };
+
+  const stepVisibleFilter = (delta) => {
+    const visible = getVisibleButtons();
+    if (visible.length === 0) return;
+    const currentIndex = visible.indexOf(activeButton);
+    let nextIndex;
+    if (currentIndex === -1) {
+      nextIndex = delta >= 0 ? 0 : visible.length - 1;
+    } else {
+      nextIndex = (currentIndex + delta + visible.length) % visible.length;
+    }
+    selectFilter(visible[nextIndex]);
+  };
+
+  const applyCategoryFilter = (cat) => {
+    activeCategory = cat || "all";
+
+    for (const pill of categoryButtons) {
+      const isActive = (pill.dataset.fxCat || "all") === activeCategory;
+      pill.classList.toggle("is-active", isActive);
+      pill.setAttribute("aria-pressed", String(isActive));
+    }
+
+    for (const btn of reelButtons) {
+      const matches = activeCategory === "all" || btn.dataset.reelGroup === activeCategory;
+      btn.hidden = !matches;
+    }
+
+    const visible = getVisibleButtons();
+    if (activeButton.hidden && visible.length > 0) {
+      const wasPlaying = !video.paused && !video.ended;
+      selectFilter(visible[0], { autoPlay: wasPlaying });
+    } else {
+      syncCounter();
+    }
+  };
+
+  const toggleCompareOriginal = () => {
+    const isComparingOff = activeButton === offButton;
+    if (isComparingOff) {
+      const target =
+        lastNonOffButton && !lastNonOffButton.hidden
+          ? lastNonOffButton
+          : getVisibleButtons().find((btn) => btn !== offButton) || lastNonOffButton || reelButtons[0];
+      selectFilter(target);
+    } else {
+      lastNonOffButton = activeButton;
+      selectFilter(offButton);
+    }
   };
 
   const togglePlayback = async () => {
@@ -224,17 +352,24 @@ function initCinemaStage() {
   };
 
   if (prevBtn) {
-    prevBtn.addEventListener("click", () => selectReel(activeIndex - 1));
+    prevBtn.addEventListener("click", () => stepVisibleFilter(-1));
   }
   if (nextBtn) {
-    nextBtn.addEventListener("click", () => selectReel(activeIndex + 1));
+    nextBtn.addEventListener("click", () => stepVisibleFilter(1));
   }
   if (playBtn) {
     playBtn.addEventListener("click", togglePlayback);
   }
+  if (compareOffBtn) {
+    compareOffBtn.addEventListener("click", toggleCompareOriginal);
+  }
 
-  for (let i = 0; i < reelButtons.length; i += 1) {
-    reelButtons[i].addEventListener("click", () => selectReel(i, { autoPlay: true }));
+  for (const pill of categoryButtons) {
+    pill.addEventListener("click", () => applyCategoryFilter(pill.dataset.fxCat || "all"));
+  }
+
+  for (const btn of reelButtons) {
+    btn.addEventListener("click", () => selectFilter(btn, { autoPlay: true }));
   }
 
   stage.addEventListener("keydown", (event) => {
@@ -243,10 +378,10 @@ function initCinemaStage() {
     }
     if (event.key === "ArrowLeft") {
       event.preventDefault();
-      selectReel(activeIndex - 1);
+      stepVisibleFilter(-1);
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
-      selectReel(activeIndex + 1);
+      stepVisibleFilter(1);
     }
   });
 
@@ -254,6 +389,9 @@ function initCinemaStage() {
   video.addEventListener("pause", syncPlayButton);
   video.addEventListener("ended", syncPlayButton);
 
+  applyCategoryFilter(activeCategory);
+  syncCounter();
+  syncCompareButton();
   applyReducedMotion();
   reducedMotionQuery.addEventListener("change", applyReducedMotion);
 }

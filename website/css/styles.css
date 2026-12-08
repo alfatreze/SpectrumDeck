@@ -680,6 +680,9 @@ a:hover {
 }
 
 .fx-stage-frame {
+  width: 100%;
+  aspect-ratio: 960 / 576;
+  max-height: 60vh;
   background: #060608;
   border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-md);
@@ -691,9 +694,10 @@ a:hover {
 
 .fx-stage-video {
   width: 100%;
-  max-height: clamp(280px, 50vh, 460px);
-  aspect-ratio: 1280 / 760;
+  height: 100%;
+  max-height: 60vh;
   object-fit: contain;
+  display: block;
   background: #000;
 }
 
@@ -744,25 +748,67 @@ a:hover {
   background: var(--bg-surface);
 }
 
+#fx-compare-off-btn.is-active,
+#fx-compare-off-btn[aria-pressed="true"] {
+  border-color: var(--zx-yellow);
+  background: rgba(239, 211, 71, 0.16);
+  color: var(--zx-yellow);
+}
+
+.fx-category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fx-cat-pill {
+  min-block-size: 34px;
+  padding: 0.38rem 0.85rem;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.fx-cat-pill:hover {
+  border-color: var(--zx-cyan);
+  color: var(--text-paper);
+}
+
+.fx-cat-pill.is-active,
+.fx-cat-pill[aria-pressed="true"] {
+  background: rgba(72, 187, 206, 0.16);
+  border-color: var(--zx-cyan);
+  color: var(--text-paper);
+}
+
 .fx-reel-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.85rem;
 }
 
 .fx-reel-btn {
-  display: grid;
-  grid-template-columns: 76px 1fr;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+  padding: 0.55rem;
   text-align: left;
   background: var(--bg-canvas);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
+}
+
+.fx-reel-btn[hidden] {
+  display: none;
 }
 
 .fx-reel-btn:hover {
@@ -775,32 +821,38 @@ a:hover {
   border-color: var(--zx-cyan);
   background: #172228;
   color: var(--text-paper);
+  box-shadow: 0 0 0 1px rgba(72, 187, 206, 0.35), 0 0 16px rgba(72, 187, 206, 0.18);
 }
 
 .fx-reel-btn img {
-  width: 76px;
-  height: 46px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 576;
   object-fit: cover;
+  display: block;
   border-radius: 2px;
   border: 1px solid var(--hairline);
+  background: #000;
 }
 
 .fx-reel-meta {
-  display: grid;
-  gap: 0.15rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
   min-width: 0;
 }
 
 .fx-reel-num {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--zx-yellow);
+  flex-shrink: 0;
 }
 
 .fx-reel-label {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  line-height: 1.25;
+  line-height: 1.28;
 }
 
 .stills-section {
@@ -1871,7 +1923,7 @@ dialog.empty-library-dialog {
   }
 
   .fx-reel-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .header-actions .btn {
@@ -1881,7 +1933,7 @@ dialog.empty-library-dialog {
 
 @media (max-width: 600px) {
   .fx-reel-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .sd-header-pill {

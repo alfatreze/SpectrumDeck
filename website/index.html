@@ -347,9 +347,9 @@
                 <video
                   id="fx-stage-video"
                   class="fx-stage-video"
-                  width="1280"
-                  height="760"
-                  poster="./assets/media/poster_01.jpg"
+                  width="960"
+                  height="576"
+                  poster="./assets/media/fx/02-mmpx-2x.jpg"
                   preload="metadata"
                   loading="lazy"
                   controls
@@ -357,40 +357,69 @@
                   loop
                   playsinline
                 >
-                  <source src="./assets/media/video_01_rounding_scalers.mp4" type="video/mp4">
+                  <source src="./assets/media/fx/02-mmpx-2x.mp4" type="video/mp4">
                 </video>
               </div>
 
               <div class="fx-stage-bar">
                 <div class="fx-stage-copy">
-                  <h4 id="fx-stage-title">Pixel Rounding &amp; 2× Smooth Scalers</h4>
+                  <h4 id="fx-stage-title">MMPX 2×</h4>
                   <p id="fx-stage-desc">
-                    Compare sharp nearest-neighbor pixels against edge-aware MMPX 2×, SuperEagle 2×, and Adaptive CRT 2× scaling.
+                    Smooths diagonal pixel staircases cleanly while keeping sharp corners and text crisp.
                   </p>
                 </div>
 
                 <div class="fx-stage-controls">
-                  <span id="fx-reel-counter" class="fx-reel-counter" aria-live="polite">01 / 04</span>
-                  <button type="button" id="fx-prev-btn" class="btn btn-sm btn-secondary" aria-label="Previous video reel">← Prev</button>
+                  <span id="fx-reel-counter" class="fx-reel-counter" aria-live="polite">02 / 16</span>
+                  <button type="button" id="fx-compare-off-btn" class="btn btn-sm btn-secondary" aria-pressed="false">Compare Original</button>
+                  <button type="button" id="fx-prev-btn" class="btn btn-sm btn-secondary" aria-label="Previous filter">← Prev</button>
                   <button type="button" id="fx-play-btn" class="btn btn-sm btn-accent" aria-pressed="false">Play</button>
-                  <button type="button" id="fx-next-btn" class="btn btn-sm btn-secondary" aria-label="Next video reel">Next →</button>
+                  <button type="button" id="fx-next-btn" class="btn btn-sm btn-secondary" aria-label="Next filter">Next →</button>
                 </div>
               </div>
 
-              <div class="fx-reel-strip" role="group" aria-label="Choose video reel">
+              <div class="fx-category-pills" role="group" aria-label="Filter screen modes by category">
+                <button type="button" class="fx-cat-pill is-active" data-fx-cat="all" aria-pressed="true">All (16)</button>
+                <button type="button" class="fx-cat-pill" data-fx-cat="scalers" aria-pressed="false">2× Scalers</button>
+                <button type="button" class="fx-cat-pill" data-fx-cat="crt" aria-pressed="false">CRT &amp; PAL TV</button>
+                <button type="button" class="fx-cat-pill" data-fx-cat="phosphor" aria-pressed="false">Phosphor &amp; Mono</button>
+                <button type="button" class="fx-cat-pill" data-fx-cat="temporal" aria-pressed="false">GigaScreen &amp; LCD</button>
+              </div>
+
+              <div class="fx-reel-strip" role="group" aria-label="Choose screen filter">
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="01-off"
+                  data-reel-group="scalers"
+                  data-reel-src="./assets/media/fx/01-off.mp4"
+                  data-reel-poster="./assets/media/fx/01-off.jpg"
+                  data-reel-title="Original Pixels (Off)"
+                  data-reel-desc="Raw pixel-sharp ZX Spectrum image with zero filtering or smoothing."
+                >
+                  <img src="./assets/media/fx/01-off.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">01</span>
+                    <span class="fx-reel-label">Original Pixels (Off)</span>
+                  </span>
+                </button>
+
                 <button
                   type="button"
                   class="fx-reel-btn is-active"
                   aria-pressed="true"
-                  data-reel-src="./assets/media/video_01_rounding_scalers.mp4"
-                  data-reel-poster="./assets/media/poster_01.jpg"
-                  data-reel-title="Pixel Rounding &amp; 2× Smooth Scalers"
-                  data-reel-desc="Compare sharp nearest-neighbor pixels against edge-aware MMPX 2×, SuperEagle 2×, and Adaptive CRT 2× scaling."
+                  data-reel-slug="02-mmpx-2x"
+                  data-reel-group="scalers"
+                  data-reel-src="./assets/media/fx/02-mmpx-2x.mp4"
+                  data-reel-poster="./assets/media/fx/02-mmpx-2x.jpg"
+                  data-reel-title="MMPX 2×"
+                  data-reel-desc="Smooths diagonal pixel staircases cleanly while keeping sharp corners and text crisp."
                 >
-                  <img src="./assets/media/poster_01.jpg" alt="" width="320" height="190" loading="lazy" decoding="async">
+                  <img src="./assets/media/fx/02-mmpx-2x.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
                   <span class="fx-reel-meta">
-                    <span class="fx-reel-num">REEL 01</span>
-                    <span class="fx-reel-label">2× Smooth Scalers</span>
+                    <span class="fx-reel-num">02</span>
+                    <span class="fx-reel-label">MMPX 2×</span>
                   </span>
                 </button>
 
@@ -398,15 +427,17 @@
                   type="button"
                   class="fx-reel-btn"
                   aria-pressed="false"
-                  data-reel-src="./assets/media/video_02_phosphor_and_vector.mp4"
-                  data-reel-poster="./assets/media/poster_02.jpg"
-                  data-reel-title="Phosphor Glow &amp; Classic Monitors"
-                  data-reel-desc="Color Bloom, P31 Green, P39 Motion Trail, P3 Amber, and Vector/VFD Glow with authentic phosphor afterglow."
+                  data-reel-slug="03-supereagle-2x"
+                  data-reel-group="scalers"
+                  data-reel-src="./assets/media/fx/03-supereagle-2x.mp4"
+                  data-reel-poster="./assets/media/fx/03-supereagle-2x.jpg"
+                  data-reel-title="SuperEagle 2×"
+                  data-reel-desc="Rounded comic-style pixel blending inspired by classic console scalers."
                 >
-                  <img src="./assets/media/poster_02.jpg" alt="" width="320" height="190" loading="lazy" decoding="async">
+                  <img src="./assets/media/fx/03-supereagle-2x.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
                   <span class="fx-reel-meta">
-                    <span class="fx-reel-num">REEL 02</span>
-                    <span class="fx-reel-label">Phosphor &amp; Vector</span>
+                    <span class="fx-reel-num">03</span>
+                    <span class="fx-reel-label">SuperEagle 2×</span>
                   </span>
                 </button>
 
@@ -414,15 +445,17 @@
                   type="button"
                   class="fx-reel-btn"
                   aria-pressed="false"
-                  data-reel-src="./assets/media/video_03_dither_pal_crt.mp4"
-                  data-reel-poster="./assets/media/poster_03.jpg"
-                  data-reel-title="Dedither, PAL TV &amp; CRT Masks"
-                  data-reel-desc="Soft CRT, Calibrated PVM, 1980s PAL TV color blending, and Smart Dedither smoothing classic Speccy checkerboards."
+                  data-reel-slug="04-adaptive-crt-2x"
+                  data-reel-group="scalers"
+                  data-reel-src="./assets/media/fx/04-adaptive-crt-2x.mp4"
+                  data-reel-poster="./assets/media/fx/04-adaptive-crt-2x.jpg"
+                  data-reel-title="Adaptive CRT 2×"
+                  data-reel-desc="Dynamic scanlines and aperture grille that widen smoothly on bright colors."
                 >
-                  <img src="./assets/media/poster_03.jpg" alt="" width="320" height="190" loading="lazy" decoding="async">
+                  <img src="./assets/media/fx/04-adaptive-crt-2x.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
                   <span class="fx-reel-meta">
-                    <span class="fx-reel-num">REEL 03</span>
-                    <span class="fx-reel-label">PAL TV &amp; Dedither</span>
+                    <span class="fx-reel-num">04</span>
+                    <span class="fx-reel-label">Adaptive CRT 2×</span>
                   </span>
                 </button>
 
@@ -430,15 +463,215 @@
                   type="button"
                   class="fx-reel-btn"
                   aria-pressed="false"
-                  data-reel-src="./assets/media/video_04_temporal_gigascreen_lcd.mp4"
-                  data-reel-poster="./assets/media/poster_04.jpg"
-                  data-reel-title="GigaScreen 50/50 &amp; Handheld LCD"
-                  data-reel-desc="Smooth 50/50 GigaScreen blending turns 50Hz flicker into extra colors, alongside Handheld LCD and Warm Sepia."
+                  data-reel-slug="05-soft-crt"
+                  data-reel-group="crt"
+                  data-reel-src="./assets/media/fx/05-soft-crt.mp4"
+                  data-reel-poster="./assets/media/fx/05-soft-crt.jpg"
+                  data-reel-title="Soft CRT"
+                  data-reel-desc="Subtle horizontal phosphor softness mimicking an authentic home CRT television."
                 >
-                  <img src="./assets/media/poster_04.jpg" alt="" width="320" height="190" loading="lazy" decoding="async">
+                  <img src="./assets/media/fx/05-soft-crt.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
                   <span class="fx-reel-meta">
-                    <span class="fx-reel-num">REEL 04</span>
-                    <span class="fx-reel-label">GigaScreen &amp; LCD</span>
+                    <span class="fx-reel-num">05</span>
+                    <span class="fx-reel-label">Soft CRT</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="06-calibrated-pvm"
+                  data-reel-group="crt"
+                  data-reel-src="./assets/media/fx/06-calibrated-pvm.mp4"
+                  data-reel-poster="./assets/media/fx/06-calibrated-pvm.jpg"
+                  data-reel-title="Calibrated PVM"
+                  data-reel-desc="Broadcast studio monitor look with warm white point and balanced color saturation."
+                >
+                  <img src="./assets/media/fx/06-calibrated-pvm.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">06</span>
+                    <span class="fx-reel-label">Calibrated PVM</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="07-pal-tv"
+                  data-reel-group="crt"
+                  data-reel-src="./assets/media/fx/07-pal-tv.mp4"
+                  data-reel-poster="./assets/media/fx/07-pal-tv.jpg"
+                  data-reel-title="1980s PAL TV"
+                  data-reel-desc="Natural composite color blending across neighboring pixels like a classic UK TV aerial feed."
+                >
+                  <img src="./assets/media/fx/07-pal-tv.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">07</span>
+                    <span class="fx-reel-label">1980s PAL TV</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="08-smart-dedither"
+                  data-reel-group="crt"
+                  data-reel-src="./assets/media/fx/08-smart-dedither.mp4"
+                  data-reel-poster="./assets/media/fx/08-smart-dedither.jpg"
+                  data-reel-title="Smart Dedither"
+                  data-reel-desc="Automatically melts classic ZX Spectrum 1px checkerboard patterns into solid tones while keeping HUD text razor-sharp."
+                >
+                  <img src="./assets/media/fx/08-smart-dedither.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">08</span>
+                    <span class="fx-reel-label">Smart Dedither</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="09-color-bloom"
+                  data-reel-group="crt"
+                  data-reel-src="./assets/media/fx/09-color-bloom.mp4"
+                  data-reel-poster="./assets/media/fx/09-color-bloom.jpg"
+                  data-reel-title="Color CRT Bloom"
+                  data-reel-desc="Soft luminous glow around bright arcade highlights without washing out dark backgrounds."
+                >
+                  <img src="./assets/media/fx/09-color-bloom.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">09</span>
+                    <span class="fx-reel-label">Color CRT Bloom</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="10-p31-green"
+                  data-reel-group="phosphor"
+                  data-reel-src="./assets/media/fx/10-p31-green.mp4"
+                  data-reel-poster="./assets/media/fx/10-p31-green.jpg"
+                  data-reel-title="P31 Green Monitor"
+                  data-reel-desc="Crisp green-phosphor monochrome monitor palette inspired by classic computer terminals."
+                >
+                  <img src="./assets/media/fx/10-p31-green.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">10</span>
+                    <span class="fx-reel-label">P31 Green Monitor</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="11-p39-trail"
+                  data-reel-group="phosphor"
+                  data-reel-src="./assets/media/fx/11-p39-trail.mp4"
+                  data-reel-poster="./assets/media/fx/11-p39-trail.jpg"
+                  data-reel-title="P39 Motion Trail"
+                  data-reel-desc="Slow-decay green phosphor persistence leaving authentic CRT motion trails behind fast sprites."
+                >
+                  <img src="./assets/media/fx/11-p39-trail.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">11</span>
+                    <span class="fx-reel-label">P39 Motion Trail</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="12-p3-amber"
+                  data-reel-group="phosphor"
+                  data-reel-src="./assets/media/fx/12-p3-amber.mp4"
+                  data-reel-poster="./assets/media/fx/12-p3-amber.jpg"
+                  data-reel-title="P3 Amber Monitor"
+                  data-reel-desc="Warm golden-amber monochrome CRT glow with subtle beam persistence."
+                >
+                  <img src="./assets/media/fx/12-p3-amber.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">12</span>
+                    <span class="fx-reel-label">P3 Amber Monitor</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="13-vector-glow"
+                  data-reel-group="phosphor"
+                  data-reel-src="./assets/media/fx/13-vector-glow.mp4"
+                  data-reel-poster="./assets/media/fx/13-vector-glow.jpg"
+                  data-reel-title="Vector / VFD Glow"
+                  data-reel-desc="High-contrast cyan-green luminescence tuned for wireframe and arcade vector-style games."
+                >
+                  <img src="./assets/media/fx/13-vector-glow.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">13</span>
+                    <span class="fx-reel-label">Vector / VFD Glow</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="14-warm-sepia"
+                  data-reel-group="crt"
+                  data-reel-src="./assets/media/fx/14-warm-sepia.mp4"
+                  data-reel-poster="./assets/media/fx/14-warm-sepia.jpg"
+                  data-reel-title="Warm Sepia"
+                  data-reel-desc="Soft vintage amber-brown monochrome tone comfortable for long handheld sessions."
+                >
+                  <img src="./assets/media/fx/14-warm-sepia.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">14</span>
+                    <span class="fx-reel-label">Warm Sepia</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="15-gigascreen"
+                  data-reel-group="temporal"
+                  data-reel-src="./assets/media/fx/15-gigascreen.mp4"
+                  data-reel-poster="./assets/media/fx/15-gigascreen.jpg"
+                  data-reel-title="GigaScreen 50/50"
+                  data-reel-desc="Blends alternating 50Hz ZX Spectrum frames together so flickering GigaScreen graphics show solid extra colors with zero flicker."
+                >
+                  <img src="./assets/media/fx/15-gigascreen.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">15</span>
+                    <span class="fx-reel-label">GigaScreen 50/50</span>
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  class="fx-reel-btn"
+                  aria-pressed="false"
+                  data-reel-slug="16-handheld-lcd"
+                  data-reel-group="temporal"
+                  data-reel-src="./assets/media/fx/16-handheld-lcd.mp4"
+                  data-reel-poster="./assets/media/fx/16-handheld-lcd.jpg"
+                  data-reel-title="Handheld LCD"
+                  data-reel-desc="Warm dot-matrix grid with subtle single-frame LCD ghosting inspired by classic portable screens."
+                >
+                  <img src="./assets/media/fx/16-handheld-lcd.jpg" alt="" width="320" height="192" loading="lazy" decoding="async">
+                  <span class="fx-reel-meta">
+                    <span class="fx-reel-num">16</span>
+                    <span class="fx-reel-label">Handheld LCD</span>
                   </span>
                 </button>
               </div>

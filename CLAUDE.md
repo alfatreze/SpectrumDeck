@@ -7,6 +7,7 @@ An Analogue Pocket openFPGA ZX Spectrum core with a PicoRV32 supervisor and grap
 2. `docs/AUDIT_TRAIL.md` is the evidence ledger; `docs/DECISIONS.md` holds owner decisions (do not re-litigate them); `docs/README.md` indexes active vs. archived docs.
 3. For Pocket/APF/Quartus/Cyclone V work, load `.claude/skills/analogue-pocket-dev/SKILL.md` first and consult `references/knowledge-base/INDEX.md` and `references/verification-field-notes.md`.
 4. Follow `AGENTS.md` for subagent cost-control tiers, unbiased verification, and UI snapshot rules.
+5. Follow `AGENTS.md`'s mandatory `apdt`-first CLI rule for all supported features (`--json` when parsing) and report any `apdt` bugs, limitations, or suggestions in `docs/TESTKIT_IMPACT_LOG.md` and to the owner.
 
 ## 2. Rules
 @docs/PROJECT_RULES.md

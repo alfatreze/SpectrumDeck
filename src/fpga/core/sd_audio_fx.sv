@@ -305,16 +305,16 @@ module sd_audio_fx (
     // -------------------------------------------------------------------------
     reg               mac_ce;
     reg               mac_clr;
-    reg signed [26:0] mac_next_a;
-    reg signed [26:0] mac_next_b;
+    reg signed [24:0] mac_next_a;
+    reg signed [17:0] mac_next_b;
 
     (* multstyle = "dsp" *) reg signed [26:0] mac_a;
     (* multstyle = "dsp" *) reg signed [26:0] mac_b;
     (* multstyle = "dsp" *) reg signed [53:0] mac_acc;
 
     always @(posedge clk) begin
-        mac_a <= mac_next_a;
-        mac_b <= mac_next_b;
+        mac_a <= $signed({{2{mac_next_a[24]}}, mac_next_a});
+        mac_b <= $signed({{9{mac_next_b[17]}}, mac_next_b});
         if (mac_clr) begin
             mac_acc <= 54'sd0;
         end else if (mac_ce) begin
@@ -360,6 +360,7 @@ module sd_audio_fx (
     reg signed [18:0] damp_l, damp_r;
     reg signed [19:0] exc_dc_l, exc_dc_r;
     reg signed [19:0] mac_tmp, mac_tmp_r, mix_l_tmp;
+    reg signed [15:0] out_l_next;
 
     // -------------------------------------------------------------------------
     // Saturation & fixed-point helper functions
@@ -375,20 +376,18 @@ module sd_audio_fx (
         end
     endfunction
 
-    function automatic signed [15:0] soft_clip(input signed [19:0] val);
-        reg signed [19:0] shaped;
+    function automatic signed [19:0] soft_shape(input signed [19:0] val);
         begin
             if (val > 20'sd24576)
-                shaped = 20'sd20480 + ((val - 20'sd24576) >>> 2);
+                soft_shape = 20'sd20480 + ((val - 20'sd24576) >>> 2);
             else if (val > 20'sd16384)
-                shaped = 20'sd16384 + ((val - 20'sd16384) >>> 1);
+                soft_shape = 20'sd16384 + ((val - 20'sd16384) >>> 1);
             else if (val < -20'sd24576)
-                shaped = -20'sd20480 + ((val + 20'sd24576) >>> 2);
+                soft_shape = -20'sd20480 + ((val + 20'sd24576) >>> 2);
             else if (val < -20'sd16384)
-                shaped = -20'sd16384 + ((val + 20'sd16384) >>> 1);
+                soft_shape = -20'sd16384 + ((val + 20'sd16384) >>> 1);
             else
-                shaped = val;
-            soft_clip = clamp16(shaped);
+                soft_shape = val;
         end
     endfunction
 
@@ -414,55 +413,52 @@ module sd_audio_fx (
         end
     endfunction
 
+    // Sign-consistency saturation checks avoid 54-bit magnitude comparators.
     function automatic signed [24:0] bq_sat(input signed [53:0] acc);
-        reg signed [53:0] rounded;
+        reg signed [53:0] biased;
         begin
-            rounded = (acc + 54'sd8192) >>> 14;
-            if (rounded > 54'sd16777215)
+            biased = acc + 54'sd8192;
+            if (!biased[53] && (|biased[52:38]))
                 bq_sat = 25'sd16777215;
-            else if (rounded < -54'sd16777216)
+            else if (biased[53] && !(&biased[52:38]))
                 bq_sat = -25'sd16777216;
             else
-                bq_sat = rounded[24:0];
+                bq_sat = biased[38:14];
         end
     endfunction
 
     function automatic signed [19:0] mac_s13_to_20(input signed [53:0] acc);
-        reg signed [53:0] shifted;
         begin
-            shifted = acc >>> 13;
-            if (shifted > 54'sd524287)
+            if (!acc[53] && (|acc[52:32]))
                 mac_s13_to_20 = 20'sd524287;
-            else if (shifted < -54'sd524288)
+            else if (acc[53] && !(&acc[52:32]))
                 mac_s13_to_20 = -20'sd524288;
             else
-                mac_s13_to_20 = shifted[19:0];
+                mac_s13_to_20 = acc[32:13];
         end
     endfunction
 
     function automatic signed [19:0] mac_s15_to_20(input signed [53:0] acc);
-        reg signed [53:0] shifted;
         begin
-            shifted = acc >>> 15;
-            if (shifted > 54'sd524287)
+            if (!acc[53] && (|acc[52:34]))
                 mac_s15_to_20 = 20'sd524287;
-            else if (shifted < -54'sd524288)
+            else if (acc[53] && !(&acc[52:34]))
                 mac_s15_to_20 = -20'sd524288;
             else
-                mac_s15_to_20 = shifted[19:0];
+                mac_s15_to_20 = acc[34:15];
         end
     endfunction
 
-    function automatic signed [26:0] sx27_16(input signed [15:0] val);
-        sx27_16 = $signed({{11{val[15]}}, val});
+    function automatic signed [24:0] sx25_16(input signed [15:0] val);
+        sx25_16 = $signed({{9{val[15]}}, val});
     endfunction
 
-    function automatic signed [26:0] sx27_17(input signed [16:0] val);
-        sx27_17 = $signed({{10{val[16]}}, val});
+    function automatic signed [24:0] sx25_20(input signed [19:0] val);
+        sx25_20 = $signed({{5{val[19]}}, val});
     endfunction
 
-    function automatic signed [26:0] sx27_20(input signed [19:0] val);
-        sx27_20 = $signed({{7{val[19]}}, val});
+    function automatic signed [17:0] sx18_16(input signed [15:0] val);
+        sx18_16 = $signed({{2{val[15]}}, val});
     endfunction
 
     // -------------------------------------------------------------------------
@@ -471,8 +467,7 @@ module sd_audio_fx (
     reg [11:0] mod_l, mod_r;
     reg [5:0]  frac_l, frac_r;
     reg [15:0] tri_l_3x, tri_r_3x;
-    reg [11:0] k_l, k_r;
-    reg [11:0] tap_addr_0, tap_addr_1, tap_addr_2, tap_addr_3;
+    reg [11:0] mod_sel, k_base, k_mod, tap_off;
 
     always @(*) begin
         tri_l_3x = {2'd0, tri14} + {1'd0, tri14, 1'b0};
@@ -499,8 +494,6 @@ module sd_audio_fx (
                     frac_r = inv_tri14[5:0];
                 end
             endcase
-            k_l = 12'd700 + mod_l;
-            k_r = 12'd700 + mod_r;
         end else begin
             case (str_r)
                 2'd1: begin
@@ -522,38 +515,26 @@ module sd_audio_fx (
                     frac_r = inv_wow12[5:0];
                 end
             endcase
-            k_l = 12'd280 + mod_l;
-            k_r = 12'd280 + mod_r;
         end
 
-        case (mode_r)
-            4'd4,
-            4'd10: begin
-                tap_addr_0 = wr_ptr - k_l;
-                tap_addr_1 = wr_ptr - (k_l + 12'd1);
-                tap_addr_2 = wr_ptr - k_r;
-                tap_addr_3 = wr_ptr - (k_r + 12'd1);
-            end
-            4'd5: begin
-                tap_addr_0 = wr_ptr - 12'd755;
-                tap_addr_1 = wr_ptr - 12'd1583;
-                tap_addr_2 = wr_ptr - 12'd2689;
-                tap_addr_3 = wr_ptr - 12'd3877;
-            end
-            4'd11: begin
-                tap_addr_0 = wr_ptr - 12'd2400;
-                tap_addr_1 = wr_ptr - 12'd3840;
-                tap_addr_2 = wr_ptr - 12'd2689;
-                tap_addr_3 = wr_ptr - 12'd3877;
-            end
-            default: begin
-                tap_addr_0 = wr_ptr - 12'd431;
-                tap_addr_1 = wr_ptr - 12'd755;
-                tap_addr_2 = wr_ptr - 12'd2689;
-                tap_addr_3 = wr_ptr - 12'd3877;
-            end
-        endcase
+        // Single time-shared tap offset mux across steps 1..4 (mc_step[1:0] = 1,2,3,0)
+        mod_sel = (mc_step[1:0] == 2'd3 || mc_step[1:0] == 2'd0) ? mod_r : mod_l;
+        k_base  = (mode_r == 4'd4) ? 12'd700 : 12'd280;
+        k_mod   = {k_base[11:1], ~mc_step[0]} + mod_sel;
+
+        if (mode_r == 4'd4 || mode_r == 4'd10) begin
+            tap_off = k_mod;
+        end else begin
+            case (mc_step[1:0])
+                2'd1:    tap_off = (mode_r == 4'd5) ? 12'd755  : ((mode_r == 4'd11) ? 12'd2400 : 12'd431);
+                2'd2:    tap_off = (mode_r == 4'd5) ? 12'd1583 : ((mode_r == 4'd11) ? 12'd3840 : 12'd755);
+                2'd3:    tap_off = 12'd2689;
+                default: tap_off = 12'd3877;
+            endcase
+        end
     end
+
+    wire [11:0] next_ram_raddr = wr_ptr - tap_off;
 
     // Derived datapath views
     wire signed [19:0] cur_l_ext  = $signed({{4{cur_l[15]}}, cur_l});
@@ -573,10 +554,12 @@ module sd_audio_fx (
     wire signed [19:0] mid_bq     = (bq_l_ext + bq_r_ext) >>> 1;
     wire signed [19:0] side_bq    = (bq_l_ext - bq_r_ext) >>> 1;
 
-    wire signed [26:0] bq_l_27    = sx27_17(bq_l);
-    wire signed [26:0] bq_r_27    = sx27_17(bq_r);
-    wire signed [26:0] abs_bq_l   = (bq_l < 17'sd0) ? -bq_l_27 : bq_l_27;
-    wire signed [26:0] abs_bq_r   = (bq_r < 17'sd0) ? -bq_r_27 : bq_r_27;
+    wire signed [24:0] bq_l_25    = $signed({{8{bq_l[16]}}, bq_l});
+    wire signed [24:0] bq_r_25    = $signed({{8{bq_r[16]}}, bq_r});
+    wire signed [17:0] bq_l_18    = $signed({bq_l[16], bq_l});
+    wire signed [17:0] bq_r_18    = $signed({bq_r[16], bq_r});
+    wire signed [17:0] abs_bq_l18 = (bq_l < 17'sd0) ? -bq_l_18 : bq_l_18;
+    wire signed [17:0] abs_bq_r18 = (bq_r < 17'sd0) ? -bq_r_18 : bq_r_18;
 
     wire signed [19:0] hall_wet_l = damp_l_i + (tap3_ext >>> 1) + (tap4_ext >>> 1);
     wire signed [19:0] hall_wet_r = damp_r_i + (tap4_ext >>> 1) + (tap3_ext >>> 1);
@@ -586,12 +569,17 @@ module sd_audio_fx (
     wire signed [19:0] mac_s13    = mac_s13_to_20(mac_acc);
     wire signed [19:0] exc_raw    = mac_s15_to_20(mac_acc);
 
+    // Time-shared output soft-clip + 16-bit clamp across step 42 (L) and step 43 (R)
+    wire signed [19:0] out_clip_in     = (mc_step == 6'd42) ? mix_l_tmp : mac_s13;
+    wire signed [19:0] out_clip_shaped = flags_r[0] ? soft_shape(out_clip_in) : out_clip_in;
+    wire signed [15:0] out_clip_val    = clamp16(out_clip_shaped);
+
     // Combinational MAC control & operand mux driven strictly by mc_step
     always @(*) begin
         mac_ce     = 1'b0;
         mac_clr    = 1'b0;
-        mac_next_a = 27'sd0;
-        mac_next_b = 27'sd0;
+        mac_next_a = 25'sd0;
+        mac_next_b = 18'sd0;
 
         case (mc_step)
             6'd0: begin
@@ -601,13 +589,13 @@ module sd_audio_fx (
             // Tap L fractional interpolation
             6'd5: begin
                 mac_clr    = 1'b1;
-                mac_next_a = sx27_16(tap1);
-                mac_next_b = flags_r[2] ? (27'sd64 - $signed({21'd0, frac_l})) : 27'sd64;
+                mac_next_a = sx25_16(tap1);
+                mac_next_b = flags_r[2] ? (18'sd64 - $signed({12'd0, frac_l})) : 18'sd64;
             end
             6'd6: begin
                 mac_ce     = 1'b1;
-                mac_next_a = sx27_16(tap2);
-                mac_next_b = flags_r[2] ? $signed({21'd0, frac_l}) : 27'sd0;
+                mac_next_a = sx25_16(tap2);
+                mac_next_b = flags_r[2] ? $signed({12'd0, frac_l}) : 18'sd0;
             end
             6'd7: begin
                 mac_ce = 1'b1;
@@ -616,13 +604,13 @@ module sd_audio_fx (
             // Tap R fractional interpolation
             6'd8: begin
                 mac_clr    = 1'b1;
-                mac_next_a = sx27_16(tap3);
-                mac_next_b = flags_r[2] ? (27'sd64 - $signed({21'd0, frac_r})) : 27'sd64;
+                mac_next_a = sx25_16(tap3);
+                mac_next_b = flags_r[2] ? (18'sd64 - $signed({12'd0, frac_r})) : 18'sd64;
             end
             6'd9: begin
                 mac_ce     = 1'b1;
-                mac_next_a = sx27_16(tap4);
-                mac_next_b = flags_r[2] ? $signed({21'd0, frac_r}) : 27'sd0;
+                mac_next_a = sx25_16(tap4);
+                mac_next_b = flags_r[2] ? $signed({12'd0, frac_r}) : 18'sd0;
             end
             6'd10: begin
                 mac_ce = 1'b1;
@@ -631,16 +619,16 @@ module sd_audio_fx (
             // Air-damping L & R 1-pole updates
             6'd11: begin
                 mac_clr    = 1'b1;
-                mac_next_a = $signed({{9{tap1[15]}}, tap1, 2'd0}) - $signed({{8{damp_l[18]}}, damp_l});
-                mac_next_b = sx27_16(coeff_tmp);
+                mac_next_a = $signed({{7{tap1[15]}}, tap1, 2'd0}) - $signed({{6{damp_l[18]}}, damp_l});
+                mac_next_b = sx18_16(coeff_tmp);
             end
             6'd12: begin
                 mac_ce = 1'b1;
             end
             6'd13: begin
                 mac_clr    = 1'b1;
-                mac_next_a = $signed({{9{tap2[15]}}, tap2, 2'd0}) - $signed({{8{damp_r[18]}}, damp_r});
-                mac_next_b = sx27_16(coeff_tmp);
+                mac_next_a = $signed({{7{tap2[15]}}, tap2, 2'd0}) - $signed({{6{damp_r[18]}}, damp_r});
+                mac_next_b = sx18_16(coeff_tmp);
             end
             6'd14: begin
                 mac_ce = 1'b1;
@@ -649,28 +637,28 @@ module sd_audio_fx (
             // 2nd-order Biquad L: b0, b1, b2, -a1, -a2
             6'd15: begin
                 mac_clr    = 1'b1;
-                mac_next_a = $signed({{3{cur_l[15]}}, cur_l, 8'd0});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = $signed({cur_l[15], cur_l, 8'd0});
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd16: begin
                 mac_ce     = 1'b1;
-                mac_next_a = $signed({{3{bq_x1_l[15]}}, bq_x1_l, 8'd0});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = $signed({bq_x1_l[15], bq_x1_l, 8'd0});
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd17: begin
                 mac_ce     = 1'b1;
-                mac_next_a = $signed({{3{bq_x2_l[15]}}, bq_x2_l, 8'd0});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = $signed({bq_x2_l[15], bq_x2_l, 8'd0});
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd18: begin
                 mac_ce     = 1'b1;
-                mac_next_a = $signed({{2{bq_y1_l[24]}}, bq_y1_l});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = bq_y1_l;
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd19: begin
                 mac_ce     = 1'b1;
-                mac_next_a = $signed({{2{bq_y2_l[24]}}, bq_y2_l});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = bq_y2_l;
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd20: begin
                 mac_ce = 1'b1;
@@ -679,28 +667,28 @@ module sd_audio_fx (
             // 2nd-order Biquad R: b0, b1, b2, -a1, -a2
             6'd21: begin
                 mac_clr    = 1'b1;
-                mac_next_a = $signed({{3{cur_r[15]}}, cur_r, 8'd0});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = $signed({cur_r[15], cur_r, 8'd0});
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd22: begin
                 mac_ce     = 1'b1;
-                mac_next_a = $signed({{3{bq_x1_r[15]}}, bq_x1_r, 8'd0});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = $signed({bq_x1_r[15], bq_x1_r, 8'd0});
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd23: begin
                 mac_ce     = 1'b1;
-                mac_next_a = $signed({{3{bq_x2_r[15]}}, bq_x2_r, 8'd0});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = $signed({bq_x2_r[15], bq_x2_r, 8'd0});
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd24: begin
                 mac_ce     = 1'b1;
-                mac_next_a = $signed({{2{bq_y1_r[24]}}, bq_y1_r});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = bq_y1_r;
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd25: begin
                 mac_ce     = 1'b1;
-                mac_next_a = $signed({{2{bq_y2_r[24]}}, bq_y2_r});
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = bq_y2_r;
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd26: begin
                 mac_ce = 1'b1;
@@ -709,8 +697,8 @@ module sd_audio_fx (
             // Delay feedback product
             6'd27: begin
                 mac_clr    = 1'b1;
-                mac_next_a = sx27_20(fb_base);
-                mac_next_b = sx27_16(rom_rdata);
+                mac_next_a = sx25_20(fb_base);
+                mac_next_b = sx18_16(rom_rdata);
             end
             6'd28: begin
                 mac_ce = 1'b1;
@@ -719,16 +707,16 @@ module sd_audio_fx (
             // Pocket Spk harmonic exciter L (or Haas air) & R
             6'd29: begin
                 mac_clr    = 1'b1;
-                mac_next_a = flags_r[4] ? bq_l_27 : sx27_20(damp_l_i - damp_r_i);
-                mac_next_b = flags_r[4] ? ((bq_l_27 >>> 1) + abs_bq_l) : sx27_16(air_g_r);
+                mac_next_a = flags_r[4] ? bq_l_25 : sx25_20(damp_l_i - damp_r_i);
+                mac_next_b = flags_r[4] ? ((bq_l_18 >>> 1) + abs_bq_l18) : sx18_16(air_g_r);
             end
             6'd30: begin
                 mac_ce = 1'b1;
             end
             6'd31: begin
                 mac_clr    = 1'b1;
-                mac_next_a = flags_r[4] ? bq_r_27 : 27'sd0;
-                mac_next_b = flags_r[4] ? ((bq_r_27 >>> 1) + abs_bq_r) : 27'sd0;
+                mac_next_a = flags_r[4] ? bq_r_25 : 25'sd0;
+                mac_next_b = flags_r[4] ? ((bq_r_18 >>> 1) + abs_bq_r18) : 18'sd0;
             end
             6'd32: begin
                 mac_ce = 1'b1;
@@ -737,23 +725,23 @@ module sd_audio_fx (
             // Final Mix L
             6'd33: begin
                 mac_clr    = 1'b1;
-                mac_next_a = flags_r[1] ? sx27_20(mid_bq) : (flags_r[4] ? sx27_20(cur_l_ext) : bq_l_27);
-                mac_next_b = sx27_16(dry_g_r);
+                mac_next_a = flags_r[1] ? sx25_20(mid_bq) : (flags_r[4] ? sx25_20(cur_l_ext) : bq_l_25);
+                mac_next_b = sx18_16(dry_g_r);
             end
             6'd34: begin
                 mac_ce     = 1'b1;
-                mac_next_a = flags_r[1] ? sx27_20(side_bq) : sx27_20(wet_in_l);
-                mac_next_b = sx27_16(flags_r[1] ? side_g_r : wet_g_r);
+                mac_next_a = flags_r[1] ? sx25_20(side_bq) : sx25_20(wet_in_l);
+                mac_next_b = sx18_16(flags_r[1] ? side_g_r : wet_g_r);
             end
             6'd35: begin
                 mac_ce     = 1'b1;
-                mac_next_a = flags_r[1] ? sx27_20(mac_tmp) : 27'sd0;
-                mac_next_b = flags_r[1] ? 27'sd8192 : 27'sd0;
+                mac_next_a = flags_r[1] ? sx25_20(mac_tmp) : 25'sd0;
+                mac_next_b = flags_r[1] ? 18'sd8192 : 18'sd0;
             end
             6'd36: begin
                 mac_ce     = 1'b1;
-                mac_next_a = flags_r[1] ? sx27_20(damp_l_i) : 27'sd0;
-                mac_next_b = flags_r[1] ? sx27_16(wet_g_r) : 27'sd0;
+                mac_next_a = flags_r[1] ? sx25_20(damp_l_i) : 25'sd0;
+                mac_next_b = flags_r[1] ? sx18_16(wet_g_r) : 18'sd0;
             end
             6'd37: begin
                 mac_ce = 1'b1;
@@ -762,23 +750,23 @@ module sd_audio_fx (
             // Final Mix R
             6'd38: begin
                 mac_clr    = 1'b1;
-                mac_next_a = flags_r[1] ? sx27_20(mid_bq) : (flags_r[4] ? sx27_20(cur_r_ext) : bq_r_27);
-                mac_next_b = sx27_16(dry_g_r);
+                mac_next_a = flags_r[1] ? sx25_20(mid_bq) : (flags_r[4] ? sx25_20(cur_r_ext) : bq_r_25);
+                mac_next_b = sx18_16(dry_g_r);
             end
             6'd39: begin
                 mac_ce     = 1'b1;
-                mac_next_a = flags_r[1] ? sx27_20(-side_bq) : sx27_20(wet_in_r);
-                mac_next_b = sx27_16(flags_r[1] ? side_g_r : wet_g_r);
+                mac_next_a = flags_r[1] ? sx25_20(-side_bq) : sx25_20(wet_in_r);
+                mac_next_b = sx18_16(flags_r[1] ? side_g_r : wet_g_r);
             end
             6'd40: begin
                 mac_ce     = 1'b1;
-                mac_next_a = flags_r[1] ? sx27_20(-mac_tmp) : 27'sd0;
-                mac_next_b = flags_r[1] ? 27'sd8192 : 27'sd0;
+                mac_next_a = flags_r[1] ? sx25_20(-mac_tmp) : 25'sd0;
+                mac_next_b = flags_r[1] ? 18'sd8192 : 18'sd0;
             end
             6'd41: begin
                 mac_ce     = 1'b1;
-                mac_next_a = flags_r[1] ? sx27_20(damp_r_i) : 27'sd0;
-                mac_next_b = flags_r[1] ? sx27_16(wet_g_r) : 27'sd0;
+                mac_next_a = flags_r[1] ? sx25_20(damp_r_i) : 25'sd0;
+                mac_next_b = flags_r[1] ? sx18_16(wet_g_r) : 18'sd0;
             end
             6'd42: begin
                 mac_ce = 1'b1;
@@ -838,6 +826,7 @@ module sd_audio_fx (
             mac_tmp     <= 20'sd0;
             mac_tmp_r   <= 20'sd0;
             mix_l_tmp   <= 20'sd0;
+            out_l_next  <= 16'sd0;
             out_l       <= 16'sd0;
             out_r       <= 16'sd0;
         end else begin
@@ -862,27 +851,27 @@ module sd_audio_fx (
                     mode_m1     = (mode_r >= 4'd1 && mode_r <= 4'd13) ? (mode_r - 4'd1) : 4'd0;
                     slot_idx    = {2'd0, mode_m1} + {1'd0, mode_m1, 1'b0} + {4'd0, str_r};
                     base_addr_r <= {slot_idx, 3'd0} + {1'd0, slot_idx, 2'd0};
-                    ram_raddr   <= tap_addr_0;
+                    ram_raddr   <= next_ram_raddr;
                     mc_step     <= 6'd2;
                 end
 
                 6'd2: begin
                     rom_raddr <= base_addr_r + 9'd11; // flags
-                    ram_raddr <= tap_addr_1;
+                    ram_raddr <= next_ram_raddr;
                     mc_step   <= 6'd3;
                 end
 
                 6'd3: begin
                     tap1      <= warm_ready ? ram_rdata : 16'sd0;
                     rom_raddr <= base_addr_r + 9'd10; // damp_g
-                    ram_raddr <= tap_addr_2;
+                    ram_raddr <= next_ram_raddr;
                     mc_step   <= 6'd4;
                 end
 
                 6'd4: begin
                     flags_r   <= rom_rdata[4:0];
                     tap2      <= warm_ready ? ram_rdata : 16'sd0;
-                    ram_raddr <= tap_addr_3;
+                    ram_raddr <= next_ram_raddr;
                     mc_step   <= 6'd5;
                 end
 
@@ -1081,14 +1070,14 @@ module sd_audio_fx (
                 6'd39: mc_step <= 6'd40;
                 6'd40: mc_step <= 6'd41;
                 6'd41: mc_step <= 6'd42;
-                6'd42: mc_step <= 6'd43;
+                6'd42: begin
+                    out_l_next <= out_clip_val;
+                    mc_step    <= 6'd43;
+                end
 
                 6'd43: begin : blk_commit
-                    reg signed [19:0] mix_r_val;
                     reg signed [15:0] next_crush_l, next_crush_r;
                     reg signed [15:0] next_out_l, next_out_r;
-
-                    mix_r_val = mac_s13;
 
                     // Sample-and-hold + bit-depth quantization per str_r
                     case (str_r)
@@ -1130,12 +1119,9 @@ module sd_audio_fx (
                     end else if (mode_r == 4'd12) begin
                         next_out_l = next_crush_l;
                         next_out_r = next_crush_r;
-                    end else if (flags_r[0]) begin
-                        next_out_l = soft_clip(mix_l_tmp);
-                        next_out_r = soft_clip(mix_r_val);
                     end else begin
-                        next_out_l = clamp16(mix_l_tmp);
-                        next_out_r = clamp16(mix_r_val);
+                        next_out_l = out_l_next;
+                        next_out_r = out_clip_val;
                     end
 
                     // Atomic stereo commit

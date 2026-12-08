@@ -381,9 +381,10 @@ module sd_video_fx (
     reg        out_sub_row      = 1'b0;
     /* verilator lint_on PROCASSINIT */
 
-    reg [24:0] s_top  [0:6];
-    reg [24:0] s_mid  [0:6];
-    reg [24:0] s_bot  [0:6];
+    reg [23:0] s_top  [2:6];
+    reg [24:0] s_mid  [1:6];
+    reg [23:0] s_bot  [2:6];
+    reg [23:0] sc_tap [2:6];
     reg [23:0] vb_tap [0:6];
 
 `ifndef SYNTHESIS
@@ -391,10 +392,15 @@ module sd_video_fx (
     integer si;
     initial begin
         for (si = 0; si < 7; si = si + 1) begin
-            s_top[si]  = 25'd0;
-            s_mid[si]  = 25'd0;
-            s_bot[si]  = 25'd0;
             vb_tap[si] = 24'd0;
+        end
+        for (si = 1; si < 7; si = si + 1) begin
+            s_mid[si]  = 25'd0;
+        end
+        for (si = 2; si < 7; si = si + 1) begin
+            s_top[si]  = 24'd0;
+            s_bot[si]  = 24'd0;
+            sc_tap[si] = 24'd0;
         end
     end
 // synthesis translate_on
@@ -404,13 +410,14 @@ module sd_video_fx (
     wire [1:0] row_top_bank = (out_row_idx == 9'd0) ? out_row_idx[1:0] : (out_row_idx[1:0] - 2'd1);
     wire [1:0] row_bot_bank = (out_row_idx + 9'd1 >= active_h_in) ? out_row_idx[1:0] : (out_row_idx[1:0] + 2'd1);
 
-    reg [24:0] col_top_rd, col_mid_rd, col_bot_rd;
+    reg [23:0] col_top_rd, col_bot_rd;
+    reg [24:0] col_mid_rd;
     always @(*) begin
         case (row_top_bank)
-            2'd0: col_top_rd = ring_q0;
-            2'd1: col_top_rd = ring_q1;
-            2'd2: col_top_rd = ring_q2;
-            default: col_top_rd = ring_q3;
+            2'd0: col_top_rd = ring_q0[23:0];
+            2'd1: col_top_rd = ring_q1[23:0];
+            2'd2: col_top_rd = ring_q2[23:0];
+            default: col_top_rd = ring_q3[23:0];
         endcase
         case (row_mid_bank)
             2'd0: col_mid_rd = ring_q0;
@@ -419,10 +426,10 @@ module sd_video_fx (
             default: col_mid_rd = ring_q3;
         endcase
         case (row_bot_bank)
-            2'd0: col_bot_rd = ring_q0;
-            2'd1: col_bot_rd = ring_q1;
-            2'd2: col_bot_rd = ring_q2;
-            default: col_bot_rd = ring_q3;
+            2'd0: col_bot_rd = ring_q0[23:0];
+            2'd1: col_bot_rd = ring_q1[23:0];
+            2'd2: col_bot_rd = ring_q2[23:0];
+            default: col_bot_rd = ring_q3[23:0];
         endcase
     end
 
@@ -430,8 +437,12 @@ module sd_video_fx (
     wire [9:0] vb_col_r = {2'b0, col_top_rd[23:16]} + ({2'b0, col_mid_rd[23:16]} << 1) + {2'b0, col_bot_rd[23:16]} + 10'd2;
     wire [9:0] vb_col_g = {2'b0, col_top_rd[15:8]}  + ({2'b0, col_mid_rd[15:8]}  << 1) + {2'b0, col_bot_rd[15:8]}  + 10'd2;
     wire [9:0] vb_col_b = {2'b0, col_top_rd[7:0]}   + ({2'b0, col_mid_rd[7:0]}   << 1) + {2'b0, col_bot_rd[7:0]}   + 10'd2;
+    wire [10:0] sc_v_r  = {3'b0, col_top_rd[23:16]} + ({3'b0, col_mid_rd[23:16]} << 2) + ({3'b0, col_mid_rd[23:16]} << 1) + {3'b0, col_bot_rd[23:16]} + 11'd4;
+    wire [10:0] sc_v_g  = {3'b0, col_top_rd[15:8]}  + ({3'b0, col_mid_rd[15:8]}  << 2) + ({3'b0, col_mid_rd[15:8]}  << 1) + {3'b0, col_bot_rd[15:8]}  + 11'd4;
+    wire [10:0] sc_v_b  = {3'b0, col_top_rd[7:0]}   + ({3'b0, col_mid_rd[7:0]}   << 2) + ({3'b0, col_mid_rd[7:0]}   << 1) + {3'b0, col_bot_rd[7:0]}   + 11'd4;
     /* verilator lint_on UNUSEDSIGNAL */
     wire [23:0] vb_col_rgb = {vb_col_r[9:2], vb_col_g[9:2], vb_col_b[9:2]};
+    wire [23:0] sc_v_rgb   = {sc_v_r[10:3], sc_v_g[10:3], sc_v_b[10:3]};
 
     wire        p0_de_w    = out_frame_active && (x_cnt >= 12'd32) && (x_cnt < (12'd32 + {2'b0, out_w}));
     wire [9:0]  p0_x_w     = p0_de_w ? (x_cnt[9:0] - 10'd32) : 10'd0;
@@ -456,10 +467,15 @@ module sd_video_fx (
             out_sub_row      <= 1'b0;
             ring_raddr       <= 9'd0;
             for (k = 0; k < 7; k = k + 1) begin
-                s_top[k]  <= 25'd0;
-                s_mid[k]  <= 25'd0;
-                s_bot[k]  <= 25'd0;
                 vb_tap[k] <= 24'd0;
+            end
+            for (k = 1; k < 7; k = k + 1) begin
+                s_mid[k]  <= 25'd0;
+            end
+            for (k = 2; k < 7; k = k + 1) begin
+                s_top[k]  <= 24'd0;
+                s_bot[k]  <= 24'd0;
+                sc_tap[k] <= 24'd0;
             end
         end else if (ce_28) begin
             if (vs_in_event) begin
@@ -527,47 +543,70 @@ module sd_video_fx (
                 ring_raddr <= 9'd0;
             end else if (x_cnt == 12'd26) begin
                 for (k = 0; k < 7; k = k + 1) begin
-                    s_top[k]  <= col_top_rd;
-                    s_mid[k]  <= col_mid_rd;
-                    s_bot[k]  <= col_bot_rd;
                     vb_tap[k] <= vb_col_rgb;
+                end
+                for (k = 1; k < 7; k = k + 1) begin
+                    s_mid[k]  <= col_mid_rd;
+                end
+                for (k = 2; k < 7; k = k + 1) begin
+                    s_top[k]  <= col_top_rd[23:0];
+                    s_bot[k]  <= col_bot_rd[23:0];
+                    sc_tap[k] <= sc_v_rgb;
                 end
                 ring_raddr <= clamp_src_x(10'd1, max_src_x);
             end else if (x_cnt == 12'd28) begin
                 for (k = 0; k < 6; k = k + 1) begin
-                    s_top[k]  <= s_top[k + 1];
-                    s_mid[k]  <= s_mid[k + 1];
-                    s_bot[k]  <= s_bot[k + 1];
                     vb_tap[k] <= vb_tap[k + 1];
                 end
-                s_top[6]  <= col_top_rd;
+                for (k = 1; k < 6; k = k + 1) begin
+                    s_mid[k]  <= s_mid[k + 1];
+                end
+                for (k = 2; k < 6; k = k + 1) begin
+                    s_top[k]  <= s_top[k + 1];
+                    s_bot[k]  <= s_bot[k + 1];
+                    sc_tap[k] <= sc_tap[k + 1];
+                end
+                s_top[6]  <= col_top_rd[23:0];
                 s_mid[6]  <= col_mid_rd;
-                s_bot[6]  <= col_bot_rd;
+                s_bot[6]  <= col_bot_rd[23:0];
+                sc_tap[6] <= sc_v_rgb;
                 vb_tap[6] <= vb_col_rgb;
                 ring_raddr <= clamp_src_x(10'd2, max_src_x);
             end else if (x_cnt == 12'd30) begin
                 for (k = 0; k < 6; k = k + 1) begin
-                    s_top[k]  <= s_top[k + 1];
-                    s_mid[k]  <= s_mid[k + 1];
-                    s_bot[k]  <= s_bot[k + 1];
                     vb_tap[k] <= vb_tap[k + 1];
                 end
-                s_top[6]  <= col_top_rd;
+                for (k = 1; k < 6; k = k + 1) begin
+                    s_mid[k]  <= s_mid[k + 1];
+                end
+                for (k = 2; k < 6; k = k + 1) begin
+                    s_top[k]  <= s_top[k + 1];
+                    s_bot[k]  <= s_bot[k + 1];
+                    sc_tap[k] <= sc_tap[k + 1];
+                end
+                s_top[6]  <= col_top_rd[23:0];
                 s_mid[6]  <= col_mid_rd;
-                s_bot[6]  <= col_bot_rd;
+                s_bot[6]  <= col_bot_rd[23:0];
+                sc_tap[6] <= sc_v_rgb;
                 vb_tap[6] <= vb_col_rgb;
                 ring_raddr <= clamp_src_x(10'd3, max_src_x);
             end else if (p0_de_w) begin
                 if (!active_2x || !p0_sub_x_w) begin
                     for (k = 0; k < 6; k = k + 1) begin
-                        s_top[k]  <= s_top[k + 1];
-                        s_mid[k]  <= s_mid[k + 1];
-                        s_bot[k]  <= s_bot[k + 1];
                         vb_tap[k] <= vb_tap[k + 1];
                     end
-                    s_top[6]  <= col_top_rd;
+                    for (k = 1; k < 6; k = k + 1) begin
+                        s_mid[k]  <= s_mid[k + 1];
+                    end
+                    for (k = 2; k < 6; k = k + 1) begin
+                        s_top[k]  <= s_top[k + 1];
+                        s_bot[k]  <= s_bot[k + 1];
+                        sc_tap[k] <= sc_tap[k + 1];
+                    end
+                    s_top[6]  <= col_top_rd[23:0];
                     s_mid[6]  <= col_mid_rd;
-                    s_bot[6]  <= col_bot_rd;
+                    s_bot[6]  <= col_bot_rd[23:0];
+                    sc_tap[6] <= sc_v_rgb;
                     vb_tap[6] <= vb_col_rgb;
                 end
                 ring_raddr <= clamp_src_x({1'b0, p0_src_x_w} + 10'd4, max_src_x);
@@ -584,44 +623,34 @@ module sd_video_fx (
     reg        p_vs_s0    = 1'b0, p_vs_s1    = 1'b0, p_vs_s2    = 1'b0, p_vs_s3    = 1'b0, p_vs_s4    = 1'b0, p_vs_s5    = 1'b0;
     reg        p_frm_s0   = 1'b0, p_frm_s1   = 1'b0, p_frm_s2   = 1'b0, p_frm_s3   = 1'b0, p_frm_s4   = 1'b0, p_frm_s5   = 1'b0;
     reg        p_paper_s1 = 1'b0, p_paper_s2 = 1'b0, p_paper_s3 = 1'b0, p_paper_s4 = 1'b0;
-    reg        p_subx_s0  = 1'b0, p_subx_s1  = 1'b0, p_subx_s2  = 1'b0, p_subx_s3  = 1'b0, p_subx_s4  = 1'b0, p_subx_s5  = 1'b0;
-    reg        p_suby_s0  = 1'b0, p_suby_s1  = 1'b0, p_suby_s2  = 1'b0, p_suby_s3  = 1'b0, p_suby_s4  = 1'b0, p_suby_s5  = 1'b0;
+    reg        p_subx_s0  = 1'b0, p_subx_s1  = 1'b0;
+    reg        p_suby_s0  = 1'b0, p_suby_s1  = 1'b0;
     reg [1:0]  p_dx_s0    = 2'd0, p_dx_s1    = 2'd0, p_dx_s2    = 2'd0, p_dx_s3    = 2'd0, p_dx_s4    = 2'd0, p_dx_s5    = 2'd0;
     reg [1:0]  p_dy_s0    = 2'd0, p_dy_s1    = 2'd0, p_dy_s2    = 2'd0, p_dy_s3    = 2'd0, p_dy_s4    = 2'd0, p_dy_s5    = 2'd0;
     reg [8:0]  p_srcx_s0  = 9'd0, p_srcx_s1  = 9'd0, p_srcx_s2  = 9'd0, p_srcx_s3  = 9'd0;
     /* verilator lint_on PROCASSINIT */
 
     // 3x3 neighborhood RGB wires (A..I) + 5-tap middle row (D2, F2)
-    wire [23:0] pxA  = s_top[2][23:0];
-    wire [23:0] pxB  = s_top[3][23:0];
-    wire [23:0] pxC  = s_top[4][23:0];
+    wire [23:0] pxA  = s_top[2];
+    wire [23:0] pxB  = s_top[3];
+    wire [23:0] pxC  = s_top[4];
     wire [23:0] pxD2 = s_mid[1][23:0];
     wire [23:0] pxD  = s_mid[2][23:0];
     wire [23:0] pxE  = s_mid[3][23:0];
     wire [23:0] pxF  = s_mid[4][23:0];
     wire [23:0] pxF2 = s_mid[5][23:0];
-    wire [23:0] pxG  = s_bot[2][23:0];
-    wire [23:0] pxH  = s_bot[3][23:0];
-    wire [23:0] pxI  = s_bot[4][23:0];
+    wire [23:0] pxG  = s_bot[2];
+    wire [23:0] pxH  = s_bot[3];
+    wire [23:0] pxI  = s_bot[4];
     wire        pxE_paper = s_mid[3][24];
 
-    // Mode 1: Soft CRT 3-tap [1,6,1]/8 H+V
+    // Mode 1: Soft CRT separable 3-tap [1,6,1]/8 V (pre-filter) -> H
     /* verilator lint_off UNUSEDSIGNAL */
-    wire [10:0] sh_t_r = {3'b0, pxA[23:16]} + ({3'b0, pxB[23:16]} << 2) + ({3'b0, pxB[23:16]} << 1) + {3'b0, pxC[23:16]} + 11'd4;
-    wire [10:0] sh_t_g = {3'b0, pxA[15:8]}  + ({3'b0, pxB[15:8]}  << 2) + ({3'b0, pxB[15:8]}  << 1) + {3'b0, pxC[15:8]}  + 11'd4;
-    wire [10:0] sh_t_b = {3'b0, pxA[7:0]}   + ({3'b0, pxB[7:0]}   << 2) + ({3'b0, pxB[7:0]}   << 1) + {3'b0, pxC[7:0]}   + 11'd4;
-    wire [10:0] sh_m_r = {3'b0, pxD[23:16]} + ({3'b0, pxE[23:16]} << 2) + ({3'b0, pxE[23:16]} << 1) + {3'b0, pxF[23:16]} + 11'd4;
-    wire [10:0] sh_m_g = {3'b0, pxD[15:8]}  + ({3'b0, pxE[15:8]}  << 2) + ({3'b0, pxE[15:8]}  << 1) + {3'b0, pxF[15:8]}  + 11'd4;
-    wire [10:0] sh_m_b = {3'b0, pxD[7:0]}   + ({3'b0, pxE[7:0]}   << 2) + ({3'b0, pxE[7:0]}   << 1) + {3'b0, pxF[7:0]}   + 11'd4;
-    wire [10:0] sh_b_r = {3'b0, pxG[23:16]} + ({3'b0, pxH[23:16]} << 2) + ({3'b0, pxH[23:16]} << 1) + {3'b0, pxI[23:16]} + 11'd4;
-    wire [10:0] sh_b_g = {3'b0, pxG[15:8]}  + ({3'b0, pxH[15:8]}  << 2) + ({3'b0, pxH[15:8]}  << 1) + {3'b0, pxI[15:8]}  + 11'd4;
-    wire [10:0] sh_b_b = {3'b0, pxG[7:0]}   + ({3'b0, pxH[7:0]}   << 2) + ({3'b0, pxH[7:0]}   << 1) + {3'b0, pxI[7:0]}   + 11'd4;
-
-    wire [10:0] sv_r = {3'b0, sh_t_r[10:3]} + ({3'b0, sh_m_r[10:3]} << 2) + ({3'b0, sh_m_r[10:3]} << 1) + {3'b0, sh_b_r[10:3]} + 11'd4;
-    wire [10:0] sv_g = {3'b0, sh_t_g[10:3]} + ({3'b0, sh_m_g[10:3]} << 2) + ({3'b0, sh_m_g[10:3]} << 1) + {3'b0, sh_b_g[10:3]} + 11'd4;
-    wire [10:0] sv_b = {3'b0, sh_t_b[10:3]} + ({3'b0, sh_m_b[10:3]} << 2) + ({3'b0, sh_m_b[10:3]} << 1) + {3'b0, sh_b_b[10:3]} + 11'd4;
+    wire [10:0] sh_r = {3'b0, sc_tap[2][23:16]} + ({3'b0, sc_tap[3][23:16]} << 2) + ({3'b0, sc_tap[3][23:16]} << 1) + {3'b0, sc_tap[4][23:16]} + 11'd4;
+    wire [10:0] sh_g = {3'b0, sc_tap[2][15:8]}  + ({3'b0, sc_tap[3][15:8]}  << 2) + ({3'b0, sc_tap[3][15:8]}  << 1) + {3'b0, sc_tap[4][15:8]}  + 11'd4;
+    wire [10:0] sh_b = {3'b0, sc_tap[2][7:0]}   + ({3'b0, sc_tap[3][7:0]}   << 2) + ({3'b0, sc_tap[3][7:0]}   << 1) + {3'b0, sc_tap[4][7:0]}   + 11'd4;
     /* verilator lint_on UNUSEDSIGNAL */
-    wire [23:0] soft_rgb_w = {sv_r[10:3], sv_g[10:3], sv_b[10:3]};
+    wire [23:0] soft_rgb_w = {sh_r[10:3], sh_g[10:3], sh_b[10:3]};
 
     // Mode 4: Smart Dedither (mdapt-Lite) with opposite-diagonal partner & 5-tap vbar guard
     wire has_diag_chk = ((pxA == pxE) && (pxC == pxE)) || ((pxC == pxE) && (pxI == pxE)) ||
@@ -631,45 +660,58 @@ module sd_video_fx (
     wire [23:0] dedither_rgb_w = dedith_chk  ? blend_50_50(pxE, pxB) :
                                  dedith_vbar ? blend_50_50(pxE, pxD) : pxE;
 
-    // 2D Bloom [1,2,1]/4 x [1,2,3,4,3,2,1]/16
+    // 2D Bloom [1,2,1]/4 x [1,2,3,4,3,2,1]/16 (symmetric pair factorization)
+    wire [8:0] bl_p0_r = {1'b0, vb_tap[0][23:16]} + {1'b0, vb_tap[6][23:16]};
+    wire [8:0] bl_p1_r = {1'b0, vb_tap[1][23:16]} + {1'b0, vb_tap[5][23:16]};
+    wire [8:0] bl_p2_r = {1'b0, vb_tap[2][23:16]} + {1'b0, vb_tap[4][23:16]};
+    wire [8:0] bl_p0_g = {1'b0, vb_tap[0][15:8]}  + {1'b0, vb_tap[6][15:8]};
+    wire [8:0] bl_p1_g = {1'b0, vb_tap[1][15:8]}  + {1'b0, vb_tap[5][15:8]};
+    wire [8:0] bl_p2_g = {1'b0, vb_tap[2][15:8]}  + {1'b0, vb_tap[4][15:8]};
+    wire [8:0] bl_p0_b = {1'b0, vb_tap[0][7:0]}   + {1'b0, vb_tap[6][7:0]};
+    wire [8:0] bl_p1_b = {1'b0, vb_tap[1][7:0]}   + {1'b0, vb_tap[5][7:0]};
+    wire [8:0] bl_p2_b = {1'b0, vb_tap[2][7:0]}   + {1'b0, vb_tap[4][7:0]};
     /* verilator lint_off UNUSEDSIGNAL */
-    wire [11:0] bl_r = {4'b0, vb_tap[0][23:16]} + ({4'b0, vb_tap[1][23:16]} << 1) +
-                       ({4'b0, vb_tap[2][23:16]} * 12'd3) + ({4'b0, vb_tap[3][23:16]} << 2) +
-                       ({4'b0, vb_tap[4][23:16]} * 12'd3) + ({4'b0, vb_tap[5][23:16]} << 1) +
-                       {4'b0, vb_tap[6][23:16]} + 12'd8;
-    wire [11:0] bl_g = {4'b0, vb_tap[0][15:8]} + ({4'b0, vb_tap[1][15:8]} << 1) +
-                       ({4'b0, vb_tap[2][15:8]} * 12'd3) + ({4'b0, vb_tap[3][15:8]} << 2) +
-                       ({4'b0, vb_tap[4][15:8]} * 12'd3) + ({4'b0, vb_tap[5][15:8]} << 1) +
-                       {4'b0, vb_tap[6][15:8]} + 12'd8;
-    wire [11:0] bl_b = {4'b0, vb_tap[0][7:0]} + ({4'b0, vb_tap[1][7:0]} << 1) +
-                       ({4'b0, vb_tap[2][7:0]} * 12'd3) + ({4'b0, vb_tap[3][7:0]} << 2) +
-                       ({4'b0, vb_tap[4][7:0]} * 12'd3) + ({4'b0, vb_tap[5][7:0]} << 1) +
-                       {4'b0, vb_tap[6][7:0]} + 12'd8;
+    wire [11:0] bl_r = {3'b0, bl_p0_r} + ({3'b0, bl_p1_r} << 1) + {3'b0, bl_p2_r} + ({3'b0, bl_p2_r} << 1) +
+                       ({4'b0, vb_tap[3][23:16]} << 2) + 12'd8;
+    wire [11:0] bl_g = {3'b0, bl_p0_g} + ({3'b0, bl_p1_g} << 1) + {3'b0, bl_p2_g} + ({3'b0, bl_p2_g} << 1) +
+                       ({4'b0, vb_tap[3][15:8]}  << 2) + 12'd8;
+    wire [11:0] bl_b = {3'b0, bl_p0_b} + ({3'b0, bl_p1_b} << 1) + {3'b0, bl_p2_b} + ({3'b0, bl_p2_b} << 1) +
+                       ({4'b0, vb_tap[3][7:0]}   << 2) + 12'd8;
     /* verilator lint_on UNUSEDSIGNAL */
     wire [23:0] bloom2d_rgb_w = {bl_r[11:4], bl_g[11:4], bl_b[11:4]};
 
+    // Quadrant-symmetric mirrored 3x3 view for Modes 13 (MMPX) & 14 (SuperEagle)
+    wire [23:0] nV    = p_suby_s0 ? pxH : pxB;
+    wire [23:0] nOppV = p_suby_s0 ? pxB : pxH;
+    wire [23:0] nH    = p_subx_s0 ? pxF : pxD;
+    wire [23:0] nOppH = p_subx_s0 ? pxD : pxF;
+    wire [23:0] nC    = p_suby_s0 ? (p_subx_s0 ? pxI : pxG) : (p_subx_s0 ? pxC : pxA);
+    wire [23:0] nAdjH = p_suby_s0 ? (p_subx_s0 ? pxG : pxI) : (p_subx_s0 ? pxA : pxC);
+    wire [23:0] nAdjV = p_suby_s0 ? (p_subx_s0 ? pxC : pxA) : (p_subx_s0 ? pxI : pxG);
+    wire [23:0] nOppC = p_suby_s0 ? (p_subx_s0 ? pxA : pxC) : (p_subx_s0 ? pxG : pxI);
+
+    wire eq_vh   = (nV == nH);
+    wire ne_v_ov = (nV != nOppV);
+    wire ne_h_oh = (nH != nOppH);
+    wire eq_ce   = (nC == pxE);
+    wire eq_ahe = (nAdjH == pxE);
+    wire ne_ve   = (nV != pxE);
+
     // Mode 13: MMPX 2x Crisp (exact palette 2x2 subpixels + corner/box preservation guards)
-    wire mmpx_diff = (pxB != pxH) && (pxD != pxF);
-    wire [23:0] mmpx_J = (mmpx_diff && (pxD == pxB) && !(pxA == pxD && pxB == pxC && pxD == pxG && pxE == pxF && pxE == pxH) && (pxE != pxA || pxE != pxI)) ? pxD : pxE;
-    wire [23:0] mmpx_K = (mmpx_diff && (pxB == pxF) && !(pxC == pxB && pxB == pxA && pxF == pxI && pxE == pxD && pxE == pxH) && (pxE != pxC || pxE != pxG)) ? pxF : pxE;
-    wire [23:0] mmpx_L = (mmpx_diff && (pxD == pxH) && !(pxG == pxD && pxH == pxI && pxD == pxA && pxE == pxF && pxE == pxB) && (pxE != pxG || pxE != pxC)) ? pxD : pxE;
-    wire [23:0] mmpx_M = (mmpx_diff && (pxF == pxH) && !(pxI == pxF && pxH == pxG && pxF == pxC && pxE == pxD && pxE == pxB) && (pxE != pxI || pxE != pxA)) ? pxF : pxE;
-    wire [23:0] mmpx_rgb_w = p_suby_s0 ? (p_subx_s0 ? mmpx_M : mmpx_L) : (p_subx_s0 ? mmpx_K : mmpx_J);
+    wire mmpx_hit = eq_vh && ne_v_ov && ne_h_oh &&
+                    !(nC == nH && nV == nAdjH && nH == nAdjV && pxE == nOppH && pxE == nOppV) &&
+                    ((pxE != nC) || (pxE != nOppC));
+    wire [23:0] mmpx_rgb_w = mmpx_hit ? nH : pxE;
 
     // Mode 14: SuperEagle 2x (50/50 & 75/25 smooth diagonal edge rounding)
-    wire [23:0] se_J = ((pxD == pxB) && (pxD != pxF) && (pxD != pxH)) ? ((pxE == pxA) ? blend_75_25(pxE, pxD) : blend_50_50(pxE, pxD)) :
-                       ((pxC == pxE) && (pxB == pxD) && (pxB != pxE)) ? blend_50_50(pxE, pxB) :
-                       ((pxB == pxD) && (pxB != pxE) && (pxA == pxE)) ? blend_75_25(pxE, pxB) : pxE;
-    wire [23:0] se_K = ((pxB == pxF) && (pxF != pxD) && (pxB != pxH)) ? ((pxE == pxC) ? blend_75_25(pxE, pxF) : blend_50_50(pxE, pxF)) :
-                       ((pxA == pxE) && (pxB == pxF) && (pxB != pxE)) ? blend_50_50(pxE, pxB) :
-                       ((pxB == pxF) && (pxB != pxE) && (pxC == pxE)) ? blend_75_25(pxE, pxB) : pxE;
-    wire [23:0] se_L = ((pxD == pxH) && (pxD != pxF) && (pxH != pxB)) ? ((pxE == pxG) ? blend_75_25(pxE, pxD) : blend_50_50(pxE, pxD)) :
-                       ((pxI == pxE) && (pxD == pxH) && (pxD != pxE)) ? blend_50_50(pxE, pxD) :
-                       ((pxD == pxH) && (pxD != pxE) && (pxG == pxE)) ? blend_75_25(pxE, pxD) : pxE;
-    wire [23:0] se_M = ((pxF == pxH) && (pxF != pxD) && (pxH != pxB)) ? ((pxE == pxI) ? blend_75_25(pxE, pxF) : blend_50_50(pxE, pxF)) :
-                       ((pxG == pxE) && (pxF == pxH) && (pxF != pxE)) ? blend_50_50(pxE, pxF) :
-                       ((pxF == pxH) && (pxF != pxE) && (pxI == pxE)) ? blend_75_25(pxE, pxF) : pxE;
-    wire [23:0] se_rgb_w = p_suby_s0 ? (p_subx_s0 ? se_M : se_L) : (p_subx_s0 ? se_K : se_J);
+    wire [23:0] se_b50 = blend_50_50(pxE, nV);
+    wire [23:0] se_b75 = blend_75_25(pxE, nV);
+    wire        se_b1  = eq_vh && ne_h_oh && ne_v_ov;
+    wire        se_b2  = eq_ahe && eq_vh && ne_ve;
+    wire        se_b3  = eq_vh && ne_ve && eq_ce;
+    wire [23:0] se_rgb_w = se_b1 ? (eq_ce ? se_b75 : se_b50) :
+                           se_b2 ? se_b50 :
+                           se_b3 ? se_b75 : pxE;
 
     // ------------------------------------------------------------------------
     // 4. Shared 3-Bank 256x192x10b Temporal Framebuffer (48 M10Ks exact!)
@@ -698,7 +740,7 @@ module sd_video_fx (
     reg [13:0] tfb_addr_s1 = 14'd0;
     reg        tfb_hit_s1  = 1'b0;
     reg [9:0]  tfb_prev_s2 = 10'd0, tfb_prev_s3 = 10'd0, tfb_prev_s4 = 10'd0;
-    reg [9:0]  tfb_new_s2  = 10'd0, tfb_new_s3  = 10'd0, tfb_new_s4  = 10'd0;
+    reg [9:0]  tfb_new_s2  = 10'd0;
     /* verilator lint_on PROCASSINIT */
 
     wire [9:0]  tfb_prev_mux = (tfb_bank_s1 == 2'd0) ? tfb_q0 :
@@ -714,10 +756,10 @@ module sd_video_fx (
     reg [9:0]  y10_s1      = 10'd0;
     reg [7:0]  y8_bloom_s1 = 8'd0;
     reg [23:0] e_s1 = 24'd0, e_s2 = 24'd0, e_s3 = 24'd0, e_s4 = 24'd0, e_s5 = 24'd0;
-    reg [23:0] blm_s1 = 24'd0, blm_s2 = 24'd0, blm_s3 = 24'd0, blm_s4 = 24'd0;
+    reg [23:0] blm_s1 = 24'd0;
     reg [23:0] aux_s1 = 24'd0, aux_s2 = 24'd0, aux_s3 = 24'd0, aux_s4 = 24'd0;
-    reg [7:0]  y8_s2 = 8'd0, y8_s3 = 8'd0;
-    reg [7:0]  yb_s2 = 8'd0, yb_s3 = 8'd0;
+    reg [7:0]  y8_s2 = 8'd0;
+    reg [7:0]  yb_s2 = 8'd0;
     /* verilator lint_on PROCASSINIT */
 
     // P39 Motion Trail decay: old * 13 / 16
@@ -1018,8 +1060,8 @@ module sd_video_fx (
             p_vs_s0    <= 1'b0; p_vs_s1    <= 1'b0; p_vs_s2    <= 1'b0; p_vs_s3    <= 1'b0; p_vs_s4    <= 1'b0; p_vs_s5    <= 1'b0;
             p_frm_s0   <= 1'b0; p_frm_s1   <= 1'b0; p_frm_s2   <= 1'b0; p_frm_s3   <= 1'b0; p_frm_s4   <= 1'b0; p_frm_s5   <= 1'b0;
             p_paper_s1 <= 1'b0; p_paper_s2 <= 1'b0; p_paper_s3 <= 1'b0; p_paper_s4 <= 1'b0;
-            p_subx_s0  <= 1'b0; p_subx_s1  <= 1'b0; p_subx_s2  <= 1'b0; p_subx_s3  <= 1'b0; p_subx_s4  <= 1'b0; p_subx_s5  <= 1'b0;
-            p_suby_s0  <= 1'b0; p_suby_s1  <= 1'b0; p_suby_s2  <= 1'b0; p_suby_s3  <= 1'b0; p_suby_s4  <= 1'b0; p_suby_s5  <= 1'b0;
+            p_subx_s0  <= 1'b0; p_subx_s1  <= 1'b0;
+            p_suby_s0  <= 1'b0; p_suby_s1  <= 1'b0;
             p_dx_s0    <= 2'd0; p_dx_s1    <= 2'd0; p_dx_s2    <= 2'd0; p_dx_s3    <= 2'd0; p_dx_s4    <= 2'd0; p_dx_s5    <= 2'd0;
             p_dy_s0    <= 2'd0; p_dy_s1    <= 2'd0; p_dy_s2    <= 2'd0; p_dy_s3    <= 2'd0; p_dy_s4    <= 2'd0; p_dy_s5    <= 2'd0;
             p_srcx_s0  <= 9'd0; p_srcx_s1  <= 9'd0; p_srcx_s2  <= 9'd0; p_srcx_s3  <= 9'd0;
@@ -1028,14 +1070,14 @@ module sd_video_fx (
             tfb_addr_s1 <= 14'd0;
             tfb_hit_s1  <= 1'b0;
             tfb_prev_s2 <= 10'd0; tfb_prev_s3 <= 10'd0; tfb_prev_s4 <= 10'd0;
-            tfb_new_s2  <= 10'd0; tfb_new_s3  <= 10'd0; tfb_new_s4  <= 10'd0;
+            tfb_new_s2  <= 10'd0;
             y10_s1      <= 10'd0;
             y8_bloom_s1 <= 8'd0;
             e_s1        <= 24'd0; e_s2 <= 24'd0; e_s3 <= 24'd0; e_s4 <= 24'd0; e_s5 <= 24'd0;
-            blm_s1      <= 24'd0; blm_s2 <= 24'd0; blm_s3 <= 24'd0; blm_s4 <= 24'd0;
+            blm_s1      <= 24'd0;
             aux_s1      <= 24'd0; aux_s2 <= 24'd0; aux_s3 <= 24'd0; aux_s4 <= 24'd0;
-            y8_s2       <= 8'd0;  y8_s3 <= 8'd0;
-            yb_s2       <= 8'd0;  yb_s3 <= 8'd0;
+            y8_s2       <= 8'd0;
+            yb_s2       <= 8'd0;
             mat_s4      <= 24'd0;
             d2_s4       <= 24'd0;
             pal_y_s4    <= 8'd0;
@@ -1072,8 +1114,8 @@ module sd_video_fx (
             p_vs_s1 <= p_vs_s0; p_vs_s2 <= p_vs_s1; p_vs_s3 <= p_vs_s2; p_vs_s4 <= p_vs_s3; p_vs_s5 <= p_vs_s4;
             p_frm_s1 <= p_frm_s0; p_frm_s2 <= p_frm_s1; p_frm_s3 <= p_frm_s2; p_frm_s4 <= p_frm_s3; p_frm_s5 <= p_frm_s4;
             p_paper_s2 <= p_paper_s1; p_paper_s3 <= p_paper_s2; p_paper_s4 <= p_paper_s3;
-            p_subx_s1 <= p_subx_s0; p_subx_s2 <= p_subx_s1; p_subx_s3 <= p_subx_s2; p_subx_s4 <= p_subx_s3; p_subx_s5 <= p_subx_s4;
-            p_suby_s1 <= p_suby_s0; p_suby_s2 <= p_suby_s1; p_suby_s3 <= p_suby_s2; p_suby_s4 <= p_suby_s3; p_suby_s5 <= p_suby_s4;
+            p_subx_s1 <= p_subx_s0;
+            p_suby_s1 <= p_suby_s0;
             p_dx_s1 <= p_dx_s0; p_dx_s2 <= p_dx_s1; p_dx_s3 <= p_dx_s2; p_dx_s4 <= p_dx_s3; p_dx_s5 <= p_dx_s4;
             p_dy_s1 <= p_dy_s0; p_dy_s2 <= p_dy_s1; p_dy_s3 <= p_dy_s2; p_dy_s4 <= p_dy_s3; p_dy_s5 <= p_dy_s4;
             p_srcx_s1 <= p_srcx_s0; p_srcx_s2 <= p_srcx_s1; p_srcx_s3 <= p_srcx_s2;
@@ -1103,19 +1145,16 @@ module sd_video_fx (
 
             // S2 -> S3 -> S4 -> S5 payload propagation
             e_s2   <= e_s1;   e_s3   <= e_s2;   e_s4   <= e_s3;   e_s5   <= e_s4;
-            blm_s2 <= blm_s1; blm_s3 <= blm_s2; blm_s4 <= blm_s3;
             aux_s2 <= aux_s1; aux_s3 <= aux_s2; aux_s4 <= aux_s3;
 
-            y8_s2  <= y10_s1[9:2]; y8_s3 <= y8_s2;
-            yb_s2  <= y8_bloom_s1; yb_s3 <= yb_s2;
+            y8_s2  <= y10_s1[9:2];
+            yb_s2  <= y8_bloom_s1;
 
             tfb_prev_s2 <= tfb_prev_mux;
             tfb_prev_s3 <= tfb_prev_s2;
             tfb_prev_s4 <= tfb_prev_s3;
 
             tfb_new_s2  <= p39_next;
-            tfb_new_s3  <= tfb_new_s2;
-            tfb_new_s4  <= tfb_new_s3;
 
             // S3 -> S4: capture DSP outputs & PAL delay-line U/V
             mat_s4 <= {mat_r_s4, mat_g_s4, mat_b_s4};

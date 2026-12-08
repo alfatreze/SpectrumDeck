@@ -23,6 +23,7 @@ static const uint32_t k_btn_masks[SD_SAVE_MAX_BUTTONS] = {
 static const uint32_t k_btn_select = 1u << 14;
 static const uint32_t k_btn_start = 1u << 15;
 static const uint32_t k_btn_l = 1u << 8;
+static const uint32_t k_btn_r = 1u << 9;
 
 static void clear_rows(uint8_t rows[8]) {
     for (uint32_t i = 0u; i < 8u; i++) {
@@ -62,7 +63,7 @@ void sd_router_init(sd_input_router *r, uint8_t escape_mode) {
     clear_rows(r->vkb_key_rows);
     r->owner = SD_OWNER_UI;
     r->neutral_required = true;
-    r->escape_mode = (escape_mode <= SD_ESC_L_START_300) ? escape_mode : SD_ESC_START_SELECT_300;
+    r->escape_mode = (escape_mode <= SD_ESC_L_START_300) ? escape_mode : SD_ESC_START_HOLD_500;
     sd_quick_action init_acts[SD_SAVE_MAX_ACTIONS];
     sd_save_fill_preset(SD_PRESET_KEMPSTON, r->bindings, init_acts);
     for (uint32_t i = 0u; i < SD_SAVE_MAX_ACTIONS; i++) {
@@ -82,6 +83,7 @@ void sd_router_set_owner(sd_input_router *r, sd_input_owner owner) {
     r->escape_holding = false;
     r->start_holding = false;
     r->sel_holding = false;
+    r->wheel_holding = false;
     r->prev_pad = 0u;
     /* Clear transient button pulses on exit/entry; preserve explicit toggles. */
     for (uint32_t i = 0u; i < SD_SAVE_MAX_BUTTONS; i++) {
@@ -89,12 +91,20 @@ void sd_router_set_owner(sd_input_router *r, sd_input_owner owner) {
     }
 }
 
-void sd_router_set_escape_mode(sd_input_router *r, uint8_t escape_mode) {
+void sd_router_set_shortcuts(sd_input_router *r, uint8_t escape_mode, uint8_t vkb_shortcut, uint8_t wheel_shortcut) {
     if (!r) return;
-    r->escape_mode = (escape_mode <= SD_ESC_L_START_300) ? escape_mode : SD_ESC_START_SELECT_300;
+    r->escape_mode = (escape_mode <= SD_ESC_L_START_300) ? escape_mode : SD_ESC_START_HOLD_500;
+    r->vkb_shortcut = (vkb_shortcut <= SD_VKB_OFF) ? vkb_shortcut : SD_VKB_SELECT_HOLD;
+    r->wheel_shortcut = (wheel_shortcut <= SD_WHEEL_BUTTON_ONLY) ? wheel_shortcut : SD_WHEEL_L_R;
     r->escape_holding = false;
     r->start_holding = false;
     r->sel_holding = false;
+    r->wheel_holding = false;
+}
+
+void sd_router_set_escape_mode(sd_input_router *r, uint8_t escape_mode) {
+    if (!r) return;
+    sd_router_set_shortcuts(r, escape_mode, r->vkb_shortcut, r->wheel_shortcut);
 }
 
 void sd_router_apply_bindings(sd_input_router *r, const sd_btn_binding bindings[SD_SAVE_MAX_BUTTONS]) {
@@ -327,22 +337,15 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
         return ev;
     }
 
-    /* Check live Action Tray escape chord/hold arbitration while guest owns screen. */
-    uint32_t esc_mask = (k_btn_start | k_btn_select);
-    uint32_t esc_ms = 300u;
-    if (r->escape_mode == SD_ESC_SELECT_600) {
-        esc_mask = k_btn_select;
-        esc_ms = 600u;
-    } else if (r->escape_mode == SD_ESC_L_START_300) {
-        esc_mask = (k_btn_l | k_btn_start);
-        esc_ms = 300u;
-    }
-
+    /* Check live Menu escape chord/hold arbitration while guest owns screen. */
+    uint32_t esc_mask = (r->escape_mode == SD_ESC_L_START_300)
+                            ? (k_btn_l | k_btn_start)
+                            : (k_btn_start | k_btn_select);
     if ((pad_now & esc_mask) == esc_mask) {
         if (!r->escape_holding) {
             r->escape_holding = true;
             r->escape_hold_start_ms = now_ms;
-        } else if ((uint32_t)(now_ms - r->escape_hold_start_ms) >= esc_ms) {
+        } else if ((uint32_t)(now_ms - r->escape_hold_start_ms) >= 300u) {
             ev.open_actions = true;
             sd_router_set_owner(r, SD_OWNER_ACTIONS);
             clear_rows(out->key_rows);
@@ -353,9 +356,9 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
         r->escape_holding = false;
     }
 
-    /* Long Start (500 ms) -> Action Tray */
-    if ((pad_now & (k_btn_start | k_btn_select)) == k_btn_start &&
-        !(r->escape_mode == SD_ESC_L_START_300 && (pad_now & k_btn_l) != 0u)) {
+    /* Long Start (500 ms) -> Menu (only when escape_mode == SD_ESC_START_HOLD_500) */
+    if (r->escape_mode == SD_ESC_START_HOLD_500 &&
+        (pad_now & (k_btn_start | k_btn_select)) == k_btn_start) {
         if (!r->start_holding) {
             r->start_holding = true;
             r->start_hold_start_ms = now_ms;
@@ -370,13 +373,21 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
         r->start_holding = false;
     }
 
-    /* Long Select (500 ms) -> Virtual Keyboard */
-    if ((pad_now & (k_btn_start | k_btn_select)) == k_btn_select &&
-        r->escape_mode != SD_ESC_SELECT_600) {
+    /* Virtual Keyboard global shortcut */
+    bool vkb_cond = false;
+    uint32_t vkb_ms = 500u;
+    if (r->vkb_shortcut == SD_VKB_SELECT_HOLD) {
+        vkb_cond = (pad_now & (k_btn_start | k_btn_select | k_btn_l | k_btn_r)) == k_btn_select;
+        vkb_ms = 500u;
+    } else if (r->vkb_shortcut == SD_VKB_L_SELECT) {
+        vkb_cond = (pad_now & (k_btn_l | k_btn_select | k_btn_start)) == (k_btn_l | k_btn_select);
+        vkb_ms = 300u;
+    }
+    if (vkb_cond) {
         if (!r->sel_holding) {
             r->sel_holding = true;
             r->sel_hold_start_ms = now_ms;
-        } else if ((uint32_t)(now_ms - r->sel_hold_start_ms) >= 500u) {
+        } else if ((uint32_t)(now_ms - r->sel_hold_start_ms) >= vkb_ms) {
             ev.open_vkb = true;
             sd_router_set_owner(r, SD_OWNER_ACTIONS);
             clear_rows(out->key_rows);
@@ -387,14 +398,50 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
         r->sel_holding = false;
     }
 
-    bool suppress_l_chord = (r->escape_mode == SD_ESC_L_START_300) && ((pad_now & k_btn_start) != 0u);
+    /* Quick Wheel global shortcut */
+    bool wheel_cond = false;
+    if (r->wheel_shortcut == SD_WHEEL_L_R) {
+        wheel_cond = (pad_now & (k_btn_l | k_btn_r | k_btn_start | k_btn_select)) == (k_btn_l | k_btn_r);
+    } else if (r->wheel_shortcut == SD_WHEEL_R_SELECT) {
+        wheel_cond = (pad_now & (k_btn_r | k_btn_select | k_btn_start)) == (k_btn_r | k_btn_select);
+    }
+    if (wheel_cond) {
+        if (!r->wheel_holding) {
+            r->wheel_holding = true;
+            r->wheel_hold_start_ms = now_ms;
+        } else if ((uint32_t)(now_ms - r->wheel_hold_start_ms) >= 250u) {
+            ev.open_radial = true;
+            sd_router_set_owner(r, SD_OWNER_ACTIONS);
+            clear_rows(out->key_rows);
+            out->kempston_bits = 0u;
+            return ev;
+        }
+    } else {
+        r->wheel_holding = false;
+    }
+
+    bool suppress_l_chord =
+        (r->escape_mode == SD_ESC_L_START_300 && (pad_now & k_btn_start) != 0u) ||
+        (r->vkb_shortcut == SD_VKB_L_SELECT && (pad_now & k_btn_select) != 0u) ||
+        (r->wheel_shortcut == SD_WHEEL_L_R && (pad_now & k_btn_r) != 0u);
+    bool suppress_r_chord =
+        (r->wheel_shortcut == SD_WHEEL_R_SELECT && (pad_now & k_btn_select) != 0u) ||
+        (r->wheel_shortcut == SD_WHEEL_L_R && (pad_now & k_btn_l) != 0u);
     bool layer_held = false;
     for (uint32_t i = 0u; i < SD_SAVE_MAX_BUTTONS; i++) {
         if (suppress_l_chord && k_btn_masks[i] == k_btn_l) continue;
+        if (suppress_r_chord && k_btn_masks[i] == k_btn_r) continue;
         bool down = (pad_now & k_btn_masks[i]) != 0u;
         bool edge = (newly & k_btn_masks[i]) != 0u;
         if (edge && r->bindings[i].kind == SD_BIND_RADIAL) {
             ev.open_radial = true;
+            sd_router_set_owner(r, SD_OWNER_ACTIONS);
+            clear_rows(out->key_rows);
+            out->kempston_bits = 0u;
+            return ev;
+        }
+        if (edge && r->bindings[i].kind == SD_BIND_VKB) {
+            ev.open_vkb = true;
             sd_router_set_owner(r, SD_OWNER_ACTIONS);
             clear_rows(out->key_rows);
             out->kempston_bits = 0u;
@@ -410,6 +457,9 @@ sd_router_events sd_router_step(sd_input_router *r, uint32_t pad_now, uint32_t n
 
     for (uint32_t i = 0u; i < SD_SAVE_MAX_BUTTONS; i++) {
         if (suppress_l_chord && k_btn_masks[i] == k_btn_l) {
+            continue;
+        }
+        if (suppress_r_chord && k_btn_masks[i] == k_btn_r) {
             continue;
         }
         bool down = (pad_now & k_btn_masks[i]) != 0u;

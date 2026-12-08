@@ -157,7 +157,7 @@ void sd_save_fill_preset(uint8_t preset_id, sd_btn_binding out_bindings[SD_SAVE_
 void sd_save_defaults(sd_persist_data *data) {
     if (!data) return;
     save_memset(data, 0u, (uint32_t)sizeof(*data));
-    data->global.escape_mode = SD_ESC_START_SELECT_300;
+    data->global.escape_mode = SD_ESC_START_HOLD_500;
     data->global.border_mode = 0u;
     data->global.fast_tape = 0u;
     data->global.tape_sound = 0u;
@@ -169,6 +169,8 @@ void sd_save_defaults(sd_persist_data *data) {
     data->global.audio_fx = 0u;
     data->global.ula_plus = 0u;
     data->global.video_fx = 0u;
+    data->global.vkb_shortcut = SD_VKB_SELECT_HOLD;
+    data->global.wheel_shortcut = SD_WHEEL_L_R;
     data->profile_count = 0u;
 }
 
@@ -213,7 +215,9 @@ static bool load_payload_stream(sd_save_store *st, uint8_t slot, uint32_t plen) 
     sd_save_defaults(&st->data);
     if (!st->ops.read_bytes(st->ctx, base, phdr, 20u)) return false;
     save_memcpy(&st->data.global, phdr, 16u);
-    if (st->data.global.escape_mode > SD_ESC_L_START_300) st->data.global.escape_mode = SD_ESC_START_SELECT_300;
+    if (st->data.global.escape_mode > SD_ESC_L_START_300) st->data.global.escape_mode = SD_ESC_START_HOLD_500;
+    if (st->data.global.vkb_shortcut > SD_VKB_OFF) st->data.global.vkb_shortcut = SD_VKB_SELECT_HOLD;
+    if (st->data.global.wheel_shortcut > SD_WHEEL_BUTTON_ONLY) st->data.global.wheel_shortcut = SD_WHEEL_L_R;
     if (st->data.global.default_preset >= SD_PRESET_CUSTOM) st->data.global.default_preset = SD_PRESET_KEMPSTON;
     if (st->data.global.cpu_speed > 4u) st->data.global.cpu_speed = 0u;
     if (st->data.global.stereo_mix > 3u) st->data.global.stereo_mix = 0u;
@@ -494,6 +498,8 @@ sd_global_settings sd_save_resolve_settings(const sd_persist_data *data, const u
     if (eff.audio_fx >= SD_AUDIO_FX_COUNT) eff.audio_fx = 0u;
     eff.ula_plus &= 1u;
     if (eff.video_fx >= SD_VIDEO_FX_COUNT) eff.video_fx = 0u;
+    if (eff.vkb_shortcut > SD_VKB_OFF) eff.vkb_shortcut = 0u;
+    if (eff.wheel_shortcut > SD_WHEEL_BUTTON_ONLY) eff.wheel_shortcut = 0u;
     const sd_release_profile *p = sd_save_find_profile(data, game_id);
     if (!p) return eff;
     if (p->ovr_mask & SD_OVR_BORDER) eff.border_mode = sd_save_get_ovr_value(p, SD_OVR_BORDER);

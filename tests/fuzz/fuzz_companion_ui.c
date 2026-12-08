@@ -514,88 +514,202 @@ int main(int argc, char **argv) {
     assert(!sd_shell_step_live(&sh, 0u, 3700u, &gout));
     assert(!sh.loading_curtain_active && sh.vm.current == SD_VIEW_NONE && hw.committed_mode == SD_GFX_MODE_GUEST);
 
-    /* Start + Select held 300ms opens Action Tray in SD_GFX_MODE_OVERLAY */
+    /* Start + Select held 300ms opens Action Tray (GAME tab) in SD_GFX_MODE_OVERLAY */
     assert(!sd_shell_step_live(&sh, SD_BTN_START | SD_BTN_SELECT, 4000u, &gout));
     assert(sh.vm.current == SD_VIEW_NONE);
     assert(!sd_shell_step_live(&sh, SD_BTN_START | SD_BTN_SELECT, 4350u, &gout));
     assert(sh.vm.current == SD_VIEW_ACTION_TRAY && hw.committed_mode == SD_GFX_MODE_OVERLAY);
+    assert(sh.tray_tab == 0u && sh.tray_sel == 0u);
     assert(gout.kempston_bits == 0u);
     assert(!sd_shell_step_live(&sh, 0u, 4400u, &gout));
 
-    /* Step to Swap Tape (row 4), cycle target, then Quick Save (row 5), Quick Load (row 6), Virtual Keyboard (row 7) */
-    for (int i = 0; i < 4; i++) {
-        assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4410u + (uint32_t)(i * 20), &gout));
-        assert(!sd_shell_step_live(&sh, 0u, 4420u + (uint32_t)(i * 20), &gout));
-    }
-    assert(sh.tray_sel == 4u && sh.swap_target_idx == 1u);
-    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4482u, &gout));
-    assert(sh.swap_target_idx == 0u);
-    assert(!sd_shell_step_live(&sh, 0u, 4484u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4486u, &gout));
-    assert(!sd_shell_step_live(&sh, 0u, 4488u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4490u, &gout));
+    /* GAME tab: Quick Save (0), Quick Load (1), Swap Tape (2), Screen FX (3), Audio FX (4), Core Settings (5) */
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4410u, &gout));
     assert(sh.pending_savestate_op == 1u);
     sh.pending_savestate_op = 0u;
     sd_shell_notify_savestate(&sh, 1u, true);
     assert(sh.vm.current == SD_VIEW_ACTION_TRAY && strcmp(sh.save_banner, "State Saved") == 0);
-    assert(!sd_shell_step_live(&sh, 0u, 4492u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4494u, &gout));
-    assert(!sd_shell_step_live(&sh, 0u, 4496u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4497u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4415u, &gout));
+
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4420u, &gout));
+    assert(sh.tray_sel == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 4425u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4430u, &gout));
     assert(sh.pending_savestate_op == 2u);
     sh.pending_savestate_op = 0u;
     sd_shell_notify_savestate(&sh, 2u, false);
     assert(sh.vm.current == SD_VIEW_ACTION_TRAY && strcmp(sh.save_banner, "No Save Found") == 0);
-    assert(!sd_shell_step_live(&sh, 0u, 4498u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4499u, &gout));
-    assert(!sd_shell_step_live(&sh, 0u, 4500u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4501u, &gout));
-    assert(sh.vm.current == SD_VIEW_VKB && hw.committed_mode == SD_GFX_MODE_OVERLAY);
-    assert(!sd_shell_step_live(&sh, 0u, 4510u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4520u, &gout));
-    assert(!sd_shell_step_live(&sh, 0u, 4530u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_B, 4540u, &gout));
-    assert(sh.vm.current == SD_VIEW_ACTION_TRAY);
-    assert(!sd_shell_step_live(&sh, 0u, 4550u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4435u, &gout));
 
-    /* Open Controls -> Binding editor -> modify pocket A -> Apply -> Persist to BRAM */
-    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4560u, &gout));
-    assert(!sd_shell_step_live(&sh, 0u, 4570u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4580u, &gout));
-    assert(sh.vm.current == SD_VIEW_CONTROLS && hw.committed_mode == SD_GFX_MODE_LIBRARY);
-    assert(!sd_shell_step_live(&sh, 0u, 4590u, &gout));
-    for (int i = 0; i < 2; i++) {
-        assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4600u + (uint32_t)(i * 20), &gout));
-        assert(!sd_shell_step_live(&sh, 0u, 4610u + (uint32_t)(i * 20), &gout));
-    }
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4650u, &gout));
-    assert(sh.vm.current == SD_VIEW_BINDING);
-    assert(!sd_shell_step_live(&sh, 0u, 4660u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4670u, &gout));
-    assert(sh.vm.current == SD_VIEW_CONTROLS && sh.save.last_status == SD_SAVE_OK);
-    assert(!sd_shell_step_live(&sh, 0u, 4680u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_B, 4690u, &gout));
-    assert(sh.vm.current == SD_VIEW_ACTION_TRAY);
-    assert(!sd_shell_step_live(&sh, 0u, 4700u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4440u, &gout));
+    assert(sh.tray_sel == 2u && sh.swap_target_idx == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 4445u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4450u, &gout));
+    assert(sh.swap_target_idx == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4455u, &gout));
 
-    /* Open Core Settings -> toggle Border Mode -> verify pending_settings_apply -> Return to Tray -> Confirm Stop -> Library */
-    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4710u, &gout));
-    assert(!sd_shell_step_live(&sh, 0u, 4720u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4730u, &gout));
+    /* Live Screen FX cycling from GAME tab (row 3) */
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4460u, &gout));
+    assert(sh.tray_sel == 3u);
+    assert(!sd_shell_step_live(&sh, 0u, 4465u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4470u, &gout));
+    assert(sh.save.data.global.video_fx == 1u && sh.pending_settings_apply);
+    assert(!sd_shell_step_live(&sh, 0u, 4475u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 4480u, &gout));
+    assert(sh.save.data.global.video_fx == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4485u, &gout));
+
+    /* Live Audio FX cycling from GAME tab (row 4) */
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4490u, &gout));
+    assert(sh.tray_sel == 4u);
+    assert(!sd_shell_step_live(&sh, 0u, 4495u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4500u, &gout));
+    assert(sh.save.data.global.audio_fx == 1u && sh.pending_settings_apply);
+    assert(!sd_shell_step_live(&sh, 0u, 4505u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 4510u, &gout));
+    assert(sh.save.data.global.audio_fx == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4515u, &gout));
+
+    /* Open Core Settings (row 5) -> toggle Border Mode -> verify pending_settings_apply -> Return to Tray */
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4520u, &gout));
+    assert(sh.tray_sel == 5u);
+    assert(!sd_shell_step_live(&sh, 0u, 4525u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4530u, &gout));
     assert(sh.vm.current == SD_VIEW_SETTINGS);
-    assert(!sd_shell_step_live(&sh, 0u, 4740u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4750u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4535u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 4540u, &gout));
     assert(sh.save.data.global.border_mode == 1u && sh.pending_settings_apply);
-    assert(!sd_shell_step_live(&sh, 0u, 4760u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_B, 4770u, &gout));
-    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.save.last_status == SD_SAVE_OK);
-    assert(!sd_shell_step_live(&sh, 0u, 4780u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4790u, &gout));
-    assert(!sd_shell_step_live(&sh, 0u, 4800u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4810u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4545u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_B, 4550u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.save.last_status == SD_SAVE_OK && sh.tray_tab == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4555u, &gout));
+
+    /* L/R tab switching between GAME (0) and INPUT (1) */
+    assert(!sd_shell_step_live(&sh, SD_BTN_R, 4560u, &gout));
+    assert(sh.tray_tab == 1u && sh.tray_sel == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4565u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_L, 4570u, &gout));
+    assert(sh.tray_tab == 0u && sh.tray_sel == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4575u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_L, 4580u, &gout));
+    assert(sh.tray_tab == 1u && sh.tray_sel == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 4585u, &gout));
+
+    /* INPUT tab: Virtual Keyboard (0), Quick Wheel (1), Send (2..5), Controls & Binding (6) */
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4590u, &gout));
+    assert(sh.vm.current == SD_VIEW_VKB && hw.committed_mode == SD_GFX_MODE_OVERLAY);
+    assert(!sd_shell_step_live(&sh, 0u, 4595u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4600u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 4605u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_B, 4610u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.tray_tab == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 4615u, &gout));
+
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4620u, &gout));
+    assert(sh.tray_sel == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 4625u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4630u, &gout));
+    assert(sh.vm.current == SD_VIEW_RADIAL && hw.committed_mode == SD_GFX_MODE_OVERLAY);
+    assert(!sd_shell_step_live(&sh, 0u, 4635u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_B, 4640u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.tray_tab == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 4645u, &gout));
+
+    /* Trigger Send (row 2) pulse -> returns to Guest; re-open Action Tray -> INPUT -> Controls (row 6) */
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 4650u, &gout));
+    assert(sh.tray_sel == 2u);
+    assert(!sd_shell_step_live(&sh, 0u, 4655u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4660u, &gout));
+    assert(sh.vm.current == SD_VIEW_NONE && hw.committed_mode == SD_GFX_MODE_GUEST);
+    assert(!sd_shell_step_live(&sh, 0u, 4665u, &gout));
+
+    assert(!sd_shell_step_live(&sh, SD_BTN_START | SD_BTN_SELECT, 4670u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_START | SD_BTN_SELECT, 4990u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.tray_tab == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 5000u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_R, 5010u, &gout));
+    assert(sh.tray_tab == 1u && sh.tray_sel == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 5015u, &gout));
+    for (int i = 0; i < 6; i++) {
+        assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5020u + (uint32_t)(i * 20), &gout));
+        assert(!sd_shell_step_live(&sh, 0u, 5030u + (uint32_t)(i * 20), &gout));
+    }
+    assert(sh.tray_sel == 6u);
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 5150u, &gout));
+    assert(sh.vm.current == SD_VIEW_CONTROLS && hw.committed_mode == SD_GFX_MODE_LIBRARY);
+    assert(sh.ctrl_sel == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 5155u, &gout));
+
+    /* Controls rows 0..13: verify wrap 0 <-> 13, Menu/Keyboard/Quick Wheel shortcuts, and pocket A (row 8) */
+    assert(!sd_shell_step_live(&sh, SD_BTN_UP, 5160u, &gout));
+    assert(sh.ctrl_sel == 13u);
+    assert(!sd_shell_step_live(&sh, 0u, 5165u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5170u, &gout));
+    assert(sh.ctrl_sel == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 5175u, &gout));
+
+    /* Row 1: Menu Shortcut */
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5180u, &gout));
+    assert(sh.ctrl_sel == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 5185u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 5190u, &gout));
+    assert(sh.save.data.global.escape_mode == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 5195u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 5200u, &gout));
+    assert(sh.save.data.global.escape_mode == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 5205u, &gout));
+
+    /* Row 2: Keyboard shortcut */
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5210u, &gout));
+    assert(sh.ctrl_sel == 2u);
+    assert(!sd_shell_step_live(&sh, 0u, 5215u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 5220u, &gout));
+    assert(sh.save.data.global.vkb_shortcut == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 5225u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 5230u, &gout));
+    assert(sh.save.data.global.vkb_shortcut == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 5235u, &gout));
+
+    /* Row 3: Quick Wheel shortcut */
+    assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5240u, &gout));
+    assert(sh.ctrl_sel == 3u);
+    assert(!sd_shell_step_live(&sh, 0u, 5245u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_RIGHT, 5250u, &gout));
+    assert(sh.save.data.global.wheel_shortcut == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 5255u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_LEFT, 5260u, &gout));
+    assert(sh.save.data.global.wheel_shortcut == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 5265u, &gout));
+
+    /* Row 8 (A) -> Binding editor -> Apply -> Persist to BRAM -> Return to Tray */
+    for (int i = 0; i < 5; i++) {
+        assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5270u + (uint32_t)(i * 20), &gout));
+        assert(!sd_shell_step_live(&sh, 0u, 5280u + (uint32_t)(i * 20), &gout));
+    }
+    assert(sh.ctrl_sel == 8u);
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 5370u, &gout));
+    assert(sh.vm.current == SD_VIEW_BINDING && sh.bind_btn_idx == 4u);
+    assert(!sd_shell_step_live(&sh, 0u, 5375u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 5380u, &gout));
+    assert(sh.vm.current == SD_VIEW_CONTROLS && sh.save.last_status == SD_SAVE_OK);
+    assert(!sd_shell_step_live(&sh, 0u, 5385u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_B, 5390u, &gout));
+    assert(sh.vm.current == SD_VIEW_ACTION_TRAY && sh.tray_tab == 1u);
+    assert(!sd_shell_step_live(&sh, 0u, 5395u, &gout));
+
+    /* Switch back to GAME tab -> Return to Library (row 6) -> Confirm Stop -> Library */
+    assert(!sd_shell_step_live(&sh, SD_BTN_R, 5400u, &gout));
+    assert(sh.tray_tab == 0u && sh.tray_sel == 0u);
+    assert(!sd_shell_step_live(&sh, 0u, 5405u, &gout));
+    for (int i = 0; i < 6; i++) {
+        assert(!sd_shell_step_live(&sh, SD_BTN_DOWN, 5410u + (uint32_t)(i * 20), &gout));
+        assert(!sd_shell_step_live(&sh, 0u, 5420u + (uint32_t)(i * 20), &gout));
+    }
+    assert(sh.tray_sel == 6u);
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 5530u, &gout));
     assert(sh.vm.current == SD_VIEW_CONFIRM_STOP);
-    assert(!sd_shell_step_live(&sh, 0u, 4820u, &gout));
-    assert(!sd_shell_step_live(&sh, SD_BTN_A, 4830u, &gout));
+    assert(!sd_shell_step_live(&sh, 0u, 5535u, &gout));
+    assert(!sd_shell_step_live(&sh, SD_BTN_A, 5540u, &gout));
     assert(sh.pending_stop_to_library && !sh.guest_running && sh.vm.current == SD_VIEW_LIBRARY);
     assert(hw.err == 0u && hw.front_write_fault == 0u);
 

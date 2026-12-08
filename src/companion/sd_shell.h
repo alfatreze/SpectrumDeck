@@ -127,6 +127,7 @@ typedef struct {
     char loading_stage[32];
     char save_banner[32];
     uint8_t tray_sel;
+    uint8_t tray_tab;
     uint8_t ctrl_sel;
     uint8_t ctrl_scroll;
     uint8_t ctrl_return_view;

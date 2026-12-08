@@ -313,6 +313,63 @@ static void test_input_router(void) {
     ev = sd_router_step(&r, (1u << 14), 9515u, &out);
     assert(ev.open_vkb && r.owner == SD_OWNER_ACTIONS);
     (void)sd_router_step(&r, 0u, 9530u, &out);
+
+    /* L+R (250 ms) -> Quick Wheel with chord passthrough suppression on L (RADIAL) and R (SPACE) */
+    sd_save_fill_preset(SD_PRESET_KEMPSTON, qbinds, qacts);
+    sd_router_apply_bindings(&r, qbinds);
+    sd_router_set_shortcuts(&r, SD_ESC_START_HOLD_500, SD_VKB_SELECT_HOLD, SD_WHEEL_L_R);
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
+    (void)sd_router_step(&r, 0u, 10000u, &out);
+    ev = sd_router_step(&r, (1u << 8) | (1u << 9), 10010u, &out);
+    assert(!ev.open_radial && r.owner == SD_OWNER_GUEST && (out.key_rows[7] & 1u) == 1u);
+    ev = sd_router_step(&r, (1u << 8) | (1u << 9), 10240u, &out);
+    assert(!ev.open_radial && r.owner == SD_OWNER_GUEST && (out.key_rows[7] & 1u) == 1u);
+    ev = sd_router_step(&r, (1u << 8) | (1u << 9), 10270u, &out);
+    assert(ev.open_radial && r.owner == SD_OWNER_ACTIONS && out.kempston_bits == 0u && (out.key_rows[7] & 1u) == 1u);
+    (void)sd_router_step(&r, 0u, 10290u, &out);
+
+    /* R+Select (250 ms) -> Quick Wheel with chord suppression on R (SPACE) */
+    sd_router_set_shortcuts(&r, SD_ESC_START_HOLD_500, SD_VKB_SELECT_HOLD, SD_WHEEL_R_SELECT);
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
+    (void)sd_router_step(&r, 0u, 10500u, &out);
+    ev = sd_router_step(&r, (1u << 9) | (1u << 14), 10510u, &out);
+    assert(!ev.open_radial && r.owner == SD_OWNER_GUEST && (out.key_rows[7] & 1u) == 1u);
+    ev = sd_router_step(&r, (1u << 9) | (1u << 14), 10740u, &out);
+    assert(!ev.open_radial && (out.key_rows[7] & 1u) == 1u);
+    ev = sd_router_step(&r, (1u << 9) | (1u << 14), 10770u, &out);
+    assert(ev.open_radial && r.owner == SD_OWNER_ACTIONS && (out.key_rows[7] & 1u) == 1u);
+    (void)sd_router_step(&r, 0u, 10790u, &out);
+
+    /* L+Select (300 ms) -> Virtual Keyboard with chord suppression on L (RADIAL) */
+    sd_router_set_shortcuts(&r, SD_ESC_START_HOLD_500, SD_VKB_L_SELECT, SD_WHEEL_BUTTON_ONLY);
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
+    (void)sd_router_step(&r, 0u, 11000u, &out);
+    ev = sd_router_step(&r, (1u << 8) | (1u << 14), 11010u, &out);
+    assert(!ev.open_vkb && !ev.open_radial && r.owner == SD_OWNER_GUEST);
+    ev = sd_router_step(&r, (1u << 8) | (1u << 14), 11290u, &out);
+    assert(!ev.open_vkb && !ev.open_radial && r.owner == SD_OWNER_GUEST);
+    ev = sd_router_step(&r, (1u << 8) | (1u << 14), 11320u, &out);
+    assert(ev.open_vkb && r.owner == SD_OWNER_ACTIONS);
+    (void)sd_router_step(&r, 0u, 11340u, &out);
+
+    /* L+Start (300 ms) -> Action Tray with chord suppression on L (RADIAL) */
+    sd_router_set_shortcuts(&r, SD_ESC_L_START_300, SD_VKB_OFF, SD_WHEEL_BUTTON_ONLY);
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
+    (void)sd_router_step(&r, 0u, 11500u, &out);
+    ev = sd_router_step(&r, (1u << 8) | (1u << 15), 11510u, &out);
+    assert(!ev.open_actions && !ev.open_radial && r.owner == SD_OWNER_GUEST);
+    ev = sd_router_step(&r, (1u << 8) | (1u << 15), 11820u, &out);
+    assert(ev.open_actions && r.owner == SD_OWNER_ACTIONS);
+    (void)sd_router_step(&r, 0u, 11840u, &out);
+
+    /* Per-button SD_BIND_VKB trigger on X (bit 6) */
+    qbinds[6].kind = SD_BIND_VKB; qbinds[6].behavior = SD_BEHAV_HOLD; qbinds[6].code = 0u; qbinds[6].flags = 0u;
+    sd_router_apply_bindings(&r, qbinds);
+    sd_router_set_owner(&r, SD_OWNER_GUEST);
+    (void)sd_router_step(&r, 0u, 12000u, &out);
+    ev = sd_router_step(&r, (1u << 6), 12016u, &out);
+    assert(ev.open_vkb && r.owner == SD_OWNER_ACTIONS && out.kempston_bits == 0u);
+    (void)sd_router_step(&r, 0u, 12032u, &out);
     sd_router_set_owner(&r, SD_OWNER_GUEST);
 }
 

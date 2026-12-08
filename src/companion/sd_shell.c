@@ -1201,6 +1201,9 @@ bool sd_shell_init(sd_shell *sh, const sd_gfx_ops *gfx_ops, void *gfx_ctx,
 
     sd_save_load(&sh->save, plat->save_ops.read_bytes ? &plat->save_ops : NULL, plat->save_ctx);
     sd_router_init(&sh->router, sh->save.data.global.escape_mode);
+    sd_router_set_shortcuts(&sh->router, sh->save.data.global.escape_mode,
+                            sh->save.data.global.vkb_shortcut,
+                            sh->save.data.global.wheel_shortcut);
 
     sd_vw_init(&sh->vm);
     static const sd_view_hooks k_lib = {lib_enter, NULL, lib_render, lib_input};

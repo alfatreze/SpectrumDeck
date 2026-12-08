@@ -55,18 +55,48 @@ UI_FIXED_STRINGS = [
     ('tamzen-12-bold.bin', 'LAUNCHING', 198),
     ('tamzen-12-bold.bin', 'LOAD FAILED', 198),
     ('tamzen-12-regular.bin', 'Hold Start + Select for Action Tray in game', 296),
+    ('tamzen-12-bold.bin', 'GAME', 38),
+    ('tamzen-12-bold.bin', 'INPUT', 42),
+    ('tamzen-12-regular.bin', 'L/R', 24),
     ('tamzen-12-bold.bin', 'GAME RUNNING', 100),
+    ('tamzen-12-bold.bin', '> Quick Save', 296),
+    ('tamzen-12-regular.bin', '  Quick Load', 296),
+    ('tamzen-12-regular.bin', '  Swap Tape', 92),
+    ('tamzen-12-regular.bin', '  Screen FX', 92),
+    ('tamzen-12-regular.bin', '  Audio FX', 92),
+    ('tamzen-12-regular.bin', '  Core Settings', 296),
+    ('tamzen-12-regular.bin', '  Return to Library', 296),
+    ('tamzen-12-bold.bin', '> Virtual Keyboard', 296),
     ('tamzen-12-regular.bin', 'Virtual Keyboard', 210),
+    ('tamzen-12-regular.bin', '  Quick Wheel', 296),
+    ('tamzen-12-regular.bin', '  Start Macro', 296),
+    ('tamzen-12-regular.bin', '  Controls & Binding', 296),
     ('tamzen-12-regular.bin', 'Controls & Binding', 210),
     ('tamzen-12-regular.bin', 'Core Settings', 210),
     ('tamzen-12-regular.bin', 'Return to Library', 210),
     ('tamzen-12-regular.bin', 'A Select   B Resume', 212),
+    ('tamzen-12-regular.bin', 'A Select   L/R Tab   B Resume', 236),
+    ('tamzen-12-regular.bin', 'A Swap  Left/Right Side  L/R Tab', 236),
+    ('tamzen-12-regular.bin', 'Left/Right Change  L/R Tab  B Back', 236),
     ('tamzen-12-bold.bin', 'ZX KEYBOARD', 96),
     ('tamzen-12-regular.bin', 'A Key   X Caps   Y Sym   B Tray', 236),
     ('tamzen-12-regular.bin', 'A Key   X Caps   Y Sym   B Game', 236),
     ('tamzen-14-bold.bin', 'CONTROLS', 150),
+    ('tamzen-12-bold.bin', 'Menu Shortcut', 84),
+    ('tamzen-12-bold.bin', 'Keyboard', 84),
+    ('tamzen-12-bold.bin', 'Quick Wheel', 84),
+    ('tamzen-12-bold.bin', '< Start (hold) >', 182),
+    ('tamzen-12-bold.bin', '< Start + Select >', 182),
+    ('tamzen-12-bold.bin', '< Select (hold) >', 182),
+    ('tamzen-12-bold.bin', '< L + Select >', 182),
+    ('tamzen-12-bold.bin', '< R + Select >', 182),
+    ('tamzen-12-bold.bin', '< Per-Button >', 182),
     ('tamzen-12-regular.bin', 'A Edit   Y Save   B Back', 292),
     ('tamzen-14-bold.bin', 'BIND POCKET: A', 290),
+    ('tamzen-12-bold.bin', '< Virtual Keyboard >', 170),
+    ('tamzen-12-bold.bin', '< Quick Wheel >', 170),
+    ('tamzen-12-bold.bin', '< Start Macro >', 170),
+    ('tamzen-12-bold.bin', '< Menu Layer >', 170),
     ('tamzen-12-regular.bin', 'A Apply   Left/Right Change   B Cancel', 292),
     ('tamzen-14-bold.bin', 'CORE SETTINGS', 160),
     ('tamzen-12-regular.bin', 'Screen FX', 124),
@@ -455,30 +485,76 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('text', x=12, baseline=276, text='Hold Start + Select for Action Tray in game', font=f12r, color=2)
     screens['m4_loading_curtain'] = _commit(r, out_dir, 'm4_loading_curtain')
 
-    # 6. M4 ACTION TRAY (full-width bottom sheet: 320x240 overlay!)
+    # 6. M4 ACTION TRAY — GAME TAB (2-tab bottom sheet: 320x240 overlay!)
     r = Renderer(height=OVERLAY_HEIGHT)
     r.submit('palette', colors=ui_only_pal)
     r.submit('clear', x=0, y=0, w=320, h=240)
     tray_py, tray_ph = 78, 162
     r.submit('fill', x=0, y=tray_py, w=320, h=2, color=4)
     r.submit('fill', x=0, y=tray_py + 2, w=320, h=tray_ph - 2, color=SCRIM_INDEX)
-    r.submit('text', x=10, baseline=tray_py + 16, text='GAME RUNNING', font=f12b, color=5)
-    r.submit('text', x=114, baseline=tray_py + 16, text=fit_text(a12r, sel_game['title'], 196), font=f12r, color=2)
+    r.submit('fill', x=8, y=tray_py + 5, w=44, h=14, color=4)
+    r.submit('text', x=13, baseline=tray_py + 16, text='GAME', font=f12b, color=0)
+    r.submit('text', x=61, baseline=tray_py + 16, text='INPUT', font=f12b, color=2)
+    r.submit('text', x=108, baseline=tray_py + 16, text='L/R', font=f12r, color=2)
+    r.submit('text', x=136, baseline=tray_py + 16, text='GAME RUNNING', font=f12b, color=5)
     r.submit('fill', x=0, y=tray_py + 21, w=320, h=1, color=9)
-    tray_rows = [
-        '> Send: Fire 1', '  Send: Start', '  Send: Pause', '  Send: Space',
-        '  Swap 2/2: Side 2 (TZX)', '  Quick Save', '  Quick Load', '  Virtual Keyboard'
+    tray_game_rows = [
+        ('> Quick Save', '', False),
+        ('  Quick Load', '', False),
+        ('  Swap Tape', '< 2/2: Side 2 (TZX) >', False),
+        ('  Screen FX', '< Off >', False),
+        ('  Audio FX', '< Warm >', False),
+        ('  Core Settings', '', False),
+        ('  Return to Library', '', True),
     ]
-    for row, txt in enumerate(tray_rows):
+    for row, (txt, rval, is_quit) in enumerate(tray_game_rows):
         ry = tray_py + 25 + row * 15
-        if row == 0:
+        sel = (row == 0)
+        if sel:
             r.submit('fill', x=6, y=ry, w=308, h=14, color=1)
-        fg = 0 if row == 0 else 1
-        r.submit('text', x=12, baseline=ry + 11, text=fit_text(a12b if row == 0 else a12r, txt, 296),
-                 font=f12b if row == 0 else f12r, color=fg)
+        fg = 0 if sel else (3 if is_quit else 1)
+        fnt = f12b if sel else f12r
+        atl = a12b if sel else a12r
+        r.submit('text', x=12, baseline=ry + 11, text=fit_text(atl, txt, 92 if rval else 296), font=fnt, color=fg)
+        if rval:
+            r.submit('text', x=108, baseline=ry + 11, text=fit_text(atl, rval, 200),
+                     font=fnt, color=0 if sel else 6)
     r.submit('fill', x=0, y=tray_py + 146, w=320, h=1, color=9)
-    r.submit('text', x=10, baseline=tray_py + 158, text='A Select   B Resume', font=f12r, color=2)
+    r.submit('text', x=10, baseline=tray_py + 158, text='A Select   L/R Tab   B Resume', font=f12r, color=2)
     screens['m4_action_tray'] = _commit(r, out_dir, 'm4_action_tray', background=spectrum_bg)
+
+    # 6B. M4 ACTION TRAY — INPUT TAB (320x240 overlay!)
+    r = Renderer(height=OVERLAY_HEIGHT)
+    r.submit('palette', colors=ui_only_pal)
+    r.submit('clear', x=0, y=0, w=320, h=240)
+    r.submit('fill', x=0, y=tray_py, w=320, h=2, color=4)
+    r.submit('fill', x=0, y=tray_py + 2, w=320, h=tray_ph - 2, color=SCRIM_INDEX)
+    r.submit('fill', x=56, y=tray_py + 5, w=48, h=14, color=4)
+    r.submit('text', x=13, baseline=tray_py + 16, text='GAME', font=f12b, color=2)
+    r.submit('text', x=61, baseline=tray_py + 16, text='INPUT', font=f12b, color=0)
+    r.submit('text', x=108, baseline=tray_py + 16, text='L/R', font=f12r, color=2)
+    r.submit('text', x=136, baseline=tray_py + 16, text='GAME RUNNING', font=f12b, color=5)
+    r.submit('fill', x=0, y=tray_py + 21, w=320, h=1, color=9)
+    tray_input_rows = [
+        '> Virtual Keyboard',
+        '  Quick Wheel',
+        '  Send: KEY 1',
+        '  Send: KEY 2',
+        '  Send: SPACE',
+        '  Send: ENTER',
+        '  Controls & Binding',
+    ]
+    for row, txt in enumerate(tray_input_rows):
+        ry = tray_py + 25 + row * 15
+        sel = (row == 0)
+        if sel:
+            r.submit('fill', x=6, y=ry, w=308, h=14, color=1)
+        fg = 0 if sel else 1
+        r.submit('text', x=12, baseline=ry + 11, text=fit_text(a12b if sel else a12r, txt, 296),
+                 font=f12b if sel else f12r, color=fg)
+    r.submit('fill', x=0, y=tray_py + 146, w=320, h=1, color=9)
+    r.submit('text', x=10, baseline=tray_py + 158, text='A Select   L/R Tab   B Resume', font=f12r, color=2)
+    screens['m4_action_tray_input'] = _commit(r, out_dir, 'm4_action_tray_input', background=spectrum_bg)
 
     # 7. M4 NATIVE VIRTUAL KEYBOARD (full-width bottom sheet: 320x240 overlay!)
     r = Renderer(height=OVERLAY_HEIGHT)
@@ -516,15 +592,15 @@ def build_visual_review(out_dir=ROOT / 'build/previews'):
     r.submit('text', x=166, baseline=24, text='Saved', font=f12b, color=5)
     ctrl_rows = [
         ('Preset', '< Kempston >'),
-        ('Tray Shortcut', '< Start + Select >'),
+        ('Menu Shortcut', '< Start (hold) >'),
+        ('Keyboard', '< Select (hold) >'),
+        ('Quick Wheel', '< L + R >'),
         ('Up', 'Kemp Up'),
         ('Down', 'Kemp Down'),
         ('Left', 'Kemp Left'),
         ('Right', 'Kemp Right'),
         ('A', 'Kemp Fire 1'),
         ('B', 'Kemp Fire 2'),
-        ('X', 'Key 0'),
-        ('Y', 'Layer Shift'),
     ]
     for idx, (k, v) in enumerate(ctrl_rows):
         ry = 40 + idx * 21

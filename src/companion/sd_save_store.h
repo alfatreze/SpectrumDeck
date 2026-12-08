@@ -24,7 +24,8 @@ enum {
     SD_BIND_KEMPSTON = 2u,
     SD_BIND_LAYER = 3u,
     SD_BIND_RADIAL = 4u,
-    SD_BIND_MACRO = 5u
+    SD_BIND_MACRO = 5u,
+    SD_BIND_VKB = 6u
 };
 
 enum {
@@ -48,11 +49,25 @@ enum {
 };
 
 enum {
+    SD_ESC_START_HOLD_500 = 0u,
     SD_ESC_START_SELECT_300 = 0u,
+    SD_ESC_START_SELECT_ONLY = 1u,
     SD_ESC_SELECT_600 = 1u,
     SD_ESC_L_START_300 = 2u,
     SD_AUDIO_FX_COUNT = 13u,
     SD_VIDEO_FX_COUNT = 8u
+};
+
+enum {
+    SD_VKB_SELECT_HOLD = 0u,
+    SD_VKB_L_SELECT = 1u,
+    SD_VKB_OFF = 2u
+};
+
+enum {
+    SD_WHEEL_L_R = 0u,
+    SD_WHEEL_R_SELECT = 1u,
+    SD_WHEEL_BUTTON_ONLY = 2u
 };
 
 typedef enum {
@@ -75,7 +90,9 @@ typedef struct {
     uint8_t audio_fx;
     uint8_t ula_plus;
     uint8_t video_fx;
-    uint8_t reserved[4];
+    uint8_t vkb_shortcut;
+    uint8_t wheel_shortcut;
+    uint8_t reserved[2];
 } sd_global_settings;
 
 typedef struct {

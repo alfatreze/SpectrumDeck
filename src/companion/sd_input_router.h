@@ -43,12 +43,16 @@ typedef struct {
     sd_input_owner owner;
     bool neutral_required;
     uint8_t escape_mode;
+    uint8_t vkb_shortcut;
+    uint8_t wheel_shortcut;
     uint32_t escape_hold_start_ms;
     bool escape_holding;
     uint32_t start_hold_start_ms;
     bool start_holding;
     uint32_t sel_hold_start_ms;
     bool sel_holding;
+    uint32_t wheel_hold_start_ms;
+    bool wheel_holding;
     uint32_t prev_pad;
     sd_btn_binding bindings[SD_SAVE_MAX_BUTTONS];
     sd_btn_binding layer_binds[4]; /* A, B, X, Y menu-layer overrides */
@@ -71,6 +75,7 @@ typedef struct {
 
 void sd_router_init(sd_input_router *r, uint8_t escape_mode);
 void sd_router_set_owner(sd_input_router *r, sd_input_owner owner);
+void sd_router_set_shortcuts(sd_input_router *r, uint8_t escape_mode, uint8_t vkb_shortcut, uint8_t wheel_shortcut);
 void sd_router_set_escape_mode(sd_input_router *r, uint8_t escape_mode);
 void sd_router_apply_bindings(sd_input_router *r, const sd_btn_binding bindings[SD_SAVE_MAX_BUTTONS]);
 void sd_router_set_layer_binds(sd_input_router *r, const sd_btn_binding binds[4]);

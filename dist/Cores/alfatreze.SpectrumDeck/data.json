@@ -7,7 +7,7 @@
                 "id": "1",
                 "required": false,
                 "deferload": true,
-                "parameters": 9,
+                "parameters": 8,
                 "filename": "",
                 "extensions": [
                     "trd",
@@ -46,7 +46,7 @@
                 "id": "3",
                 "required": false,
                 "deferload": true,
-                "parameters": 9,
+                "parameters": 8,
                 "filename": "",
                 "extensions": [
                     "vhd"

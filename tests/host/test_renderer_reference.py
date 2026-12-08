@@ -92,6 +92,7 @@ class RendererTests(unittest.TestCase):
                     'recovery',
                     'm4_loading_curtain',
                     'm4_action_tray',
+                    'm4_action_tray_input',
                     'm4_vkb',
                     'm4_controls',
                     'm4_binding',

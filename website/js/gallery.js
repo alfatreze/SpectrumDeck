@@ -299,20 +299,6 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
     modelPill.textContent = (game.model || '48k').toUpperCase();
     pillsRow.append(modelPill);
 
-    if (game.genre) {
-      const genrePill = document.createElement('span');
-      genrePill.className = 'meta-pill';
-      genrePill.textContent = game.genre;
-      pillsRow.append(genrePill);
-    }
-
-    if (game.starterPack) {
-      const starterPill = document.createElement('span');
-      starterPill.className = 'meta-pill meta-pill-starter';
-      starterPill.textContent = 'Starter Pack';
-      pillsRow.append(starterPill);
-    }
-
     if (onCard) {
       const onCardPill = document.createElement('span');
       onCardPill.className = 'meta-pill meta-pill-oncard';
@@ -332,14 +318,10 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       pillsRow.append(licensePill);
     }
 
-    const titleRow = document.createElement('div');
-    titleRow.className = 'game-title-row';
+    // Title and year are already on the cover art; keep the heading for screen readers only.
     const titleEl = document.createElement('h3');
+    titleEl.className = 'sr-only';
     titleEl.textContent = game.title;
-    const yearEl = document.createElement('span');
-    yearEl.className = 'game-year';
-    yearEl.textContent = String(game.year || '');
-    titleRow.append(titleEl, yearEl);
 
     const authorP = document.createElement('p');
     authorP.className = 'game-author';
@@ -359,11 +341,16 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
     blurbEl.className = 'game-blurb';
     blurbEl.textContent = game.blurb;
 
-    body.append(pillsRow, titleRow, authorP, blurbEl);
+    body.append(pillsRow, titleEl, authorP, blurbEl);
 
     if (!compact) {
-      const ctlBox = document.createElement('div');
+      const ctlBox = document.createElement('details');
       ctlBox.className = 'game-controls-box';
+
+      const ctlLabel = document.createElement('summary');
+      ctlLabel.className = 'game-controls-label';
+      ctlLabel.textContent = 'Controls';
+      ctlBox.append(ctlLabel);
 
       const ctlSummary = document.createElement('div');
       ctlSummary.className = 'game-controls-summary';
@@ -371,12 +358,6 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
       ctlBox.append(ctlSummary);
 
       if (Array.isArray(game.controlsGuide) && game.controlsGuide.length > 0) {
-        const details = document.createElement('details');
-        details.className = 'game-controls-details';
-        const summary = document.createElement('summary');
-        summary.textContent = 'Pocket Controls';
-        details.append(summary);
-
         const listEl = document.createElement('dl');
         listEl.className = 'controls-guide-list';
         for (const item of game.controlsGuide) {
@@ -388,8 +369,7 @@ export async function initGallery({ toast, onRequestInstallBundle, getCardState,
           row.append(dt, dd);
           listEl.append(row);
         }
-        details.append(listEl);
-        ctlBox.append(details);
+        ctlBox.append(listEl);
       }
 
       body.append(ctlBox);

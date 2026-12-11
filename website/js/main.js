@@ -710,3 +710,26 @@ initCinemaStage();
 initUiSwitcher();
 initTauOmegaSubscribe();
 initSiblingModules();
+
+// Featured games carousel: arrow buttons page the single row; touch/trackpad scroll works natively.
+document.querySelectorAll('[data-carousel]').forEach((root) => {
+  const track = root.querySelector('.featured-games-grid');
+  const prev = root.querySelector('[data-carousel-prev]');
+  const next = root.querySelector('[data-carousel-next]');
+  if (!track || !prev || !next) return;
+  const update = () => {
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+  };
+  const page = (dir) => track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
+  prev.addEventListener('click', () => page(-1));
+  next.addEventListener('click', () => page(1));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); page(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); page(1); }
+  });
+  track.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(track);
+  new MutationObserver(update).observe(track, { childList: true });
+  update();
+});
